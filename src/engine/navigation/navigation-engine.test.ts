@@ -183,7 +183,11 @@ describe('NavigationEngine', () => {
     await engine.initialize();
     engine.push('settings');
 
-    expect(errors).toHaveLength(2);
+    expect(errors.map((error) => error instanceof Error ? error.message : String(error))).toEqual([
+      'adapter failed',
+      'subscriber failed',
+      'subscriber failed',
+    ]);
     expect(engine.getCurrentScreen().screenId).toBe('settings');
   });
 });

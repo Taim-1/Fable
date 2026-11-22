@@ -9,6 +9,7 @@ import type { LocaleLanguage } from '@/types/localization';
 import { assignMafiaRoles, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { playUiSound } from '@/services/audio/audio-service';
+import { pickRandom } from '@/utils/random';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
@@ -159,72 +160,313 @@ export function App(): JSX.Element {
     : {mafia:'Secret roles, alliances and deduction',outside:'Who knows the topic — and who is outside?',who:'Guess your identity from clever questions',word:'Describe the word. Help your team guess.'};
   const minPlayers = game ? GAME_INFO[game].min : 4;
   const currentPlayer = session?.players[session.index];
+  const currentNightPlayer = session && session.nightQueue.length > 0 ? session.players.find(player => player.id === session.nightQueue[session.nightIndex]) : undefined;
+  const currentVotePlayer = session && session.voteQueue.length > 0 ? session.players.find(player => player.id === session.voteQueue[session.voteIndex]) : undefined;
   const themeOptions = useMemo(() => THEME_IDS.map(id => ({id, name:THEME_NAMES[id]})), []);
 
   useEffect(() => {
     let active = true;
     const hydrate = async (): Promise<void> => {
       const saved = await storageService.get<Preferences>(PREF_KEY);
-      await Promise.all([initTheme(saved?.theme),initLocale(saved?.language),initNavigation()]);
+      await Promise.all([initTheme(saved?.theme), initLocale(saved?.language), initNavigation()]);
       if (active && typeof saved?.sound === 'boolean') setSound(saved.sound);
     };
     void hydrate().catch(() => undefined);
     return () => { active = false; };
-  }, [initLocale,initNavigation,initTheme]);
-  useEffect(() => { document.documentElement.lang=language; document.documentElement.dir=direction; },[direction,language]);
+  }, [initLocale, initNavigation, initTheme]);
+
   useEffect(() => {
-    if (!session || session.stage!=='round' || session.game!=='word') return;
-    if (seconds<=0) { setSession(s=>s ? {...s,stage:'result'} : s); return; }
-    const timer=window.setTimeout(()=>setSeconds(v=>Math.max(0,v-1)),1000);
-    return ()=>window.clearTimeout(timer);
-  },[session,seconds]);
+    document.documentElement.lang = language;
+    document.documentElement.dir = direction;
+  }, [direction, language]);
+
+  useEffect(() => {
+    if (!session || session.stage !== 'round') return;
+    if (seconds <= 0) {
+      if (session.game === 'mafia' || session.game === 'outside') {
+        const voteQueue = session.game === 'mafia' ? session.alive : session.players.map(player => player.id);
+        setSession({ ...session, stage: 'vote-handoff', voteQueue, voteIndex: 0, votes: [] });
+      } else if (session.game === 'who') {
+        setSession({ ...session, stage: 'result', resultMessage: session.secret, winner: 'draw' });
+      } else {
+        const nextIndex = (session.index + 1) % session.players.length;
+        const completedRound = nextIndex === 0;
+        if (completedRound && session.round >= 2) {
+          const winner = session.teamScores[0] === session.teamScores[1]
+            ? 'draw'
+            : session.teamScores[0] > session.teamScores[1] ? 'team-a' : 'team-b';
+          setSession({ ...session, stage: 'result', winner, resultMessage: c.turnFinished });
+        } else {
+          setSession({
+            ...session,
+            stage: 'word-handoff',
+            index: nextIndex,
+            round: completedRound ? session.round + 1 : session.round,
+            seconds: 45,
+          });
+          setSeconds(45);
+        }
+      }
+      return;
+    }
+    const timer = window.setTimeout(() => setSeconds(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [session, seconds, c.turnFinished]);
+
   const savePrefs = (patch: Partial<Preferences>): void => {
-    void storageService.set(PREF_KEY,{theme:themeId,language,sound,...patch});
+    void storageService.set(PREF_KEY, { theme: themeId, language, sound, ...patch });
   };
-  const changeLanguage = (value: LocaleLanguage): void => { void setLanguage(value); savePrefs({language:value}); };
-  const changeTheme = (value: ThemeId): void => { void setTheme(value); savePrefs({theme:value}); };
-  const openGame = (id: GameId): void => { setGame(id); setSession(null); setTab('home'); setNameError(''); };
-  const updatePlayer = (id:number,name:string):void=>setPlayers(list=>list.map(p=>p.id===id?{...p,name}:p));
-  const addPlayer = ():void=>setPlayers(list=>[...list,{id:Math.max(0,...list.map(p=>p.id))+1,name:''}]);
-  const removePlayer = (id:number):void=>setPlayers(list=>list.length>GAME_INFO[game ?? 'mafia'].min?list.filter(p=>p.id!==id):list);
-  const beginGame = ():void => {
-    const clean=players.map(p=>({...p,name:p.name.trim()}));
-    if(clean.length<minPlayers){setNameError(c.addAtLeast+' '+minPlayers+' '+c.players.toLowerCase());return;}
-    if(clean.some(p=>!p.name)||new Set(clean.map(p=>p.name.toLocaleLowerCase())).size!==clean.length){setNameError(c.duplicate);return;}
-    const outsider=Math.floor(Math.random()*clean.length);
-    const roles=game==='mafia'?assignMafiaRoles(clean.map(p=>({id:String(p.id),name:p.name}))):[];
-    const secret=game==='outside'?(TOPICS[language][Math.floor(Math.random()*TOPICS[language].length)] ?? ''):
-      game==='who'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):
-      game==='word'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):'';
-    setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],voteIndex:0,scores:clean.map(()=>0),roles,seconds:45,round:1});
-    setSeconds(45);setRevealed(false);setNameError('');
-  };
-  const advance = ():void => {
-    if(!session)return;
-    if(session.stage==='handoff'){setRevealed(false);setSession({...session,stage:'reveal'});return;}
-    if(session.stage==='reveal'){
-      if(session.game==='word'){setSession({...session,stage:'round'});setSeconds(45);return;}
-      if(session.index<session.players.length-1){setSession({...session,stage:'handoff',index:session.index+1});setRevealed(false);return;}
-      setSession({...session,stage:session.game==='mafia'?'vote':'round',index:0});return;
+  const changeLanguage = (value: LocaleLanguage): void => { void setLanguage(value); savePrefs({ language: value }); };
+  const changeTheme = (value: ThemeId): void => { void setTheme(value); savePrefs({ theme: value }); };
+  const openGame = (id: GameId): void => { setGame(id); setSession(null); setTab('home'); setNameError(''); setGuessInput(''); };
+  const updatePlayer = (id: number, name: string): void => setPlayers(list => list.map(player => player.id === id ? { ...player, name } : player));
+  const addPlayer = (): void => setPlayers(list => [...list, { id: Math.max(0, ...list.map(player => player.id)) + 1, name: '' }]);
+  const removePlayer = (id: number): void => setPlayers(list => list.length > GAME_INFO[game ?? 'mafia'].min ? list.filter(player => player.id !== id) : list);
+
+  const beginGame = (): void => {
+    const clean = players.map(player => ({ ...player, name: player.name.trim() }));
+    if (clean.length < minPlayers) {
+      setNameError(c.addAtLeast + ' ' + minPlayers + ' ' + c.players.toLowerCase());
+      return;
     }
-    if(session.stage==='round'){
-      if(session.game==='outside'){setSession({...session,stage:'vote'});return;}
-      if(session.game==='who'){setSession({...session,stage:'result'});return;}
-      if(session.game==='word'){setSession({...session,stage:'result'});return;}
+    if (clean.some(player => !player.name) || new Set(clean.map(player => player.name.toLocaleLowerCase())).size !== clean.length) {
+      setNameError(c.duplicate);
+      return;
     }
-    if(session.stage==='vote'){setSession({...session,stage:'result'});return;}
+    const selectedGame = game ?? 'mafia';
+    const outsider = Math.floor(Math.random() * clean.length);
+    const roles = selectedGame === 'mafia'
+      ? assignMafiaRoles(clean.map(player => ({ id: String(player.id), name: player.name })))
+      : [];
+    const secret = selectedGame === 'outside'
+      ? pickRandom(TOPICS[language])
+      : selectedGame === 'who' || selectedGame === 'word'
+        ? pickRandom(WORDS[language])
+        : '';
+    const initialStage: Stage = selectedGame === 'word' ? 'word-handoff' : 'handoff';
+    const playerIds = clean.map(player => player.id);
+    const nextSession: Session = {
+      game: selectedGame,
+      players: clean,
+      stage: initialStage,
+      index: 0,
+      secret,
+      outsider,
+      votes: [],
+      voteIndex: 0,
+      voteQueue: playerIds,
+      scores: clean.map(() => 0),
+      teamScores: [0, 0],
+      roles,
+      alive: playerIds,
+      nightQueue: playerIds,
+      nightIndex: 0,
+      nightActions: { mafiaTargets: [], doctorSave: null, detectiveTarget: null },
+      dayResult: '',
+      resultMessage: '',
+      winner: null,
+      attempts: 0,
+      seconds: selectedGame === 'who' ? 90 : 60,
+      round: 1,
+    };
+    setSession(nextSession);
+    setSeconds(nextSession.seconds);
+    setWordIndex(0);
+    setRevealed(false);
+    setNightSelection(null);
+    setGuessInput('');
+    setNameError('');
   };
-  const castVote=(id:number):void=>{if(!session)return;const votes=[...session.votes,id];const nextIndex=session.voteIndex+1;setSession({...session,votes,voteIndex:nextIndex,stage:nextIndex>=session.players.length?'result':'vote-handoff'});};
-  const restart=():void=>{setSession(null);setGame(null);setTab('home');setRevealed(false);};
-  const scoreWord=(correct:boolean):void=>{
-    if(!session)return;
-    const scores=[...session.scores];
-    if(correct)scores[session.index]=(scores[session.index]??0)+1;
-    const nextIndex=(session.index+1)%session.players.length;
-    setSession({...session,scores,index:nextIndex,secret:WORDS[language][(wordIndex+1)%WORDS[language].length] ?? '',round:session.round+(nextIndex===0?1:0)});
-    setWordIndex(i=>(i+1)%WORDS[language].length);
-    setSeconds(45);
+
+  const startVoting = (current: Session): void => {
+    const voteQueue = current.game === 'mafia' ? current.alive : current.players.map(player => player.id);
+    setSession({ ...current, stage: 'vote-handoff', voteQueue, voteIndex: 0, votes: [] });
   };
+
+  const advance = (): void => {
+    if (!session) return;
+    if (session.stage === 'handoff') {
+      setRevealed(false);
+      setSession({ ...session, stage: 'reveal' });
+      return;
+    }
+    if (session.stage === 'reveal') {
+      if (session.index < session.players.length - 1) {
+        setSession({ ...session, stage: 'handoff', index: session.index + 1 });
+        setRevealed(false);
+        return;
+      }
+      if (session.game === 'mafia') {
+        setSession({ ...session, stage: 'night-handoff', nightQueue: session.alive, nightIndex: 0 });
+        setSeconds(60);
+      } else {
+        setSession({ ...session, stage: 'round', index: 0 });
+        setSeconds(session.game === 'who' ? 90 : 60);
+      }
+      return;
+    }
+    if (session.stage === 'round' && session.game === 'outside') startVoting(session);
+  };
+
+  const recordNightAction = (): void => {
+    if (!session || !currentNightPlayer) return;
+    const assignment = session.roles.find(role => role.playerId === String(currentNightPlayer.id));
+    const role = assignment?.role ?? 'citizen';
+    const actions: NightActions = { ...session.nightActions };
+    if ((role === 'mafia' || role === 'doctor' || role === 'detective') && nightSelection === null) return;
+    if (role === 'mafia' && nightSelection !== null) actions.mafiaTargets = [...actions.mafiaTargets, nightSelection];
+    if (role === 'doctor') actions.doctorSave = nightSelection;
+    if (role === 'detective') actions.detectiveTarget = nightSelection;
+
+    const nextNightIndex = session.nightIndex + 1;
+    setNightSelection(null);
+    setRevealed(false);
+    if (nextNightIndex < session.nightQueue.length) {
+      setSession({ ...session, nightActions: actions, nightIndex: nextNightIndex, stage: 'night-handoff' });
+      return;
+    }
+
+    const aliveIds = session.alive.map(String);
+    const mafiaVote = tallyVotes(actions.mafiaTargets.map(String), aliveIds);
+    const eliminated = resolveNight(mafiaVote.winnerId, actions.doctorSave === null ? null : String(actions.doctorSave), aliveIds);
+    const aliveAfter = session.alive.filter(id => String(id) !== eliminated);
+    const winner = getMafiaWinner(aliveAfter.map(String), session.roles);
+    const eliminatedPlayer = session.players.find(player => String(player.id) === eliminated);
+    const dayResult = eliminatedPlayer
+      ? c.playerOut.replace('{name}', eliminatedPlayer.name)
+      : c.noOneOut;
+    setSession({
+      ...session,
+      alive: aliveAfter,
+      stage: winner ? 'result' : 'round',
+      nightActions: { mafiaTargets: [], doctorSave: null, detectiveTarget: null },
+      nightIndex: 0,
+      nightQueue: aliveAfter,
+      dayResult,
+      resultMessage: winner === 'town' ? c.townVictory : winner === 'mafia' ? c.mafiaVictory : '',
+      winner,
+      voteQueue: aliveAfter,
+      voteIndex: 0,
+      votes: [],
+    });
+    setSeconds(60);
+  };
+
+  const castVote = (targetId: number): void => {
+    if (!session) return;
+    const votes = [...session.votes, targetId];
+    const nextIndex = session.voteIndex + 1;
+    if (nextIndex < session.voteQueue.length) {
+      setSession({ ...session, votes, voteIndex: nextIndex, stage: 'vote-handoff' });
+      return;
+    }
+
+    if (session.game === 'outside') {
+      const result = resolveOutsideVote(
+        votes.map(String),
+        session.players.map(player => String(player.id)),
+        String(session.players[session.outsider]?.id ?? ''),
+      );
+      setSession({
+        ...session,
+        votes,
+        voteIndex: nextIndex,
+        stage: result.outsiderCaught ? 'outsider-guess' : 'result',
+        winner: result.outsiderCaught ? null : 'outsider',
+        resultMessage: result.outsiderCaught ? c.outsiderCaught : c.outsiderWon,
+      });
+      setGuessInput('');
+      return;
+    }
+
+    const result = tallyVotes(votes.map(String), session.alive.map(String));
+    const eliminatedId = result.winnerId;
+    const aliveAfter = eliminatedId === null
+      ? session.alive
+      : session.alive.filter(id => String(id) !== eliminatedId);
+    const eliminatedPlayer = eliminatedId === null
+      ? undefined
+      : session.players.find(player => String(player.id) === eliminatedId);
+    const winner = getMafiaWinner(aliveAfter.map(String), session.roles);
+    const dayResult = eliminatedPlayer
+      ? c.playerOut.replace('{name}', eliminatedPlayer.name)
+      : c.noOneOut;
+    if (winner) {
+      setSession({
+        ...session,
+        votes,
+        alive: aliveAfter,
+        stage: 'result',
+        winner,
+        resultMessage: winner === 'town' ? c.townVictory : c.mafiaVictory,
+        dayResult,
+      });
+      return;
+    }
+    setSession({
+      ...session,
+      votes: [],
+      voteIndex: 0,
+      voteQueue: aliveAfter,
+      alive: aliveAfter,
+      stage: 'night-handoff',
+      nightQueue: aliveAfter,
+      nightIndex: 0,
+      nightActions: { mafiaTargets: [], doctorSave: null, detectiveTarget: null },
+      dayResult,
+      round: session.round + 1,
+    });
+    setSeconds(60);
+  };
+
+  const submitOutsiderGuess = (): void => {
+    if (!session) return;
+    const correct = evaluateOutsiderGuess(session.secret, guessInput);
+    setSession({
+      ...session,
+      stage: 'result',
+      winner: correct ? 'outsider' : 'group',
+      resultMessage: correct ? c.outsiderVictory : c.groupVictory,
+    });
+  };
+
+  const submitWhoGuess = (): void => {
+    if (!session || guessInput.trim().length === 0) return;
+    const correct = evaluateOutsiderGuess(session.secret, guessInput);
+    if (correct) {
+      setSession({ ...session, stage: 'result', winner: 'group', resultMessage: c.whoCorrect });
+      return;
+    }
+    const attempts = session.attempts + 1;
+    setGuessInput('');
+    setSession({
+      ...session,
+      attempts,
+      stage: attempts >= 3 ? 'result' : 'round',
+      winner: attempts >= 3 ? 'draw' : null,
+      resultMessage: attempts >= 3 ? session.secret : c.guessWrong,
+    });
+  };
+
+  const scoreWord = (correct: boolean): void => {
+    if (!session) return;
+    const teamScores: [number, number] = [...session.teamScores];
+    if (correct) teamScores[session.index % 2] = (teamScores[session.index % 2] ?? 0) + 1;
+    const nextWord = pickRandom(WORDS[language]);
+    setWordIndex(index => index + 1);
+    setSession({ ...session, teamScores, secret: nextWord, stage: 'word-reveal' });
+    setRevealed(false);
+  };
+
+  const restart = (): void => {
+    setSession(null);
+    setGame(null);
+    setTab('home');
+    setRevealed(false);
+    setGuessInput('');
+    setNightSelection(null);
+  };
+
   const ready = themeReady&&localeReady&&navReady;
   if(!ready)return <main className="app-shell app-shell--boot" data-theme={theme.id} style={getThemeStyle(theme)}><img className="boot-logo" src="/brand/fable-mark.svg" alt="FABLE"/><strong>FABLE</strong><span className="boot-progress"><i/></span></main>;
 

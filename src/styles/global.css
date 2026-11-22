@@ -55,3 +55,6 @@
 .fable-app[dir=rtl] .primary-action .app-icon,
 .fable-app[dir=rtl] .tile-arrow .app-icon,
 .fable-app[dir=rtl] .text-action .app-icon{transform:scaleX(-1)}
+
+.about-showcase{display:block;width:calc(100% + 40px);max-width:none;height:auto;max-height:245px;margin:-28px -20px 18px;object-fit:cover;object-position:center;border-bottom:1px solid var(--border)}
+@media(max-width:390px){.about-showcase{width:calc(100% + 36px);margin:-28px -18px 17px}}

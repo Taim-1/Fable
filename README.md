@@ -18,21 +18,22 @@
   </a>
 </p>
 
-> **Android preview is available:** [Download FABLE-preview.apk](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). This is an installable preview of the current app shell, not the final game release. The artwork is the visual direction, not a screenshot of finished gameplay.
+> **Android alpha preview:** [Download FABLE-preview.apk](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). The download is updated automatically after the Android build succeeds. This is a playable alpha, not a store-ready final release.
 
 ## The experience
 
 FABLE is designed for real rooms, real people, and one shared phone or tablet.
 
-- **Four game modes planned:** Mafia, Outside the Story, Who Am I?, and Guess the Word.
-- **Four languages:** English by default, plus Arabic (RTL), French, and Spanish.
-- **Ten visual themes:** distinct palettes with a restrained glass interface and responsive layouts.
-- **Offline-first:** no accounts, backend, analytics, or runtime network dependency.
-- **Quiet by design:** no push notifications, browser notifications, or notification-permission prompts.
+- **Four playable game flows:** Mafia role reveal, night actions and private voting; Outside the Story topic reveal, timed discussion, voting and final guess; Who Am I identity reveal and timed guessing; Guess the Word private clue cards, timed team turns and scoring.
+- **Four local languages:** English by default, plus Arabic (RTL), French, and Spanish.
+- **Ten visual themes:** persistent palettes with a glass interface, responsive layouts and translated names.
+- **Offline-first:** game content is bundled locally; no accounts, backend, analytics or runtime API dependency.
+- **No notifications:** no push/browser notification APIs or notification-permission requests; the Android build removes notification and unused network permissions.
+- **Shared-device privacy:** private role, topic, identity and word reveals use pass-the-phone screens.
 
 ## Project status
 
-The current repository has completed the foundation and core engine milestones (storage, event bus, registry, themes, settings, localization, and navigation). Game screens and rules, the final app shell, and Android packaging are still in progress. This repository does not yet represent a finished downloadable game.
+The repository now contains the mobile FABLE shell, theme and localization systems, offline content banks, core rule helpers, first playable loops for all four games, and an automated Android alpha build. The alpha is usable for trying the main flows, but is not yet production-complete: content targets, advanced game options, audio variety, accessibility review and on-device QA still need work.
 
 ## Run locally
 
@@ -60,4 +61,4 @@ React 18.3 · TypeScript 5 (strict) · Vite 5 · Zustand 4 · Framer Motion 11 �
 
 ## Releases
 
-The official Android download location is [GitHub Releases](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). When the first installable APK is built and validated, it will be published there rather than linking to an unverified file.
+The Android alpha APK is published at [GitHub Releases](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). The Android Preview workflow replaces the file only after a successful build.

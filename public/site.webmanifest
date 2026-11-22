@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "FABLE — One phone. Four games. Endless stories.",
+  "short_name": "FABLE",
+  "description": "A premium offline-first party-game experience for friends sharing one phone.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10002B",
+  "theme_color": "#10002B",
+  "lang": "en",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/brand/fable-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

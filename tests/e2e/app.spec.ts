@@ -78,5 +78,5 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
   await page.getByRole('button', { name: /Hide the word and start the turn/ }).click();
   await expect(page.locator('.play-card')).not.toContainText(privateWord);
   await expect(page.getByText(/Team A · Alex/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Correct ✓' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Correct' })).toBeVisible();
 });

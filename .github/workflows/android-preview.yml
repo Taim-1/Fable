@@ -50,6 +50,46 @@ jobs:
       - name: Sync bundled web assets
         run: npx cap sync android
 
+      - name: Apply FABLE launcher icon and offline-only permissions
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp native/android/fable_launcher_icon.xml android/app/src/main/res/drawable/fable_launcher_icon.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text(encoding="utf-8")
+          if "xmlns:tools=" not in manifest:
+              manifest = manifest.replace("<manifest ", '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+          manifest, icon_count = re.subn(
+              r'android:icon="@[^"]+"',
+              'android:icon="@drawable/fable_launcher_icon"',
+              manifest,
+              count=1,
+          )
+          if icon_count != 1:
+              raise SystemExit("Could not find the Android application icon attribute.")
+          manifest, _ = re.subn(
+              r'android:roundIcon="@[^"]+"',
+              'android:roundIcon="@drawable/fable_launcher_icon"',
+              manifest,
+              count=1,
+          )
+          removals = (
+              '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\\n'
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />\\n'
+              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />\\n'
+          )
+          manifest = manifest.replace("    <application", removals + "    <application", 1)
+          manifest_path.write_text(manifest, encoding="utf-8")
+          if "android.permission.INTERNET" in manifest and 'tools:node="remove"' not in manifest:
+              raise SystemExit("Unexpected Internet permission declaration.")
+          if "android.permission.POST_NOTIFICATIONS" in manifest and 'tools:node="remove"' not in manifest:
+              raise SystemExit("Unexpected notification permission declaration.")
+          print("FABLE launcher icon configured; Internet and notification permissions removed.")
+          PY
+
       - name: Build installable preview APK
         run: |
           chmod +x android/gradlew
@@ -76,9 +116,11 @@ jobs:
           name: FABLE · Android Preview
           target_commitish: main
           body: |
-            Automated Android preview build from the latest main branch.
+            Automated Android alpha preview built from the latest main branch.
 
-            This is an installable preview of the current FABLE app shell. The four game modes and final production polish are still under development. This is not the final release.
+            Includes the FABLE mobile game hub, four first playable party-game flows, ten themes, four local languages, bundled offline content, and a standalone FABLE launcher mark.
+
+            The app is offline-first and does not request notification permissions. This is an alpha preview; expanded content, optional rules, accessibility review and final production polish are still in progress.
           prerelease: true
           make_latest: false
           overwrite_files: true

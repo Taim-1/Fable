@@ -47,10 +47,10 @@ const mergeBanks = (
   base: Readonly<Record<LocaleLanguage, readonly string[]>>,
   extra: Readonly<Record<LocaleLanguage, readonly string[]>>,
 ): Readonly<Record<LocaleLanguage, readonly string[]>> => ({
-  en: Object.freeze([...base.en, ...extra.en]),
-  ar: Object.freeze([...base.ar, ...extra.ar]),
-  fr: Object.freeze([...base.fr, ...extra.fr]),
-  es: Object.freeze([...base.es, ...extra.es]),
+  en: Object.freeze([...new Set([...base.en, ...extra.en])]),
+  ar: Object.freeze([...new Set([...base.ar, ...extra.ar])]),
+  fr: Object.freeze([...new Set([...base.fr, ...extra.fr])]),
+  es: Object.freeze([...new Set([...base.es, ...extra.es])]),
 });
 
 export const WORD_BANKS = mergeBanks(BASE_WORD_BANKS, EXTRA_WORDS);

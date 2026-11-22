@@ -515,7 +515,7 @@ export function App(): JSX.Element {
                   <button key={p.id} className={'vote-option'+(nightSelection===p.id?' selected':'')} onClick={()=>setNightSelection(p.id)}>{p.name}<span>{nightSelection===p.id?'✓':'○'}</span></button>
                 ))}</div>
               ) : <p>{c.sleep}</p>}
-              {currentNightRole==='detective'&&nightSelection!==null&&<p className="investigation-result">{session.roles.find(role=>role.playerId===String(nightSelection))?.role==='mafia'?c.mafia:c.citizen}</p>}
+              {currentNightRole==='detective'&&nightSelection!==null&&<p className="investigation-result">{({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen})[session.roles.find(role=>role.playerId===String(nightSelection))?.role??'citizen']}</p>}
               <button className="primary-action" disabled={(currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective')&&nightSelection===null} onClick={recordNightAction}>{currentNightRole==='citizen'?c.sleep:c.next} →</button>
             </div>
           ) : session.stage === 'word-handoff' ? (

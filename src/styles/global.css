@@ -50,3 +50,8 @@
 .player-row button .app-icon{width:16px;height:16px}
 .add-player .app-icon{width:15px;height:15px}
 .back-link .app-icon{width:15px;height:15px}
+
+.fable-app[dir=rtl] .back-link .app-icon,
+.fable-app[dir=rtl] .primary-action .app-icon,
+.fable-app[dir=rtl] .tile-arrow .app-icon,
+.fable-app[dir=rtl] .text-action .app-icon{transform:scaleX(-1)}

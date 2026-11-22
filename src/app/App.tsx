@@ -495,7 +495,7 @@ export function App(): JSX.Element {
                 {revealed ? (game==='mafia'
                   ? ({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen}[session.roles.find(role=>role.playerId===String(currentPlayer?.id))?.role??'citizen'])
                   : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret)
-                  : game==='who' ? (session.index===session.outsider?'???':session.secret) : '✦') : '✦'}
+                  : game==='who' ? (session.index===session.outsider?'???':session.secret) : <AppIcon name="sparkle" size={34}/>) : <AppIcon name="sparkle" size={34}/>}
               </button>
               <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:c.identityHint.replace('{name}',session.players[session.outsider]?.name??'')):c.wordPrompt}</p>
               {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <AppIcon name="arrow-right"/></button>}
@@ -589,7 +589,7 @@ export function App(): JSX.Element {
       ) : game ? (
         <section className="setup-screen">
           <button className="back-link" onClick={backToHome}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading"><span className={'game-symbol '+GAME_INFO[game].color}>{GAME_INFO[game].icon}</span><p>{gameNames[game]}</p></div>
+          <div className="game-heading"><img className={'game-heading-art game-heading-art--'+GAME_INFO[game].color} src={'/games/'+GAME_INFO[game].image+'-art.svg'} alt=""/><p>{gameNames[game]}</p></div>
           <h1>{c.players}</h1><p className="screen-description">{descriptions[game]}</p>
           <div className="player-editor glass-card">
             <div className="editor-head"><span>{c.players} · {players.length}</span><span>{c.minPlayers}: {GAME_INFO[game].min}</span></div>

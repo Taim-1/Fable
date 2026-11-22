@@ -18,3 +18,17 @@
 @media(max-width:390px){.fable-app{padding-inline:13px}.home-hero{margin-inline:-13px}.game-tile{min-height:174px}.tile-art{height:105px}.tile-copy{padding-inline:11px}.tile-copy strong{font-size:12px}.tile-copy small{font-size:8px}.offline-pill{font-size:8px;padding:7px 8px}.theme-gallery{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .fable-app[dir=rtl] .tile-arrow{right:auto;left:12px}.fable-app[dir=rtl] .home-hero h1{padding-inline-start:0}
+
+
+/* Gameplay details: clear state, generous touch targets and quiet visual hierarchy. */
+.home-hero{isolation:isolate;background-image:linear-gradient(180deg,rgba(18,9,33,.28),rgba(12,7,24,.86)),url('/brand/fable-hero.webp');background-position:center 43%;background-size:cover}
+.home-hero:before{z-index:-1}
+.home-hero>*{position:relative;z-index:1}
+.round-note{margin:4px 0 12px!important;padding:10px 13px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.055);color:var(--text)!important;font-size:10px!important}
+.investigation-result{width:100%;padding:12px;border:1px solid var(--accent);border-radius:13px;background:var(--accent-soft);color:var(--text)!important;font-size:13px!important;font-weight:800}
+.guess-input{width:100%;min-height:48px;margin:10px 0 13px;padding:0 14px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,.2);color:var(--text);font-size:13px;outline:none}
+.guess-input::placeholder{color:var(--muted);opacity:.75}
+.guess-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.team-indicator{margin:4px 0 8px;color:var(--accent)!important;font-size:12px!important;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.team-scoreline{margin:12px 0 0!important;color:var(--muted)!important;font-size:10px!important;font-weight:800}
+.error-text[role=status]{margin:2px 0 7px;color:#ffd08a;font-size:10px}

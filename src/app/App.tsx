@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type JSX } from 'react';
-import { APP_NAME, APP_VERSION } from '@/constants/app';
+import { APP_VERSION } from '@/constants/app';
 import { storageService } from '@/services/storage/storage-service';
 import { useLocalization } from '@/hooks/use-localization';
 import { useNavigation } from '@/hooks/use-navigation';
@@ -131,7 +131,7 @@ const THEME_NAMES: Record<ThemeId, string> = {
 
 export function App(): JSX.Element {
   const { themeId, theme, initialized: themeReady, initialize: initTheme, setTheme } = useTheme();
-  const { language, direction, initialized: localeReady, initialize: initLocale, setLanguage, t } = useLocalization();
+  const { language, direction, initialized: localeReady, initialize: initLocale, setLanguage } = useLocalization();
   const { initialized: navReady, initialize: initNavigation } = useNavigation();
   const [tab, setTab] = useState<Tab>('home');
   const [game, setGame] = useState<GameId | null>(null);

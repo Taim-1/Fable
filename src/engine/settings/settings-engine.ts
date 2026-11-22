@@ -7,6 +7,7 @@ import type {
   AppSettings,
   PerformanceMode,
   SettingsPatch,
+  SoundSettings,
   VolumeChannel,
 } from '@/types/settings';
 

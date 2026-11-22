@@ -208,8 +208,8 @@ export function App(): JSX.Element {
                 const option = THEMES[id];
                 const active = id === themeId;
                 const swatchStyle: CSSProperties & { '--swatch': string; '--swatch-secondary': string } = {
-                  '--swatch': option.colors.accent,
-                  '--swatch-secondary': option.colors.accentSecondary,
+                  '--swatch': option.colors.primary,
+                  '--swatch-secondary': option.colors.secondary,
                 };
                 return (
                   <button

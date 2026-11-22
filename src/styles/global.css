@@ -82,7 +82,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent, #b99aff
 .language-toggle { padding: 0 13px; color: var(--muted); font-size: 11px; font-weight: 700; }
 .appearance-button { display: inline-flex; align-items: center; gap: 9px; padding: 0 13px; font-size: 11px; font-weight: 650; }
 .language-toggle:hover, .appearance-button:hover, .close-button:hover { border-color: color-mix(in srgb, var(--accent) 48%, transparent); background: var(--accent-soft); }
-.appearance-orb { width: 13px; aspect-ratio: 1; border: 1px solid rgb(255 255 255 / 50%); border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); box-shadow: 0 0 15px var(--glow); }
+.appearance-orb { width: 13px; aspect-ratio: 1; border: 1px solid rgb(255 255 255 / 50%); border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); box-shadow: 0 0 15px var(--glow); }
 .button-chevron { color: var(--muted); font-size: 15px; line-height: 1; }
 
 .hero {
@@ -107,7 +107,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent, #b99aff
   padding: 0 19px;
   border: 0;
   border-radius: 16px;
-  background: linear-gradient(115deg, var(--accent), var(--accent-secondary));
+  background: linear-gradient(115deg, var(--primary), var(--secondary));
   box-shadow: 0 12px 35px var(--glow), inset 0 1px rgb(255 255 255 / 28%);
   color: var(--button-text);
   cursor: pointer;

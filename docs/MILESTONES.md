@@ -2,7 +2,7 @@
 
 1. Repository foundation — tooling, folders, types, constants, storage, CI, boundaries. ✅
 2. Engine infrastructure — typed event bus and engine registry. ✅
-3. Theme engine — ten token-driven themes, persisted preference, CSS variables, accessible theme controls, reduced-motion support. ✅
+3. Theme Engine — ten specification-aligned palettes, framework-agnostic engine, safe hydration and legacy migration, serialized persistence, typed events, Zustand store + hook, responsive glass theme gallery, translated theme names, reduced-motion support, unit + browser coverage. ✅
 4. Settings engine — typed settings and safe hydration.
 5. Localization — Arabic, English, French, Spanish; plural rules and RTL/LTR.
 6. Navigation — screen and modal stacks.

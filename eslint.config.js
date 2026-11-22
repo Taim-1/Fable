@@ -36,10 +36,10 @@ export default tseslint.config(
       'boundaries/element-types': ['error', { default: 'disallow', rules: [
         { from: ['app'], allow: ['app','games','engine','components','hooks','stores','services','utils','types','constants','locales','styles','theme'] },
         { from: ['games'], allow: ['engine','components','hooks','utils','types','constants','locales'] },
-        { from: ['engine'], allow: ['engine','utils','types','constants','services'] },
+        { from: ['engine'], allow: ['engine','utils','types','constants','services','theme'] },
         { from: ['components'], allow: ['components','hooks','utils','types','styles','constants'] },
-        { from: ['hooks'], allow: ['engine','stores','utils','types','constants'] },
-        { from: ['stores'], allow: ['engine','services','utils','types','constants'] },
+        { from: ['hooks'], allow: ['engine','stores','utils','types','constants','theme'] },
+        { from: ['stores'], allow: ['engine','services','utils','types','constants','theme'] },
         { from: ['services'], allow: ['utils','types','constants'] },
         { from: ['utils'], allow: ['utils','types','constants'] },
         { from: ['types'], allow: [] },

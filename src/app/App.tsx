@@ -1,19 +1,19 @@
 import { useEffect, useState, type CSSProperties, type JSX } from 'react';
 import { APP_NAME } from '@/constants/app';
-import { EventBus } from '@/engine/event-bus/event-bus';
 import { storageService } from '@/services/storage/storage-service';
-import { DEFAULT_THEME_ID, getTheme, getThemeStyle, isThemeId, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
+import { appEventBus } from '@/engine/event-bus/app-event-bus';
+import { useTheme } from '@/hooks/use-theme';
+import { getThemeStyle, isThemeId, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { SupportedLanguage } from '@/types/events';
 
 type UiLanguage = Extract<SupportedLanguage, 'ar' | 'en'>;
 
 interface AppPreferences {
-  readonly theme: ThemeId;
-  readonly language: UiLanguage;
+  readonly theme?: ThemeId;
+  readonly language?: UiLanguage;
 }
 
 const preferencesKey = storageService.keyFor('settings', 'appearance');
-const appEvents = new EventBus();
 
 const copy = {
   en: {
@@ -69,11 +69,10 @@ const copy = {
 } as const;
 
 export function App(): JSX.Element {
-  const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const { themeId, theme, initialize: initializeTheme, setTheme: updateTheme } = useTheme();
   const [language, setLanguage] = useState<UiLanguage>('en');
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
-  const theme = getTheme(themeId);
   const text = copy[language];
 
   useEffect(() => {
@@ -81,12 +80,10 @@ export function App(): JSX.Element {
 
     const hydrate = async (): Promise<void> => {
       const saved = await storageService.get<Partial<AppPreferences>>(preferencesKey);
+      await initializeTheme(saved !== null && isThemeId(saved.theme) ? saved.theme : undefined);
       if (!active) return;
 
-      if (saved !== null) {
-        if (isThemeId(saved.theme)) setThemeId(saved.theme);
-        if (saved.language === 'ar' || saved.language === 'en') setLanguage(saved.language);
-      }
+      if (saved?.language === 'ar' || saved?.language === 'en') setLanguage(saved.language);
       setPreferencesReady(true);
     };
 
@@ -97,7 +94,7 @@ export function App(): JSX.Element {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initializeTheme]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -106,18 +103,17 @@ export function App(): JSX.Element {
 
   useEffect(() => {
     if (!preferencesReady) return;
-    void storageService.set<AppPreferences>(preferencesKey, { theme: themeId, language }).catch(() => undefined);
-  }, [language, preferencesReady, themeId]);
+    void storageService.set<AppPreferences>(preferencesKey, { language }).catch(() => undefined);
+  }, [language, preferencesReady]);
 
   const chooseTheme = (nextTheme: ThemeId): void => {
-    setThemeId(nextTheme);
-    appEvents.emit('theme:change', { themeId: nextTheme });
+    void updateTheme(nextTheme);
   };
 
   const toggleLanguage = (): void => {
     const nextLanguage: UiLanguage = language === 'en' ? 'ar' : 'en';
     setLanguage(nextLanguage);
-    appEvents.emit('language:change', { language: nextLanguage });
+    appEventBus.emit('language:change', { language: nextLanguage });
   };
 
   return (

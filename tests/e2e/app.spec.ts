@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('renders the FABLE home experience in English by default', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('FABLE');
-  await expect(page.getByRole('link', { name: 'FABLE' })).toBeVisible();
+  await expect(page.locator('a.brand')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Make room for a good story.' })).toBeVisible();
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');
 });

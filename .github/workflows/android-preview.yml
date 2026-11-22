@@ -76,11 +76,11 @@ jobs:
               manifest,
               count=1,
           )
-          removals = (
-              '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\\n'
-              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />\\n'
-              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />\\n'
-          )
+          removals = chr(10).join([
+              '    <uses-permission android:name="android.permission.INTERNET" tools:node="removeAll" />',
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="removeAll" />',
+              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="removeAll" />',
+          ]) + chr(10)
           manifest = manifest.replace("    <application", removals + "    <application", 1)
           manifest_path.write_text(manifest, encoding="utf-8")
           if "android.permission.INTERNET" in manifest and 'tools:node="remove"' not in manifest:

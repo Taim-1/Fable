@@ -563,6 +563,8 @@ export function App(): JSX.Element {
                 <button key={p.id} className="vote-option" disabled={p.id===currentVotePlayer?.id} onClick={()=>castVote(p.id)}>{p.name}<span>○</span></button>
               ))}</div>
             </div>
+          ) : session.stage === 'outsider-guess-handoff' ? (
+            <div className="play-card glass-card"><span className="step-label">{c.finalGuess}</span><h1>{c.pass}</h1><strong className="player-name">{session.players[session.outsider]?.name}</strong><p>{c.finalGuess}</p><button className="primary-action" onClick={()=>setSession({...session,stage:'outsider-guess'})}>{c.ready} →</button></div>
           ) : session.stage === 'outsider-guess' ? (
             <div className="play-card glass-card"><span className="step-label">{c.finalGuess}</span><h1>{c.outsider}</h1><p>{c.guessPrompt}</p>
               <input className="guess-input" value={guessInput} onChange={event=>setGuessInput(event.target.value)} placeholder={c.guessPrompt} aria-label={c.guessPrompt}/>

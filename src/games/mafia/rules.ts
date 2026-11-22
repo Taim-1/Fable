@@ -14,7 +14,8 @@ export function assignMafiaRoles(players: readonly GamePlayer[], random: RandomS
   const mafiaCount = getMafiaCount(players.length);
   const roles: MafiaRole[] = [...Array.from({length:mafiaCount},()=> 'mafia' as const),'doctor','detective',
     ...Array.from({length:players.length-mafiaCount-2},()=> 'citizen' as const)];
-  return players.map((player,index)=>({playerId:player.id,role:shuffle(roles,random)[index] ?? 'citizen'}));
+  const shuffled = shuffle(roles, random);
+  return players.map((player,index)=>({playerId:player.id,role:shuffled[index] ?? 'citizen'}));
 }
 export function resolveNight(victimId: string|null, protectedId: string|null, aliveIds: readonly string[]): string|null {
   if(victimId===null||!aliveIds.includes(victimId)||victimId===protectedId)return null;

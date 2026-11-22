@@ -77,9 +77,9 @@ jobs:
               count=1,
           )
           removals = chr(10).join([
-              '    <uses-permission android:name="android.permission.INTERNET" tools:node="removeAll" />',
-              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="removeAll" />',
-              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="removeAll" />',
+              '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />',
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />',
+              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />',
           ]) + chr(10)
           manifest = manifest.replace("    <application", removals + "    <application", 1)
           manifest_path.write_text(manifest, encoding="utf-8")
@@ -88,7 +88,7 @@ jobs:
               "android.permission.POST_NOTIFICATIONS",
               "android.permission.ACCESS_NETWORK_STATE",
           ):
-              removal = f'android:name="{permission}" tools:node="removeAll"'
+              removal = f'android:name="{permission}" tools:node="remove"'
               if removal not in manifest:
                   raise SystemExit(f"Missing Android permission removal directive: {permission}")
           print("FABLE launcher icon configured; Internet and notification permissions removed.")

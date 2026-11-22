@@ -41,7 +41,7 @@ const COPY = {
     soundDesc: 'Subtle interface sounds', noNotifications: 'No notifications', noNotificationsDesc: 'FABLE never asks for notification permission.',
     chooseTheme: 'Choose your atmosphere', themeDesc: 'Ten carefully tuned worlds. Your choice is saved on this device.',
     about: 'About FABLE', aboutDesc: 'A private, offline-first party game for friends sharing one device.',
-    minPlayers: 'Minimum players', namePlaceholder: 'Player name', duplicate: 'Names must be unique.',
+    minPlayers: 'Minimum players', namePlaceholder: 'Player name', duplicate: 'Names must be unique.', nameRequired: 'Every player needs a name.', nameTooLong: 'Names must be 24 characters or fewer.',
     addAtLeast: 'Add at least', startHint: 'Everyone plays on one shared phone. Pass it when asked.',
     outsiderCaught: 'The group found the outsider!', outsiderWon: 'The outsider escaped the vote.',
     correctGuess: 'That’s correct!', wordPrompt: 'Describe the word without saying it.',
@@ -63,7 +63,7 @@ const COPY = {
     soundDesc: 'أصوات واجهة بسيطة', noNotifications: 'بلا إشعارات', noNotificationsDesc: 'FABLE لا يطلب صلاحية الإشعارات أبداً.',
     chooseTheme: 'اختر أجواء لعبتك', themeDesc: 'عشرة عوالم لونية، ويتم حفظ اختيارك على هذا الجهاز.',
     about: 'عن FABLE', aboutDesc: 'ألعاب جماعية خاصة تعمل دون إنترنت على هاتف واحد.',
-    minPlayers: 'الحد الأدنى للاعبين', namePlaceholder: 'اسم اللاعب', duplicate: 'يجب أن تكون الأسماء مختلفة.',
+    minPlayers: 'الحد الأدنى للاعبين', namePlaceholder: 'اسم اللاعب', duplicate: 'يجب أن تكون الأسماء مختلفة.', nameRequired: 'اكتب اسم كل لاعب.', nameTooLong: 'يجب ألا يتجاوز الاسم 24 حرفاً.',
     addAtLeast: 'أضف على الأقل', startHint: 'الهاتف بين أيديكم جميعاً. مرّروه عندما يُطلب منكم.',
     outsiderCaught: 'اكتشفتم اللاعب الذي لا يعرف الموضوع!', outsiderWon: 'نجح اللاعب الغريب في النجاة من التصويت.',
     correctGuess: 'إجابة صحيحة!', wordPrompt: 'اشرح الكلمة دون أن تنطقها.',
@@ -85,7 +85,7 @@ const COPY = {
     soundDesc: 'Sons discrets de l’interface', noNotifications: 'Sans notifications', noNotificationsDesc: 'Aucune autorisation de notification.',
     chooseTheme: 'Choisissez votre ambiance', themeDesc: 'Dix univers, enregistrés sur cet appareil.',
     about: 'À propos de FABLE', aboutDesc: 'Jeux entre amis, hors ligne, sur un seul appareil.',
-    minPlayers: 'Joueurs minimum', namePlaceholder: 'Nom du joueur', duplicate: 'Les noms doivent être uniques.',
+    minPlayers: 'Joueurs minimum', namePlaceholder: 'Nom du joueur', duplicate: 'Les noms doivent être uniques.', nameRequired: 'Chaque joueur doit avoir un nom.', nameTooLong: 'Le nom doit contenir au maximum 24 caractères.',
     addAtLeast: 'Ajoutez au moins', startHint: 'Un seul téléphone pour tous. Passez-le quand demandé.',
     outsiderCaught: 'Le groupe a trouvé l’intrus !', outsiderWon: 'L’intrus a échappé au vote.',
     correctGuess: 'Bonne réponse !', wordPrompt: 'Décrivez le mot sans le prononcer.',
@@ -107,7 +107,7 @@ const COPY = {
     soundDesc: 'Sonidos sutiles de interfaz', noNotifications: 'Sin notificaciones', noNotificationsDesc: 'FABLE no solicita permisos de notificación.',
     chooseTheme: 'Elige tu ambiente', themeDesc: 'Diez mundos visuales guardados en este dispositivo.',
     about: 'Acerca de FABLE', aboutDesc: 'Juegos sin conexión para compartir un solo dispositivo.',
-    minPlayers: 'Mínimo de jugadores', namePlaceholder: 'Nombre del jugador', duplicate: 'Los nombres deben ser únicos.',
+    minPlayers: 'Mínimo de jugadores', namePlaceholder: 'Nombre del jugador', duplicate: 'Los nombres deben ser únicos.', nameRequired: 'Cada jugador debe tener un nombre.', nameTooLong: 'El nombre debe tener 24 caracteres o menos.',
     addAtLeast: 'Añade al menos', startHint: 'Un solo teléfono para todos. Pásalo cuando se indique.',
     outsiderCaught: '¡El grupo encontró al infiltrado!', outsiderWon: 'El infiltrado sobrevivió a la votación.',
     correctGuess: '¡Correcto!', wordPrompt: 'Describe la palabra sin decirla.',
@@ -223,7 +223,15 @@ export function App(): JSX.Element {
       setNameError(c.addAtLeast + ' ' + minPlayers + ' ' + c.players.toLowerCase());
       return;
     }
-    if (clean.some(player => !player.name || player.name.length > 24) || new Set(clean.map(player => player.name.toLocaleLowerCase())).size !== clean.length) {
+    if (clean.some(player => !player.name)) {
+      setNameError(c.nameRequired);
+      return;
+    }
+    if (clean.some(player => player.name.length > 24)) {
+      setNameError(c.nameTooLong);
+      return;
+    }
+    if (new Set(clean.map(player => player.name.toLocaleLowerCase())).size !== clean.length) {
       setNameError(c.duplicate);
       return;
     }

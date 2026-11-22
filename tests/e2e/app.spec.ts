@@ -8,9 +8,11 @@ test('renders the FABLE game hub in English with four game modes', async ({ page
   await expect(page.getByRole('button', { name: /Outside the Story/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Who Am I/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Guess the Word/ })).toBeVisible();
+  await expect(page.getByText('100% OFFLINE')).toBeVisible();
   await expect(page.locator('.fable-app')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.brand-lockup img')).toHaveAttribute('src', '/brand/fable-mark.svg');
+  await expect(page.locator('.game-tile .tile-art img')).toHaveCount(4);
 });
 
 test('opens a game, validates players and starts a private handoff flow', async ({ page }) => {

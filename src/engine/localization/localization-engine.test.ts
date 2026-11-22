@@ -46,9 +46,9 @@ describe('LocalizationEngine', () => {
     expect(engine.tp('players', 0)).toBe('لا يوجد لاعبون');
     expect(engine.tp('players', 1)).toBe('لاعب واحد');
     expect(engine.tp('players', 2)).toBe('لاعبان');
-    expect(engine.tp('players', 3)).toBe('3 لاعبين');
-    expect(engine.tp('players', 11)).toBe('11 لاعباً');
-    expect(engine.tp('players', 100)).toBe('100 لاعب');
+    expect(engine.tp('players', 3)).toBe('٣ لاعبين');
+    expect(engine.tp('players', 11)).toBe('١١ لاعباً');
+    expect(engine.tp('players', 100)).toBe('١٠٠ لاعب');
   });
 
   it('treats zero and one as singular in French', async () => {

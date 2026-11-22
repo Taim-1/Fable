@@ -10,3 +10,9 @@ export interface LocalizationState {
   readonly direction: LocaleDirection;
   readonly initialized: boolean;
 }
+
+const SUPPORTED_LOCALE_LANGUAGES = new Set<LocaleLanguage>(['en', 'ar', 'fr', 'es']);
+
+export function isLocaleLanguage(value: unknown): value is LocaleLanguage {
+  return typeof value === 'string' && SUPPORTED_LOCALE_LANGUAGES.has(value as LocaleLanguage);
+}

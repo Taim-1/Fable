@@ -3,6 +3,7 @@ import { appEventBus } from '@/engine/event-bus/app-event-bus';
 import type { EventBus } from '@/engine/event-bus/event-bus';
 import { loadLocaleNamespace } from '@/locales/loader';
 import type { StorageAdapter } from '@/types/storage';
+import { isLocaleLanguage } from '@/types/localization';
 import type {
   LocaleDirection,
   LocaleLanguage,
@@ -34,7 +35,6 @@ export interface LocalizationEngineOptions {
 export type LocalizationStateListener = (state: LocalizationState) => void;
 
 const DEFAULT_STORAGE_KEY = STORAGE_PREFIX + 'settings:language';
-const SUPPORTED_LANGUAGES = new Set<LocaleLanguage>(['en', 'ar', 'fr', 'es']);
 const DEFAULT_LANGUAGE: LocaleLanguage = 'en';
 
 function directionFor(language: LocaleLanguage): LocaleDirection {
@@ -57,10 +57,6 @@ function resolvePath(resource: LocaleResource, key: string): unknown {
   }
 
   return current;
-}
-
-export function isLocaleLanguage(value: unknown): value is LocaleLanguage {
-  return typeof value === 'string' && SUPPORTED_LANGUAGES.has(value as LocaleLanguage);
 }
 
 export class LocalizationEngine {

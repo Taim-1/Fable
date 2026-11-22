@@ -70,10 +70,7 @@ const copy = {
 
 export function App(): JSX.Element {
   const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
-  const [language, setLanguage] = useState<UiLanguage>(() => {
-    const deviceLanguage = typeof navigator === 'undefined' ? 'ar' : navigator.language.toLowerCase();
-    return deviceLanguage.startsWith('en') ? 'en' : 'ar';
-  });
+  const [language, setLanguage] = useState<UiLanguage>('en');
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
   const theme = getTheme(themeId);

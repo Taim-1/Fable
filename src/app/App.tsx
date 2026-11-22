@@ -21,7 +21,7 @@ interface NightActions { mafiaTargets: number[]; doctorSave: number | null; dete
 interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
 interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
-const GAME_INFO: Record<GameId, { icon: string; image: string; color: string; min: number; max: number }> = {
+const GAME_INFO: Record<GameId, { image: string; color: string; min: number; max: number }> = {
   mafia: { image: 'mafia', color: 'violet', min: 4, max: 20 },
   outside: { image: 'outside', color: 'gold', min: 3, max: 20 },
   who: { image: 'who', color: 'blue', min: 2, max: 20 },

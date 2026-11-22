@@ -1,6 +1,7 @@
+import type { JSX } from 'react';
 import { APP_NAME, APP_TAGLINE } from '@/constants/app';
 
-export function App(): React.JSX.Element {
+export function App(): JSX.Element {
   return (
     <main className="app-shell">
       <section className="welcome-panel" aria-labelledby="app-title">

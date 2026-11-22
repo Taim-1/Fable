@@ -8,7 +8,8 @@ test('renders the FABLE home experience in English by default', async ({ page })
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.brand-mark')).toHaveAttribute('src', '/brand/fable-mark.svg');
-  await expect(page.locator('.hero-visual img')).toHaveAttribute('src', '/brand/fable-showcase.svg');
+  await expect(page.locator('.hero-visual .showcase-main')).toHaveAttribute('src', '/brand/fable-hero.webp');
+  await expect(page.locator('.hero-visual .showcase-secondary')).toHaveAttribute('src', '/brand/fable-showcase.webp');
 });
 
 test('switches themes and keeps the selected appearance', async ({ page }) => {

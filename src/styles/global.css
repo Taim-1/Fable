@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #090611;
+  color: #f6f0ff;
+}
+* { box-sizing: border-box; }
+html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 12%, rgb(112 59 170 / 22%), transparent 48%),
+    radial-gradient(ellipse at 90% 90%, rgb(52 35 108 / 18%), transparent 40%), #090611;
+}
+button, input { font: inherit; }
+.app-shell {
+  display: grid; min-height: 100svh;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  place-items: center; overflow: hidden;
+}
+.welcome-panel {
+  position: relative; display: flex; width: min(100%, 520px); min-height: 580px;
+  flex-direction: column; align-items: center; justify-content: center; padding: 48px 28px;
+  border: 1px solid rgb(218 188 255 / 13%); border-radius: 32px;
+  background: linear-gradient(155deg, rgb(37 24 57 / 88%), rgb(15 10 25 / 94%));
+  box-shadow: 0 32px 100px rgb(0 0 0 / 42%), inset 0 1px rgb(255 255 255 / 5%);
+  text-align: center;
+}
+.brand-mark {
+  display: grid; width: 88px; aspect-ratio: 1; margin-bottom: 34px;
+  border: 1px solid rgb(220 190 255 / 36%); border-radius: 28px;
+  background: radial-gradient(circle at 35% 25%, #6e3ca1, #211333 68%, #120b1b);
+  box-shadow: 0 0 55px rgb(172 112 255 / 22%), inset 0 1px rgb(255 255 255 / 16%);
+  place-items: center; transform: rotate(-8deg);
+}
+.brand-mark__core { width: 31px; aspect-ratio: 1; border: 2px solid #e8d5ff; border-radius: 50%; box-shadow: 0 0 20px #bd8aff; }
+.eyebrow { margin: 0 0 14px; color: #b99bd8; font-size: 10px; font-weight: 700; letter-spacing: .28em; }
+h1 {
+  margin: 0; background: linear-gradient(120deg, #fff 12%, #d9b8ff 52%, #9d72ce);
+  background-clip: text; color: transparent; font-size: clamp(48px, 13vw, 76px);
+  font-weight: 800; letter-spacing: .14em;
+}
+.tagline { margin: 12px 0 0; color: #c9b9d8; font-size: 14px; letter-spacing: .02em; }
+.welcome-copy { margin: 42px 0 0; color: #f0e8f8; font-size: 18px; }
+.build-label { position: absolute; inset-block-end: 26px; color: #756584; font-size: 9px; letter-spacing: .2em; }
+@media (max-width: 480px) { .welcome-panel { min-height: min(620px, calc(100svh - 48px)); border-radius: 26px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; } }

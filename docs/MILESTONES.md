@@ -1,0 +1,26 @@
+# FABLE delivery plan
+
+1. Repository foundation — tooling, folders, types, constants, storage, CI, boundaries.
+2. Engine infrastructure — typed event bus and engine registry.
+3. Theme engine — ten token-driven themes.
+4. Settings engine — typed settings and safe hydration.
+5. Localization — Arabic, English, French, Spanish; plural rules and RTL/LTR.
+6. Navigation — screen and modal stacks.
+7. Audio — local Web Audio engine and original bundled sound assets.
+8. Particles — WebGL-first renderer with compatibility fallback.
+9. Animation — motion tiers, cinematic sequences, reduced-motion support.
+10. Device, performance, accessibility engines.
+11. Validation and asset engines.
+12. Dialog, overlay, and input engines.
+13. Design system.
+14. App bootstrap and shell screens.
+15. Game plugin runtime.
+16. Mafia.
+17. Outside the Story.
+18. Who Am I?
+19. Guess the Word.
+20. Content, logo, icons, fonts, audio, art, and word banks.
+21. Polish, performance, accessibility, and localization audits.
+22. Capacitor packaging and release.
+
+Each milestone is verified before the next begins. The app must remain fully usable offline.

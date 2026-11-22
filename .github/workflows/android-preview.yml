@@ -83,10 +83,14 @@ jobs:
           ]) + chr(10)
           manifest = manifest.replace("    <application", removals + "    <application", 1)
           manifest_path.write_text(manifest, encoding="utf-8")
-          if "android.permission.INTERNET" in manifest and 'tools:node="remove"' not in manifest:
-              raise SystemExit("Unexpected Internet permission declaration.")
-          if "android.permission.POST_NOTIFICATIONS" in manifest and 'tools:node="remove"' not in manifest:
-              raise SystemExit("Unexpected notification permission declaration.")
+          for permission in (
+              "android.permission.INTERNET",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.ACCESS_NETWORK_STATE",
+          ):
+              removal = f'android:name="{permission}" tools:node="removeAll"'
+              if removal not in manifest:
+                  raise SystemExit(f"Missing Android permission removal directive: {permission}")
           print("FABLE launcher icon configured; Internet and notification permissions removed.")
           PY
 

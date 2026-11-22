@@ -15,10 +15,11 @@ const preferencesKey = storageService.keyFor('settings', 'appearance');
 const LANGUAGE_CYCLE: readonly LocaleLanguage[] = ['en', 'ar', 'fr', 'es'];
 
 export function App(): JSX.Element {
-  const { themeId, theme, initialize: initializeTheme, setTheme: updateTheme } = useTheme();
+  const { themeId, theme, initialized: themeInitialized, initialize: initializeTheme, setTheme: updateTheme } = useTheme();
   const {
     language,
     direction,
+    initialized: localizationInitialized,
     initialize: initializeLocalization,
     setLanguage: updateLanguage,
     t,
@@ -96,6 +97,27 @@ export function App(): JSX.Element {
     const nextLanguage = LANGUAGE_CYCLE[(currentIndex + 1) % LANGUAGE_CYCLE.length] ?? 'en';
     void updateLanguage(nextLanguage);
   };
+
+  if (!themeInitialized || !localizationInitialized) {
+    return (
+      <main
+        className="app-shell app-shell--boot"
+        data-theme={theme.id}
+        style={getThemeStyle(theme)}
+        dir="ltr"
+        aria-busy="true"
+        aria-label={APP_NAME}
+      >
+        <div className="boot-orbit" aria-hidden="true">
+          <span className="boot-orbit__ring boot-orbit__ring--outer" />
+          <span className="boot-orbit__ring boot-orbit__ring--inner" />
+          <span className="boot-orbit__core">F</span>
+        </div>
+        <div className="boot-wordmark">{APP_NAME}</div>
+        <div className="boot-progress" aria-hidden="true"><span /></div>
+      </main>
+    );
+  }
 
   return (
     <main className="app-shell" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction}>

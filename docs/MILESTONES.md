@@ -4,7 +4,7 @@
 2. Engine infrastructure — typed event bus and engine registry. ✅
 3. Theme Engine — ten specification-aligned palettes, framework-agnostic engine, safe hydration and legacy migration, serialized persistence, typed events, Zustand store + hook, responsive glass theme gallery, translated theme names, reduced-motion support, unit + browser coverage. ✅
 4. Settings Engine — typed settings, clamped volume controls, exact master-mute restoration, accessibility/performance preferences, schema-safe hydration and migration, future-version protection, Zustand store + hook, unit + browser coverage. ✅
-5. Localization Engine — four bundled languages, Intl plural rules and number/date formatting, lazy namespaces, safe English fallback, JSON-only UI copy and runtime RTL/LTR.
+5. Localization Engine — four bundled languages, Intl plural rules and number/date formatting, lazy namespaces, safe English fallback, JSON-only UI copy, runtime RTL/LTR, saved language preference and branded boot state. ✅
 6. Navigation — screen and modal stacks.
 7. Audio — local Web Audio engine and original bundled sound assets.
 8. Particles — WebGL-first renderer with compatibility fallback.

@@ -31,6 +31,10 @@ test('cycles through Arabic, French and Spanish with correct direction', async (
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#hero-title')).toContainText('كل لَمّة');
 
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'rtl');
+
   await page.getByRole('button', { name: 'تغيير اللغة' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');

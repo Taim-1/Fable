@@ -25,7 +25,7 @@ const GAME_INFO: Record<GameId, { icon: string; image: string; color: string; mi
 const COPY = {
   en: {
     tagline: 'One phone. Four games. Endless stories.', subtitle: 'Bring everyone together. No internet needed.',
-    games: 'Choose your game', home: 'Home', themes: 'Themes', settings: 'Settings', more: 'More',
+    games: 'Choose your game', home: 'Home', themes: 'Themes', settings: 'Settings', more: 'More', collection: 'THE COLLECTION', personalize: 'PERSONALIZE', yourExperience: 'YOUR EXPERIENCE', universe: 'THE FABLE UNIVERSE', votePrivate: '{c.votePrivate}', chooseOne: '{c.chooseOne}', identityHint: 'Everyone can see this identity. Do not show it to {name}.',
     play: 'Let’s play', offline: '100% OFFLINE', players: 'Players', add: 'Add player', remove: 'Remove',
     start: 'Start game', back: 'Back', next: 'Continue', pass: 'Pass the phone to', ready: 'I’m ready',
     reveal: 'Tap to reveal', hide: 'Hide & pass', role: 'Your secret role', citizen: 'Citizen', mafia: 'Mafia', doctor: 'Doctor', detective: 'Detective',
@@ -47,7 +47,7 @@ const COPY = {
   },
   ar: {
     tagline: 'هاتف واحد. أربع ألعاب. حكايات لا تنتهي.', subtitle: 'اجمعوا الكل حول هاتف واحد، بلا إنترنت.',
-    games: 'اختر لعبتك', home: 'الرئيسية', themes: 'الثيمات', settings: 'الإعدادات', more: 'المزيد',
+    games: 'اختر لعبتك', home: 'الرئيسية', themes: 'الثيمات', settings: 'الإعدادات', more: 'المزيد', collection: 'الألعاب', personalize: 'التخصيص', yourExperience: 'تجربتك', universe: 'عالم FABLE', votePrivate: 'صوتك يبقى سرياً. مرّر الهاتف قبل الاختيار.', chooseOne: 'اختر لاعباً واحداً. تصويتك سري.', identityHint: 'يمكن للجميع رؤية الهوية، باستثناء اللاعب الذي يحمل الهاتف. لا تكشفها لـ {name}.',
     play: 'يلا نلعب', offline: 'يعمل دون إنترنت', players: 'اللاعبون', add: 'إضافة لاعب', remove: 'حذف',
     start: 'ابدأ اللعبة', back: 'رجوع', next: 'متابعة', pass: 'مرّر الهاتف إلى', ready: 'أنا جاهز',
     reveal: 'اضغط لكشف الدور', hide: 'إخفاء وتمرير', role: 'دورك السري', citizen: 'مواطن', mafia: 'مافيا', doctor: 'مسعف', detective: 'محقق',
@@ -69,7 +69,7 @@ const COPY = {
   },
   fr: {
     tagline: 'Un téléphone. Quatre jeux. Des histoires sans fin.', subtitle: 'Rassemblez tout le monde. Sans Internet.',
-    games: 'Choisissez un jeu', home: 'Accueil', themes: 'Thèmes', settings: 'Réglages', more: 'Plus',
+    games: 'Choisissez un jeu', home: 'Accueil', themes: 'Thèmes', settings: 'Réglages', more: 'Plus', collection: 'LES JEUX', personalize: 'PERSONNALISATION', yourExperience: 'VOTRE EXPÉRIENCE', universe: 'L’UNIVERS FABLE', votePrivate: 'Votre vote reste secret. Passez le téléphone avant de choisir.', chooseOne: 'Choisissez une personne. Votre vote est secret.', identityHint: 'Tout le monde voit cette identité. Ne la montrez pas à {name}.',
     play: 'Jouer', offline: '100 % HORS LIGNE', players: 'Joueurs', add: 'Ajouter', remove: 'Supprimer',
     start: 'Commencer', back: 'Retour', next: 'Continuer', pass: 'Passez le téléphone à', ready: 'Je suis prêt',
     reveal: 'Toucher pour révéler', hide: 'Masquer et passer', role: 'Votre rôle secret', citizen: 'Citoyen', mafia: 'Mafia', doctor: 'Médecin', detective: 'Détective',
@@ -91,7 +91,7 @@ const COPY = {
   },
   es: {
     tagline: 'Un teléfono. Cuatro juegos. Historias infinitas.', subtitle: 'Reúnan a todos. Sin Internet.',
-    games: 'Elige tu juego', home: 'Inicio', themes: 'Temas', settings: 'Ajustes', more: 'Más',
+    games: 'Elige tu juego', home: 'Inicio', themes: 'Temas', settings: 'Ajustes', more: 'Más', collection: 'LOS JUEGOS', personalize: 'PERSONALIZAR', yourExperience: 'TU EXPERIENCIA', universe: 'EL UNIVERSO FABLE', votePrivate: 'Tu voto permanece oculto. Pasa el teléfono antes de elegir.', chooseOne: 'Elige a una persona. Tu voto es privado.', identityHint: 'Todos pueden ver esta identidad. No se la muestres a {name}.',
     play: 'Jugar', offline: '100 % SIN CONEXIÓN', players: 'Jugadores', add: 'Añadir', remove: 'Quitar',
     start: 'Empezar', back: 'Volver', next: 'Continuar', pass: 'Pasa el teléfono a', ready: 'Estoy listo',
     reveal: 'Toca para revelar', hide: 'Ocultar y pasar', role: 'Tu papel secreto', citizen: 'Ciudadano', mafia: 'Mafia', doctor: 'Médico', detective: 'Detective',
@@ -255,7 +255,7 @@ export function App(): JSX.Element {
               <button className={'secret-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)}>
                 {revealed ? (game==='mafia' ? ({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen}[session.roles.find(role=>role.playerId===String(currentPlayer?.id))?.role ?? 'citizen']) : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret) : game==='who' ? (session.index===session.outsider?'???':session.secret) : session.secret) : '✦'}
               </button>
-              <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:'Everyone can see this identity. Do not show it to '+session.players[session.outsider]?.name+'.'):c.wordPrompt}</p>
+              <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:c.identityHint.replace('{name}',session.players[session.outsider]?.name??'')):c.wordPrompt}</p>
               {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <span>→</span></button>}
             </div>
           ) : session.stage==='round' ? (
@@ -297,7 +297,7 @@ export function App(): JSX.Element {
             <h1>FABLE</h1><p>{c.tagline}</p><span>{c.subtitle}</span>
             <div className="hero-spark hero-spark-a">✦</div><div className="hero-spark hero-spark-b">✧</div>
           </div>
-          <div className="section-title"><div><small>THE COLLECTION</small><h2>{c.games}</h2></div><span>04 / 04</span></div>
+          <div className="section-title"><div><small>{c.collection}</small><h2>{c.games}</h2></div><span>04 / 04</span></div>
           <div className="game-grid">
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
               <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)}>
@@ -308,16 +308,16 @@ export function App(): JSX.Element {
           <div className="home-footer glass-card"><div><strong>10</strong><span>{c.themes}</span></div><i/><div><strong>4</strong><span>{c.language}</span></div><i/><div><strong>∞</strong><span>{c.offline}</span></div></div>
         </section>
       ) : tab==='themes' ? (
-        <section className="settings-screen"><div className="page-heading"><small>PERSONALIZE</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b>✓</b>}</button>)}</div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.personalize}</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b>✓</b>}</button>)}</div></section>
       ) : tab==='settings' ? (
-        <section className="settings-screen"><div className="page-heading"><small>YOUR EXPERIENCE</small><h1>{c.settingsTitle}</h1><p>{c.subtitle}</p></div>
+        <section className="settings-screen"><div className="page-heading"><small>{c.yourExperience}</small><h1>{c.settingsTitle}</h1><p>{c.subtitle}</p></div>
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon">◎</span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
           <div className="setting-row"><span className="setting-icon">♫</span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button className={'switch '+(sound?'on':'')} onClick={()=>{setSound(v=>{savePrefs({sound:!v});return !v;});}} aria-pressed={sound}><i/></button></div>
           <div className="setting-row"><span className="setting-icon">◉</span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">OFF</span></div>
           <div className="setting-row"><span className="setting-icon">✧</span><div><strong>{c.themes}</strong><small>{THEME_NAMES[themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>Change →</button></div></div>
         </section>
       ) : (
-        <section className="settings-screen"><div className="page-heading"><small>THE FABLE UNIVERSE</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>Version {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/Taim-1/NightVerse/releases" target="_blank" rel="noreferrer">Android releases ↗</a></div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>Version {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/Taim-1/NightVerse/releases" target="_blank" rel="noreferrer">Android releases ↗</a></div></section>
       )}
 
       {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><span>{item==='home'?'⌂':item==='themes'?'◉':item==='settings'?'⚙':'•••'}</span><small>{c[item]}</small></button>)}</nav>}

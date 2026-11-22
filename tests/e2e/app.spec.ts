@@ -43,3 +43,14 @@ test('cycles through Arabic, French and Spanish with correct direction', async (
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await expect(page.getByRole('heading', { name: /Haced sitio/ })).toBeVisible();
 });
+
+test('closes the theme picker with the unified Escape back action', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  await expect(page.getByRole('heading', { name: 'Set the atmosphere' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('heading', { name: 'Set the atmosphere' })).toBeHidden();
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'purpleGalaxy');
+});

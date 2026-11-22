@@ -1,7 +1,8 @@
-import { useEffect, useState, type CSSProperties, type JSX } from 'react';
+import { useEffect, type CSSProperties, type JSX } from 'react';
 import { APP_NAME, APP_VERSION } from '@/constants/app';
 import { storageService } from '@/services/storage/storage-service';
 import { useLocalization } from '@/hooks/use-localization';
+import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, isThemeId, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import { isLocaleLanguage, type LocaleLanguage } from '@/types/localization';
@@ -24,7 +25,14 @@ export function App(): JSX.Element {
     setLanguage: updateLanguage,
     t,
   } = useLocalization();
-  const [themePickerOpen, setThemePickerOpen] = useState(false);
+  const {
+    modalStack,
+    initialized: navigationInitialized,
+    initialize: initializeNavigation,
+    presentModal,
+    dismissModal,
+  } = useNavigation();
+  const themePickerOpen = modalStack[modalStack.length - 1]?.modalId === 'theme-picker';
 
   const text = {
     signature: t('brand.signature'),
@@ -70,6 +78,7 @@ export function App(): JSX.Element {
       await Promise.all([
         initializeTheme(fallbackTheme),
         initializeLocalization(fallbackLanguage),
+        initializeNavigation(),
       ]);
       if (!active) return;
 
@@ -81,12 +90,22 @@ export function App(): JSX.Element {
     return () => {
       active = false;
     };
-  }, [initializeLocalization, initializeTheme]);
+  }, [initializeLocalization, initializeNavigation, initializeTheme]);
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = direction;
   }, [direction, language]);
+
+  const openThemePicker = (): void => {
+    if (modalStack[modalStack.length - 1]?.modalId !== 'theme-picker') {
+      presentModal('theme-picker');
+    }
+  };
+
+  const closeThemePicker = (): void => {
+    if (themePickerOpen) dismissModal();
+  };
 
   const chooseTheme = (nextTheme: ThemeId): void => {
     void updateTheme(nextTheme);
@@ -98,7 +117,7 @@ export function App(): JSX.Element {
     void updateLanguage(nextLanguage);
   };
 
-  if (!themeInitialized || !localizationInitialized) {
+  if (!themeInitialized || !localizationInitialized || !navigationInitialized) {
     return (
       <main
         className="app-shell app-shell--boot"
@@ -138,7 +157,7 @@ export function App(): JSX.Element {
             <button className="language-toggle" type="button" onClick={cycleLanguage} aria-label={text.switchLanguage}>
               {text.nextLanguage}
             </button>
-            <button className="appearance-button" type="button" onClick={() => setThemePickerOpen((open) => !open)} aria-expanded={themePickerOpen}>
+            <button className="appearance-button" type="button" onClick={() => themePickerOpen ? closeThemePicker() : openThemePicker()} aria-expanded={themePickerOpen}>
               <span className="appearance-orb" aria-hidden="true" />
               <span>{text.themeButton}</span>
               <span className="button-chevron" aria-hidden="true">⌄</span>
@@ -152,7 +171,7 @@ export function App(): JSX.Element {
             <h1 id="hero-title">{text.headline}</h1>
             <p className="hero-description">{text.description}</p>
             <div className="hero-actions">
-              <button className="primary-button" type="button" onClick={() => setThemePickerOpen(true)}>
+              <button className="primary-button" type="button" onClick={openThemePicker}>
                 {text.primary}
                 <span className="button-arrow" aria-hidden="true">→</span>
               </button>
@@ -197,7 +216,7 @@ export function App(): JSX.Element {
                 <h2 id="theme-panel-title">{text.themeTitle}</h2>
                 <p>{text.themeCopy}</p>
               </div>
-              <button className="close-button" type="button" onClick={() => setThemePickerOpen(false)} aria-label={text.close}>×</button>
+              <button className="close-button" type="button" onClick={closeThemePicker} aria-label={text.close}>×</button>
             </div>
             <div className="theme-grid">
               {THEME_IDS.map((id) => {

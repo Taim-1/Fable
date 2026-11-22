@@ -162,6 +162,7 @@ export function App(): JSX.Element {
   const currentPlayer = session?.players[session.index];
   const currentNightPlayer = session && session.nightQueue.length > 0 ? session.players.find(player => player.id === session.nightQueue[session.nightIndex]) : undefined;
   const currentVotePlayer = session && session.voteQueue.length > 0 ? session.players.find(player => player.id === session.voteQueue[session.voteIndex]) : undefined;
+  const currentNightRole = session && currentNightPlayer ? session.roles.find(role => role.playerId === String(currentNightPlayer.id))?.role ?? 'citizen' : 'citizen';
   const themeOptions = useMemo(() => THEME_IDS.map(id => ({id, name:THEME_NAMES[id]})), []);
 
   useEffect(() => {
@@ -488,37 +489,105 @@ export function App(): JSX.Element {
         <section className="game-screen">
           <button className="back-link" onClick={()=>setSession(null)}>← {c.back}</button>
           <div className="game-heading"><span className={'game-symbol '+GAME_INFO[game].color}>{GAME_INFO[game].icon}</span><p>{gameNames[game]}</p></div>
-          {session.stage==='setup' ? null : session.stage==='handoff' ? (
+          {session.stage === 'handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{String(session.index+1).padStart(2,'0')} / {session.players.length}</span>
-              <h1>{c.pass}</h1><strong className="player-name">{currentPlayer?.name}</strong>
-              <p>{c.startHint}</p><button className="primary-action" onClick={()=>setSession({...session,stage:'reveal'})}>{c.ready} <span>→</span></button>
+              <h1>{c.pass}</h1><strong className="player-name">{currentPlayer?.name}</strong><p>{c.startHint}</p>
+              <button className="primary-action" onClick={() => setSession({...session,stage:'reveal'})}>{c.ready} →</button>
             </div>
-          ) : session.stage==='reveal' ? (
+          ) : session.stage === 'reveal' ? (
             <div className="play-card glass-card reveal-card">
-              <p className="step-label">{currentPlayer?.name}</p>
-              <h1>{c.reveal}</h1>
+              <p className="step-label">{currentPlayer?.name}</p><h1>{c.reveal}</h1>
               <button className={'secret-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)}>
-                {revealed ? (game==='mafia' ? ({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen}[session.roles.find(role=>role.playerId===String(currentPlayer?.id))?.role ?? 'citizen']) : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret) : game==='who' ? (session.index===session.outsider?'???':session.secret) : session.secret) : '✦'}
+                {revealed ? (game==='mafia'
+                  ? ({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen}[session.roles.find(role=>role.playerId===String(currentPlayer?.id))?.role??'citizen'])
+                  : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret)
+                  : game==='who' ? (session.index===session.outsider?'???':session.secret) : '✦') : '✦'}
               </button>
               <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:c.identityHint.replace('{name}',session.players[session.outsider]?.name??'')):c.wordPrompt}</p>
-              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <span>→</span></button>}
+              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} →</button>}
             </div>
-          ) : session.stage==='round' ? (
+          ) : session.stage === 'night-handoff' ? (
+            <div className="play-card glass-card">
+              <span className="step-label">{c.nightPhase} · {session.nightIndex+1}/{session.nightQueue.length}</span>
+              <h1>{c.pass}</h1><strong className="player-name">{currentNightPlayer?.name}</strong>
+              <p>{c.mafiaPrompt}</p>{session.dayResult&&<p className="round-note">{session.dayResult}</p>}
+              <button className="primary-action" disabled={!currentNightPlayer} onClick={()=>{setNightSelection(null);setSession({...session,stage:'night-action'});}}>{c.ready} →</button>
+            </div>
+          ) : session.stage === 'night-action' ? (
+            <div className="play-card glass-card">
+              <span className="step-label">{c.nightPhase} · {currentNightPlayer?.name}</span>
+              <h1>{c.role}</h1>
+              <p>{currentNightRole==='mafia'?c.mafiaChoose:currentNightRole==='doctor'?c.doctorChoose:currentNightRole==='detective'?c.detectiveChoose:c.sleep}</p>
+              {currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective' ? (
+                <div className="vote-list">{session.players.filter(p=>session.alive.includes(p.id)&&(currentNightRole==='doctor'||p.id!==currentNightPlayer?.id)).map(p=>(
+                  <button key={p.id} className={'vote-option'+(nightSelection===p.id?' selected':'')} onClick={()=>setNightSelection(p.id)}>{p.name}<span>{nightSelection===p.id?'✓':'○'}</span></button>
+                ))}</div>
+              ) : <p>{c.sleep}</p>}
+              {currentNightRole==='detective'&&nightSelection!==null&&<p className="investigation-result">{session.roles.find(role=>role.playerId===String(nightSelection))?.role==='mafia'?c.mafia:c.citizen}</p>}
+              <button className="primary-action" disabled={(currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective')&&nightSelection===null} onClick={recordNightAction}>{currentNightRole==='citizen'?c.sleep:c.next} →</button>
+            </div>
+          ) : session.stage === 'word-handoff' ? (
+            <div className="play-card glass-card">
+              <span className="step-label">{c.round} {session.round} · {session.index%2===0?c.teamA:c.teamB}</span>
+              <h1>{c.pass}</h1><strong className="player-name">{currentPlayer?.name}</strong><p>{c.wordPass}</p>
+              <button className="primary-action" onClick={()=>{setRevealed(false);setSession({...session,stage:'word-reveal'});}}>{c.ready} →</button>
+            </div>
+          ) : session.stage === 'word-reveal' ? (
+            <div className="play-card glass-card">
+              <span className="step-label">{currentPlayer?.name} · {session.index%2===0?c.teamA:c.teamB}</span><h1>{c.wordTap}</h1>
+              <button className={'secret-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)}>{revealed?session.secret:'✦'}</button>
+              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);setSession({...session,stage:'round'});}}>{c.wordHide} →</button>}
+            </div>
+          ) : session.stage === 'round' ? (
             <div className="play-card glass-card">
               <span className="step-label">{c.round} {session.round}</span>
-              {game==='outside' ? <><h1>{c.discuss}</h1><p>{c.outsidePrompt}</p><button className="primary-action" onClick={advance}>{c.vote} →</button></>
-              : game==='who' ? <><h1>{session.players[session.outsider]?.name}</h1><p>{c.whoPrompt}</p><div className="round-actions"><button className="secondary-action" onClick={advance}>{c.skip}</button><button className="primary-action" onClick={advance}>{c.correct} ✓</button></div></>
-              : <><div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div><p className="word-prompt">{session.secret}</p><p>{c.wordPrompt}</p><div className="round-actions"><button className="secondary-action" onClick={()=>scoreWord(false)}>{c.skip}</button><button className="primary-action" onClick={()=>scoreWord(true)}>{c.correct} ✓</button></div></>}
+              {game==='outside' ? <>
+                <h1>{c.discuss}</h1><div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div>
+                <p>{c.outsidePrompt}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} →</button>
+              </> : game==='mafia' ? <>
+                <h1>{c.daybreak}</h1><p className="round-note">{session.dayResult}</p>
+                <div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div>
+                <p>{c.startHint}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} →</button>
+              </> : game==='who' ? <>
+                <h1>{session.players[session.outsider]?.name}</h1><p>{c.whoPrompt}</p>
+                <input className="guess-input" value={guessInput} onChange={event=>setGuessInput(event.target.value)} placeholder={c.guessPrompt} aria-label={c.guessPrompt}/>
+                <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitWhoGuess}>{c.sendGuess} →</button>
+                <button className="quiet-action" onClick={()=>setSession({...session,stage:'result',winner:'draw',resultMessage:session.secret})}>{c.skip}</button>
+              </> : <>
+                <p className="team-indicator">{session.index%2===0?c.teamA:c.teamB} · {currentPlayer?.name}</p>
+                <div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div><p>{c.describeWord}</p>
+                <div className="round-actions"><button className="secondary-action" onClick={()=>scoreWord(false)}>{c.skip}</button><button className="primary-action" onClick={()=>scoreWord(true)}>{c.correct} ✓</button></div>
+                <p className="team-scoreline">{c.teamA} {session.teamScores[0]} — {session.teamScores[1]} {c.teamB}</p>
+              </>}
             </div>
-          ) : session.stage==='vote-handoff' ? (
-            <div className="play-card glass-card"><span className="step-label">{c.players} · {session.voteIndex+1}/{session.players.length}</span><h1>{c.pass}</h1><strong className="player-name">{session.players[session.voteIndex]?.name}</strong><p>Your vote stays hidden. Pass the phone before choosing.</p><button className="primary-action" onClick={()=>setSession({...session,stage:'vote'})}>{c.ready} →</button></div>
-          ) : session.stage==='vote' ? (
-            <div className="play-card glass-card"><span className="step-label">{session.players[session.voteIndex]?.name}</span><h1>{c.vote}</h1><p>Choose one player. Your vote is private.</p><div className="vote-list">{session.players.map(p=><button key={p.id} className="vote-option" disabled={p.id===session.players[session.voteIndex]?.id} onClick={()=>castVote(p.id)}>{p.name}<span>○</span></button>)}</div></div>
+          ) : session.stage === 'vote-handoff' ? (
+            <div className="play-card glass-card"><span className="step-label">{c.players} · {session.voteIndex+1}/{session.voteQueue.length}</span>
+              <h1>{c.pass}</h1><strong className="player-name">{currentVotePlayer?.name}</strong><p>{c.votePrivate}</p>
+              <button className="primary-action" onClick={()=>setSession({...session,stage:'vote'})}>{c.ready} →</button>
+            </div>
+          ) : session.stage === 'vote' ? (
+            <div className="play-card glass-card"><span className="step-label">{currentVotePlayer?.name}</span><h1>{c.vote}</h1><p>{c.chooseOne}</p>
+              <div className="vote-list">{session.players.filter(p=>session.game!=='mafia'||session.alive.includes(p.id)).map(p=>(
+                <button key={p.id} className="vote-option" disabled={p.id===currentVotePlayer?.id} onClick={()=>castVote(p.id)}>{p.name}<span>○</span></button>
+              ))}</div>
+            </div>
+          ) : session.stage === 'outsider-guess' ? (
+            <div className="play-card glass-card"><span className="step-label">{c.finalGuess}</span><h1>{c.outsider}</h1><p>{c.guessPrompt}</p>
+              <input className="guess-input" value={guessInput} onChange={event=>setGuessInput(event.target.value)} placeholder={c.guessPrompt} aria-label={c.guessPrompt}/>
+              <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitOutsiderGuess}>{c.sendGuess} →</button>
+            </div>
           ) : (
-            <div className="play-card glass-card"><span className="result-star">✦</span><h1>{c.winner}</h1><p>{game==='outside'?(resolveOutsideVote(session.votes.map(String),session.players.map(p=>String(p.id)),String(session.players[session.outsider]?.id??'')).outsiderCaught?c.outsiderCaught:c.outsiderWon):game==='word'?c.score:game==='who'?c.correctGuess:c.menu}</p>
-              {game==='word'&&<div className="score-list">{session.players.map((p,i)=><div key={p.id}><span>{p.name}</span><strong>{session.scores[i]??0}</strong></div>)}</div>}
-              <button className="primary-action" onClick={restart}>{c.restart} <span>↻</span></button><button className="quiet-action" onClick={backToHome}>{c.menu}</button>
+            <div className="play-card glass-card"><span className="result-star">✦</span><h1>{c.winner}</h1>
+              <p>{session.resultMessage||(session.game==='outside'?c.outsiderWon:session.game==='word'?c.turnFinished:session.game==='who'?c.correctGuess:c.menu)}</p>
+              {session.game==='word'&&<div className="score-list"><div><span>{c.teamA}</span><strong>{session.teamScores[0]}</strong></div><div><span>{c.teamB}</span><strong>{session.teamScores[1]}</strong></div></div>}
+              {session.game==='mafia'&&<div className="score-list">{session.players.map(player=>{
+                const role=session.roles.find(entry=>entry.playerId===String(player.id))?.role??'citizen';
+                const label=({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen})[role];
+                return <div key={player.id}><span>{player.name}</span><strong>{label}</strong></div>;
+              })}</div>}
+              {session.game==='who'&&session.resultMessage!==c.whoCorrect&&<p>{session.secret}</p>}
+              <button className="primary-action" onClick={restart}>{c.restart} ↻</button><button className="quiet-action" onClick={backToHome}>{c.menu}</button>
             </div>
           )}
         </section>

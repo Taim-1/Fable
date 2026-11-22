@@ -6,12 +6,13 @@ import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
+import { assignMafiaRoles } from '@/games/mafia/rules';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
 type Stage = 'setup' | 'handoff' | 'reveal' | 'round' | 'vote' | 'result';
 interface Player { id: number; name: string }
-interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; scores: number[]; seconds: number; round: number }
+interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; scores: number[]; roles: ReturnType<typeof assignMafiaRoles>; seconds: number; round: number }
 interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
 const GAME_INFO: Record<GameId, { icon: string; image: string; color: string; min: number; max: number }> = {
@@ -26,7 +27,7 @@ const COPY = {
     games: 'Choose your game', home: 'Home', themes: 'Themes', settings: 'Settings', more: 'More',
     play: 'Let’s play', offline: '100% OFFLINE', players: 'Players', add: 'Add player', remove: 'Remove',
     start: 'Start game', back: 'Back', next: 'Continue', pass: 'Pass the phone to', ready: 'I’m ready',
-    reveal: 'Tap to reveal', hide: 'Hide & pass', role: 'Your secret role', citizen: 'Citizen', mafia: 'Mafia',
+    reveal: 'Tap to reveal', hide: 'Hide & pass', role: 'Your secret role', citizen: 'Citizen', mafia: 'Mafia', doctor: 'Doctor', detective: 'Detective',
     outsider: 'You are the Outsider', topic: 'Your secret topic', discuss: 'Discuss the clues',
     vote: 'Vote for the outsider', revealResult: 'Reveal result', correct: 'Correct', skip: 'Skip',
     nextTurn: 'Next turn', time: 'Time left', round: 'Round', score: 'Score', winner: 'The game is over',
@@ -48,7 +49,7 @@ const COPY = {
     games: 'اختر لعبتك', home: 'الرئيسية', themes: 'الثيمات', settings: 'الإعدادات', more: 'المزيد',
     play: 'يلا نلعب', offline: 'يعمل دون إنترنت', players: 'اللاعبون', add: 'إضافة لاعب', remove: 'حذف',
     start: 'ابدأ اللعبة', back: 'رجوع', next: 'متابعة', pass: 'مرّر الهاتف إلى', ready: 'أنا جاهز',
-    reveal: 'اضغط لكشف الدور', hide: 'إخفاء وتمرير', role: 'دورك السري', citizen: 'مواطن', mafia: 'مافيا',
+    reveal: 'اضغط لكشف الدور', hide: 'إخفاء وتمرير', role: 'دورك السري', citizen: 'مواطن', mafia: 'مافيا', doctor: 'مسعف', detective: 'محقق',
     outsider: 'أنت برا السالفة', topic: 'موضوعك السري', discuss: 'ابدؤوا النقاش',
     vote: 'صوّتوا لكشف الغريب', revealResult: 'كشف النتيجة', correct: 'صحيح', skip: 'تخطي',
     nextTurn: 'الدور التالي', time: 'الوقت المتبقي', round: 'الجولة', score: 'النقاط', winner: 'انتهت اللعبة',
@@ -70,7 +71,7 @@ const COPY = {
     games: 'Choisissez un jeu', home: 'Accueil', themes: 'Thèmes', settings: 'Réglages', more: 'Plus',
     play: 'Jouer', offline: '100 % HORS LIGNE', players: 'Joueurs', add: 'Ajouter', remove: 'Supprimer',
     start: 'Commencer', back: 'Retour', next: 'Continuer', pass: 'Passez le téléphone à', ready: 'Je suis prêt',
-    reveal: 'Toucher pour révéler', hide: 'Masquer et passer', role: 'Votre rôle secret', citizen: 'Citoyen', mafia: 'Mafia',
+    reveal: 'Toucher pour révéler', hide: 'Masquer et passer', role: 'Votre rôle secret', citizen: 'Citoyen', mafia: 'Mafia', doctor: 'Médecin', detective: 'Détective',
     outsider: 'Vous êtes l’intrus', topic: 'Votre sujet secret', discuss: 'Discutez des indices',
     vote: 'Votez pour trouver l’intrus', revealResult: 'Voir le résultat', correct: 'Correct', skip: 'Passer',
     nextTurn: 'Tour suivant', time: 'Temps restant', round: 'Manche', score: 'Score', winner: 'Partie terminée',
@@ -92,7 +93,7 @@ const COPY = {
     games: 'Elige tu juego', home: 'Inicio', themes: 'Temas', settings: 'Ajustes', more: 'Más',
     play: 'Jugar', offline: '100 % SIN CONEXIÓN', players: 'Jugadores', add: 'Añadir', remove: 'Quitar',
     start: 'Empezar', back: 'Volver', next: 'Continuar', pass: 'Pasa el teléfono a', ready: 'Estoy listo',
-    reveal: 'Toca para revelar', hide: 'Ocultar y pasar', role: 'Tu papel secreto', citizen: 'Ciudadano', mafia: 'Mafia',
+    reveal: 'Toca para revelar', hide: 'Ocultar y pasar', role: 'Tu papel secreto', citizen: 'Ciudadano', mafia: 'Mafia', doctor: 'Médico', detective: 'Detective',
     outsider: 'Eres el infiltrado', topic: 'Tu tema secreto', discuss: 'Comenten las pistas',
     vote: 'Voten para encontrar al infiltrado', revealResult: 'Ver resultado', correct: 'Correcto', skip: 'Saltar',
     nextTurn: 'Siguiente turno', time: 'Tiempo restante', round: 'Ronda', score: 'Puntos', winner: 'Fin del juego',
@@ -186,10 +187,11 @@ export function App(): JSX.Element {
     if(clean.length<minPlayers){setNameError(c.addAtLeast+' '+minPlayers+' '+c.players.toLowerCase());return;}
     if(clean.some(p=>!p.name)||new Set(clean.map(p=>p.name.toLocaleLowerCase())).size!==clean.length){setNameError(c.duplicate);return;}
     const outsider=Math.floor(Math.random()*clean.length);
+    const roles=game==='mafia'?assignMafiaRoles(clean.map(p=>({id:String(p.id),name:p.name}))):[];
     const secret=game==='outside'?(TOPICS[language][Math.floor(Math.random()*TOPICS[language].length)] ?? ''):
       game==='who'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):
       game==='word'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):'';
-    setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],scores:clean.map(()=>0),seconds:45,round:1});
+    setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],scores:clean.map(()=>0),roles,seconds:45,round:1});
     setSeconds(45);setRevealed(false);setNameError('');
   };
   const advance = ():void => {
@@ -250,9 +252,9 @@ export function App(): JSX.Element {
               <p className="step-label">{currentPlayer?.name}</p>
               <h1>{c.reveal}</h1>
               <button className={'secret-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)}>
-                {revealed ? (game==='mafia' ? (session.index===session.outsider?c.mafia:c.citizen) : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret) : game==='who' ? session.secret : session.secret) : '✦'}
+                {revealed ? (game==='mafia' ? ({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen}[session.roles.find(role=>role.playerId===String(currentPlayer?.id))?.role ?? 'citizen']) : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret) : game==='who' ? (session.index===session.outsider?'???':session.secret) : session.secret) : '✦'}
               </button>
-              <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?c.whoPrompt:c.wordPrompt}</p>
+              <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:'Everyone can see this identity. Do not show it to '+session.players[session.outsider]?.name+'.'):c.wordPrompt}</p>
               {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <span>→</span></button>}
             </div>
           ) : session.stage==='round' ? (

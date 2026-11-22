@@ -7,12 +7,13 @@ import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
 import { assignMafiaRoles } from '@/games/mafia/rules';
+import { resolveOutsideVote } from '@/games/outside-story/rules';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
-type Stage = 'setup' | 'handoff' | 'reveal' | 'round' | 'vote' | 'result';
+type Stage = 'setup' | 'handoff' | 'reveal' | 'round' | 'vote-handoff' | 'vote' | 'result';
 interface Player { id: number; name: string }
-interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; scores: number[]; roles: ReturnType<typeof assignMafiaRoles>; seconds: number; round: number }
+interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; scores: number[]; roles: ReturnType<typeof assignMafiaRoles>; seconds: number; round: number }
 interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
 const GAME_INFO: Record<GameId, { icon: string; image: string; color: string; min: number; max: number }> = {
@@ -191,7 +192,7 @@ export function App(): JSX.Element {
     const secret=game==='outside'?(TOPICS[language][Math.floor(Math.random()*TOPICS[language].length)] ?? ''):
       game==='who'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):
       game==='word'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):'';
-    setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],scores:clean.map(()=>0),roles,seconds:45,round:1});
+    setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],voteIndex:0,scores:clean.map(()=>0),roles,seconds:45,round:1});
     setSeconds(45);setRevealed(false);setNameError('');
   };
   const advance = ():void => {
@@ -209,7 +210,7 @@ export function App(): JSX.Element {
     }
     if(session.stage==='vote'){setSession({...session,stage:'result'});return;}
   };
-  const castVote=(id:number):void=>{if(!session)return;setSession({...session,votes:[...session.votes,id]});};
+  const castVote=(id:number):void=>{if(!session)return;const votes=[...session.votes,id];const nextIndex=session.voteIndex+1;setSession({...session,votes,voteIndex:nextIndex,stage:nextIndex>=session.players.length?'result':'vote-handoff'});};
   const restart=():void=>{setSession(null);setGame(null);setTab('home');setRevealed(false);};
   const scoreWord=(correct:boolean):void=>{
     if(!session)return;
@@ -264,10 +265,12 @@ export function App(): JSX.Element {
               : game==='who' ? <><h1>{session.players[session.outsider]?.name}</h1><p>{c.whoPrompt}</p><div className="round-actions"><button className="secondary-action" onClick={advance}>{c.skip}</button><button className="primary-action" onClick={advance}>{c.correct} ✓</button></div></>
               : <><div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div><p className="word-prompt">{session.secret}</p><p>{c.wordPrompt}</p><div className="round-actions"><button className="secondary-action" onClick={()=>scoreWord(false)}>{c.skip}</button><button className="primary-action" onClick={()=>scoreWord(true)}>{c.correct} ✓</button></div></>}
             </div>
+          ) : session.stage==='vote-handoff' ? (
+            <div className="play-card glass-card"><span className="step-label">{c.players} · {session.voteIndex+1}/{session.players.length}</span><h1>{c.pass}</h1><strong className="player-name">{session.players[session.voteIndex]?.name}</strong><p>Your vote stays hidden. Pass the phone before choosing.</p><button className="primary-action" onClick={()=>setSession({...session,stage:'vote'})}>{c.ready} →</button></div>
           ) : session.stage==='vote' ? (
-            <div className="play-card glass-card"><h1>{c.vote}</h1><p>{c.startHint}</p><div className="vote-list">{session.players.map(p=><button key={p.id} className={session.votes.includes(p.id)?'vote-option selected':'vote-option'} onClick={()=>castVote(p.id)}>{p.name}<span>{session.votes.includes(p.id)?'✓':'○'}</span></button>)}</div><button className="primary-action" disabled={session.votes.length===0} onClick={advance}>{c.revealResult} →</button></div>
+            <div className="play-card glass-card"><span className="step-label">{session.players[session.voteIndex]?.name}</span><h1>{c.vote}</h1><p>Choose one player. Your vote is private.</p><div className="vote-list">{session.players.map(p=><button key={p.id} className="vote-option" disabled={p.id===session.players[session.voteIndex]?.id} onClick={()=>castVote(p.id)}>{p.name}<span>○</span></button>)}</div></div>
           ) : (
-            <div className="play-card glass-card"><span className="result-star">✦</span><h1>{c.winner}</h1><p>{game==='outside'?(session.votes.includes(session.players[session.outsider]?.id??-1)?c.outsiderCaught:c.outsiderWon):game==='word'?c.score:game==='who'?c.correctGuess:c.menu}</p>
+            <div className="play-card glass-card"><span className="result-star">✦</span><h1>{c.winner}</h1><p>{game==='outside'?(resolveOutsideVote(session.votes.map(String),session.players.map(p=>String(p.id)),String(session.players[session.outsider]?.id??'')).outsiderCaught?c.outsiderCaught:c.outsiderWon):game==='word'?c.score:game==='who'?c.correctGuess:c.menu}</p>
               {game==='word'&&<div className="score-list">{session.players.map((p,i)=><div key={p.id}><span>{p.name}</span><strong>{session.scores[i]??0}</strong></div>)}</div>}
               <button className="primary-action" onClick={restart}>{c.restart} <span>↻</span></button><button className="quiet-action" onClick={backToHome}>{c.menu}</button>
             </div>

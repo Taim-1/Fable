@@ -186,8 +186,8 @@ export function App(): JSX.Element {
     if(clean.length<minPlayers){setNameError(c.addAtLeast+' '+minPlayers+' '+c.players.toLowerCase());return;}
     if(clean.some(p=>!p.name)||new Set(clean.map(p=>p.name.toLocaleLowerCase())).size!==clean.length){setNameError(c.duplicate);return;}
     const outsider=Math.floor(Math.random()*clean.length);
-    const secret=game==='outside'?TOPICS[language][Math.floor(Math.random()*TOPICS[language].length)]:
-      game==='who'?WORDS[language][Math.floor(Math.random()*WORDS[language].length)]:
+    const secret=game==='outside'?(TOPICS[language][Math.floor(Math.random()*TOPICS[language].length)] ?? ''):
+      game==='who'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):
       game==='word'?WORDS[language][Math.floor(Math.random()*WORDS[language].length)]:'';
     setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],scores:clean.map(()=>0),seconds:45,round:1});
     setSeconds(45);setRevealed(false);setNameError('');
@@ -214,7 +214,7 @@ export function App(): JSX.Element {
     const scores=[...session.scores];
     if(correct)scores[session.index]=(scores[session.index]??0)+1;
     const nextIndex=(session.index+1)%session.players.length;
-    setSession({...session,scores,index:nextIndex,secret:WORDS[language][(wordIndex+1)%WORDS[language].length],round:session.round+(nextIndex===0?1:0)});
+    setSession({...session,scores,index:nextIndex,secret:WORDS[language][(wordIndex+1)%WORDS[language].length] ?? '',round:session.round+(nextIndex===0?1:0)});
     setWordIndex(i=>(i+1)%WORDS[language].length);
     setSeconds(45);
   };

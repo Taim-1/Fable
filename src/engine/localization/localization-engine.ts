@@ -181,8 +181,8 @@ export class LocalizationEngine {
   }
 
   formatNumber(value: number, options?: Intl.NumberFormatOptions, useArabicIndicDigits = true): string {
-    const locale = this.state.language === 'ar' && !useArabicIndicDigits
-      ? 'ar-u-nu-latn'
+    const locale = this.state.language === 'ar'
+      ? useArabicIndicDigits ? 'ar-u-nu-arab' : 'ar-u-nu-latn'
       : this.state.language;
     return new Intl.NumberFormat(locale, options).format(value);
   }

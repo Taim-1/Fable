@@ -140,7 +140,23 @@ export function getTheme(value: string): ThemeDefinition {
   return isThemeId(value) ? THEMES[value] : THEMES.obsidian;
 }
 
-export function getThemeStyle(theme: ThemeDefinition): CSSProperties {
+export type ThemeStyle = CSSProperties & {
+  readonly '--bg': string;
+  readonly '--surface': string;
+  readonly '--surface-raised': string;
+  readonly '--glass': string;
+  readonly '--glass-strong': string;
+  readonly '--line': string;
+  readonly '--text': string;
+  readonly '--muted': string;
+  readonly '--accent': string;
+  readonly '--accent-secondary': string;
+  readonly '--accent-soft': string;
+  readonly '--glow': string;
+  readonly '--button-text': string;
+};
+
+export function getThemeStyle(theme: ThemeDefinition): ThemeStyle {
   return {
     '--bg': theme.colors.background,
     '--surface': theme.colors.surface,
@@ -155,5 +171,5 @@ export function getThemeStyle(theme: ThemeDefinition): CSSProperties {
     '--accent-soft': theme.colors.accentSoft,
     '--glow': theme.colors.glow,
     '--button-text': theme.colors.buttonText,
-  } as CSSProperties;
+  };
 }

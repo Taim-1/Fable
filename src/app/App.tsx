@@ -199,6 +199,10 @@ export function App(): JSX.Element {
               {THEME_IDS.map((id) => {
                 const option = THEMES[id];
                 const active = id === themeId;
+                const swatchStyle: CSSProperties & { '--swatch': string; '--swatch-secondary': string } = {
+                  '--swatch': option.colors.accent,
+                  '--swatch-secondary': option.colors.accentSecondary,
+                };
                 return (
                   <button
                     className={'theme-option' + (active ? ' is-active' : '')}
@@ -206,7 +210,7 @@ export function App(): JSX.Element {
                     type="button"
                     onClick={() => chooseTheme(id)}
                     aria-pressed={active}
-                    style={{ '--swatch': option.colors.accent, '--swatch-secondary': option.colors.accentSecondary } as CSSProperties}
+                    style={swatchStyle}
                   >
                     <span className="theme-swatch" aria-hidden="true"><i /><i /></span>
                     <span className="theme-option-copy"><strong>{option.name}</strong><small>{option.mood}</small></span>

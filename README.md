@@ -1,21 +1,63 @@
 # FABLE
 
-**One phone. Four games. Endless stories.**
+<p align="center">
+  <img src="./public/brand/fable-showcase.svg" alt="FABLE — One phone. Four games. Endless stories." width="100%" />
+</p>
 
-FABLE is an Arabic-first, multilingual, fully offline social party-game app designed for people sharing one phone or tablet in the same room.
+<p align="center">
+  <strong>One phone. Four games. Endless stories.</strong><br />
+  A beautifully crafted, offline-first party-game experience for friends sharing one device.
+</p>
 
-## Product principles
+<p align="center">
+  <a href="https://github.com/Taim-1/NightVerse/releases">
+    <img src="https://img.shields.io/badge/ANDROID-Download%20page-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Android download page" />
+  </a>
+  <a href="https://github.com/Taim-1/NightVerse/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/badge/CI-GitHub%20Actions-6d5ce8?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions CI" />
+  </a>
+</p>
 
-- Fully offline at runtime: no accounts, backend, analytics, or network calls.
-- Four independent games: Mafia, Outside the Story, Who Am I?, and Guess the Word.
-- Arabic, English, French, and Spanish with complete RTL/LTR support.
-- Premium, cinematic mobile-first experience with ten visual themes.
-- Accessible, responsive, and performance-aware, with graceful compatibility fallbacks.
+> **Android APK status:** There is no published APK yet. The button above is the official GitHub download page; the APK will be attached there after the Android/Capacitor packaging milestone is complete. The artwork above is a visual concept, not a screenshot of finished gameplay.
+
+## The experience
+
+FABLE is designed for real rooms, real people, and one shared phone or tablet.
+
+- **Four game modes planned:** Mafia, Outside the Story, Who Am I?, and Guess the Word.
+- **Four languages:** English by default, plus Arabic (RTL), French, and Spanish.
+- **Ten visual themes:** distinct palettes with a restrained glass interface and responsive layouts.
+- **Offline-first:** no accounts, backend, analytics, or runtime network dependency.
+- **Quiet by design:** no push notifications, browser notifications, or notification-permission prompts.
+
+## Project status
+
+The current repository has completed the foundation and core engine milestones (storage, event bus, registry, themes, settings, localization, and navigation). Game screens and rules, the final app shell, and Android packaging are still in progress. This repository does not yet represent a finished downloadable game.
+
+## Run locally
+
+Requirements: Node.js 20+ and npm 10+.
+
+```bash
+npm ci
+npm run dev
+```
+
+Useful checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run test:e2e
+npm run check:no-notifications
+```
 
 ## Technology
 
 React 18.3 · TypeScript 5 (strict) · Vite 5 · Zustand 4 · Framer Motion 11 · Capacitor 6 · Vitest · Playwright
 
-## Status
+## Releases
 
-Milestone 1 — repository foundation. The detailed product specification (`NightVerse.md`) was referenced by the supplied build brief but was not included in the repository or upload. The implementation is therefore following the supplied master brief, and any unresolved product rules will be documented rather than guessed.
+The official Android download location is [GitHub Releases](https://github.com/Taim-1/NightVerse/releases). When the first installable APK is built and validated, it will be published there rather than linking to an unverified file.

@@ -130,7 +130,7 @@ export function App(): JSX.Element {
         <div className="boot-orbit" aria-hidden="true">
           <span className="boot-orbit__ring boot-orbit__ring--outer" />
           <span className="boot-orbit__ring boot-orbit__ring--inner" />
-          <span className="boot-orbit__core">F</span>
+          <img className="boot-orbit__core" src="/brand/fable-mark.svg" alt="" width={64} height={64} />
         </div>
         <div className="boot-wordmark">{APP_NAME}</div>
         <div className="boot-progress" aria-hidden="true"><span /></div>
@@ -146,7 +146,7 @@ export function App(): JSX.Element {
       <div className="app-frame">
         <header className="topbar glass-panel">
           <a className="brand" href="#home" aria-label={APP_NAME}>
-            <span className="brand-mark" aria-hidden="true"><span /></span>
+            <img className="brand-mark" src="/brand/fable-mark.svg" alt="" width={44} height={44} />
             <span className="brand-copy">
               <strong>{APP_NAME}</strong>
               <small>{text.signature}</small>
@@ -183,28 +183,9 @@ export function App(): JSX.Element {
             </div>
           </div>
 
-          <div className="hero-visual glass-panel" aria-label={text.visualTitle}>
-            <div className="visual-topline">
-              <span className="visual-pill"><span className="live-dot" />{text.visualLabel}</span>
-              <span className="visual-index">{text.visualIndex}</span>
-            </div>
-            <div className="visual-art" aria-hidden="true">
-              <div className="art-ring art-ring--outer" />
-              <div className="art-ring art-ring--middle" />
-              <div className="art-ring art-ring--inner" />
-              <div className="art-core">F</div>
-              <span className="art-star art-star--one">✦</span>
-              <span className="art-star art-star--two">✧</span>
-              <span className="art-star art-star--three">·</span>
-            </div>
-            <div className="visual-copy">
-              <p>{text.visualCaption}</p>
-              <h2>{text.visualTitle}</h2>
-            </div>
-            <div className="visual-bottomline">
-              <span className="avatar-stack" aria-hidden="true"><i>F</i><i>+</i><i>♡</i></span>
-              <span>{text.visualBottom}</span>
-            </div>
+          <div className="hero-visual hero-visual--showcase glass-panel" role="img" aria-label={text.visualTitle}>
+            <img src="/brand/fable-showcase.svg" alt="" loading="eager" decoding="async" />
+            <span className="showcase-caption" aria-hidden="true">FABLE · VISUAL CONCEPT</span>
           </div>
         </section>
 

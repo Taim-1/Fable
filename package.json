@@ -20,7 +20,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:no-notifications": "node scripts/check-no-notifications.mjs"
   },
   "dependencies": {
     "@capacitor/core": "6.2.1",

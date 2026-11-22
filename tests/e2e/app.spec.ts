@@ -7,6 +7,8 @@ test('renders the FABLE home experience in English by default', async ({ page })
   await expect(page.getByRole('heading', { name: 'Make room for a good story.' })).toBeVisible();
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.brand-mark')).toHaveAttribute('src', '/brand/fable-mark.svg');
+  await expect(page.locator('.hero-visual img')).toHaveAttribute('src', '/brand/fable-showcase.svg');
 });
 
 test('switches themes and keeps the selected appearance', async ({ page }) => {

@@ -17,6 +17,7 @@ jobs:
       - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
+      - run: npm run check:no-notifications
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build

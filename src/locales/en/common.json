@@ -1,0 +1,71 @@
+{
+  "brand": {
+    "signature": "A little space for big moments"
+  },
+  "language": {
+    "switch": "Switch language",
+    "next": "AR"
+  },
+  "theme": {
+    "button": "Appearance",
+    "selectionTitle": "Set the atmosphere",
+    "selectionDescription": "Choose a palette. The whole space shifts with you.",
+    "close": "Close",
+    "selected": "Selected",
+    "personalTouch": "A personal touch"
+  },
+  "themes": {
+    "darkNeon": "Dark Neon",
+    "purpleGalaxy": "Purple Galaxy",
+    "midnight": "Midnight",
+    "royalGold": "Royal Gold",
+    "oceanBlue": "Ocean Blue",
+    "crimsonBlood": "Crimson Blood",
+    "emeraldForest": "Emerald Forest",
+    "cyberpunk": "Cyberpunk",
+    "sunset": "Sunset",
+    "iceCrystal": "Ice Crystal"
+  },
+  "home": {
+    "kicker": "The table is yours",
+    "headline": "Make room for\na good story.",
+    "description": "A beautifully considered home for the games, people, and little moments you will talk about later.",
+    "chooseAtmosphere": "Choose your atmosphere",
+    "discover": "Discover FABLE",
+    "footnote": "Four games. A thousand ways to remember them.",
+    "visualLabel": "Made to be shared",
+    "visualTitle": "The best moments happen together.",
+    "visualCaption": "FOUR GAMES · ONE SHARED SPACE",
+    "visualIndex": "F / 01",
+    "visualBottom": "Bring your people. We’ll bring the spark.",
+    "sectionKicker": "The FABLE feel",
+    "sectionTitle": "Thoughtful by nature.",
+    "sectionCopy": "Every detail has a reason. Nothing gets in the way of the people around you.",
+    "features": {
+      "together": {
+        "title": "Made for together",
+        "description": "A shared space that keeps the focus on your people."
+      },
+      "personal": {
+        "title": "A little more you",
+        "description": "Ten distinct atmospheres, ready when you are."
+      },
+      "simple": {
+        "title": "Easy from the start",
+        "description": "A clear, welcoming experience without the clutter."
+      }
+    }
+  },
+  "footer": {
+    "tagline": "Good things happen around a table.",
+    "version": "MADE FOR SHARED MOMENTS"
+  },
+  "players": {
+    "zero": "No players",
+    "one": "{count} player",
+    "two": "{count} players",
+    "few": "{count} players",
+    "many": "{count} players",
+    "other": "{count} players"
+  }
+}

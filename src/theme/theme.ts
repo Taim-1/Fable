@@ -17,23 +17,14 @@ export interface ThemeColors {
   readonly buttonText: string;
 }
 
-export interface ThemeNames {
-  readonly en: string;
-  readonly ar: string;
-  readonly fr: string;
-  readonly es: string;
-}
-
 export interface ThemeDefinition {
   readonly id: string;
-  readonly names: ThemeNames;
   readonly colors: ThemeColors;
 }
 
 export const THEMES = {
   darkNeon: {
     id: 'darkNeon',
-    names: { en: 'Dark Neon', ar: 'النيون الداكن', fr: 'Néon sombre', es: 'Neón oscuro' },
     colors: {
       primary: '#FF00E4', secondary: '#00F0FF', accent: '#FFEA00',
       background: '#050505', surface: '#121212', surfaceRaised: '#202020',
@@ -44,7 +35,6 @@ export const THEMES = {
   },
   purpleGalaxy: {
     id: 'purpleGalaxy',
-    names: { en: 'Purple Galaxy', ar: 'المجرة البنفسجية', fr: 'Galaxie violette', es: 'Galaxia púrpura' },
     colors: {
       primary: '#9D4EDD', secondary: '#240046', accent: '#FF61D2',
       background: '#10002B', surface: '#1B0338', surfaceRaised: '#2A1150',
@@ -55,7 +45,6 @@ export const THEMES = {
   },
   midnight: {
     id: 'midnight',
-    names: { en: 'Midnight', ar: 'منتصف الليل', fr: 'Minuit', es: 'Medianoche' },
     colors: {
       primary: '#4361EE', secondary: '#1B1F5E', accent: '#8EA2FF',
       background: '#060818', surface: '#0E1230', surfaceRaised: '#19204A',
@@ -66,7 +55,6 @@ export const THEMES = {
   },
   royalGold: {
     id: 'royalGold',
-    names: { en: 'Royal Gold', ar: 'الذهب الملكي', fr: 'Or royal', es: 'Oro real' },
     colors: {
       primary: '#D4AF37', secondary: '#4A0E0E', accent: '#F4E5C2',
       background: '#16130D', surface: '#241E0F', surfaceRaised: '#352B16',
@@ -77,7 +65,6 @@ export const THEMES = {
   },
   oceanBlue: {
     id: 'oceanBlue',
-    names: { en: 'Ocean Blue', ar: 'أزرق المحيط', fr: 'Bleu océan', es: 'Azul océano' },
     colors: {
       primary: '#0096C7', secondary: '#023047', accent: '#90E0EF',
       background: '#011627', surface: '#012A3D', surfaceRaised: '#06415A',
@@ -88,7 +75,6 @@ export const THEMES = {
   },
   crimsonBlood: {
     id: 'crimsonBlood',
-    names: { en: 'Crimson Blood', ar: 'دم قرمزي', fr: 'Sang cramoisi', es: 'Sangre carmesí' },
     colors: {
       primary: '#C1121F', secondary: '#370617', accent: '#FF6B6B',
       background: '#0D0000', surface: '#1A0508', surfaceRaised: '#2D0A11',
@@ -99,7 +85,6 @@ export const THEMES = {
   },
   emeraldForest: {
     id: 'emeraldForest',
-    names: { en: 'Emerald Forest', ar: 'غابة الزمرد', fr: 'Forêt émeraude', es: 'Bosque esmeralda' },
     colors: {
       primary: '#2D6A4F', secondary: '#081C15', accent: '#74C69D',
       background: '#071510', surface: '#10241C', surfaceRaised: '#1B392B',
@@ -110,7 +95,6 @@ export const THEMES = {
   },
   cyberpunk: {
     id: 'cyberpunk',
-    names: { en: 'Cyberpunk', ar: 'سايبربانك', fr: 'Cyberpunk', es: 'Cyberpunk' },
     colors: {
       primary: '#FCEE0C', secondary: '#00F0FF', accent: '#FF003C',
       background: '#0D0D0D', surface: '#1A1A1A', surfaceRaised: '#282828',
@@ -121,7 +105,6 @@ export const THEMES = {
   },
   sunset: {
     id: 'sunset',
-    names: { en: 'Sunset', ar: 'الغروب', fr: 'Coucher de soleil', es: 'Atardecer' },
     colors: {
       primary: '#FF6B35', secondary: '#7A1E48', accent: '#FFBA08',
       background: '#1A0E12', surface: '#2B1620', surfaceRaised: '#402333',
@@ -132,7 +115,6 @@ export const THEMES = {
   },
   iceCrystal: {
     id: 'iceCrystal',
-    names: { en: 'Ice Crystal', ar: 'بلّور الجليد', fr: 'Cristal de glace', es: 'Cristal de hielo' },
     colors: {
       primary: '#48CAE4', secondary: '#023E8A', accent: '#CAF0F8',
       background: '#0A1929', surface: '#14283D', surfaceRaised: '#203B55',

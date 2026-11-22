@@ -1,123 +1,104 @@
 import { useEffect, useState, type CSSProperties, type JSX } from 'react';
-import { APP_NAME } from '@/constants/app';
+import { APP_NAME, APP_VERSION } from '@/constants/app';
 import { storageService } from '@/services/storage/storage-service';
-import { appEventBus } from '@/engine/event-bus/app-event-bus';
+import { useLocalization } from '@/hooks/use-localization';
 import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, isThemeId, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
-import type { SupportedLanguage } from '@/types/events';
-
-type UiLanguage = Extract<SupportedLanguage, 'ar' | 'en'>;
+import { isLocaleLanguage, type LocaleLanguage } from '@/types/localization';
 
 interface AppPreferences {
   readonly theme?: ThemeId;
-  readonly language?: UiLanguage;
+  readonly language?: LocaleLanguage;
 }
 
 const preferencesKey = storageService.keyFor('settings', 'appearance');
-
-const copy = {
-  en: {
-    signature: 'A LITTLE SPACE FOR BIG MOMENTS',
-    themeButton: 'Appearance',
-    kicker: 'THE TABLE IS YOURS',
-    headline: 'Make room for\na good story.',
-    description: 'A beautifully considered home for the games, people, and little moments you will talk about later.',
-    primary: 'Choose your atmosphere',
-    secondary: 'Discover FABLE',
-    visualLabel: 'MADE TO BE SHARED',
-    visualTitle: 'The best moments happen together.',
-    visualCaption: 'FOUR GAMES · ONE SHARED SPACE',
-    sectionKicker: 'THE FABLE FEEL',
-    sectionTitle: 'Thoughtful by nature.',
-    sectionCopy: 'Every detail has a reason. Nothing gets in the way of the people around you.',
-    features: [
-      ['01', 'Made for together', 'A shared space that keeps the focus on your people.'],
-      ['02', 'A little more you', 'Ten distinct atmospheres, ready when you are.'],
-      ['03', 'Easy from the start', 'A clear, welcoming experience without the clutter.'],
-    ],
-    themeTitle: 'Set the atmosphere',
-    themeCopy: 'Choose a palette. The whole space shifts with you.',
-    close: 'Close',
-    selected: 'Selected',
-    footer: 'GOOD THINGS HAPPEN AROUND A TABLE.',
-  },
-  ar: {
-    signature: 'مساحة صغيرة للحظات كبيرة',
-    themeButton: 'المظهر',
-    kicker: 'الطاولة إلكم',
-    headline: 'كل لَمّة\nإلها حكاية.',
-    description: 'مساحة مرتّبة تجمع الألعاب والناس واللحظات الصغيرة اللي بتضلّ بالذاكرة.',
-    primary: 'اختاروا أجواءكم',
-    secondary: 'اكتشفوا FABLE',
-    visualLabel: 'مصمّم لتلعبوا سوا',
-    visualTitle: 'أحلى اللحظات بتصير لما نكون سوا.',
-    visualCaption: 'أربع ألعاب · مساحة واحدة',
-    sectionKicker: 'روح FABLE',
-    sectionTitle: 'كل تفصيل إله معنى.',
-    sectionCopy: 'واجهة هادئة وواضحة، بتترك المساحة الأهم للناس اللي حواليكم.',
-    features: [
-      ['01', 'مصمّم للّمة', 'مساحة مشتركة بتخلّي التركيز على بعضكم.'],
-      ['02', 'على ذوقكم', 'عشرة أجواء مختلفة، اختاروا اللي بتحبّوه.'],
-      ['03', 'بسيط من البداية', 'تجربة واضحة ومرتّبة من دون تعقيد.'],
-    ],
-    themeTitle: 'اختاروا الأجواء',
-    themeCopy: 'اختاروا لونكم المفضّل وشوفوا المساحة كيف بتتغيّر.',
-    close: 'إغلاق',
-    selected: 'مُختار',
-    footer: 'أحلى الحكايات بتبلّش من لَمّة.',
-  },
-} as const;
+const LANGUAGE_CYCLE: readonly LocaleLanguage[] = ['en', 'ar', 'fr', 'es'];
 
 export function App(): JSX.Element {
   const { themeId, theme, initialize: initializeTheme, setTheme: updateTheme } = useTheme();
-  const [language, setLanguage] = useState<UiLanguage>('en');
-  const [preferencesReady, setPreferencesReady] = useState(false);
+  const {
+    language,
+    direction,
+    initialize: initializeLocalization,
+    setLanguage: updateLanguage,
+    t,
+  } = useLocalization();
   const [themePickerOpen, setThemePickerOpen] = useState(false);
-  const text = copy[language];
+
+  const text = {
+    signature: t('brand.signature'),
+    themeButton: t('theme.button'),
+    kicker: t('home.kicker'),
+    headline: t('home.headline'),
+    description: t('home.description'),
+    primary: t('home.chooseAtmosphere'),
+    secondary: t('home.discover'),
+    footnote: t('home.footnote'),
+    visualLabel: t('home.visualLabel'),
+    visualTitle: t('home.visualTitle'),
+    visualCaption: t('home.visualCaption'),
+    visualIndex: t('home.visualIndex'),
+    visualBottom: t('home.visualBottom'),
+    sectionKicker: t('home.sectionKicker'),
+    sectionTitle: t('home.sectionTitle'),
+    sectionCopy: t('home.sectionCopy'),
+    features: [
+      { number: '01', title: t('home.features.together.title'), description: t('home.features.together.description') },
+      { number: '02', title: t('home.features.personal.title'), description: t('home.features.personal.description') },
+      { number: '03', title: t('home.features.simple.title'), description: t('home.features.simple.description') },
+    ],
+    themeTitle: t('theme.selectionTitle'),
+    themeCopy: t('theme.selectionDescription'),
+    personalTouch: t('theme.personalTouch'),
+    close: t('theme.close'),
+    selected: t('theme.selected'),
+    switchLanguage: t('language.switch'),
+    nextLanguage: t('language.next'),
+    footer: t('footer.tagline'),
+    footerVersion: t('footer.version'),
+  };
 
   useEffect(() => {
     let active = true;
 
     const hydrate = async (): Promise<void> => {
       const saved = await storageService.get<Partial<AppPreferences>>(preferencesKey);
-      await initializeTheme(saved !== null && isThemeId(saved.theme) ? saved.theme : undefined);
+      const fallbackTheme = saved !== null && isThemeId(saved.theme) ? saved.theme : undefined;
+      const fallbackLanguage = saved !== null && isLocaleLanguage(saved.language) ? saved.language : undefined;
+
+      await Promise.all([
+        initializeTheme(fallbackTheme),
+        initializeLocalization(fallbackLanguage),
+      ]);
       if (!active) return;
 
-      if (saved?.language === 'ar' || saved?.language === 'en') setLanguage(saved.language);
-      setPreferencesReady(true);
+      if (saved !== null) await storageService.remove(preferencesKey);
     };
 
-    void hydrate().catch(() => {
-      if (active) setPreferencesReady(true);
-    });
+    void hydrate().catch(() => undefined);
 
     return () => {
       active = false;
     };
-  }, [initializeTheme]);
+  }, [initializeLocalization, initializeTheme]);
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-  }, [language]);
-
-  useEffect(() => {
-    if (!preferencesReady) return;
-    void storageService.set<AppPreferences>(preferencesKey, { language }).catch(() => undefined);
-  }, [language, preferencesReady]);
+    document.documentElement.dir = direction;
+  }, [direction, language]);
 
   const chooseTheme = (nextTheme: ThemeId): void => {
     void updateTheme(nextTheme);
   };
 
-  const toggleLanguage = (): void => {
-    const nextLanguage: UiLanguage = language === 'en' ? 'ar' : 'en';
-    setLanguage(nextLanguage);
-    appEventBus.emit('language:change', { language: nextLanguage });
+  const cycleLanguage = (): void => {
+    const currentIndex = LANGUAGE_CYCLE.indexOf(language);
+    const nextLanguage = LANGUAGE_CYCLE[(currentIndex + 1) % LANGUAGE_CYCLE.length] ?? 'en';
+    void updateLanguage(nextLanguage);
   };
 
   return (
-    <main className="app-shell" data-theme={theme.id} style={getThemeStyle(theme)} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+    <main className="app-shell" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction}>
       <div className="ambient ambient--one" aria-hidden="true" />
       <div className="ambient ambient--two" aria-hidden="true" />
 
@@ -132,8 +113,8 @@ export function App(): JSX.Element {
           </a>
 
           <div className="topbar-actions">
-            <button className="language-toggle" type="button" onClick={toggleLanguage} aria-label={language === 'en' ? 'Switch language' : 'تغيير اللغة'}>
-              {language === 'en' ? 'العربية' : 'EN'}
+            <button className="language-toggle" type="button" onClick={cycleLanguage} aria-label={text.switchLanguage}>
+              {text.nextLanguage}
             </button>
             <button className="appearance-button" type="button" onClick={() => setThemePickerOpen((open) => !open)} aria-expanded={themePickerOpen}>
               <span className="appearance-orb" aria-hidden="true" />
@@ -151,20 +132,20 @@ export function App(): JSX.Element {
             <div className="hero-actions">
               <button className="primary-button" type="button" onClick={() => setThemePickerOpen(true)}>
                 {text.primary}
-                <span aria-hidden="true">{language === 'ar' ? '←' : '→'}</span>
+                <span className="button-arrow" aria-hidden="true">→</span>
               </button>
               <a className="text-link" href="#fable-feel">{text.secondary}<span aria-hidden="true">↗</span></a>
             </div>
             <div className="hero-footnote">
               <span className="mini-sparkle" aria-hidden="true">✳</span>
-              <span>{language === 'ar' ? 'أربع ألعاب، وذكريات ما بتنعدّ.' : 'Four games. A thousand ways to remember them.'}</span>
+              <span>{text.footnote}</span>
             </div>
           </div>
 
           <div className="hero-visual glass-panel" aria-label={text.visualTitle}>
             <div className="visual-topline">
               <span className="visual-pill"><span className="live-dot" />{text.visualLabel}</span>
-              <span className="visual-index">F / 01</span>
+              <span className="visual-index">{text.visualIndex}</span>
             </div>
             <div className="visual-art" aria-hidden="true">
               <div className="art-ring art-ring--outer" />
@@ -181,7 +162,7 @@ export function App(): JSX.Element {
             </div>
             <div className="visual-bottomline">
               <span className="avatar-stack" aria-hidden="true"><i>F</i><i>+</i><i>♡</i></span>
-              <span>{language === 'ar' ? 'خلّوا الباقي علينا' : 'Bring your people. We’ll bring the spark.'}</span>
+              <span>{text.visualBottom}</span>
             </div>
           </div>
         </section>
@@ -190,7 +171,7 @@ export function App(): JSX.Element {
           <section className="theme-panel glass-panel" aria-labelledby="theme-panel-title">
             <div className="theme-panel-heading">
               <div>
-                <p className="eyebrow">{language === 'ar' ? 'تفصيل صغير، فرق كبير' : 'A PERSONAL TOUCH'}</p>
+                <p className="eyebrow">{text.personalTouch}</p>
                 <h2 id="theme-panel-title">{text.themeTitle}</h2>
                 <p>{text.themeCopy}</p>
               </div>
@@ -214,7 +195,7 @@ export function App(): JSX.Element {
                     style={swatchStyle}
                   >
                     <span className="theme-swatch" aria-hidden="true"><i /><i /></span>
-                    <span className="theme-option-copy"><strong>{option.names[language]}</strong></span>
+                    <span className="theme-option-copy"><strong>{t('themes.' + id)}</strong></span>
                     {active && <span className="theme-check" aria-label={text.selected}>✓</span>}
                   </button>
                 );
@@ -232,7 +213,7 @@ export function App(): JSX.Element {
             <p>{text.sectionCopy}</p>
           </div>
           <div className="feature-grid">
-            {text.features.map(([number, title, description], index) => (
+            {text.features.map(({ number, title, description }, index) => (
               <article className="feature-card glass-panel" key={number}>
                 <span className="feature-number">{number}</span>
                 <span className={'feature-icon feature-icon--' + (index + 1)} aria-hidden="true">
@@ -248,7 +229,7 @@ export function App(): JSX.Element {
         <footer className="app-footer">
           <span>FABLE <i>✳</i></span>
           <span>{text.footer}</span>
-          <span className="footer-version">0.3 · THEME PREVIEW</span>
+          <span className="footer-version">{APP_VERSION} · {text.footerVersion}</span>
         </footer>
       </div>
     </main>

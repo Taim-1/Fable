@@ -1,0 +1,71 @@
+{
+  "brand": {
+    "signature": "Un petit espace pour de grands moments"
+  },
+  "language": {
+    "switch": "Changer de langue",
+    "next": "ES"
+  },
+  "theme": {
+    "button": "Apparence",
+    "selectionTitle": "Choisissez l’ambiance",
+    "selectionDescription": "Choisissez une palette. Toute l’expérience change avec vous.",
+    "close": "Fermer",
+    "selected": "Sélectionné",
+    "personalTouch": "Une touche personnelle"
+  },
+  "themes": {
+    "darkNeon": "Néon sombre",
+    "purpleGalaxy": "Galaxie violette",
+    "midnight": "Minuit",
+    "royalGold": "Or royal",
+    "oceanBlue": "Bleu océan",
+    "crimsonBlood": "Sang cramoisi",
+    "emeraldForest": "Forêt émeraude",
+    "cyberpunk": "Cyberpunk",
+    "sunset": "Coucher de soleil",
+    "iceCrystal": "Cristal de glace"
+  },
+  "home": {
+    "kicker": "La table est à vous",
+    "headline": "Faites place\nà une belle histoire.",
+    "description": "Un espace soigneusement conçu pour les jeux, les proches et les petits moments dont vous parlerez encore.",
+    "chooseAtmosphere": "Choisir votre ambiance",
+    "discover": "Découvrir FABLE",
+    "footnote": "Quatre jeux. Mille façons de s’en souvenir.",
+    "visualLabel": "Fait pour être partagé",
+    "visualTitle": "Les meilleurs moments se vivent ensemble.",
+    "visualCaption": "QUATRE JEUX · UN ESPACE PARTAGÉ",
+    "visualIndex": "F / 01",
+    "visualBottom": "Invitez vos proches. On apporte l’étincelle.",
+    "sectionKicker": "L’esprit FABLE",
+    "sectionTitle": "Le souci du détail.",
+    "sectionCopy": "Chaque détail a sa raison d’être. Rien ne détourne l’attention des personnes autour de vous.",
+    "features": {
+      "together": {
+        "title": "Fait pour être ensemble",
+        "description": "Un espace partagé qui met vos proches au premier plan."
+      },
+      "personal": {
+        "title": "À votre image",
+        "description": "Dix ambiances distinctes, prêtes à être choisies."
+      },
+      "simple": {
+        "title": "Simple dès le début",
+        "description": "Une expérience claire et accueillante, sans encombrement."
+      }
+    }
+  },
+  "footer": {
+    "tagline": "Les beaux moments commencent autour d’une table.",
+    "version": "FAIT POUR ÊTRE PARTAGÉ"
+  },
+  "players": {
+    "zero": "0 joueur",
+    "one": "{count} joueur",
+    "two": "{count} joueurs",
+    "few": "{count} joueurs",
+    "many": "{count} joueurs",
+    "other": "{count} joueurs"
+  }
+}

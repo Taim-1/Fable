@@ -6,6 +6,7 @@ test('renders the FABLE home experience in English by default', async ({ page })
   await expect(page.locator('a.brand')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Make room for a good story.' })).toBeVisible();
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
 test('switches themes and keeps the selected appearance', async ({ page }) => {
@@ -22,10 +23,19 @@ test('switches themes and keeps the selected appearance', async ({ page }) => {
   await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'oceanBlue');
 });
 
-test('switches to Arabic and applies RTL direction', async ({ page }) => {
+test('cycles through Arabic, French and Spanish with correct direction', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Switch language' }).click();
 
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#hero-title')).toContainText('كل لَمّة');
+
+  await page.getByRole('button', { name: 'تغيير اللغة' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');
+
+  await page.getByRole('button', { name: 'Changer de langue' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.getByRole('heading', { name: /Haced sitio/ })).toBeVisible();
 });

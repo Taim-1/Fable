@@ -32,3 +32,21 @@
 .team-indicator{margin:4px 0 8px;color:var(--accent)!important;font-size:12px!important;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
 .team-scoreline{margin:12px 0 0!important;color:var(--muted)!important;font-size:10px!important;font-weight:800}
 .error-text[role=status]{margin:2px 0 7px;color:#ffd08a;font-size:10px}
+
+
+/* Small, consistent SVG icon system. */
+.app-icon{display:inline-block;flex:0 0 auto;vertical-align:middle;overflow:visible}
+.primary-action .app-icon,.secondary-action .app-icon{margin-inline-start:3px}
+.game-heading-art{display:block;width:44px;height:44px;flex:0 0 auto;object-fit:cover;border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.game-heading-art--violet{box-shadow:0 0 18px rgba(181,96,255,.24)}
+.game-heading-art--gold{box-shadow:0 0 18px rgba(255,190,91,.2)}
+.game-heading-art--blue{box-shadow:0 0 18px rgba(73,161,255,.2)}
+.game-heading-art--green{box-shadow:0 0 18px rgba(92,225,166,.2)}
+.setting-icon .app-icon{width:18px;height:18px}
+.bottom-nav .app-icon{width:20px;height:20px}
+.hero-spark .app-icon{width:20px;height:20px}
+.tile-art b .app-icon{display:block}
+.result-star .app-icon{display:block}
+.player-row button .app-icon{width:16px;height:16px}
+.add-player .app-icon{width:15px;height:15px}
+.back-link .app-icon{width:15px;height:15px}

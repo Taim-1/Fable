@@ -9,6 +9,7 @@ import type { LocaleLanguage } from '@/types/localization';
 import { assignMafiaRoles, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { playUiSound } from '@/services/audio/audio-service';
+import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
 import { pickRandom } from '@/utils/random';
 import { IDENTITY_BANKS, TOPIC_BANKS, WORD_BANKS } from '@/games/content/content-banks';
 
@@ -21,10 +22,10 @@ interface Session { game: GameId; players: Player[]; stage: Stage; index: number
 interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
 const GAME_INFO: Record<GameId, { icon: string; image: string; color: string; min: number; max: number }> = {
-  mafia: { icon: '♟', image: 'mafia', color: 'violet', min: 4, max: 20 },
-  outside: { icon: '◈', image: 'outside', color: 'gold', min: 3, max: 20 },
-  who: { icon: '?', image: 'who', color: 'blue', min: 2, max: 20 },
-  word: { icon: 'Aa', image: 'word', color: 'green', min: 4, max: 20 },
+  mafia: { image: 'mafia', color: 'violet', min: 4, max: 20 },
+  outside: { image: 'outside', color: 'gold', min: 3, max: 20 },
+  who: { image: 'who', color: 'blue', min: 2, max: 20 },
+  word: { image: 'word', color: 'green', min: 4, max: 20 },
 };
 const COPY = {
   en: {
@@ -473,19 +474,19 @@ export function App(): JSX.Element {
         </button>
         <div className="header-actions">
           <span className="offline-pill"><i/>{c.offline}</span>
-          <button className="icon-button" aria-label={c.settings} onClick={()=>{setTab('settings');setGame(null);setSession(null);}}>⚙</button>
+          <button className="icon-button" aria-label={c.settings} onClick={()=>{setTab('settings');setGame(null);setSession(null);}}><AppIcon name="settings" size={19}/></button>
         </div>
       </header>
 
       {session && game ? (
         <section className="game-screen">
-          <button className="back-link" onClick={()=>setSession(null)}>← {c.back}</button>
-          <div className="game-heading"><span className={'game-symbol '+GAME_INFO[game].color}>{GAME_INFO[game].icon}</span><p>{gameNames[game]}</p></div>
+          <button className="back-link" onClick={()=>setSession(null)}><AppIcon name="arrow-left"/> {c.back}</button>
+          <div className="game-heading"><img className={'game-heading-art game-heading-art--'+GAME_INFO[game].color} src={'/games/'+GAME_INFO[game].image+'-art.svg'} alt=""/><p>{gameNames[game]}</p></div>
           {session.stage === 'handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{String(session.index+1).padStart(2,'0')} / {session.players.length}</span>
               <h1>{c.pass}</h1><strong className="player-name">{currentPlayer?.name}</strong><p>{c.startHint}</p>
-              <button className="primary-action" onClick={() => setSession({...session,stage:'reveal'})}>{c.ready} →</button>
+              <button className="primary-action" onClick={() => setSession({...session,stage:'reveal'})}>{c.ready} <AppIcon name="arrow-right"/></button>
             </div>
           ) : session.stage === 'reveal' ? (
             <div className="play-card glass-card reveal-card">
@@ -497,14 +498,14 @@ export function App(): JSX.Element {
                   : game==='who' ? (session.index===session.outsider?'???':session.secret) : '✦') : '✦'}
               </button>
               <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:c.identityHint.replace('{name}',session.players[session.outsider]?.name??'')):c.wordPrompt}</p>
-              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} →</button>}
+              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <AppIcon name="arrow-right"/></button>}
             </div>
           ) : session.stage === 'night-handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{c.nightPhase} · {session.nightIndex+1}/{session.nightQueue.length}</span>
               <h1>{c.pass}</h1><strong className="player-name">{currentNightPlayer?.name}</strong>
               <p>{c.mafiaPrompt}</p>{session.dayResult&&<p className="round-note">{session.dayResult}</p>}
-              <button className="primary-action" disabled={!currentNightPlayer} onClick={()=>{setNightSelection(null);setSession({...session,stage:'night-action'});}}>{c.ready} →</button>
+              <button className="primary-action" disabled={!currentNightPlayer} onClick={()=>{setNightSelection(null);setSession({...session,stage:'night-action'});}}>{c.ready} <AppIcon name="arrow-right"/></button>
             </div>
           ) : session.stage === 'night-action' ? (
             <div className="play-card glass-card">
@@ -513,67 +514,67 @@ export function App(): JSX.Element {
               <p>{currentNightRole==='mafia'?c.mafiaChoose:currentNightRole==='doctor'?c.doctorChoose:currentNightRole==='detective'?c.detectiveChoose:c.sleep}</p>
               {currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective' ? (
                 <div className="vote-list">{session.players.filter(p=>session.alive.includes(p.id)&&(currentNightRole==='doctor'||p.id!==currentNightPlayer?.id)).map(p=>(
-                  <button key={p.id} className={'vote-option'+(nightSelection===p.id?' selected':'')} onClick={()=>setNightSelection(p.id)}>{p.name}<span>{nightSelection===p.id?'✓':'○'}</span></button>
+                  <button key={p.id} className={'vote-option'+(nightSelection===p.id?' selected':'')} onClick={()=>setNightSelection(p.id)}>{p.name}<span><AppIcon name={nightSelection===p.id?'check':'circle'} size={15}/></span></button>
                 ))}</div>
               ) : <p>{c.sleep}</p>}
               {currentNightRole==='detective'&&nightSelection!==null&&<p className="investigation-result">{({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen})[session.roles.find(role=>role.playerId===String(nightSelection))?.role??'citizen']}</p>}
-              <button className="primary-action" disabled={(currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective')&&nightSelection===null} onClick={recordNightAction}>{currentNightRole==='citizen'?c.sleep:c.next} →</button>
+              <button className="primary-action" disabled={(currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective')&&nightSelection===null} onClick={recordNightAction}>{currentNightRole==='citizen'?c.sleep:c.next} <AppIcon name="arrow-right"/></button>
             </div>
           ) : session.stage === 'word-handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{c.round} {session.round} · {session.index%2===0?c.teamA:c.teamB}</span>
               <h1>{c.pass}</h1><strong className="player-name">{currentPlayer?.name}</strong><p>{c.wordPass}</p>
-              <button className="primary-action" onClick={()=>{setRevealed(false);setSession({...session,stage:'word-reveal'});}}>{c.ready} →</button>
+              <button className="primary-action" onClick={()=>{setRevealed(false);setSession({...session,stage:'word-reveal'});}}>{c.ready} <AppIcon name="arrow-right"/></button>
             </div>
           ) : session.stage === 'word-reveal' ? (
             <div className="play-card glass-card">
               <span className="step-label">{currentPlayer?.name} · {session.index%2===0?c.teamA:c.teamB}</span><h1>{c.wordTap}</h1>
-              <button className={'secret-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)}>{revealed?session.secret:'✦'}</button>
-              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);setSession({...session,stage:'round'});}}>{c.wordHide} →</button>}
+              <button className={'secret-card '+(revealed?'is-revealed':'')} onClick={()=>setRevealed(true)}>{revealed?session.secret:<AppIcon name="sparkle" size={34}/>}</button>
+              {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);setSession({...session,stage:'round'});}}>{c.wordHide} <AppIcon name="arrow-right"/></button>}
             </div>
           ) : session.stage === 'round' ? (
             <div className="play-card glass-card">
               <span className="step-label">{c.round} {session.round}</span>
               {game==='outside' ? <>
                 <h1>{c.discuss}</h1><div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div>
-                <p>{c.outsidePrompt}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} →</button>
+                <p>{c.outsidePrompt}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} <AppIcon name="arrow-right"/></button>
               </> : game==='mafia' ? <>
                 <h1>{c.daybreak}</h1><p className="round-note">{session.dayResult}</p>
                 <div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div>
-                <p>{c.startHint}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} →</button>
+                <p>{c.startHint}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} <AppIcon name="arrow-right"/></button>
               </> : game==='who' ? <>
                 <h1>{session.players[session.outsider]?.name}</h1><p>{c.whoPrompt}</p>{session.resultMessage===c.guessWrong&&<p className="error-text" role="status">{c.guessWrong}</p>}
                 <input className="guess-input" value={guessInput} onChange={event=>setGuessInput(event.target.value)} placeholder={c.guessPrompt} aria-label={c.guessPrompt}/>
-                <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitWhoGuess}>{c.sendGuess} →</button>
+                <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitWhoGuess}>{c.sendGuess} <AppIcon name="arrow-right"/></button>
                 <button className="quiet-action" onClick={()=>setSession({...session,stage:'result',winner:'draw',resultMessage:session.secret})}>{c.skip}</button>
               </> : <>
                 <p className="team-indicator">{session.index%2===0?c.teamA:c.teamB} · {currentPlayer?.name}</p>
                 <div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div><p>{c.describeWord}</p>
-                <div className="round-actions"><button className="secondary-action" onClick={()=>scoreWord(false)}>{c.skip}</button><button className="primary-action" onClick={()=>scoreWord(true)}>{c.correct} ✓</button></div>
+                <div className="round-actions"><button className="secondary-action" onClick={()=>scoreWord(false)}>{c.skip}</button><button className="primary-action" onClick={()=>scoreWord(true)}>{c.correct} <AppIcon name="check"/></button></div>
                 <p className="team-scoreline">{c.teamA} {session.teamScores[0]} — {session.teamScores[1]} {c.teamB}</p>
               </>}
             </div>
           ) : session.stage === 'vote-handoff' ? (
             <div className="play-card glass-card"><span className="step-label">{c.players} · {session.voteIndex+1}/{session.voteQueue.length}</span>
               <h1>{c.pass}</h1><strong className="player-name">{currentVotePlayer?.name}</strong><p>{c.votePrivate}</p>
-              <button className="primary-action" onClick={()=>setSession({...session,stage:'vote'})}>{c.ready} →</button>
+              <button className="primary-action" onClick={()=>setSession({...session,stage:'vote'})}>{c.ready} <AppIcon name="arrow-right"/></button>
             </div>
           ) : session.stage === 'vote' ? (
             <div className="play-card glass-card"><span className="step-label">{currentVotePlayer?.name}</span><h1>{c.vote}</h1><p>{c.chooseOne}</p>
               <div className="vote-list">{session.players.filter(p=>session.game!=='mafia'||session.alive.includes(p.id)).map(p=>(
-                <button key={p.id} className="vote-option" disabled={p.id===currentVotePlayer?.id} onClick={()=>castVote(p.id)}>{p.name}<span>○</span></button>
+                <button key={p.id} className="vote-option" disabled={p.id===currentVotePlayer?.id} onClick={()=>castVote(p.id)}>{p.name}<span><AppIcon name="circle" size={15}/></span></button>
               ))}</div>
             </div>
           ) : session.stage === 'outsider-guess-handoff' ? (
-            <div className="play-card glass-card"><span className="step-label">{c.finalGuess}</span><h1>{c.pass}</h1><strong className="player-name">{session.players[session.outsider]?.name}</strong><p>{c.finalGuess}</p><button className="primary-action" onClick={()=>setSession({...session,stage:'outsider-guess'})}>{c.ready} →</button></div>
+            <div className="play-card glass-card"><span className="step-label">{c.finalGuess}</span><h1>{c.pass}</h1><strong className="player-name">{session.players[session.outsider]?.name}</strong><p>{c.finalGuess}</p><button className="primary-action" onClick={()=>setSession({...session,stage:'outsider-guess'})}>{c.ready} <AppIcon name="arrow-right"/></button></div>
           ) : session.stage === 'outsider-guess' ? (
             <div className="play-card glass-card"><span className="step-label">{c.finalGuess}</span><h1>{c.outsider}</h1><p>{c.guessPrompt}</p>
               <input className="guess-input" value={guessInput} onChange={event=>setGuessInput(event.target.value)} placeholder={c.guessPrompt} aria-label={c.guessPrompt}/>
-              <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitOutsiderGuess}>{c.sendGuess} →</button>
+              <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitOutsiderGuess}>{c.sendGuess} <AppIcon name="arrow-right"/></button>
             </div>
           ) : (
-            <div className="play-card glass-card"><span className="result-star">✦</span><h1>{c.winner}</h1>
-              <p>{session.resultMessage||(session.game==='outside'?c.outsiderWon:session.game==='word'?(session.winner==='team-a'?c.teamA:session.winner==='team-b'?c.teamB:c.turnFinished):session.game==='who'?c.correctGuess:c.menu)}</p>
+            <div className="play-card glass-card"><span className="result-star"><AppIcon name="sparkle" size={32}/></span><h1>{c.winner}</h1>
+              <p >{session.resultMessage||(session.game==='outside'?c.outsiderWon:session.game==='word'?(session.winner==='team-a'?c.teamA:session.winner==='team-b'?c.teamB:c.turnFinished):session.game==='who'?c.correctGuess:c.menu)}</p>
               {session.game==='word'&&<div className="score-list"><div><span>{c.teamA}</span><strong>{session.teamScores[0]}</strong></div><div><span>{c.teamB}</span><strong>{session.teamScores[1]}</strong></div></div>}
               {session.game==='mafia'&&<div className="score-list">{session.players.map(player=>{
                 const role=session.roles.find(entry=>entry.playerId===String(player.id))?.role??'citizen';
@@ -581,55 +582,55 @@ export function App(): JSX.Element {
                 return <div key={player.id}><span>{player.name}</span><strong>{label}</strong></div>;
               })}</div>}
               {session.game==='who'&&session.resultMessage!==c.whoCorrect&&<p>{session.secret}</p>}
-              <button className="primary-action" onClick={restart}>{c.restart} ↻</button><button className="quiet-action" onClick={backToHome}>{c.menu}</button>
+              <button className="primary-action" onClick={restart}>{c.restart} <AppIcon name="refresh"/></button><button className="quiet-action" onClick={backToHome}>{c.menu}</button>
             </div>
           )}
         </section>
       ) : game ? (
         <section className="setup-screen">
-          <button className="back-link" onClick={backToHome}>← {c.back}</button>
+          <button className="back-link" onClick={backToHome}><AppIcon name="arrow-left"/> {c.back}</button>
           <div className="game-heading"><span className={'game-symbol '+GAME_INFO[game].color}>{GAME_INFO[game].icon}</span><p>{gameNames[game]}</p></div>
           <h1>{c.players}</h1><p className="screen-description">{descriptions[game]}</p>
           <div className="player-editor glass-card">
             <div className="editor-head"><span>{c.players} · {players.length}</span><span>{c.minPlayers}: {GAME_INFO[game].min}</span></div>
-            {players.map((p,i)=><div className="player-row" key={p.id}><span className="player-number">{String(i+1).padStart(2,'0')}</span><input value={p.name} placeholder={c.namePlaceholder} maxLength={24} onChange={e=>updatePlayer(p.id,e.target.value)} aria-label={c.namePlaceholder+' '+(i+1)}/><button aria-label={c.remove} onClick={()=>removePlayer(p.id)} disabled={players.length<=GAME_INFO[game].min}>×</button></div>)}
-            <button className="add-player" onClick={addPlayer} disabled={players.length>=GAME_INFO[game].max}>＋ {c.add}</button>
+            {players.map((p,i)=><div className="player-row" key={p.id}><span className="player-number">{String(i+1).padStart(2,'0')}</span><input value={p.name} placeholder={c.namePlaceholder} maxLength={24} onChange={e=>updatePlayer(p.id,e.target.value)} aria-label={c.namePlaceholder+' '+(i+1)}/><button aria-label={c.remove} onClick={()=>removePlayer(p.id)} disabled={players.length<=GAME_INFO[game].min}><AppIcon name="close"/></button></div>)}
+            <button className="add-player" onClick={addPlayer} disabled={players.length>=GAME_INFO[game].max}><AppIcon name="plus" size={15}/> {c.add}</button>
             {nameError&&<p className="error-text" role="alert">{nameError}</p>}
           </div>
-          <p className="setup-hint">✦ {c.startHint}</p>
-          <button className="primary-action full-width" onClick={beginGame}>{c.start} <span>→</span></button>
+          <p className="setup-hint"><AppIcon name="sparkle" size={13}/> {c.startHint}</p>
+          <button className="primary-action full-width" onClick={beginGame}>{c.start} <AppIcon name="arrow-right"/></button>
         </section>
       ) : tab==='home' ? (
         <section className="home-screen">
           <div className="home-hero">
             <div className="brand-emblem"><img src="/brand/fable-mark.svg" alt="FABLE"/></div>
             <h1>FABLE</h1><p>{c.tagline}</p><span>{c.subtitle}</span>
-            <div className="hero-spark hero-spark-a">✦</div><div className="hero-spark hero-spark-b">✧</div>
+            <div className="hero-spark hero-spark-a"><AppIcon name="sparkle"/></div><div className="hero-spark hero-spark-b"><AppIcon name="sparkle" size={23}/></div>
           </div>
           <div className="section-title"><div><small>{c.collection}</small><h2>{c.games}</h2></div><span>04 / 04</span></div>
           <div className="game-grid">
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
               <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)}>
-                <span className="tile-art"><img src={'/games/'+GAME_INFO[id].image+'-art.svg'} alt="" loading="lazy"/><b>✦</b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow">↗</span>
+                <span className="tile-art"><img src={'/games/'+GAME_INFO[id].image+'-art.svg'} alt="" loading="lazy"/><b><AppIcon name="sparkle" size={14}/></b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
               </button>
             ))}
           </div>
           <div className="home-footer glass-card"><div><strong>10</strong><span>{c.themes}</span></div><i/><div><strong>4</strong><span>{c.language}</span></div><i/><div><strong>∞</strong><span>{c.offline}</span></div></div>
         </section>
       ) : tab==='themes' ? (
-        <section className="settings-screen"><div className="page-heading"><small>{c.personalize}</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b>✓</b>}</button>)}</div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.personalize}</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b><AppIcon name="check" size={13}/></b>}</button>)}</div></section>
       ) : tab==='settings' ? (
         <section className="settings-screen"><div className="page-heading"><small>{c.yourExperience}</small><h1>{c.settingsTitle}</h1><p>{c.subtitle}</p></div>
-          <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon">◎</span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
-          <div className="setting-row"><span className="setting-icon">♫</span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button className={'switch '+(sound?'on':'')} onClick={()=>{setSound(v=>{savePrefs({sound:!v});return !v;});}} aria-pressed={sound}><i/></button></div>
-          <div className="setting-row"><span className="setting-icon">◉</span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">OFF</span></div>
-          <div className="setting-row"><span className="setting-icon">✧</span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>Change →</button></div></div>
+          <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon"><AppIcon name="globe"/></span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
+          <div className="setting-row"><span className="setting-icon"><AppIcon name="volume"/></span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button className={'switch '+(sound?'on':'')} onClick={()=>{setSound(v=>{savePrefs({sound:!v});return !v;});}} aria-pressed={sound}><i/></button></div>
+          <div className="setting-row"><span className="setting-icon"><AppIcon name="shield"/></span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">OFF</span></div>
+          <div className="setting-row"><span className="setting-icon"><AppIcon name="palette"/></span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>Change <AppIcon name="arrow-right"/></button></div></div>
         </section>
       ) : (
-        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>Version {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/Taim-1/NightVerse/releases" target="_blank" rel="noreferrer">Android releases ↗</a></div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>Version {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">GitHub repository <AppIcon name="arrow-right" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases" target="_blank" rel="noreferrer">Android releases <AppIcon name="arrow-right" size={13}/></a></div></section>
       )}
 
-      {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><span>{item==='home'?'⌂':item==='themes'?'◉':item==='settings'?'⚙':'•••'}</span><small>{c[item]}</small></button>)}</nav>}
+      {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
     </main>
   );
 }

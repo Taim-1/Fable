@@ -6,15 +6,16 @@ import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
-import { assignMafiaRoles } from '@/games/mafia/rules';
-import { resolveOutsideVote } from '@/games/outside-story/rules';
+import { assignMafiaRoles, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
+import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { playUiSound } from '@/services/audio/audio-service';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
-type Stage = 'setup' | 'handoff' | 'reveal' | 'round' | 'vote-handoff' | 'vote' | 'result';
+type Stage = 'setup' | 'handoff' | 'reveal' | 'night-handoff' | 'night-action' | 'word-handoff' | 'word-reveal' | 'round' | 'vote-handoff' | 'vote' | 'outsider-guess' | 'result';
 interface Player { id: number; name: string }
-interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; scores: number[]; roles: ReturnType<typeof assignMafiaRoles>; seconds: number; round: number }
+interface NightActions { mafiaTargets: number[]; doctorSave: number | null; detectiveTarget: number | null }
+interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
 interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
 const GAME_INFO: Record<GameId, { icon: string; image: string; color: string; min: number; max: number }> = {
@@ -144,6 +145,8 @@ export function App(): JSX.Element {
   const [nameError, setNameError] = useState('');
   const [sound, setSound] = useState(true);
   const [wordIndex, setWordIndex] = useState(0);
+  const [nightSelection, setNightSelection] = useState<number | null>(null);
+  const [guessInput, setGuessInput] = useState('');
   const [seconds, setSeconds] = useState(45);
   const c = COPY[language] as Record<CopyKey,string>;
   const gameNames: Record<GameId,string> = language==='ar'

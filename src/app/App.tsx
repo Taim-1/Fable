@@ -188,7 +188,7 @@ export function App(): JSX.Element {
     const outsider=Math.floor(Math.random()*clean.length);
     const secret=game==='outside'?(TOPICS[language][Math.floor(Math.random()*TOPICS[language].length)] ?? ''):
       game==='who'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):
-      game==='word'?WORDS[language][Math.floor(Math.random()*WORDS[language].length)]:'';
+      game==='word'?(WORDS[language][Math.floor(Math.random()*WORDS[language].length)] ?? ''):'';
     setSession({game:game??'mafia',players:clean,stage:'handoff',index:0,secret,outsider,votes:[],scores:clean.map(()=>0),seconds:45,round:1});
     setSeconds(45);setRevealed(false);setNameError('');
   };

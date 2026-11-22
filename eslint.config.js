@@ -26,14 +26,15 @@ export default tseslint.config(
         { type: 'types', pattern: 'src/types/**' },
         { type: 'constants', pattern: 'src/constants/**' },
         { type: 'locales', pattern: 'src/locales/**' },
-        { type: 'styles', pattern: 'src/styles/**' }
+        { type: 'styles', pattern: 'src/styles/**' },
+        { type: 'theme', pattern: 'src/theme/**' }
       ]
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
       'boundaries/element-types': ['error', { default: 'disallow', rules: [
-        { from: ['app'], allow: ['app','games','engine','components','hooks','stores','services','utils','types','constants','locales','styles'] },
+        { from: ['app'], allow: ['app','games','engine','components','hooks','stores','services','utils','types','constants','locales','styles','theme'] },
         { from: ['games'], allow: ['engine','components','hooks','utils','types','constants','locales'] },
         { from: ['engine'], allow: ['engine','utils','types','constants','services'] },
         { from: ['components'], allow: ['components','hooks','utils','types','styles','constants'] },
@@ -44,7 +45,8 @@ export default tseslint.config(
         { from: ['types'], allow: [] },
         { from: ['constants'], allow: [] },
         { from: ['locales'], allow: ['types','constants'] },
-        { from: ['styles'], allow: ['constants'] }
+        { from: ['styles'], allow: ['constants'] },
+        { from: ['theme'], allow: ['types'] }
       ]}],
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',

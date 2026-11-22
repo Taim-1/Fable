@@ -1,0 +1,87 @@
+name: Android Preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fable-android-preview
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build and publish Android preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify source and build web app
+        run: |
+          npm run check:no-notifications
+          npm run typecheck
+          npm run build
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync bundled web assets
+        run: npx cap sync android
+
+      - name: Build installable preview APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare APK
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/FABLE-preview.apk
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FABLE-Android-Preview
+          path: artifacts/FABLE-preview.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish or update the Android preview release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fable-preview
+          name: FABLE · Android Preview
+          target_commitish: main
+          body: |
+            Automated Android preview build from the latest main branch.
+
+            This is an installable preview of the current FABLE app shell. The four game modes and final production polish are still under development. This is not the final release.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: artifacts/FABLE-preview.apk

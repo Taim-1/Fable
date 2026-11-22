@@ -1,6 +1,9 @@
 import type { CSSProperties } from 'react';
 
 export interface ThemeColors {
+  readonly primary: string;
+  readonly secondary: string;
+  readonly accent: string;
   readonly background: string;
   readonly surface: string;
   readonly surfaceRaised: string;
@@ -9,121 +12,133 @@ export interface ThemeColors {
   readonly line: string;
   readonly text: string;
   readonly muted: string;
-  readonly accent: string;
-  readonly accentSecondary: string;
   readonly accentSoft: string;
   readonly glow: string;
   readonly buttonText: string;
 }
 
+export interface ThemeNames {
+  readonly en: string;
+  readonly ar: string;
+  readonly fr: string;
+  readonly es: string;
+}
+
 export interface ThemeDefinition {
   readonly id: string;
-  readonly name: string;
-  readonly mood: string;
+  readonly names: ThemeNames;
   readonly colors: ThemeColors;
 }
 
 export const THEMES = {
-  obsidian: {
-    id: 'obsidian',
-    name: 'Obsidian',
-    mood: 'Quiet luxury',
+  darkNeon: {
+    id: 'darkNeon',
+    names: { en: 'Dark Neon', ar: 'النيون الداكن', fr: 'Néon sombre', es: 'Neón oscuro' },
     colors: {
-      background: '#090810', surface: '#151320', surfaceRaised: '#201d2c',
-      glass: 'rgb(27 24 39 / 62%)', glassStrong: 'rgb(24 21 35 / 88%)',
-      line: 'rgb(255 255 255 / 10%)', text: '#f7f3ff', muted: '#a9a2b8',
-      accent: '#b99aff', accentSecondary: '#e4c8a4', accentSoft: 'rgb(185 154 255 / 15%)',
-      glow: 'rgb(151 103 235 / 25%)', buttonText: '#171020',
+      primary: '#FF00E4', secondary: '#00F0FF', accent: '#FFEA00',
+      background: '#050505', surface: '#121212', surfaceRaised: '#202020',
+      glass: 'rgb(24 24 24 / 68%)', glassStrong: 'rgb(15 15 15 / 92%)',
+      line: 'rgb(255 255 255 / 12%)', text: '#FFFFFF', muted: '#B3B3B3',
+      accentSoft: 'rgb(255 0 228 / 15%)', glow: 'rgb(255 0 228 / 25%)', buttonText: '#090909',
     },
   },
-  amethyst: {
-    id: 'amethyst', name: 'Amethyst', mood: 'Soft and expressive',
+  purpleGalaxy: {
+    id: 'purpleGalaxy',
+    names: { en: 'Purple Galaxy', ar: 'المجرة البنفسجية', fr: 'Galaxie violette', es: 'Galaxia púrpura' },
     colors: {
-      background: '#10091a', surface: '#21142f', surfaceRaised: '#302044',
-      glass: 'rgb(48 30 67 / 63%)', glassStrong: 'rgb(32 20 46 / 90%)',
-      line: 'rgb(225 196 255 / 13%)', text: '#fbf5ff', muted: '#c1a9d4',
-      accent: '#d0a5ff', accentSecondary: '#f0c8d8', accentSoft: 'rgb(208 165 255 / 16%)',
-      glow: 'rgb(180 112 255 / 27%)', buttonText: '#21102f',
+      primary: '#9D4EDD', secondary: '#240046', accent: '#FF61D2',
+      background: '#10002B', surface: '#1B0338', surfaceRaised: '#2A1150',
+      glass: 'rgb(38 15 65 / 66%)', glassStrong: 'rgb(25 5 52 / 92%)',
+      line: 'rgb(225 196 255 / 13%)', text: '#FBF5FF', muted: '#B9A4CC',
+      accentSoft: 'rgb(157 78 221 / 17%)', glow: 'rgb(157 78 221 / 27%)', buttonText: '#FFFFFF',
     },
   },
-  ocean: {
-    id: 'ocean', name: 'Deep Ocean', mood: 'Cool and focused',
+  midnight: {
+    id: 'midnight',
+    names: { en: 'Midnight', ar: 'منتصف الليل', fr: 'Minuit', es: 'Medianoche' },
     colors: {
-      background: '#06121b', surface: '#102331', surfaceRaised: '#173447',
-      glass: 'rgb(19 49 67 / 63%)', glassStrong: 'rgb(12 34 48 / 90%)',
-      line: 'rgb(169 224 245 / 13%)', text: '#effaff', muted: '#9bb9c8',
-      accent: '#8bdcff', accentSecondary: '#8ed9c5', accentSoft: 'rgb(139 220 255 / 15%)',
-      glow: 'rgb(58 174 220 / 25%)', buttonText: '#071722',
+      primary: '#4361EE', secondary: '#1B1F5E', accent: '#8EA2FF',
+      background: '#060818', surface: '#0E1230', surfaceRaised: '#19204A',
+      glass: 'rgb(20 27 66 / 67%)', glassStrong: 'rgb(10 15 43 / 92%)',
+      line: 'rgb(190 201 255 / 14%)', text: '#F4F6FF', muted: '#A6B0D5',
+      accentSoft: 'rgb(67 97 238 / 16%)', glow: 'rgb(67 97 238 / 25%)', buttonText: '#FFFFFF',
     },
   },
-  emerald: {
-    id: 'emerald', name: 'Evergreen', mood: 'Grounded and calm',
+  royalGold: {
+    id: 'royalGold',
+    names: { en: 'Royal Gold', ar: 'الذهب الملكي', fr: 'Or royal', es: 'Oro real' },
     colors: {
-      background: '#08130f', surface: '#14251d', surfaceRaised: '#1d3529',
-      glass: 'rgb(25 54 41 / 62%)', glassStrong: 'rgb(16 38 28 / 90%)',
-      line: 'rgb(187 236 205 / 12%)', text: '#f0fff5', muted: '#a5c2af',
-      accent: '#9de2b5', accentSecondary: '#e2c98e', accentSoft: 'rgb(157 226 181 / 15%)',
-      glow: 'rgb(88 194 131 / 23%)', buttonText: '#0c2115',
+      primary: '#D4AF37', secondary: '#4A0E0E', accent: '#F4E5C2',
+      background: '#16130D', surface: '#241E0F', surfaceRaised: '#352B16',
+      glass: 'rgb(50 39 19 / 66%)', glassStrong: 'rgb(31 25 12 / 92%)',
+      line: 'rgb(244 229 194 / 14%)', text: '#FFF9EA', muted: '#C9B98E',
+      accentSoft: 'rgb(212 175 55 / 16%)', glow: 'rgb(212 175 55 / 23%)', buttonText: '#211805',
     },
   },
-  rose: {
-    id: 'rose', name: 'Rose Quartz', mood: 'Warm and gentle',
+  oceanBlue: {
+    id: 'oceanBlue',
+    names: { en: 'Ocean Blue', ar: 'أزرق المحيط', fr: 'Bleu océan', es: 'Azul océano' },
     colors: {
-      background: '#190d14', surface: '#2a1722', surfaceRaised: '#3b2230',
-      glass: 'rgb(62 34 49 / 60%)', glassStrong: 'rgb(39 21 31 / 90%)',
-      line: 'rgb(255 213 229 / 13%)', text: '#fff5f8', muted: '#d0aebb',
-      accent: '#ffb5cd', accentSecondary: '#f2d29f', accentSoft: 'rgb(255 181 205 / 15%)',
-      glow: 'rgb(245 124 169 / 23%)', buttonText: '#2a101d',
+      primary: '#0096C7', secondary: '#023047', accent: '#90E0EF',
+      background: '#011627', surface: '#012A3D', surfaceRaised: '#06415A',
+      glass: 'rgb(4 53 74 / 68%)', glassStrong: 'rgb(2 35 54 / 93%)',
+      line: 'rgb(176 235 250 / 14%)', text: '#F0FCFF', muted: '#9CC6D4',
+      accentSoft: 'rgb(0 150 199 / 17%)', glow: 'rgb(0 150 199 / 25%)', buttonText: '#FFFFFF',
     },
   },
-  ember: {
-    id: 'ember', name: 'Ember', mood: 'Bold and lively',
+  crimsonBlood: {
+    id: 'crimsonBlood',
+    names: { en: 'Crimson Blood', ar: 'دم قرمزي', fr: 'Sang cramoisi', es: 'Sangre carmesí' },
     colors: {
-      background: '#180d0a', surface: '#2a1914', surfaceRaised: '#3b251d',
-      glass: 'rgb(63 36 26 / 61%)', glassStrong: 'rgb(40 23 17 / 91%)',
-      line: 'rgb(255 218 183 / 13%)', text: '#fff8f0', muted: '#d1b29d',
-      accent: '#ffbd82', accentSecondary: '#f0d18a', accentSoft: 'rgb(255 189 130 / 15%)',
-      glow: 'rgb(244 125 64 / 24%)', buttonText: '#2c160d',
+      primary: '#C1121F', secondary: '#370617', accent: '#FF6B6B',
+      background: '#0D0000', surface: '#1A0508', surfaceRaised: '#2D0A11',
+      glass: 'rgb(48 7 15 / 67%)', glassStrong: 'rgb(23 3 8 / 93%)',
+      line: 'rgb(255 190 190 / 13%)', text: '#FFF4F4', muted: '#C9A3A5',
+      accentSoft: 'rgb(193 18 31 / 17%)', glow: 'rgb(193 18 31 / 26%)', buttonText: '#FFFFFF',
     },
   },
-  arctic: {
-    id: 'arctic', name: 'Arctic', mood: 'Bright and crisp',
+  emeraldForest: {
+    id: 'emeraldForest',
+    names: { en: 'Emerald Forest', ar: 'غابة الزمرد', fr: 'Forêt émeraude', es: 'Bosque esmeralda' },
     colors: {
-      background: '#0a1218', surface: '#17252e', surfaceRaised: '#223641',
-      glass: 'rgb(34 54 66 / 63%)', glassStrong: 'rgb(20 36 46 / 91%)',
-      line: 'rgb(217 241 255 / 15%)', text: '#f5fbff', muted: '#afc1cc',
-      accent: '#c0e9ff', accentSecondary: '#b5dfd2', accentSoft: 'rgb(192 233 255 / 15%)',
-      glow: 'rgb(121 196 232 / 22%)', buttonText: '#132630',
+      primary: '#2D6A4F', secondary: '#081C15', accent: '#74C69D',
+      background: '#071510', surface: '#10241C', surfaceRaised: '#1B392B',
+      glass: 'rgb(23 57 42 / 67%)', glassStrong: 'rgb(10 31 22 / 93%)',
+      line: 'rgb(180 235 202 / 13%)', text: '#F1FFF6', muted: '#A4C4B0',
+      accentSoft: 'rgb(45 106 79 / 18%)', glow: 'rgb(45 106 79 / 25%)', buttonText: '#FFFFFF',
     },
   },
-  graphite: {
-    id: 'graphite', name: 'Graphite', mood: 'Minimal and precise',
+  cyberpunk: {
+    id: 'cyberpunk',
+    names: { en: 'Cyberpunk', ar: 'سايبربانك', fr: 'Cyberpunk', es: 'Cyberpunk' },
     colors: {
-      background: '#0d0e10', surface: '#1a1b1e', surfaceRaised: '#27292d',
-      glass: 'rgb(39 41 45 / 68%)', glassStrong: 'rgb(26 27 30 / 92%)',
-      line: 'rgb(255 255 255 / 10%)', text: '#f5f5f4', muted: '#a7aaae',
-      accent: '#d3d5dc', accentSecondary: '#b6a8c9', accentSoft: 'rgb(211 213 220 / 13%)',
-      glow: 'rgb(170 180 196 / 17%)', buttonText: '#17181a',
+      primary: '#FCEE0C', secondary: '#00F0FF', accent: '#FF003C',
+      background: '#0D0D0D', surface: '#1A1A1A', surfaceRaised: '#282828',
+      glass: 'rgb(34 34 34 / 69%)', glassStrong: 'rgb(16 16 16 / 93%)',
+      line: 'rgb(255 255 255 / 13%)', text: '#FFFFFF', muted: '#B6B6B6',
+      accentSoft: 'rgb(252 238 12 / 14%)', glow: 'rgb(252 238 12 / 22%)', buttonText: '#151515',
     },
   },
-  solar: {
-    id: 'solar', name: 'Solar', mood: 'Golden hour',
+  sunset: {
+    id: 'sunset',
+    names: { en: 'Sunset', ar: 'الغروب', fr: 'Coucher de soleil', es: 'Atardecer' },
     colors: {
-      background: '#171108', surface: '#292011', surfaceRaised: '#3a2e17',
-      glass: 'rgb(61 46 22 / 63%)', glassStrong: 'rgb(39 30 13 / 91%)',
-      line: 'rgb(255 235 190 / 14%)', text: '#fff9e9', muted: '#cbbd99',
-      accent: '#f4d27f', accentSecondary: '#efb68d', accentSoft: 'rgb(244 210 127 / 16%)',
-      glow: 'rgb(231 177 77 / 23%)', buttonText: '#281d09',
+      primary: '#FF6B35', secondary: '#7A1E48', accent: '#FFBA08',
+      background: '#1A0E12', surface: '#2B1620', surfaceRaised: '#402333',
+      glass: 'rgb(64 31 47 / 68%)', glassStrong: 'rgb(37 17 27 / 93%)',
+      line: 'rgb(255 215 180 / 14%)', text: '#FFF7F1', muted: '#D1AFA7',
+      accentSoft: 'rgb(255 107 53 / 16%)', glow: 'rgb(255 107 53 / 25%)', buttonText: '#24100B',
     },
   },
-  aurora: {
-    id: 'aurora', name: 'Aurora', mood: 'Fresh and unexpected',
+  iceCrystal: {
+    id: 'iceCrystal',
+    names: { en: 'Ice Crystal', ar: 'بلّور الجليد', fr: 'Cristal de glace', es: 'Cristal de hielo' },
     colors: {
-      background: '#09131a', surface: '#14232b', surfaceRaised: '#1f343b',
-      glass: 'rgb(25 51 57 / 64%)', glassStrong: 'rgb(16 37 43 / 91%)',
-      line: 'rgb(196 246 236 / 13%)', text: '#f1fffc', muted: '#a9c9c2',
-      accent: '#8de3d2', accentSecondary: '#c9a8ff', accentSoft: 'rgb(141 227 210 / 15%)',
-      glow: 'rgb(78 204 178 / 23%)', buttonText: '#09221e',
+      primary: '#48CAE4', secondary: '#023E8A', accent: '#CAF0F8',
+      background: '#0A1929', surface: '#14283D', surfaceRaised: '#203B55',
+      glass: 'rgb(24 54 78 / 67%)', glassStrong: 'rgb(12 32 52 / 93%)',
+      line: 'rgb(202 240 248 / 15%)', text: '#F3FCFF', muted: '#A9C7D8',
+      accentSoft: 'rgb(72 202 228 / 16%)', glow: 'rgb(72 202 228 / 24%)', buttonText: '#082333',
     },
   },
 } as const satisfies Record<string, ThemeDefinition>;
@@ -131,13 +146,14 @@ export const THEMES = {
 export type ThemeId = keyof typeof THEMES;
 
 export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+export const DEFAULT_THEME_ID: ThemeId = 'purpleGalaxy';
 
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(THEMES, value);
 }
 
 export function getTheme(value: string): ThemeDefinition {
-  return isThemeId(value) ? THEMES[value] : THEMES.obsidian;
+  return isThemeId(value) ? THEMES[value] : THEMES[DEFAULT_THEME_ID];
 }
 
 export type ThemeStyle = CSSProperties & {
@@ -149,6 +165,8 @@ export type ThemeStyle = CSSProperties & {
   readonly '--line': string;
   readonly '--text': string;
   readonly '--muted': string;
+  readonly '--primary': string;
+  readonly '--secondary': string;
   readonly '--accent': string;
   readonly '--accent-secondary': string;
   readonly '--accent-soft': string;
@@ -166,8 +184,10 @@ export function getThemeStyle(theme: ThemeDefinition): ThemeStyle {
     '--line': theme.colors.line,
     '--text': theme.colors.text,
     '--muted': theme.colors.muted,
+    '--primary': theme.colors.primary,
+    '--secondary': theme.colors.secondary,
     '--accent': theme.colors.accent,
-    '--accent-secondary': theme.colors.accentSecondary,
+    '--accent-secondary': theme.colors.secondary,
     '--accent-soft': theme.colors.accentSoft,
     '--glow': theme.colors.glow,
     '--button-text': theme.colors.buttonText,

@@ -1,30 +1,31 @@
 import { expect, test } from '@playwright/test';
 
-test('renders the FABLE home experience', async ({ page }) => {
+test('renders the FABLE home experience in Arabic first', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('FABLE');
   await expect(page.getByRole('link', { name: 'FABLE' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Make room for a good story.' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toContainText('كل لَمّة');
+  await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'rtl');
 });
 
 test('switches themes and keeps the selected appearance', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Appearance' }).click();
+  await page.getByRole('button', { name: 'المظهر' }).click();
 
-  const deepOcean = page.getByRole('button', { name: /Deep Ocean/ });
-  await expect(deepOcean).toBeVisible();
-  await deepOcean.click();
-  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'ocean');
-  await expect(deepOcean).toHaveAttribute('aria-pressed', 'true');
+  const oceanBlue = page.getByRole('button', { name: /أزرق المحيط/ });
+  await expect(oceanBlue).toBeVisible();
+  await oceanBlue.click();
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'oceanBlue');
+  await expect(oceanBlue).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload();
-  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'ocean');
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'oceanBlue');
 });
 
-test('switches to Arabic and applies RTL direction', async ({ page }) => {
+test('switches to English and applies LTR direction', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch language' }).click();
+  await page.getByRole('button', { name: 'تغيير اللغة' }).click();
 
-  await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('#hero-title')).toContainText('كل لَمّة');
+  await expect(page.locator('.app-shell')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('#hero-title')).toContainText('Make room for');
 });

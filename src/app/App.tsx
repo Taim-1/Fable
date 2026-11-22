@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type JSX } from 'react';
 import { APP_NAME } from '@/constants/app';
 import { EventBus } from '@/engine/event-bus/event-bus';
 import { storageService } from '@/services/storage/storage-service';
-import { getTheme, getThemeStyle, isThemeId, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
+import { DEFAULT_THEME_ID, getTheme, getThemeStyle, isThemeId, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { SupportedLanguage } from '@/types/events';
 
 type UiLanguage = Extract<SupportedLanguage, 'ar' | 'en'>;
@@ -69,8 +69,11 @@ const copy = {
 } as const;
 
 export function App(): JSX.Element {
-  const [themeId, setThemeId] = useState<ThemeId>('obsidian');
-  const [language, setLanguage] = useState<UiLanguage>('en');
+  const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [language, setLanguage] = useState<UiLanguage>(() => {
+    const deviceLanguage = typeof navigator === 'undefined' ? 'ar' : navigator.language.toLowerCase();
+    return deviceLanguage.startsWith('en') ? 'en' : 'ar';
+  });
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
   const theme = getTheme(themeId);
@@ -136,7 +139,7 @@ export function App(): JSX.Element {
           </a>
 
           <div className="topbar-actions">
-            <button className="language-toggle" type="button" onClick={toggleLanguage} aria-label="Switch language">
+            <button className="language-toggle" type="button" onClick={toggleLanguage} aria-label={language === 'en' ? 'Switch language' : 'تغيير اللغة'}>
               {language === 'en' ? 'العربية' : 'EN'}
             </button>
             <button className="appearance-button" type="button" onClick={() => setThemePickerOpen((open) => !open)} aria-expanded={themePickerOpen}>
@@ -218,7 +221,7 @@ export function App(): JSX.Element {
                     style={swatchStyle}
                   >
                     <span className="theme-swatch" aria-hidden="true"><i /><i /></span>
-                    <span className="theme-option-copy"><strong>{option.name}</strong><small>{option.mood}</small></span>
+                    <span className="theme-option-copy"><strong>{option.names[language]}</strong></span>
                     {active && <span className="theme-check" aria-label={text.selected}>✓</span>}
                   </button>
                 );

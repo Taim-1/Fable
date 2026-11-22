@@ -1,6 +1,5 @@
 import type { GamePlayer, GameWinner, MafiaRole, RoleAssignment } from '@/types/game';
 import { shuffle, type RandomSource } from '@/utils/random';
-import { tallyVotes } from '@/utils/voting';
 export { tallyVotes } from '@/utils/voting';
 export function getMafiaCount(count: number): number {
   if (!Number.isInteger(count) || count < 4 || count > 20) throw new RangeError('Mafia supports 4–20 players.');

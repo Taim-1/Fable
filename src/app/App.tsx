@@ -117,10 +117,11 @@ const COPY = {
   },
 } as const;
 type CopyKey = keyof typeof COPY.en;
-const THEME_NAMES: Record<ThemeId, string> = {
-  darkNeon:'Dark Neon', purpleGalaxy:'Purple Galaxy', midnight:'Midnight', royalGold:'Royal Gold',
-  oceanBlue:'Ocean Blue', crimsonBlood:'Crimson Blood', emeraldForest:'Emerald Forest',
-  cyberpunk:'Cyberpunk', sunset:'Sunset', iceCrystal:'Ice Crystal',
+const THEME_NAMES: Readonly<Record<LocaleLanguage, Record<ThemeId, string>>> = {
+  en: { darkNeon:'Dark Neon', purpleGalaxy:'Purple Galaxy', midnight:'Midnight', royalGold:'Royal Gold', oceanBlue:'Ocean Blue', crimsonBlood:'Crimson Blood', emeraldForest:'Emerald Forest', cyberpunk:'Cyberpunk', sunset:'Sunset', iceCrystal:'Ice Crystal' },
+  ar: { darkNeon:'النيون الداكن', purpleGalaxy:'المجرة البنفسجية', midnight:'منتصف الليل', royalGold:'الذهب الملكي', oceanBlue:'أزرق المحيط', crimsonBlood:'دم قرمزي', emeraldForest:'غابة الزمرد', cyberpunk:'سايبربانك', sunset:'الغروب', iceCrystal:'بلّور الجليد' },
+  fr: { darkNeon:'Néon sombre', purpleGalaxy:'Galaxie violette', midnight:'Minuit', royalGold:'Or royal', oceanBlue:'Bleu océan', crimsonBlood:'Sang cramoisi', emeraldForest:'Forêt émeraude', cyberpunk:'Cyberpunk', sunset:'Coucher de soleil', iceCrystal:'Cristal de glace' },
+  es: { darkNeon:'Neón oscuro', purpleGalaxy:'Galaxia púrpura', midnight:'Medianoche', royalGold:'Oro real', oceanBlue:'Azul océano', crimsonBlood:'Sangre carmesí', emeraldForest:'Bosque esmeralda', cyberpunk:'Cyberpunk', sunset:'Atardecer', iceCrystal:'Cristal de hielo' },
 };
 
 export function App(): JSX.Element {
@@ -154,7 +155,7 @@ export function App(): JSX.Element {
   const currentVotePlayer = session && session.voteQueue.length > 0 ? session.players.find(player => player.id === session.voteQueue[session.voteIndex]) : undefined;
   const currentNightRole = session && currentNightPlayer ? session.roles.find(role => role.playerId === String(currentNightPlayer.id))?.role ?? 'citizen' : 'citizen';
   const currentNightRoleLabel = ({ mafia: c.mafia, doctor: c.doctor, detective: c.detective, citizen: c.citizen })[currentNightRole];
-  const themeOptions = useMemo(() => THEME_IDS.map(id => ({id, name:THEME_NAMES[id]})), []);
+  const themeOptions = useMemo(() => THEME_IDS.map(id => ({id, name:THEME_NAMES[language][id]})), [language]);
 
   useEffect(() => {
     let active = true;
@@ -221,7 +222,7 @@ export function App(): JSX.Element {
       setNameError(c.addAtLeast + ' ' + minPlayers + ' ' + c.players.toLowerCase());
       return;
     }
-    if (clean.some(player => !player.name) || new Set(clean.map(player => player.name.toLocaleLowerCase())).size !== clean.length) {
+    if (clean.some(player => !player.name || player.name.length > 24) || new Set(clean.map(player => player.name.toLocaleLowerCase())).size !== clean.length) {
       setNameError(c.duplicate);
       return;
     }
@@ -591,7 +592,7 @@ export function App(): JSX.Element {
           <h1>{c.players}</h1><p className="screen-description">{descriptions[game]}</p>
           <div className="player-editor glass-card">
             <div className="editor-head"><span>{c.players} · {players.length}</span><span>{c.minPlayers}: {GAME_INFO[game].min}</span></div>
-            {players.map((p,i)=><div className="player-row" key={p.id}><span className="player-number">{String(i+1).padStart(2,'0')}</span><input value={p.name} placeholder={c.namePlaceholder} onChange={e=>updatePlayer(p.id,e.target.value)} aria-label={c.namePlaceholder+' '+(i+1)}/><button aria-label={c.remove} onClick={()=>removePlayer(p.id)} disabled={players.length<=GAME_INFO[game].min}>×</button></div>)}
+            {players.map((p,i)=><div className="player-row" key={p.id}><span className="player-number">{String(i+1).padStart(2,'0')}</span><input value={p.name} placeholder={c.namePlaceholder} maxLength={24} onChange={e=>updatePlayer(p.id,e.target.value)} aria-label={c.namePlaceholder+' '+(i+1)}/><button aria-label={c.remove} onClick={()=>removePlayer(p.id)} disabled={players.length<=GAME_INFO[game].min}>×</button></div>)}
             <button className="add-player" onClick={addPlayer} disabled={players.length>=GAME_INFO[game].max}>＋ {c.add}</button>
             {nameError&&<p className="error-text" role="alert">{nameError}</p>}
           </div>
@@ -622,7 +623,7 @@ export function App(): JSX.Element {
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon">◎</span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
           <div className="setting-row"><span className="setting-icon">♫</span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button className={'switch '+(sound?'on':'')} onClick={()=>{setSound(v=>{savePrefs({sound:!v});return !v;});}} aria-pressed={sound}><i/></button></div>
           <div className="setting-row"><span className="setting-icon">◉</span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">OFF</span></div>
-          <div className="setting-row"><span className="setting-icon">✧</span><div><strong>{c.themes}</strong><small>{THEME_NAMES[themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>Change →</button></div></div>
+          <div className="setting-row"><span className="setting-icon">✧</span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>Change →</button></div></div>
         </section>
       ) : (
         <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>Version {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/Taim-1/NightVerse/releases" target="_blank" rel="noreferrer">Android releases ↗</a></div></section>

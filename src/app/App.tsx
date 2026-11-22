@@ -100,6 +100,11 @@ export function App(): JSX.Element {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  }, [language]);
+
+  useEffect(() => {
     if (!preferencesReady) return;
     void storageService.set<AppPreferences>(preferencesKey, { theme: themeId, language }).catch(() => undefined);
   }, [language, preferencesReady, themeId]);

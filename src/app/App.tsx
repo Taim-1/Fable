@@ -8,6 +8,7 @@ import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
 import { assignMafiaRoles } from '@/games/mafia/rules';
 import { resolveOutsideVote } from '@/games/outside-story/rules';
+import { playUiSound } from '@/services/audio/audio-service';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
@@ -226,7 +227,7 @@ export function App(): JSX.Element {
 
   const backToHome=():void=>{setSession(null);setGame(null);setTab('home');};
   return (
-    <main className="fable-app" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction}>
+    <main className="fable-app" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction} onClick={event=>{if((event.target as HTMLElement).closest?.("button"))playUiSound(sound);}}>
       <div className="app-atmosphere" aria-hidden="true"><i/><i/><i/></div>
       <header className="mobile-header">
         <button className="brand-lockup" onClick={backToHome} aria-label="FABLE home">

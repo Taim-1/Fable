@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type JSX } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type JSX } from 'react';
 import { APP_VERSION } from '@/constants/app';
 import { storageService } from '@/services/storage/storage-service';
 import { useLocalization } from '@/hooks/use-localization';
@@ -296,14 +296,14 @@ export function App(): JSX.Element {
           <div className="game-grid">
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
               <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)}>
-                <span className="tile-art"><i>{GAME_INFO[id].icon}</i><b>✦</b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow">↗</span>
+                <span className="tile-art"><img src={'/games/'+GAME_INFO[id].image+'-art.svg'} alt="" loading="lazy"/><b>✦</b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow">↗</span>
               </button>
             ))}
           </div>
           <div className="home-footer glass-card"><div><strong>10</strong><span>{c.themes}</span></div><i/><div><strong>4</strong><span>{c.language}</span></div><i/><div><strong>∞</strong><span>{c.offline}</span></div></div>
         </section>
       ) : tab==='themes' ? (
-        <section className="settings-screen"><div className="page-heading"><small>PERSONALIZE</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as React.CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b>✓</b>}</button>)}</div></section>
+        <section className="settings-screen"><div className="page-heading"><small>PERSONALIZE</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b>✓</b>}</button>)}</div></section>
       ) : tab==='settings' ? (
         <section className="settings-screen"><div className="page-heading"><small>YOUR EXPERIENCE</small><h1>{c.settingsTitle}</h1><p>{c.subtitle}</p></div>
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon">◎</span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>

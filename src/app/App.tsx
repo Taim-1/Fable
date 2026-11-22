@@ -10,10 +10,11 @@ import { assignMafiaRoles, getMafiaWinner, resolveNight, tallyVotes } from '@/ga
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { playUiSound } from '@/services/audio/audio-service';
 import { pickRandom } from '@/utils/random';
+import { IDENTITY_BANKS, TOPIC_BANKS, WORD_BANKS } from '@/games/content/content-banks';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
-type Stage = 'setup' | 'handoff' | 'reveal' | 'night-handoff' | 'night-action' | 'word-handoff' | 'word-reveal' | 'round' | 'vote-handoff' | 'vote' | 'outsider-guess' | 'result';
+type Stage = 'setup' | 'handoff' | 'reveal' | 'night-handoff' | 'night-action' | 'word-handoff' | 'word-reveal' | 'round' | 'vote-handoff' | 'vote' | 'outsider-guess-handoff' | 'outsider-guess' | 'result';
 interface Player { id: number; name: string }
 interface NightActions { mafiaTargets: number[]; doctorSave: number | null; detectiveTarget: number | null }
 interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
@@ -116,18 +117,6 @@ const COPY = {
   },
 } as const;
 type CopyKey = keyof typeof COPY.en;
-const WORDS: Record<LocaleLanguage, string[]> = {
-  en: ['Castle','Astronaut','Pineapple','Volcano','Detective','Rainbow','Guitar','Penguin','Museum','Dragon'],
-  ar: ['قلعة','رائد فضاء','أناناس','بركان','محقق','قوس قزح','غيتار','بطريق','متحف','تنين'],
-  fr: ['Château','Astronaute','Ananas','Volcan','Détective','Arc-en-ciel','Guitare','Pingouin','Musée','Dragon'],
-  es: ['Castillo','Astronauta','Piña','Volcán','Detective','Arcoíris','Guitarra','Pingüino','Museo','Dragón'],
-};
-const TOPICS: Record<LocaleLanguage, string[]> = {
-  en: ['A trip to the beach','A school day','A birthday party','A football match','A restaurant'],
-  ar: ['رحلة إلى البحر','يوم في المدرسة','حفلة عيد ميلاد','مباراة كرة قدم','مطعم'],
-  fr: ['Une journée à la plage','Une journée d’école','Une fête d’anniversaire','Un match','Un restaurant'],
-  es: ['Un día en la playa','Un día de escuela','Una fiesta de cumpleaños','Un partido','Un restaurante'],
-};
 const THEME_NAMES: Record<ThemeId, string> = {
   darkNeon:'Dark Neon', purpleGalaxy:'Purple Galaxy', midnight:'Midnight', royalGold:'Royal Gold',
   oceanBlue:'Ocean Blue', crimsonBlood:'Crimson Blood', emeraldForest:'Emerald Forest',
@@ -145,7 +134,6 @@ export function App(): JSX.Element {
   const [revealed, setRevealed] = useState(false);
   const [nameError, setNameError] = useState('');
   const [sound, setSound] = useState(true);
-  const [wordIndex, setWordIndex] = useState(0);
   const [nightSelection, setNightSelection] = useState<number | null>(null);
   const [guessInput, setGuessInput] = useState('');
   const [seconds, setSeconds] = useState(45);
@@ -157,12 +145,15 @@ export function App(): JSX.Element {
     : {mafia:'Mafia',outside:'Outside the Story',who:'Who Am I?',word:'Guess the Word'};
   const descriptions: Record<GameId,string> = language==='ar'
     ? {mafia:'خداع وتحالفات وأدوار سرية',outside:'مين بيعرف الموضوع ومين برا السالفة؟',who:'خمن هويتك من أسئلة أصحابك',word:'اشرح الكلمة وخلي فريقك يخمن'}
+    : language==='fr' ? {mafia:'Rôles secrets et déduction',outside:'Qui connaît le sujet et qui est intrus ?',who:'Devinez votre identité',word:'Faites deviner le mot à votre équipe'}
+    : language==='es' ? {mafia:'Roles secretos y deducción',outside:'Quién conoce el tema y quién es el infiltrado',who:'Adivina tu identidad',word:'Ayuda a tu equipo a adivinar la palabra'}
     : {mafia:'Secret roles, alliances and deduction',outside:'Who knows the topic — and who is outside?',who:'Guess your identity from clever questions',word:'Describe the word. Help your team guess.'};
   const minPlayers = game ? GAME_INFO[game].min : 4;
   const currentPlayer = session?.players[session.index];
   const currentNightPlayer = session && session.nightQueue.length > 0 ? session.players.find(player => player.id === session.nightQueue[session.nightIndex]) : undefined;
   const currentVotePlayer = session && session.voteQueue.length > 0 ? session.players.find(player => player.id === session.voteQueue[session.voteIndex]) : undefined;
   const currentNightRole = session && currentNightPlayer ? session.roles.find(role => role.playerId === String(currentNightPlayer.id))?.role ?? 'citizen' : 'citizen';
+  const currentNightRoleLabel = ({ mafia: c.mafia, doctor: c.doctor, detective: c.detective, citizen: c.citizen })[currentNightRole];
   const themeOptions = useMemo(() => THEME_IDS.map(id => ({id, name:THEME_NAMES[id]})), []);
 
   useEffect(() => {
@@ -240,10 +231,12 @@ export function App(): JSX.Element {
       ? assignMafiaRoles(clean.map(player => ({ id: String(player.id), name: player.name })))
       : [];
     const secret = selectedGame === 'outside'
-      ? pickRandom(TOPICS[language])
-      : selectedGame === 'who' || selectedGame === 'word'
-        ? pickRandom(WORDS[language])
-        : '';
+      ? pickRandom(TOPIC_BANKS[language])
+      : selectedGame === 'who'
+        ? pickRandom(IDENTITY_BANKS[language])
+        : selectedGame === 'word'
+          ? pickRandom(WORD_BANKS[language])
+          : '';
     const initialStage: Stage = selectedGame === 'word' ? 'word-handoff' : 'handoff';
     const playerIds = clean.map(player => player.id);
     const nextSession: Session = {
@@ -267,12 +260,11 @@ export function App(): JSX.Element {
       resultMessage: '',
       winner: null,
       attempts: 0,
-      seconds: selectedGame === 'who' ? 90 : 60,
+      seconds: selectedGame === 'who' ? 90 : selectedGame === 'word' ? 45 : 60,
       round: 1,
     };
     setSession(nextSession);
     setSeconds(nextSession.seconds);
-    setWordIndex(0);
     setRevealed(false);
     setNightSelection(null);
     setGuessInput('');
@@ -372,7 +364,7 @@ export function App(): JSX.Element {
         ...session,
         votes,
         voteIndex: nextIndex,
-        stage: result.outsiderCaught ? 'outsider-guess' : 'result',
+        stage: result.outsiderCaught ? 'outsider-guess-handoff' : 'result',
         winner: result.outsiderCaught ? null : 'outsider',
         resultMessage: result.outsiderCaught ? c.outsiderCaught : c.outsiderWon,
       });
@@ -453,8 +445,7 @@ export function App(): JSX.Element {
     if (!session) return;
     const teamScores: [number, number] = [...session.teamScores];
     if (correct) teamScores[session.index % 2] = (teamScores[session.index % 2] ?? 0) + 1;
-    const nextWord = pickRandom(WORDS[language]);
-    setWordIndex(index => index + 1);
+    const nextWord = pickRandom(WORD_BANKS[language]);
     setSession({ ...session, teamScores, secret: nextWord, stage: 'word-reveal' });
     setRevealed(false);
   };
@@ -517,7 +508,7 @@ export function App(): JSX.Element {
           ) : session.stage === 'night-action' ? (
             <div className="play-card glass-card">
               <span className="step-label">{c.nightPhase} · {currentNightPlayer?.name}</span>
-              <h1>{c.role}</h1>
+              <h1>{currentNightRoleLabel}</h1>
               <p>{currentNightRole==='mafia'?c.mafiaChoose:currentNightRole==='doctor'?c.doctorChoose:currentNightRole==='detective'?c.detectiveChoose:c.sleep}</p>
               {currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective' ? (
                 <div className="vote-list">{session.players.filter(p=>session.alive.includes(p.id)&&(currentNightRole==='doctor'||p.id!==currentNightPlayer?.id)).map(p=>(
@@ -550,7 +541,7 @@ export function App(): JSX.Element {
                 <div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div>
                 <p>{c.startHint}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} →</button>
               </> : game==='who' ? <>
-                <h1>{session.players[session.outsider]?.name}</h1><p>{c.whoPrompt}</p>
+                <h1>{session.players[session.outsider]?.name}</h1><p>{c.whoPrompt}</p>{session.resultMessage===c.guessWrong&&<p className="error-text" role="status">{c.guessWrong}</p>}
                 <input className="guess-input" value={guessInput} onChange={event=>setGuessInput(event.target.value)} placeholder={c.guessPrompt} aria-label={c.guessPrompt}/>
                 <button className="primary-action full-width" disabled={!guessInput.trim()} onClick={submitWhoGuess}>{c.sendGuess} →</button>
                 <button className="quiet-action" onClick={()=>setSession({...session,stage:'result',winner:'draw',resultMessage:session.secret})}>{c.skip}</button>
@@ -579,7 +570,7 @@ export function App(): JSX.Element {
             </div>
           ) : (
             <div className="play-card glass-card"><span className="result-star">✦</span><h1>{c.winner}</h1>
-              <p>{session.resultMessage||(session.game==='outside'?c.outsiderWon:session.game==='word'?c.turnFinished:session.game==='who'?c.correctGuess:c.menu)}</p>
+              <p>{session.resultMessage||(session.game==='outside'?c.outsiderWon:session.game==='word'?(session.winner==='team-a'?c.teamA:session.winner==='team-b'?c.teamB:c.turnFinished):session.game==='who'?c.correctGuess:c.menu)}</p>
               {session.game==='word'&&<div className="score-list"><div><span>{c.teamA}</span><strong>{session.teamScores[0]}</strong></div><div><span>{c.teamB}</span><strong>{session.teamScores[1]}</strong></div></div>}
               {session.game==='mafia'&&<div className="score-list">{session.players.map(player=>{
                 const role=session.roles.find(entry=>entry.playerId===String(player.id))?.role??'citizen';

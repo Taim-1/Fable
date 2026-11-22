@@ -1,7 +1,7 @@
 # FABLE
 
 <p align="center">
-  <img src="./public/brand/fable-showcase.svg" alt="FABLE — One phone. Four games. Endless stories." width="100%" />
+  <img src="./public/brand/fable-hero.webp" alt="FABLE — One phone. Four games. Endless stories." width="100%" />
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Taim-1/NightVerse/releases">
+  <a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk">
     <img src="https://img.shields.io/badge/ANDROID-Download%20page-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Android download page" />
   </a>
   <a href="https://github.com/Taim-1/NightVerse/actions/workflows/ci.yml">
@@ -18,7 +18,7 @@
   </a>
 </p>
 
-> **Android APK status:** There is no published APK yet. The button above is the official GitHub download page; the APK will be attached there after the Android/Capacitor packaging milestone is complete. The artwork above is a visual concept, not a screenshot of finished gameplay.
+> **Android preview is available:** [Download FABLE-preview.apk](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). This is an installable preview of the current app shell, not the final game release. The artwork is the visual direction, not a screenshot of finished gameplay.
 
 ## The experience
 
@@ -60,4 +60,4 @@ React 18.3 · TypeScript 5 (strict) · Vite 5 · Zustand 4 · Framer Motion 11 �
 
 ## Releases
 
-The official Android download location is [GitHub Releases](https://github.com/Taim-1/NightVerse/releases). When the first installable APK is built and validated, it will be published there rather than linking to an unverified file.
+The official Android download location is [GitHub Releases](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). When the first installable APK is built and validated, it will be published there rather than linking to an unverified file.

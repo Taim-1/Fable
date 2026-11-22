@@ -184,8 +184,9 @@ export function App(): JSX.Element {
           </div>
 
           <div className="hero-visual hero-visual--showcase glass-panel" role="img" aria-label={text.visualTitle}>
-            <img src="/brand/fable-showcase.svg" alt="" loading="eager" decoding="async" />
-            <span className="showcase-caption" aria-hidden="true">FABLE · VISUAL CONCEPT</span>
+            <img className="showcase-main" src="/brand/fable-hero.webp" alt="" loading="eager" decoding="async" />
+            <img className="showcase-secondary" src="/brand/fable-showcase.webp" alt="" loading="lazy" decoding="async" />
+            <span className="showcase-caption" aria-hidden="true">FABLE · VISUAL DIRECTION</span>
           </div>
         </section>
 

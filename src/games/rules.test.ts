@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignMafiaRoles, getInvestigationAlignment, getMafiaCount, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
+import { assignMafiaRoles, getInvestigationAlignment, getMafiaCount, getMafiaTargets, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { chooseOutsider, evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { chooseIdentity, getWhoAmIScore } from '@/games/who-am-i/rules';
 import { createBalancedTeams, getTeamWinner, chooseNextWord } from '@/games/guess-the-word/rules';
@@ -14,6 +14,16 @@ describe('Mafia rules',()=>{
   expect(roles.filter(x=>x.role==='doctor')).toHaveLength(1);
   expect(roles.filter(x=>x.role==='detective')).toHaveLength(1);
   expect(new Set(roles.map(x=>x.playerId)).size).toBe(8);
+ });
+ it('never offers a living Mafia member as a night target',()=>{
+  const roles=[
+   {playerId:'1',role:'mafia' as const},
+   {playerId:'2',role:'mafia' as const},
+   {playerId:'3',role:'doctor' as const},
+   {playerId:'4',role:'citizen' as const},
+  ];
+  expect(getMafiaTargets(['1','2','3','4'],roles)).toEqual(['3','4']);
+  expect(getMafiaTargets(['2','3','4'],roles)).toEqual(['3','4']);
  });
  it('reveals only Mafia alignment to the detective',()=>{
   expect(getInvestigationAlignment('mafia')).toBe('mafia');

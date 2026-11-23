@@ -6,7 +6,7 @@ import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
-import { assignMafiaRoles, getInvestigationAlignment, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
+import { assignMafiaRoles, getInvestigationAlignment, getMafiaTargets, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { playUiSound, startAmbientMusic, stopAmbientMusic } from '@/services/audio/audio-service';
 import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
@@ -198,6 +198,9 @@ export function App(): JSX.Element {
   const currentVotePlayer = session && session.voteQueue.length > 0 ? session.players.find(player => player.id === session.voteQueue[session.voteIndex]) : undefined;
   const currentNightRole = session && currentNightPlayer ? session.roles.find(role => role.playerId === String(currentNightPlayer.id))?.role ?? 'citizen' : 'citizen';
   const currentNightRoleLabel = ({ mafia: c.mafia, doctor: c.doctor, detective: c.detective, citizen: c.citizen })[currentNightRole];
+  const currentMafiaTargets = session && currentNightRole === 'mafia'
+    ? new Set(getMafiaTargets(session.alive.map(String), session.roles))
+    : null;
   const currentMafiaRole = session?.game === 'mafia' && currentPlayer
     ? session.roles.find(role => role.playerId === String(currentPlayer.id))?.role ?? 'citizen'
     : null;
@@ -677,7 +680,7 @@ export function App(): JSX.Element {
               <h1>{currentNightRoleLabel}</h1>
               <p>{currentNightRole==='mafia'?c.mafiaChoose:currentNightRole==='doctor'?c.doctorChoose:currentNightRole==='detective'?c.detectiveChoose:c.sleep}</p>
               {currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective' ? (
-                <div className="vote-list">{session.players.filter(p=>session.alive.includes(p.id)&&(currentNightRole==='doctor'||p.id!==currentNightPlayer?.id)).map(p=>(
+                <div className="vote-list">{session.players.filter(p=>session.alive.includes(p.id)&&(currentNightRole==='doctor'||p.id!==currentNightPlayer?.id)&&(currentNightRole!=='mafia'||currentMafiaTargets?.has(String(p.id))===true)).map(p=>(
                   <button key={p.id} className={'vote-option'+(nightSelection===p.id?' selected':'')} onClick={()=>setNightSelection(p.id)}>{p.name}<span><AppIcon name={nightSelection===p.id?'check':'circle'} size={15}/></span></button>
                 ))}</div>
               ) : <p>{c.sleep}</p>}

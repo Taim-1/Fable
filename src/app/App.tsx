@@ -611,9 +611,7 @@ export function App(): JSX.Element {
       ) : tab==='home' ? (
         <section className="home-screen">
           <div className="home-hero">
-            <div className="brand-emblem"><img src="/brand/fable-mark.svg" alt="FABLE"/></div>
-            <h1>FABLE</h1><p>{c.tagline}</p><span>{c.subtitle}</span>
-            <div className="hero-spark hero-spark-a"><AppIcon name="sparkle"/></div><div className="hero-spark hero-spark-b"><AppIcon name="sparkle" size={23}/></div>
+            <img className="home-showcase" src="/brand/fable-showcase.svg" alt="FABLE — One phone. Four games. Endless stories." fetchPriority="high"/>
           </div>
           <div className="section-title"><div><small>{c.collection}</small><h2>{c.games}</h2></div><span>04 / 04</span></div>
           <div className="game-grid">

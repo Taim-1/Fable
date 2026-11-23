@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk">
-    <img src="https://img.shields.io/badge/ANDROID-Download%20page-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Android download page" />
+    <img src="https://img.shields.io/badge/ANDROID-Download%20page-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Download FABLE Android APK" />
   </a>
   <a href="https://github.com/Taim-1/NightVerse/actions/workflows/ci.yml">
     <img src="https://img.shields.io/badge/CI-GitHub%20Actions-6d5ce8?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions CI" />
   </a>
 </p>
 
-> **Android alpha preview:** [Download FABLE-preview.apk](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). The download is updated automatically after the Android build succeeds. This is a playable alpha, not a store-ready final release.
+> **Android alpha preview:** [Download the APK](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk) · [Open the GitHub release page](https://github.com/Taim-1/NightVerse/releases/tag/fable-preview). The APK is replaced automatically after each successful Android build. This is a playable alpha, not a store-ready final release.
 
 ## The experience
 

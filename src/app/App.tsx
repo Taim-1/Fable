@@ -496,7 +496,7 @@ export function App(): JSX.Element {
   return (
     <main className="fable-app" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction} onClick={event=>{if((event.target as HTMLElement).closest?.("button"))playUiSound(sound);}}>
       <div className="app-atmosphere" aria-hidden="true"><i/><i/><i/></div>
-      <header className="mobile-header">
+      <header className={`mobile-header${!game && tab === 'home' ? ' mobile-header--home' : ''}`}>
         <button className="brand-lockup" onClick={backToHome} aria-label="FABLE home">
           <img src="/brand/fable-mark.svg" alt="" /><span>FABLE</span>
         </button>
@@ -637,8 +637,13 @@ export function App(): JSX.Element {
       ) : tab==='home' ? (
         <section className="home-screen">
           <div className="home-hero">
-            <h1 className="visually-hidden">FABLE</h1>
-            <img className="home-showcase" src="/brand/fable-showcase.svg" alt="FABLE — One phone. Four games. Endless stories." fetchPriority="high"/>
+            <div className="home-scene" aria-hidden="true"/>
+            <div className="home-brand">
+              <img src="/brand/fable-mark.svg" alt="" fetchPriority="high"/>
+              <h1>FABLE</h1>
+            </div>
+            <p className="home-tagline">{c.tagline}</p>
+            <span className="home-offline"><i/> {c.offline}</span>
           </div>
           <div className="section-title"><div><small>{c.collection}</small><h2>{c.games}</h2></div><span>04 / 04</span></div>
           <div className="game-grid">
@@ -651,7 +656,7 @@ export function App(): JSX.Element {
           <div className="home-footer glass-card"><div><strong>10</strong><span>{c.themes}</span></div><i/><div><strong>4</strong><span>{c.language}</span></div><i/><div><strong>∞</strong><span>{c.offline}</span></div></div>
         </section>
       ) : tab==='themes' ? (
-        <section className="settings-screen"><div className="page-heading"><small>{c.personalize}</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b><AppIcon name="check" size={13}/></b>}</button>)}</div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.personalize}</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary,'--theme-position':(themeIds.indexOf(o.id)*100/(themeIds.length-1))+'%'} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b><AppIcon name="check" size={13}/></b>}</button>)}</div></section>
       ) : tab==='settings' ? (
         <section className="settings-screen"><div className="page-heading"><small>{c.yourExperience}</small><h1>{c.settingsTitle}</h1><p>{c.subtitle}</p></div>
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon"><AppIcon name="globe"/></span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>

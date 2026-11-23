@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
-  <title id="title">FABLE emblem</title>
-  <desc id="desc">A flowing metallic F ribbon mark, without a surrounding frame.</desc>
-  <defs>
-    <linearGradient id="gold" x1="18" y1="10" x2="78" y2="88" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff1c8"/>
-      <stop offset=".28" stop-color="#edc47d"/>
-      <stop offset=".62" stop-color="#a77aff"/>
-      <stop offset="1" stop-color="#e2c6ff"/>
-    </linearGradient>
-    <linearGradient id="edge" x1="22" y1="28" x2="75" y2="70" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#f9e5b5"/>
-      <stop offset=".5" stop-color="#a879ff"/>
-      <stop offset="1" stop-color="#f2dcff"/>
-    </linearGradient>
-  </defs>
-  <path d="M69 12c-11-5-24-1-31 9L17 46c-4 5-3 12 2 16 5 4 12 3 16-2l19-24c3-4 8-5 13-3l8 4c5 2 10-1 12-6 2-5 0-10-5-13z" fill="url(#gold)"/>
-  <path d="M79 43c-12-7-28-5-37 6L18 78c-4 4-3 11 1 15 5 4 12 4 16-1l23-26c4-4 10-5 15-2l4 3c5 3 11 1 14-4 3-5 1-11-4-14z" fill="url(#edge)"/>
-  <path d="M25 50c8-4 16-7 24-6" fill="none" stroke="#fff4d8" stroke-linecap="round" stroke-width="2.2" opacity=".72"/>
-  <path d="M29 81c8-6 15-15 23-23" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.7" opacity=".56"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+<title id="title">FABLE luminous F emblem</title><desc id="desc">A flowing pearlescent F ribbon with a warm golden orbit and a small star.</desc>
+<defs>
+ <linearGradient id="ribbon" x1="24" y1="18" x2="130" y2="142" gradientUnits="userSpaceOnUse"><stop stop-color="#fff9ed"/><stop offset=".23" stop-color="#f4e2ff"/><stop offset=".5" stop-color="#c8a0ff"/><stop offset=".78" stop-color="#8b59dc"/><stop offset="1" stop-color="#f3d9ff"/></linearGradient>
+ <linearGradient id="edge" x1="35" y1="40" x2="125" y2="118" gradientUnits="userSpaceOnUse"><stop stop-color="#fff9e9"/><stop offset=".45" stop-color="#d9c0ff"/><stop offset="1" stop-color="#9b68ec"/></linearGradient>
+ <linearGradient id="orbit" x1="13" y1="100" x2="147" y2="65" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0cb"/><stop offset=".55" stop-color="#e6bd79"/><stop offset="1" stop-color="#fff4d5"/></linearGradient>
+ <filter id="softGlow" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#softGlow)">
+ <path d="M105 19C91 9 70 12 58 27L30 62C21 73 23 88 34 95C45 102 58 99 66 88L88 59C95 49 108 48 118 55L128 62C138 69 151 62 151 50C152 42 146 36 138 32L105 19Z" fill="url(#ribbon)"/>
+ <path d="M61 62C48 54 34 59 26 72L10 99C3 111 8 126 20 132C31 137 43 132 49 122L63 99C69 89 81 88 91 95L111 109C122 117 137 110 137 97C137 89 132 83 124 79L99 65C86 57 73 56 61 62Z" fill="url(#edge)"/>
+ <path d="M32 83C45 77 58 72 73 73" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".78"/>
+ <path d="M27 121C43 115 56 98 66 85" fill="none" stroke="#fff8ff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+</g>
+<path d="M12 108C47 48 112 39 150 60C113 65 63 78 12 108Z" fill="none" stroke="url(#orbit)" stroke-width="3.1" stroke-linecap="round" opacity=".88"/>
+<path d="M130 17Q130 30 143 30Q130 30 130 43Q130 30 117 30Q130 30 130 17Z" fill="#fff1c9" filter="url(#softGlow)"/>
+<circle cx="24" cy="42" r="2.5" fill="#fff4d4"/><circle cx="144" cy="128" r="2" fill="#e5ccff"/>
 </svg>

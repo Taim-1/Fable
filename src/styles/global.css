@@ -84,3 +84,25 @@
 .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
 .dialog-actions button{min-width:0;min-height:48px;padding-inline:10px}
 @media(max-width:360px){.leave-dialog{padding:20px 16px}.dialog-actions{grid-template-columns:1fr}}
+
+/* FABLE signature home: a real playable hub, not a static promotional mockup. */
+.mobile-header--home{display:none}
+.home-screen{padding-top:0}
+.home-hero{position:relative;isolation:isolate;display:flex;min-height:285px;flex-direction:column;align-items:center;justify-content:flex-end;margin:-12px -18px 22px;padding:25px 20px 21px;overflow:hidden;text-align:center;background:linear-gradient(180deg,rgba(11,5,27,.08) 0%,rgba(12,5,26,.18) 38%,rgba(12,5,26,.94) 100%),url('/brand/fable-castle-scene.svg') center 31%/cover no-repeat;border-bottom:1px solid rgba(218,184,255,.18);box-shadow:0 20px 50px rgba(0,0,0,.24)}
+.home-hero:before{position:absolute;z-index:-1;inset:0;display:block;width:auto;height:auto;border:0;border-radius:0;content:"";transform:none;background:radial-gradient(ellipse at 74% 32%,rgba(183,133,255,.18),transparent 38%),linear-gradient(180deg,transparent 45%,rgba(10,5,24,.86) 100%);box-shadow:none}
+.home-scene{position:absolute;z-index:-2;inset:0;background:linear-gradient(180deg,rgba(10,5,24,.04),rgba(10,5,24,.32))}
+.home-brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:auto}
+.home-brand img{display:block;width:59px;height:59px;object-fit:contain;filter:drop-shadow(0 0 17px rgba(187,135,255,.72))}
+.home-brand h1{margin:0;color:#fff7ff;font-size:35px;font-weight:650;letter-spacing:.25em;padding-inline-start:.25em;text-shadow:0 3px 24px rgba(183,136,255,.62)}
+.home-tagline{max-width:290px;margin:11px 0 12px;color:#f5eaff;font-size:12px;font-weight:650;line-height:1.5;letter-spacing:.02em;text-shadow:0 2px 16px rgba(12,4,25,.9)}
+.home-offline{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid rgba(226,204,255,.25);border-radius:99px;background:rgba(20,10,38,.52);color:#d9c3f0;font-size:8px;font-weight:850;letter-spacing:.12em;backdrop-filter:blur(12px)}
+.home-offline i{width:6px;height:6px;border-radius:50%;background:#78edbd;box-shadow:0 0 10px #78edbd}
+.game-grid{gap:12px}
+.game-tile{min-height:194px;border-color:rgba(231,211,255,.26);background:rgba(20,12,39,.5);box-shadow:0 14px 36px rgba(0,0,0,.29),inset 0 1px rgba(255,255,255,.18);backdrop-filter:blur(16px)}
+.game-tile:before{background:radial-gradient(circle at 50% 29%,var(--tile-glow),transparent 56%),linear-gradient(155deg,color-mix(in srgb,var(--tile-top) 86%,transparent),color-mix(in srgb,var(--tile-bottom) 95%,transparent))}
+.game-tile:after{background:linear-gradient(180deg,rgba(6,3,17,.03) 16%,rgba(7,4,17,.27) 48%,rgba(7,4,17,.95) 100%)}
+.tile-art{top:9px;height:123px}
+.tile-art img{width:138px;height:107px;object-fit:cover;border:1px solid rgba(255,255,255,.23);border-radius:17px;box-shadow:0 12px 30px rgba(0,0,0,.38),0 0 24px var(--tile-glow)}
+.theme-choice{min-height:92px;overflow:hidden;background:rgba(12,7,26,.62)}
+.theme-choice>span{width:54px;height:62px;border-radius:13px;background-image:linear-gradient(180deg,rgba(8,5,20,.03),rgba(8,5,20,.18)),url('/themes/theme-atlas.svg'),linear-gradient(135deg,var(--swatch),var(--swatch2));background-size:100% 100%,1000% 100%,100% 100%;background-position:center,var(--theme-position) center,center;background-repeat:no-repeat;box-shadow:0 6px 18px color-mix(in srgb,var(--swatch) 32%,transparent)}
+@media(max-width:390px){.home-hero{min-height:266px;margin-inline:-13px;padding-inline:14px}.home-brand img{width:53px;height:53px}.home-brand h1{font-size:31px}.game-tile{min-height:182px}.tile-art{height:112px}.tile-art img{width:126px;height:100px}}

@@ -8,7 +8,7 @@ test('renders the FABLE game hub in English with four game modes', async ({ page
   await expect(page.getByRole('button', { name: /Outside the Story/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Who Am I/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Guess the Word/ })).toBeVisible();
-  await expect(page.locator('.offline-pill').filter({hasText:'100% OFFLINE'})).toBeVisible();
+  await expect(page.locator('.home-offline').filter({hasText:'100% OFFLINE'})).toBeVisible();
   await expect(page.locator('.fable-app')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.brand-lockup img')).toHaveAttribute('src', '/brand/fable-mark.svg');

@@ -12,6 +12,7 @@ test('renders the FABLE game hub in English with four game modes', async ({ page
   await expect(page.locator('.fable-app')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.brand-lockup img')).toHaveAttribute('src', '/brand/fable-mark.svg');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/brand/fable-app-icon.svg');
   await expect(page.locator('.game-tile .tile-art img')).toHaveCount(4);
 });
 

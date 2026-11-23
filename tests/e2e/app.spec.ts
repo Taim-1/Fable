@@ -92,7 +92,10 @@ test('loads the standalone brand mark and all four game artworks without broken 
   const wordmarkBox = await page.locator('.home-brand h1').boundingBox();
   expect(emblemBox).not.toBeNull();
   expect(wordmarkBox).not.toBeNull();
-  expect(emblemBox!.y + emblemBox!.height).toBeLessThan(wordmarkBox!.y + 2);
+  if (emblemBox === null || wordmarkBox === null) {
+    throw new Error('The FABLE emblem and wordmark must be visible.');
+  }
+  expect(emblemBox.y + emblemBox.height).toBeLessThan(wordmarkBox.y + 2);
   await expect(page.locator('.home-tagline')).toBeVisible();
   const images = page.locator('.home-brand img, .game-tile .tile-art img');
   await expect(images).toHaveCount(5);

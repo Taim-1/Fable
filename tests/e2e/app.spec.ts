@@ -103,7 +103,7 @@ test('Who Am I completes its private identity reveal and three-guess round', asy
     await page.locator('.reveal-card .primary-action').click();
   }
 
-  await expect(page.getByRole('heading', { name: 'Enter your guess' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Enter your guess' })).toBeVisible();
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await page.getByRole('textbox', { name: 'Enter your guess' }).fill('A deliberately incorrect answer ' + attempt);
     await page.getByRole('button', { name: 'Submit guess' }).click();

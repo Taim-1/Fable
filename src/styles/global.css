@@ -88,7 +88,7 @@
 /* FABLE signature home: a real playable hub, not a static promotional mockup. */
 .mobile-header--home{display:none}
 .home-screen{padding-top:0}
-.home-hero{position:relative;isolation:isolate;display:flex;min-height:285px;flex-direction:column;align-items:center;justify-content:flex-end;margin:-12px -18px 22px;padding:25px 20px 21px;overflow:hidden;text-align:center;background:linear-gradient(180deg,rgba(11,5,27,.08) 0%,rgba(12,5,26,.18) 38%,rgba(12,5,26,.94) 100%),url('/brand/fable-castle-scene.svg') center 31%/cover no-repeat;border-bottom:1px solid rgba(218,184,255,.18);box-shadow:0 20px 50px rgba(0,0,0,.24)}
+.home-hero{position:relative;isolation:isolate;display:flex;min-height:285px;flex-direction:column;align-items:center;justify-content:flex-end;margin:-12px -18px 22px;padding:25px 20px 21px;overflow:hidden;text-align:center;background:linear-gradient(180deg,rgba(11,5,27,.08) 0%,rgba(12,5,26,.18) 38%,rgba(12,5,26,.94) 100%),url('/brand/fable-purple-galaxy.webp') center 31%/cover no-repeat;border-bottom:1px solid rgba(218,184,255,.18);box-shadow:0 20px 50px rgba(0,0,0,.24)}
 .home-hero:before{position:absolute;z-index:-1;inset:0;display:block;width:auto;height:auto;border:0;border-radius:0;content:"";transform:none;background:radial-gradient(ellipse at 74% 32%,rgba(183,133,255,.18),transparent 38%),linear-gradient(180deg,transparent 45%,rgba(10,5,24,.86) 100%);box-shadow:none}
 .home-scene{position:absolute;z-index:-2;inset:0;background:linear-gradient(180deg,rgba(10,5,24,.04),rgba(10,5,24,.32))}
 .home-brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:auto}

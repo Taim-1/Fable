@@ -665,13 +665,13 @@ export function App(): JSX.Element {
 
       {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
       {confirmLeave && session && (
-        <div className="dialog-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setConfirmLeave(false);}}>
+        <div className="dialog-backdrop" onClick={event=>{if(event.target===event.currentTarget)setConfirmLeave(false);}}>
           <section className="leave-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-description">
-            <span className="dialog-mark"><AppIcon name="alert" size={23}/></span>
+            <span className="dialog-mark"><AppIcon name="shield" size={23}/></span>
             <h2 id="leave-dialog-title">{c.leaveTitle}</h2>
             <p id="leave-dialog-description">{c.leaveWarning}</p>
             <div className="dialog-actions">
-              <button className="secondary-action" autoFocus onClick={()=>setConfirmLeave(false)}>{c.stay}</button>
+              <button className="secondary-action" onClick={()=>setConfirmLeave(false)}>{c.stay}</button>
               <button className="primary-action" onClick={()=>{setConfirmLeave(false);setSession(null);setRevealed(false);setGuessInput('');setNightSelection(null);}}>{c.leaveGame}</button>
             </div>
           </section>

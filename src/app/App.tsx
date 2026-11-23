@@ -57,10 +57,10 @@ function restoreSavedGame(value: unknown): SavedGame | null {
 }
 const DEFAULT_TIMER_SECONDS: Record<GameId, number> = { mafia: 60, outside: 60, who: 90, word: 45 };
 const GAME_INFO: Record<GameId, { image: string; color: string; min: number; max: number }> = {
-  mafia: { image: 'mafia', color: 'violet', min: 4, max: 20 },
+  mafia: { image: 'mafia', color: 'crimson', min: 4, max: 20 },
   outside: { image: 'outside', color: 'gold', min: 3, max: 20 },
-  who: { image: 'who', color: 'blue', min: 2, max: 20 },
-  word: { image: 'word', color: 'green', min: 4, max: 20 },
+  who: { image: 'who', color: 'violet', min: 2, max: 20 },
+  word: { image: 'word', color: 'blue', min: 4, max: 20 },
 };
 const COPY = {
   en: {
@@ -660,7 +660,7 @@ export function App(): JSX.Element {
       </header>
 
       {session && game ? (
-        <section className="game-screen">
+        <section className={`game-screen game-screen--${GAME_INFO[game].color}`}>
           <button className="back-link" onClick={()=>setConfirmLeave(true)}><AppIcon name="arrow-left"/> {c.back}</button>
           <div className="game-heading"><img className={'game-heading-art game-heading-art--'+GAME_INFO[game].color} src={'/games/'+GAME_INFO[game].image+'-art.svg'} alt=""/><p>{gameNames[game]}</p></div>
           {session.stage === 'handoff' ? (

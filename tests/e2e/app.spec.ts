@@ -213,3 +213,19 @@ test('pauses and resumes the discussion timer without losing the current round',
   await expect(dialog).toHaveCount(0);
   await expect.poll(async () => Number(await timer.innerText())).toBeLessThan(Number(frozenSeconds));
 });
+
+
+test('enables, persists and disables locally generated ambient music', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  const musicSwitch = page.getByRole('switch', { name: 'Music' });
+  await expect(musicSwitch).toHaveAttribute('aria-checked', 'false');
+  await musicSwitch.click();
+  await expect(musicSwitch).toHaveAttribute('aria-checked', 'true');
+  await page.reload();
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  const restoredSwitch = page.getByRole('switch', { name: 'Music' });
+  await expect(restoredSwitch).toHaveAttribute('aria-checked', 'true');
+  await restoredSwitch.click();
+  await expect(restoredSwitch).toHaveAttribute('aria-checked', 'false');
+});

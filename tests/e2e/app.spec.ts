@@ -80,3 +80,61 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
   await expect(page.getByText(/Team A · Alex/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Correct' })).toBeVisible();
 });
+
+
+test('loads the standalone brand mark and every game artwork without broken images', async ({ page }) => {
+  await page.goto('/');
+  const images = page.locator('.brand-emblem img, .game-tile .tile-art img');
+  await expect(images).toHaveCount(5);
+  await expect.poll(async () => images.evaluateAll(nodes => nodes.every(node => {
+    const image = node as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
+  }))).toBe(true);
+});
+
+test('Who Am I completes its private identity reveal and three-guess round', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Who Am I/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.secret-card').click();
+    await page.locator('.reveal-card .primary-action').click();
+  }
+
+  await expect(page.getByRole('heading', { name: 'Enter your guess' })).toBeVisible();
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.getByRole('textbox', { name: 'Enter your guess' }).fill('A deliberately incorrect answer ' + attempt);
+    await page.getByRole('button', { name: 'Submit guess' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'The game is over' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
+});
+
+test('Outside the Story reaches private voting and resolves a full round', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Outside the Story/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.secret-card').click();
+    await page.locator('.reveal-card .primary-action').click();
+  }
+
+  await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();
+  await page.getByRole('button', { name: 'Vote for the outsider' }).click();
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.vote-option:not([disabled])').first().click();
+  }
+
+  const finalGuess = page.getByRole('button', { name: /I’m ready/ });
+  if (await finalGuess.isVisible().catch(() => false)) {
+    await finalGuess.click();
+    await page.getByRole('textbox', { name: 'Enter your guess' }).fill('Definitely not the hidden topic');
+    await page.getByRole('button', { name: 'Submit guess' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'The game is over' })).toBeVisible();
+});

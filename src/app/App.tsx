@@ -674,7 +674,7 @@ export function App(): JSX.Element {
           <div className="game-grid">
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
               <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)}>
-                <span className="tile-art"><img src={'/games/'+GAME_INFO[id].image+'-art.svg'} alt="" loading="lazy"/><b><AppIcon name="sparkle" size={14}/></b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
+                <span className="tile-art"><img src={'/games/'+GAME_INFO[id].image+'-art.svg'} alt="" loading="lazy" decoding="async"/><b><AppIcon name="sparkle" size={14}/></b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
               </button>
             ))}
           </div>

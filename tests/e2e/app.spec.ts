@@ -83,7 +83,7 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
 });
 
 
-test('loads the standalone brand mark and every game artwork without broken images', async ({ page }) => {
+test('loads the standalone brand mark and all four game artworks without broken images', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-brand h1')).toHaveText('FABLE');
   await expect(page.locator('.home-tagline')).toBeVisible();
@@ -93,6 +93,7 @@ test('loads the standalone brand mark and every game artwork without broken imag
     const image = node as HTMLImageElement;
     return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
   }))).toBe(true);
+  await expect(page.locator('.game-tile .tile-art img')).toHaveAttribute('src', /-art\\.svg/);
 });
 
 test('Who Am I completes its private identity reveal and three-guess round', async ({ page }) => {

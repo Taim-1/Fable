@@ -120,3 +120,12 @@
 .pause-dialog p{margin:10px 0 22px;color:#c9b8de;font-size:11px;line-height:1.6}
 .pause-dialog .dialog-actions{display:grid;gap:9px}
 .pause-dialog .dialog-actions>*{width:100%}
+
+
+/* Refined game-card artwork: luminous illustrated worlds, consistent framing. */
+.tile-art img{width:150px;height:116px;object-fit:cover;object-position:center;border-radius:18px;border:1px solid rgba(255,255,255,.24);box-shadow:0 14px 36px rgba(0,0,0,.34),0 0 28px var(--tile-glow);filter:saturate(1.12) contrast(1.03)}
+.game-heading-art{width:48px;height:48px;border-radius:15px;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.game-heading-art--violet{box-shadow:0 0 22px rgba(181,96,255,.32)}
+.game-heading-art--gold{box-shadow:0 0 22px rgba(255,190,91,.27)}
+.game-heading-art--blue{box-shadow:0 0 22px rgba(73,161,255,.28)}
+.game-heading-art--green{box-shadow:0 0 22px rgba(92,225,166,.25)}

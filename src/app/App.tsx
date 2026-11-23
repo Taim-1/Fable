@@ -239,14 +239,63 @@ export function App(): JSX.Element {
     });
   }, [recovery, recoveryReady, session, seconds]);
 
+  const recoveryDialogOpen = recovery !== null && session === null;
+  const activeDialogOpen = confirmLeave || (paused && session?.stage === 'round') || recoveryDialogOpen;
+
   useEffect(() => {
-    if (!confirmLeave) return;
-    const handleEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setConfirmLeave(false);
+    if (!activeDialogOpen) return;
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    if (!dialog) return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const getFocusable = (): HTMLElement[] =>
+      Array.from(dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )).filter(element => element.getAttribute('aria-hidden') !== 'true');
+
+    getFocusable()[0]?.focus();
+
+    const handleDialogKeys = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        if (confirmLeave) {
+          event.preventDefault();
+          setConfirmLeave(false);
+          return;
+        }
+        if (paused) {
+          event.preventDefault();
+          setPaused(false);
+          return;
+        }
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [confirmLeave]);
+
+    window.addEventListener('keydown', handleDialogKeys);
+    return () => {
+      window.removeEventListener('keydown', handleDialogKeys);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [activeDialogOpen, confirmLeave, paused]);
 
   useEffect(() => {
     document.documentElement.lang = language;

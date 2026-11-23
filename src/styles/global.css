@@ -138,3 +138,11 @@
 .recovery-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .recovery-dialog .dialog-actions>*{width:100%;min-width:0;padding-inline:8px}
 @media(max-width:360px){.recovery-dialog{padding:20px 16px}.recovery-dialog .dialog-actions{grid-template-columns:1fr}}
+
+
+/* A faint moving aurora gives the fantasy home a little depth without competing with the game cards. */
+.home-hero:after{position:absolute;z-index:-1;inset:-18% -35%;content:"";pointer-events:none;background:radial-gradient(ellipse at 23% 42%,rgba(165,104,255,.18),transparent 34%),radial-gradient(ellipse at 82% 24%,rgba(255,207,145,.11),transparent 31%),radial-gradient(ellipse at 58% 83%,rgba(108,68,194,.18),transparent 37%);filter:blur(18px);animation:fable-aurora 16s ease-in-out infinite alternate}
+.home-brand img{animation:fable-emblem-float 7s ease-in-out infinite;transform-origin:50% 54%}
+@keyframes fable-aurora{from{transform:translate3d(-2%,0,0) scale(1);opacity:.62}to{transform:translate3d(2%,-1.5%,0) scale(1.08);opacity:1}}
+@keyframes fable-emblem-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.home-hero:after,.home-brand img{animation:none}}

@@ -182,6 +182,8 @@ test('asks before leaving an active game and keeps the round on cancel', async (
   await page.getByRole('button', { name: 'Back' }).click();
   const dialog = page.getByRole('dialog', { name: 'Leave this game?' });
   await expect(dialog).toBeVisible();
+  const keepPlaying = dialog.getByRole('button', { name: 'Keep playing' });
+  await expect(keepPlaying).toBeFocused();
   await dialog.getByRole('button', { name: 'Keep playing' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
@@ -208,6 +210,13 @@ test('pauses and resumes the discussion timer without losing the current round',
   await page.getByRole('button', { name: 'Pause' }).click();
   const dialog = page.getByRole('dialog', { name: 'Game paused' });
   await expect(dialog).toBeVisible();
+  const resumeButton = dialog.getByRole('button', { name: 'Resume' });
+  const leaveButton = dialog.getByRole('button', { name: 'Leave game' });
+  await expect(resumeButton).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(leaveButton).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(resumeButton).toBeFocused();
   const frozenSeconds = await timer.innerText();
   await page.waitForTimeout(1300);
   await expect(timer).toHaveText(frozenSeconds);

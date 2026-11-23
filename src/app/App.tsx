@@ -340,7 +340,7 @@ export function App(): JSX.Element {
   }, [session?.stage]);
 
   useEffect(() => {
-    if (!session || session.stage !== 'round' || paused) return;
+    if (!session || session.stage !== 'round' || paused || confirmLeave) return;
     if (seconds <= 0) {
       if (session.game === 'mafia' || session.game === 'outside') {
         const voteQueue = session.game === 'mafia' ? session.alive : session.players.map(player => player.id);
@@ -370,7 +370,7 @@ export function App(): JSX.Element {
     }
     const timer = window.setTimeout(() => setSeconds(value => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
-  }, [session, seconds, c.turnFinished, paused, timerDurations]);
+  }, [session, seconds, c.turnFinished, paused, confirmLeave, timerDurations]);
 
   const savePrefs = (patch: Partial<Preferences>): void => {
     void storageService.set(PREF_KEY, { theme: themeId, language, sound, music, timerDurations, ...patch });

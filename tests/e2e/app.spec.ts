@@ -297,3 +297,29 @@ test('sets and remembers a custom round timer for Guess the Word', async ({ page
   await page.getByRole('button', { name: 'Hide the word and start the turn' }).click();
   await expect(page.locator('.timer-ring strong')).toHaveText('75');
 });
+
+
+test('freezes the round timer while the leave confirmation is open', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Outside the Story/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.secret-card').click();
+    await page.locator('.reveal-card .primary-action').click();
+  }
+
+  const timer = page.locator('.timer-ring strong');
+  await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Leave this game?' });
+  await expect(dialog).toBeVisible();
+  const frozenSeconds = await timer.innerText();
+  await page.waitForTimeout(1300);
+  await expect(timer).toHaveText(frozenSeconds);
+
+  await dialog.getByRole('button', { name: 'Keep playing' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(async () => Number(await timer.innerText())).toBeLessThan(Number(frozenSeconds));
+});

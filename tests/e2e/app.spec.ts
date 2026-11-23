@@ -93,7 +93,8 @@ test('loads the standalone brand mark and all four game artworks without broken 
     const image = node as HTMLImageElement;
     return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
   }))).toBe(true);
-  await expect(page.locator('.game-tile .tile-art img')).toHaveAttribute('src', /-art\\.svg/);
+  const gameImages = page.locator('.game-tile .tile-art img');
+  await expect.poll(() => gameImages.evaluateAll(nodes => nodes.length === 4 && nodes.every(node => (node as HTMLImageElement).src.endsWith('-art.svg')))).toBe(true);
 });
 
 test('Who Am I completes its private identity reveal and three-guess round', async ({ page }) => {

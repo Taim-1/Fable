@@ -138,3 +138,32 @@ test('Outside the Story reaches private voting and resolves a full round', async
   }
   await expect(page.getByRole('heading', { name: 'The game is over' })).toBeVisible();
 });
+
+test('Mafia teammates are revealed only to Mafia players on their private turn', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Mafia/ }).click();
+  await page.getByRole('button', { name: 'Add player' }).click();
+  await page.getByRole('button', { name: 'Add player' }).click();
+  await page.getByRole('textbox', { name: 'Player name 5' }).fill('Casey');
+  await page.getByRole('textbox', { name: 'Player name 6' }).fill('Morgan');
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  let mafiaCards = 0;
+  for (let index = 0; index < 6; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.secret-card').click();
+    const revealedRole = (await page.locator('.secret-card').innerText()).trim();
+
+    if (revealedRole === 'Mafia') {
+      mafiaCards += 1;
+      await expect(page.locator('.mafia-allies')).toBeVisible();
+      await expect(page.locator('.mafia-allies span')).not.toBeEmpty();
+    } else {
+      await expect(page.locator('.mafia-allies')).toHaveCount(0);
+    }
+
+    await page.locator('.reveal-card .primary-action').click();
+  }
+
+  expect(mafiaCards).toBe(2);
+});

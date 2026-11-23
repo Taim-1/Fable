@@ -16,6 +16,10 @@ export function assignMafiaRoles(players: readonly GamePlayer[], random: RandomS
   const shuffled = shuffle(roles, random);
   return players.map((player,index)=>({playerId:player.id,role:shuffled[index] ?? 'citizen'}));
 }
+export function getInvestigationAlignment(role: MafiaRole): 'mafia' | 'citizen' {
+  return role === 'mafia' ? 'mafia' : 'citizen';
+}
+
 export function resolveNight(victimId: string|null, protectedId: string|null, aliveIds: readonly string[]): string|null {
   if(victimId===null||!aliveIds.includes(victimId)||victimId===protectedId)return null;
   return victimId;

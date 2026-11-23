@@ -6,7 +6,7 @@ import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
-import { assignMafiaRoles, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
+import { assignMafiaRoles, getInvestigationAlignment, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { playUiSound } from '@/services/audio/audio-service';
 import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
@@ -33,7 +33,7 @@ const COPY = {
     games: 'Choose your game', home: 'Home', themes: 'Themes', settings: 'Settings', more: 'More', collection: 'THE COLLECTION', personalize: 'PERSONALIZE', yourExperience: 'YOUR EXPERIENCE', universe: 'THE FABLE UNIVERSE', votePrivate: 'Your vote is private. Pass the phone before choosing.', chooseOne: 'Choose one player. Your vote stays secret.', identityHint: 'Everyone can see this identity. Do not show it to {name}.',
     play: 'Let’s play', offline: '100% OFFLINE', players: 'Players', add: 'Add player', remove: 'Remove',
     start: 'Start game', back: 'Back', next: 'Continue', pass: 'Pass the phone to', ready: 'I’m ready',
-    reveal: 'Tap to reveal', hide: 'Hide & pass', role: 'Your secret role', citizen: 'Citizen', mafia: 'Mafia', doctor: 'Doctor', detective: 'Detective',
+    reveal: 'Tap to reveal', hide: 'Hide & pass', role: 'Your secret role', citizen: 'Citizen', mafia: 'Mafia', mafiaAllies: 'Your Mafia allies', doctor: 'Doctor', detective: 'Detective',
     outsider: 'You are the Outsider', topic: 'Your secret topic', discuss: 'Discuss the clues',
     vote: 'Vote for the outsider', revealResult: 'Reveal result', correct: 'Correct', skip: 'Skip',
     nextTurn: 'Next turn', time: 'Time left', round: 'Round', score: 'Score', winner: 'The game is over',
@@ -55,7 +55,7 @@ const COPY = {
     games: 'اختر لعبتك', home: 'الرئيسية', themes: 'الثيمات', settings: 'الإعدادات', more: 'المزيد', collection: 'الألعاب', personalize: 'التخصيص', yourExperience: 'تجربتك', universe: 'عالم FABLE', votePrivate: 'صوتك يبقى سرياً. مرّر الهاتف قبل الاختيار.', chooseOne: 'اختر لاعباً واحداً. تصويتك سري.', identityHint: 'يمكن للجميع رؤية الهوية، باستثناء اللاعب الذي يحمل الهاتف. لا تكشفها لـ {name}.',
     play: 'يلا نلعب', offline: 'يعمل دون إنترنت', players: 'اللاعبون', add: 'إضافة لاعب', remove: 'حذف',
     start: 'ابدأ اللعبة', back: 'رجوع', next: 'متابعة', pass: 'مرّر الهاتف إلى', ready: 'أنا جاهز',
-    reveal: 'اضغط لكشف الدور', hide: 'إخفاء وتمرير', role: 'دورك السري', citizen: 'مواطن', mafia: 'مافيا', doctor: 'مسعف', detective: 'محقق',
+    reveal: 'اضغط لكشف الدور', hide: 'إخفاء وتمرير', role: 'دورك السري', citizen: 'مواطن', mafia: 'مافيا', mafiaAllies: 'حلفاؤك في المافيا', doctor: 'مسعف', detective: 'محقق',
     outsider: 'أنت برا السالفة', topic: 'موضوعك السري', discuss: 'ابدؤوا النقاش',
     vote: 'صوّتوا لكشف الغريب', revealResult: 'كشف النتيجة', correct: 'صحيح', skip: 'تخطي',
     nextTurn: 'الدور التالي', time: 'الوقت المتبقي', round: 'الجولة', score: 'النقاط', winner: 'انتهت اللعبة',
@@ -77,7 +77,7 @@ const COPY = {
     games: 'Choisissez un jeu', home: 'Accueil', themes: 'Thèmes', settings: 'Réglages', more: 'Plus', collection: 'LES JEUX', personalize: 'PERSONNALISATION', yourExperience: 'VOTRE EXPÉRIENCE', universe: 'L’UNIVERS FABLE', votePrivate: 'Votre vote reste secret. Passez le téléphone avant de choisir.', chooseOne: 'Choisissez une personne. Votre vote est secret.', identityHint: 'Tout le monde voit cette identité. Ne la montrez pas à {name}.',
     play: 'Jouer', offline: '100 % HORS LIGNE', players: 'Joueurs', add: 'Ajouter', remove: 'Supprimer',
     start: 'Commencer', back: 'Retour', next: 'Continuer', pass: 'Passez le téléphone à', ready: 'Je suis prêt',
-    reveal: 'Toucher pour révéler', hide: 'Masquer et passer', role: 'Votre rôle secret', citizen: 'Citoyen', mafia: 'Mafia', doctor: 'Médecin', detective: 'Détective',
+    reveal: 'Toucher pour révéler', hide: 'Masquer et passer', role: 'Votre rôle secret', citizen: 'Citoyen', mafia: 'Mafia', mafiaAllies: 'Vos alliés de la Mafia', doctor: 'Médecin', detective: 'Détective',
     outsider: 'Vous êtes l’intrus', topic: 'Votre sujet secret', discuss: 'Discutez des indices',
     vote: 'Votez pour trouver l’intrus', revealResult: 'Voir le résultat', correct: 'Correct', skip: 'Passer',
     nextTurn: 'Tour suivant', time: 'Temps restant', round: 'Manche', score: 'Score', winner: 'Partie terminée',
@@ -99,7 +99,7 @@ const COPY = {
     games: 'Elige tu juego', home: 'Inicio', themes: 'Temas', settings: 'Ajustes', more: 'Más', collection: 'LOS JUEGOS', personalize: 'PERSONALIZAR', yourExperience: 'TU EXPERIENCIA', universe: 'EL UNIVERSO FABLE', votePrivate: 'Tu voto permanece oculto. Pasa el teléfono antes de elegir.', chooseOne: 'Elige a una persona. Tu voto es privado.', identityHint: 'Todos pueden ver esta identidad. No se la muestres a {name}.',
     play: 'Jugar', offline: '100 % SIN CONEXIÓN', players: 'Jugadores', add: 'Añadir', remove: 'Quitar',
     start: 'Empezar', back: 'Volver', next: 'Continuar', pass: 'Pasa el teléfono a', ready: 'Estoy listo',
-    reveal: 'Toca para revelar', hide: 'Ocultar y pasar', role: 'Tu papel secreto', citizen: 'Ciudadano', mafia: 'Mafia', doctor: 'Médico', detective: 'Detective',
+    reveal: 'Toca para revelar', hide: 'Ocultar y pasar', role: 'Tu papel secreto', citizen: 'Ciudadano', mafia: 'Mafia', mafiaAllies: 'Tus aliados de la Mafia', doctor: 'Médico', detective: 'Detective',
     outsider: 'Eres el infiltrado', topic: 'Tu tema secreto', discuss: 'Comenten las pistas',
     vote: 'Voten para encontrar al infiltrado', revealResult: 'Ver resultado', correct: 'Correcto', skip: 'Saltar',
     nextTurn: 'Siguiente turno', time: 'Tiempo restante', round: 'Ronda', score: 'Puntos', winner: 'Fin del juego',
@@ -156,6 +156,12 @@ export function App(): JSX.Element {
   const currentVotePlayer = session && session.voteQueue.length > 0 ? session.players.find(player => player.id === session.voteQueue[session.voteIndex]) : undefined;
   const currentNightRole = session && currentNightPlayer ? session.roles.find(role => role.playerId === String(currentNightPlayer.id))?.role ?? 'citizen' : 'citizen';
   const currentNightRoleLabel = ({ mafia: c.mafia, doctor: c.doctor, detective: c.detective, citizen: c.citizen })[currentNightRole];
+  const currentMafiaRole = session?.game === 'mafia' && currentPlayer
+    ? session.roles.find(role => role.playerId === String(currentPlayer.id))?.role ?? 'citizen'
+    : null;
+  const currentMafiaAllies = session && currentPlayer && currentMafiaRole === 'mafia'
+    ? session.players.filter(player => player.id !== currentPlayer.id && session.roles.some(role => role.playerId === String(player.id) && role.role === 'mafia'))
+    : [];
   const themeOptions = useMemo(() => THEME_IDS.map(id => ({id, name:THEME_NAMES[language][id]})), [language]);
 
   useEffect(() => {
@@ -505,6 +511,12 @@ export function App(): JSX.Element {
                   : game==='outside' ? (session.index===session.outsider?c.outsider:session.secret)
                   : game==='who' ? (session.index===session.outsider?'???':session.secret) : <AppIcon name="sparkle" size={34}/>) : <AppIcon name="sparkle" size={34}/>}
               </button>
+              {revealed && currentMafiaRole === 'mafia' && currentMafiaAllies.length > 0 && (
+                <div className="mafia-allies" aria-live="polite">
+                  <strong>{c.mafiaAllies}</strong>
+                  <span>{currentMafiaAllies.map(player => player.name).join(' · ')}</span>
+                </div>
+              )}
               <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:c.identityHint.replace('{name}',session.players[session.outsider]?.name??'')):c.wordPrompt}</p>
               {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <AppIcon name="arrow-right"/></button>}
             </div>
@@ -525,7 +537,7 @@ export function App(): JSX.Element {
                   <button key={p.id} className={'vote-option'+(nightSelection===p.id?' selected':'')} onClick={()=>setNightSelection(p.id)}>{p.name}<span><AppIcon name={nightSelection===p.id?'check':'circle'} size={15}/></span></button>
                 ))}</div>
               ) : <p>{c.sleep}</p>}
-              {currentNightRole==='detective'&&nightSelection!==null&&<p className="investigation-result">{({mafia:c.mafia,doctor:c.doctor,detective:c.detective,citizen:c.citizen})[session.roles.find(role=>role.playerId===String(nightSelection))?.role??'citizen']}</p>}
+              {currentNightRole==='detective'&&nightSelection!==null&&<p className="investigation-result">{getInvestigationAlignment(session.roles.find(role=>role.playerId===String(nightSelection))?.role??'citizen') === 'mafia' ? c.mafia : c.citizen}</p>}
               <button className="primary-action" disabled={(currentNightRole==='mafia'||currentNightRole==='doctor'||currentNightRole==='detective')&&nightSelection===null} onClick={recordNightAction}>{currentNightRole==='citizen'?c.sleep:c.next} <AppIcon name="arrow-right"/></button>
             </div>
           ) : session.stage === 'word-handoff' ? (

@@ -66,3 +66,11 @@
 @media(max-width:390px){.home-showcase{max-height:260px}}
 
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* Private Mafia briefing: visible only while that player's role card is open. */
+.mafia-allies{display:grid;width:100%;gap:6px;margin:0 0 13px;padding:12px 14px;border:1px solid rgba(255,151,176,.28);border-radius:15px;background:linear-gradient(135deg,rgba(114,27,71,.25),rgba(35,13,43,.52));box-shadow:inset 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.12);text-align:start}
+.mafia-allies strong{color:#ffd1df;font-size:10px;font-weight:850;letter-spacing:.06em}
+.mafia-allies span{color:var(--text);font-size:12px;font-weight:750;line-height:1.5}
+.game-screen .vote-option{min-height:46px;align-items:center;gap:12px}
+.game-screen .vote-option:focus-visible,.theme-choice:focus-visible,.game-tile:focus-visible{outline-offset:4px}
+@media(hover:hover){.theme-choice:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}}

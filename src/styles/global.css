@@ -106,3 +106,17 @@
 .theme-choice{min-height:92px;overflow:hidden;background:rgba(12,7,26,.62)}
 .theme-choice>span{width:54px;height:62px;border-radius:13px;background-image:linear-gradient(180deg,rgba(8,5,20,.03),rgba(8,5,20,.18)),url('/themes/theme-atlas.svg'),linear-gradient(135deg,var(--swatch),var(--swatch2));background-size:100% 100%,1000% 100%,100% 100%;background-position:center,var(--theme-position) center,center;background-repeat:no-repeat;box-shadow:0 6px 18px color-mix(in srgb,var(--swatch) 32%,transparent)}
 @media(max-width:390px){.home-hero{min-height:266px;margin-inline:-13px;padding-inline:14px}.home-brand img{width:53px;height:53px}.home-brand h1{font-size:31px}.game-tile{min-height:182px}.tile-art{height:112px}.tile-art img{width:126px;height:100px}}
+
+
+/* Pause and resume controls: the game clock stops without changing round state. */
+.round-topline{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.round-topline .step-label{margin:0;text-align:start}
+.pause-action{display:inline-flex;min-height:34px;align-items:center;gap:7px;padding:0 12px;border:1px solid rgba(226,204,255,.22);border-radius:999px;background:rgba(255,255,255,.055);color:#eadbff;font-size:10px;font-weight:750;cursor:pointer}
+.pause-action:active{transform:scale(.97)}
+.pause-backdrop{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:22px;background:rgba(7,3,18,.82);backdrop-filter:blur(18px)}
+.pause-dialog{width:min(100%,390px);padding:27px 22px 22px;border-color:rgba(220,190,255,.32);border-radius:28px;background:linear-gradient(145deg,rgba(57,31,87,.96),rgba(17,9,34,.98));box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 55px rgba(153,91,225,.18);text-align:center}
+.pause-mark{display:grid;width:56px;height:56px;place-items:center;margin:0 auto 16px;border:1px solid rgba(231,207,255,.3);border-radius:19px;background:rgba(255,255,255,.07);color:#f7e5ff;font-size:26px;font-weight:800}
+.pause-dialog h2{margin:0;color:#fff7ff;font-size:22px;letter-spacing:-.035em}
+.pause-dialog p{margin:10px 0 22px;color:#c9b8de;font-size:11px;line-height:1.6}
+.pause-dialog .dialog-actions{display:grid;gap:9px}
+.pause-dialog .dialog-actions>*{width:100%}

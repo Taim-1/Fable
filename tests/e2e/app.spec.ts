@@ -188,3 +188,28 @@ test('asks before leaving an active game and keeps the round on cancel', async (
   await page.getByRole('dialog').getByRole('button', { name: 'Leave game' }).click();
   await expect(page.getByRole('heading', { name: 'Players' })).toBeVisible();
 });
+
+
+test('pauses and resumes the discussion timer without losing the current round', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Outside the Story/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.secret-card').click();
+    await page.locator('.reveal-card .primary-action').click();
+  }
+
+  await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();
+  const timer = page.locator('.timer-ring strong');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Game paused' });
+  await expect(dialog).toBeVisible();
+  const frozenSeconds = await timer.innerText();
+  await page.waitForTimeout(1300);
+  await expect(timer).toHaveText(frozenSeconds);
+  await dialog.getByRole('button', { name: 'Resume' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(async () => Number(await timer.innerText())).toBeLessThan(Number(frozenSeconds));
+});

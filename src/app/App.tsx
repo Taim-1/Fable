@@ -49,7 +49,7 @@ const COPY = {
     mafiaPrompt: 'Pass the phone to each player privately. Remember your role, then hide it.',
     outsidePrompt: 'One player will not know the topic. Give clues without saying it.',
     settingsTitle: 'Make FABLE yours', moreTitle: 'A little more about FABLE',
-    leaveTitle: 'Leave this game?', leaveWarning: 'Your current round will be discarded. Are you sure you want to leave?', stay: 'Keep playing', leaveGame: 'Leave game',
+    leaveTitle: 'Leave this game?', leaveWarning: 'Your current round will be discarded. Are you sure you want to leave?', stay: 'Keep playing', leaveGame: 'Leave game', pause: 'Pause', resume: 'Resume', pausedTitle: 'Game paused', pausedDesc: 'The timer is stopped. Take your time.',
   },
   ar: {
     tagline: 'هاتف واحد. أربع ألعاب. حكايات لا تنتهي.', subtitle: 'اجمعوا الكل حول هاتف واحد، بلا إنترنت.',
@@ -72,7 +72,7 @@ const COPY = {
     mafiaPrompt: 'مرّر الهاتف لكل لاعب على انفراد. تذكّر دورك ثم أخفه.',
     outsidePrompt: 'لاعب واحد لن يعرف الموضوع. أعطوا تلميحات دون ذكره.',
     settingsTitle: 'اجعل FABLE على ذوقك', moreTitle: 'المزيد عن FABLE',
-    leaveTitle: 'الخروج من اللعبة؟', leaveWarning: 'سيتم فقدان الجولة الحالية. هل أنت متأكد من الخروج؟', stay: 'متابعة اللعب', leaveGame: 'الخروج من اللعبة',
+    leaveTitle: 'الخروج من اللعبة؟', leaveWarning: 'سيتم فقدان الجولة الحالية. هل أنت متأكد من الخروج؟', stay: 'متابعة اللعب', leaveGame: 'الخروج من اللعبة', pause: 'إيقاف مؤقت', resume: 'متابعة اللعب', pausedTitle: 'اللعبة متوقفة مؤقتاً', pausedDesc: 'تم إيقاف المؤقت. خذوا وقتكم.',
   },
   fr: {
     tagline: 'Un téléphone. Quatre jeux. Des histoires sans fin.', subtitle: 'Rassemblez tout le monde. Sans Internet.',
@@ -95,7 +95,7 @@ const COPY = {
     mafiaPrompt: 'Passez le téléphone à chaque joueur en privé. Mémorisez votre rôle.',
     outsidePrompt: 'Un joueur ignore le sujet. Donnez des indices sans le nommer.',
     settingsTitle: 'Personnalisez FABLE', moreTitle: 'À propos de FABLE',
-    leaveTitle: 'Quitter cette partie ?', leaveWarning: 'La manche en cours sera perdue. Voulez-vous vraiment quitter ?', stay: 'Continuer à jouer', leaveGame: 'Quitter la partie',
+    leaveTitle: 'Quitter cette partie ?', leaveWarning: 'La manche en cours sera perdue. Voulez-vous vraiment quitter ?', stay: 'Continuer à jouer', leaveGame: 'Quitter la partie', pause: 'Pause', resume: 'Reprendre', pausedTitle: 'Partie en pause', pausedDesc: 'Le chronomètre est arrêté. Prenez votre temps.',
   },
   es: {
     tagline: 'Un teléfono. Cuatro juegos. Historias infinitas.', subtitle: 'Reúnan a todos. Sin Internet.',
@@ -118,7 +118,7 @@ const COPY = {
     mafiaPrompt: 'Pasa el teléfono en privado a cada jugador. Recuerda tu papel y escóndelo.',
     outsidePrompt: 'Una persona no conocerá el tema. Den pistas sin decirlo.',
     settingsTitle: 'Personaliza FABLE', moreTitle: 'Más sobre FABLE',
-    leaveTitle: '¿Salir de esta partida?', leaveWarning: 'Perderás la ronda actual. ¿Seguro que quieres salir?', stay: 'Seguir jugando', leaveGame: 'Salir del juego',
+    leaveTitle: '¿Salir de esta partida?', leaveWarning: 'Perderás la ronda actual. ¿Seguro que quieres salir?', stay: 'Seguir jugando', leaveGame: 'Salir del juego', pause: 'Pausa', resume: 'Reanudar', pausedTitle: 'Partida en pausa', pausedDesc: 'El temporizador está detenido. Tómate tu tiempo.',
   },
 } as const;
 type CopyKey = keyof typeof COPY.en;
@@ -143,6 +143,7 @@ export function App(): JSX.Element {
   const [nightSelection, setNightSelection] = useState<number | null>(null);
   const [guessInput, setGuessInput] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [seconds, setSeconds] = useState(45);
   const c = COPY[language] as Record<CopyKey,string>;
   const gameNames: Record<GameId,string> = language==='ar'
@@ -195,7 +196,15 @@ export function App(): JSX.Element {
   }, [direction, language]);
 
   useEffect(() => {
-    if (!session || session.stage !== 'round') return;
+    const pauseWhenHidden = (): void => {
+      if (document.hidden && session?.stage === 'round') setPaused(true);
+    };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
+  }, [session?.stage]);
+
+  useEffect(() => {
+    if (!session || session.stage !== 'round' || paused) return;
     if (seconds <= 0) {
       if (session.game === 'mafia' || session.game === 'outside') {
         const voteQueue = session.game === 'mafia' ? session.alive : session.players.map(player => player.id);
@@ -225,7 +234,7 @@ export function App(): JSX.Element {
     }
     const timer = window.setTimeout(() => setSeconds(value => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
-  }, [session, seconds, c.turnFinished]);
+  }, [session, seconds, c.turnFinished, paused]);
 
   const savePrefs = (patch: Partial<Preferences>): void => {
     void storageService.set(PREF_KEY, { theme: themeId, language, sound, ...patch });
@@ -294,6 +303,7 @@ export function App(): JSX.Element {
       round: 1,
     };
     setSession(nextSession);
+    setPaused(false);
     setSeconds(nextSession.seconds);
     setRevealed(false);
     setNightSelection(null);
@@ -481,6 +491,7 @@ export function App(): JSX.Element {
   };
 
   const restart = (): void => {
+    setPaused(false);
     setSession(null);
     setGame(null);
     setTab('home');
@@ -492,7 +503,7 @@ export function App(): JSX.Element {
   const ready = themeReady&&localeReady&&navReady;
   if(!ready)return <main className="app-shell app-shell--boot" data-theme={theme.id} style={getThemeStyle(theme)}><img className="boot-logo" src="/brand/fable-mark.svg" alt="FABLE"/><strong>FABLE</strong><span className="boot-progress"><i/></span></main>;
 
-  const backToHome=():void=>{setSession(null);setGame(null);setTab('home');};
+  const backToHome=():void=>{setPaused(false);setSession(null);setGame(null);setTab('home');};
   return (
     <main className="fable-app" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction} onClick={event=>{if((event.target as HTMLElement).closest?.("button"))playUiSound(sound);}}>
       <div className="app-atmosphere" aria-hidden="true"><i/><i/><i/></div>
@@ -502,7 +513,7 @@ export function App(): JSX.Element {
         </button>
         <div className="header-actions">
           <span className="offline-pill"><i/>{c.offline}</span>
-          <button className="icon-button" aria-label={c.settings} onClick={()=>{setTab('settings');setGame(null);setSession(null);}}><AppIcon name="settings" size={19}/></button>
+          <button className="icon-button" aria-label={c.settings} onClick={()=>{if(session){setConfirmLeave(true);return;}setTab('settings');setGame(null);}}><AppIcon name="settings" size={19}/></button>
         </div>
       </header>
 
@@ -568,7 +579,7 @@ export function App(): JSX.Element {
             </div>
           ) : session.stage === 'round' ? (
             <div className="play-card glass-card">
-              <span className="step-label">{c.round} {session.round}</span>
+              <div className="round-topline"><span className="step-label">{c.round} {session.round}</span><button type="button" className="pause-action" onClick={()=>setPaused(true)}>{c.pause}</button></div>
               {game==='outside' ? <>
                 <h1>{c.discuss}</h1><div className="timer-ring"><strong>{seconds}</strong><small>{c.time}</small></div>
                 <p>{c.outsidePrompt}</p><button className="primary-action" onClick={()=>startVoting(session)}>{c.vote} <AppIcon name="arrow-right"/></button>
@@ -669,6 +680,19 @@ export function App(): JSX.Element {
       )}
 
       {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
+      {paused && session && session.stage === 'round' && (
+        <div className="pause-backdrop">
+          <section className="pause-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="pause-dialog-title" aria-describedby="pause-dialog-description">
+            <span className="pause-mark" aria-hidden="true">Ⅱ</span>
+            <h2 id="pause-dialog-title">{c.pausedTitle}</h2>
+            <p id="pause-dialog-description">{c.pausedDesc}</p>
+            <div className="dialog-actions">
+              <button className="primary-action" onClick={()=>setPaused(false)}>{c.resume}</button>
+              <button className="secondary-action" onClick={()=>{setPaused(false);setConfirmLeave(true);}}>{c.leaveGame}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {confirmLeave && session && (
         <div className="dialog-backdrop" onClick={event=>{if(event.target===event.currentTarget)setConfirmLeave(false);}}>
           <section className="leave-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-description">
@@ -677,7 +701,7 @@ export function App(): JSX.Element {
             <p id="leave-dialog-description">{c.leaveWarning}</p>
             <div className="dialog-actions">
               <button className="secondary-action" onClick={()=>setConfirmLeave(false)}>{c.stay}</button>
-              <button className="primary-action" onClick={()=>{setConfirmLeave(false);setSession(null);setRevealed(false);setGuessInput('');setNightSelection(null);}}>{c.leaveGame}</button>
+              <button className="primary-action" onClick={()=>{setConfirmLeave(false);setPaused(false);setSession(null);setRevealed(false);setGuessInput('');setNightSelection(null);}}>{c.leaveGame}</button>
             </div>
           </section>
         </div>

@@ -129,3 +129,12 @@
 .game-heading-art--gold{box-shadow:0 0 22px rgba(255,190,91,.27)}
 .game-heading-art--blue{box-shadow:0 0 22px rgba(73,161,255,.28)}
 .game-heading-art--green{box-shadow:0 0 22px rgba(92,225,166,.25)}
+
+
+/* Saved-game recovery uses the same quiet glass language as the in-game dialogs. */
+.recovery-dialog{display:grid;width:min(100%,390px);gap:12px;padding:25px 22px 22px;border-color:rgba(220,190,255,.3);border-radius:27px;background:linear-gradient(145deg,rgba(57,31,87,.97),rgba(17,9,34,.99));box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 45px rgba(153,91,225,.16);text-align:center}
+.recovery-dialog h2{margin:0;color:#fff7ff;font-size:21px;letter-spacing:-.035em}
+.recovery-dialog p{margin:0 auto 7px;max-width:290px;color:#c9b8de;font-size:11px;line-height:1.65}
+.recovery-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.recovery-dialog .dialog-actions>*{width:100%;min-width:0;padding-inline:8px}
+@media(max-width:360px){.recovery-dialog{padding:20px 16px}.recovery-dialog .dialog-actions{grid-template-columns:1fr}}

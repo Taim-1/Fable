@@ -231,3 +231,23 @@ test('enables, persists and disables locally generated ambient music', async ({ 
   await restoredSwitch.click();
   await expect(restoredSwitch).toHaveAttribute('aria-checked', 'false');
 });
+
+
+test('restores a saved game safely without revealing the previous private role', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Mafia/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.getByRole('button', { name: /I’m ready/ }).click();
+  await page.locator('.secret-card').click();
+  await expect(page.locator('.secret-card')).toBeVisible();
+  await page.reload();
+
+  const recoveryDialog = page.getByRole('dialog', { name: 'Continue your last game?' });
+  await expect(recoveryDialog).toBeVisible();
+  await recoveryDialog.getByRole('button', { name: 'Resume game' }).click();
+  await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+  await expect(page.locator('.secret-card')).toHaveCount(0);
+
+  await page.getByRole('button', { name: /I’m ready/ }).click();
+  await expect(page.locator('.secret-card')).toBeVisible();
+});

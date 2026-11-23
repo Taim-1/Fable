@@ -20,7 +20,40 @@ interface Player { id: number; name: string }
 interface NightActions { mafiaTargets: number[]; doctorSave: number | null; detectiveTarget: number | null }
 interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
 interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean; music?: boolean }
+interface SavedGame { session: Session; savedAt: number }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
+const ACTIVE_GAME_KEY = storageService.keyFor('offline_saves', 'active-game');
+const VALID_GAMES = new Set<GameId>(['mafia', 'outside', 'who', 'word']);
+const VALID_STAGES = new Set<Stage>(['setup', 'handoff', 'reveal', 'night-handoff', 'night-action', 'word-handoff', 'word-reveal', 'round', 'vote-handoff', 'vote', 'outsider-guess-handoff', 'outsider-guess', 'result']);
+const SAFE_RESTORE_STAGE: Readonly<Record<Stage, Stage>> = {
+  setup: 'setup', handoff: 'handoff', reveal: 'handoff',
+  'night-handoff': 'night-handoff', 'night-action': 'night-handoff',
+  'word-handoff': 'word-handoff', 'word-reveal': 'word-handoff',
+  round: 'round', 'vote-handoff': 'vote-handoff', vote: 'vote-handoff',
+  'outsider-guess-handoff': 'outsider-guess-handoff', 'outsider-guess': 'outsider-guess-handoff',
+  result: 'result',
+};
+function restoreSavedGame(value: unknown): SavedGame | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const candidate = value as { session?: unknown; savedAt?: unknown };
+  if (typeof candidate.savedAt !== 'number' || typeof candidate.session !== 'object' || candidate.session === null) return null;
+  const s = candidate.session as Partial<Session>;
+  if (
+    !s.game || !VALID_GAMES.has(s.game) ||
+    !s.stage || !VALID_STAGES.has(s.stage) ||
+    !Array.isArray(s.players) || s.players.length < GAME_INFO[s.game].min ||
+    !s.players.every(p => typeof p?.id === 'number' && typeof p?.name === 'string') ||
+    !Number.isInteger(s.index) || (s.index ?? -1) < 0 || (s.index ?? 0) >= s.players.length ||
+    typeof s.secret !== 'string' || typeof s.seconds !== 'number' || !Number.isFinite(s.seconds) ||
+    !Array.isArray(s.votes) || !Array.isArray(s.voteQueue) || !Array.isArray(s.scores) ||
+    !Array.isArray(s.teamScores) || s.teamScores.length !== 2 || !Array.isArray(s.roles) ||
+    !Array.isArray(s.alive) || !Array.isArray(s.nightQueue) ||
+    typeof s.nightActions !== 'object' || s.nightActions === null ||
+    !Number.isInteger(s.outsider) || (s.outsider ?? -1) < 0 || (s.outsider ?? 0) >= s.players.length
+  ) return null;
+  const session = { ...(s as Session), stage: SAFE_RESTORE_STAGE[s.stage], seconds: Math.max(0, Math.min(180, Math.floor(s.seconds))) };
+  return { session, savedAt: candidate.savedAt };
+}
 const GAME_INFO: Record<GameId, { image: string; color: string; min: number; max: number }> = {
   mafia: { image: 'mafia', color: 'violet', min: 4, max: 20 },
   outside: { image: 'outside', color: 'gold', min: 3, max: 20 },
@@ -38,7 +71,7 @@ const COPY = {
     vote: 'Vote for the outsider', revealResult: 'Reveal result', correct: 'Correct', skip: 'Skip',
     nextTurn: 'Next turn', time: 'Time left', round: 'Round', score: 'Score', winner: 'The game is over',
     restart: 'Play again', menu: 'Main menu', language: 'Language', sound: 'Sound effects',
-    soundDesc: 'Subtle interface sounds', music: 'Music', musicDesc: 'Soft ambient music', noNotifications: 'No notifications', noNotificationsDesc: 'FABLE never asks for notification permission.',
+    soundDesc: 'Subtle interface sounds', music: 'Music', musicDesc: 'Soft ambient music', restoreTitle: 'Continue your last game?', restoreDesc: 'FABLE saved your game on this device. Pick up where you left off.', resumeSaved: 'Resume game', discardSaved: 'Discard save', noNotifications: 'No notifications', noNotificationsDesc: 'FABLE never asks for notification permission.',
     chooseTheme: 'Choose your atmosphere', themeDesc: 'Ten carefully tuned worlds. Your choice is saved on this device.',
     about: 'About FABLE', aboutDesc: 'A private, offline-first party game for friends sharing one device.',
     minPlayers: 'Minimum players', namePlaceholder: 'Player name', duplicate: 'Names must be unique.', nameRequired: 'Every player needs a name.', nameTooLong: 'Names must be 24 characters or fewer.',
@@ -61,7 +94,7 @@ const COPY = {
     vote: 'صوّتوا لكشف الغريب', revealResult: 'كشف النتيجة', correct: 'صحيح', skip: 'تخطي',
     nextTurn: 'الدور التالي', time: 'الوقت المتبقي', round: 'الجولة', score: 'النقاط', winner: 'انتهت اللعبة',
     restart: 'العبوا مجدداً', menu: 'القائمة الرئيسية', language: 'اللغة', sound: 'المؤثرات الصوتية',
-    soundDesc: 'أصوات واجهة بسيطة', music: 'الموسيقى', musicDesc: 'موسيقى هادئة لأجواء اللعب', noNotifications: 'بلا إشعارات', noNotificationsDesc: 'FABLE لا يطلب صلاحية الإشعارات أبداً.',
+    soundDesc: 'أصوات واجهة بسيطة', music: 'الموسيقى', musicDesc: 'موسيقى هادئة لأجواء اللعب', restoreTitle: 'نكمل آخر لعبة؟', restoreDesc: 'حفظ FABLE جلستك على هذا الجهاز. يمكنك المتابعة من نفس المكان.', resumeSaved: 'متابعة اللعبة', discardSaved: 'حذف الحفظ', noNotifications: 'بلا إشعارات', noNotificationsDesc: 'FABLE لا يطلب صلاحية الإشعارات أبداً.',
     chooseTheme: 'اختر أجواء لعبتك', themeDesc: 'عشرة عوالم لونية، ويتم حفظ اختيارك على هذا الجهاز.',
     about: 'عن FABLE', aboutDesc: 'ألعاب جماعية خاصة تعمل دون إنترنت على هاتف واحد.',
     minPlayers: 'الحد الأدنى للاعبين', namePlaceholder: 'اسم اللاعب', duplicate: 'يجب أن تكون الأسماء مختلفة.', nameRequired: 'اكتب اسم كل لاعب.', nameTooLong: 'يجب ألا يتجاوز الاسم 24 حرفاً.',
@@ -84,7 +117,7 @@ const COPY = {
     vote: 'Votez pour trouver l’intrus', revealResult: 'Voir le résultat', correct: 'Correct', skip: 'Passer',
     nextTurn: 'Tour suivant', time: 'Temps restant', round: 'Manche', score: 'Score', winner: 'Partie terminée',
     restart: 'Rejouer', menu: 'Menu principal', language: 'Langue', sound: 'Effets sonores',
-    soundDesc: 'Sons discrets de l’interface', music: 'Musique', musicDesc: 'Ambiance musicale douce', noNotifications: 'Sans notifications', noNotificationsDesc: 'Aucune autorisation de notification.',
+    soundDesc: 'Sons discrets de l’interface', music: 'Musique', musicDesc: 'Ambiance musicale douce', restoreTitle: 'Reprendre votre dernière partie ?', restoreDesc: 'FABLE a enregistré votre partie sur cet appareil.', resumeSaved: 'Reprendre', discardSaved: 'Supprimer la sauvegarde', noNotifications: 'Sans notifications', noNotificationsDesc: 'Aucune autorisation de notification.',
     chooseTheme: 'Choisissez votre ambiance', themeDesc: 'Dix univers, enregistrés sur cet appareil.',
     about: 'À propos de FABLE', aboutDesc: 'Jeux entre amis, hors ligne, sur un seul appareil.',
     minPlayers: 'Joueurs minimum', namePlaceholder: 'Nom du joueur', duplicate: 'Les noms doivent être uniques.', nameRequired: 'Chaque joueur doit avoir un nom.', nameTooLong: 'Le nom doit contenir au maximum 24 caractères.',
@@ -107,7 +140,7 @@ const COPY = {
     vote: 'Voten para encontrar al infiltrado', revealResult: 'Ver resultado', correct: 'Correcto', skip: 'Saltar',
     nextTurn: 'Siguiente turno', time: 'Tiempo restante', round: 'Ronda', score: 'Puntos', winner: 'Fin del juego',
     restart: 'Jugar otra vez', menu: 'Menú principal', language: 'Idioma', sound: 'Efectos de sonido',
-    soundDesc: 'Sonidos sutiles de interfaz', music: 'Música', musicDesc: 'Música ambiental suave', noNotifications: 'Sin notificaciones', noNotificationsDesc: 'FABLE no solicita permisos de notificación.',
+    soundDesc: 'Sonidos sutiles de interfaz', music: 'Música', musicDesc: 'Música ambiental suave', restoreTitle: '¿Continuar la última partida?', restoreDesc: 'FABLE guardó tu partida en este dispositivo.', resumeSaved: 'Reanudar partida', discardSaved: 'Borrar guardado', noNotifications: 'Sin notificaciones', noNotificationsDesc: 'FABLE no solicita permisos de notificación.',
     chooseTheme: 'Elige tu ambiente', themeDesc: 'Diez mundos visuales guardados en este dispositivo.',
     about: 'Acerca de FABLE', aboutDesc: 'Juegos sin conexión para compartir un solo dispositivo.',
     minPlayers: 'Mínimo de jugadores', namePlaceholder: 'Nombre del jugador', duplicate: 'Los nombres deben ser únicos.', nameRequired: 'Cada jugador debe tener un nombre.', nameTooLong: 'El nombre debe tener 24 caracteres o menos.',
@@ -137,6 +170,8 @@ export function App(): JSX.Element {
   const [game, setGame] = useState<GameId | null>(null);
   const [players, setPlayers] = useState<Player[]>([{id:1,name:'Alex'},{id:2,name:'Sam'},{id:3,name:'Jordan'},{id:4,name:'Taylor'}]);
   const [session, setSession] = useState<Session | null>(null);
+  const [recovery, setRecovery] = useState<SavedGame | null>(null);
+  const [recoveryReady, setRecoveryReady] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [nameError, setNameError] = useState('');
   const [sound, setSound] = useState(true);
@@ -174,14 +209,35 @@ export function App(): JSX.Element {
   useEffect(() => {
     let active = true;
     const hydrate = async (): Promise<void> => {
-      const saved = await storageService.get<Preferences>(PREF_KEY);
+      const [saved, savedGame] = await Promise.all([
+        storageService.get<Preferences>(PREF_KEY),
+        storageService.get<unknown>(ACTIVE_GAME_KEY),
+      ]);
       await Promise.all([initTheme(saved?.theme), initLocale(saved?.language), initNavigation()]);
       if (active && typeof saved?.sound === 'boolean') setSound(saved.sound);
       if (active && typeof saved?.music === 'boolean') setMusic(saved.music);
+      if (active) {
+        const validSave = restoreSavedGame(savedGame);
+        if (validSave && validSave.session.stage !== 'result') setRecovery(validSave);
+        else if (savedGame !== null) void storageService.remove(ACTIVE_GAME_KEY);
+        setRecoveryReady(true);
+      }
     };
     void hydrate().catch(() => undefined);
     return () => { active = false; };
   }, [initLocale, initNavigation, initTheme]);
+
+  useEffect(() => {
+    if (!recoveryReady || recovery) return;
+    if (!session || session.stage === 'result') {
+      void storageService.remove(ACTIVE_GAME_KEY);
+      return;
+    }
+    void storageService.set<SavedGame>(ACTIVE_GAME_KEY, {
+      session: { ...session, seconds },
+      savedAt: Date.now(),
+    });
+  }, [recovery, recoveryReady, session, seconds]);
 
   useEffect(() => {
     if (!confirmLeave) return;
@@ -695,6 +751,30 @@ export function App(): JSX.Element {
       )}
 
       {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
+      {recovery && !session && (
+        <div className="dialog-backdrop">
+          <section className="recovery-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="recovery-dialog-title" aria-describedby="recovery-dialog-description">
+            <span className="dialog-mark"><AppIcon name="refresh" size={22}/></span>
+            <h2 id="recovery-dialog-title">{c.restoreTitle}</h2>
+            <p id="recovery-dialog-description">{c.restoreDesc}</p>
+            <div className="dialog-actions">
+              <button className="secondary-action" onClick={()=>{setRecovery(null);void storageService.remove(ACTIVE_GAME_KEY);}}>{c.discardSaved}</button>
+              <button className="primary-action" onClick={()=>{
+                const restored = recovery.session;
+                setPlayers(restored.players);
+                setGame(restored.game);
+                setSession(restored);
+                setSeconds(restored.seconds);
+                setPaused(restored.stage === 'round');
+                setRevealed(false);
+                setNightSelection(null);
+                setGuessInput('');
+                setRecovery(null);
+              }}>{c.resumeSaved}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {paused && session && session.stage === 'round' && (
         <div className="pause-backdrop">
           <section className="pause-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="pause-dialog-title" aria-describedby="pause-dialog-description">

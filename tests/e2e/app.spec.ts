@@ -36,6 +36,8 @@ test('changes and persists the selected theme', async ({ page }) => {
   await expect(page.locator('.fable-app')).toHaveAttribute('data-theme', 'oceanBlue');
   await page.reload();
   await expect(page.locator('.fable-app')).toHaveAttribute('data-theme', 'oceanBlue');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Home' }).click();
+  await expect.poll(() => page.locator('.home-hero').evaluate(element => getComputedStyle(element).backgroundImage)).toContain('theme-atlas.svg');
 });
 
 test('switches language from settings and applies RTL for Arabic', async ({ page }) => {

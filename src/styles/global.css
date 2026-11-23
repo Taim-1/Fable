@@ -159,3 +159,15 @@
 .round-duration-slider{display:block;width:100%;height:24px;margin:13px 0 2px;accent-color:#c79aff;cursor:pointer}
 .round-duration-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:8px;font-weight:750;letter-spacing:.04em}
 .round-duration-slider:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+
+/* Every selected world reaches the main hero, not just the theme swatch. */
+.fable-app[data-theme="darkNeon"] .home-hero{background-image:linear-gradient(180deg,rgba(8,8,23,.12),rgba(7,5,22,.92)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,0% center}
+.fable-app[data-theme="midnight"] .home-hero{background-image:linear-gradient(180deg,rgba(7,9,28,.12),rgba(6,8,25,.92)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,22.222% center}
+.fable-app[data-theme="royalGold"] .home-hero{background-image:linear-gradient(180deg,rgba(21,13,6,.12),rgba(18,10,5,.92)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,33.333% center}
+.fable-app[data-theme="oceanBlue"] .home-hero{background-image:linear-gradient(180deg,rgba(1,16,32,.12),rgba(2,15,29,.92)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,44.444% center}
+.fable-app[data-theme="crimsonBlood"] .home-hero{background-image:linear-gradient(180deg,rgba(25,3,12,.12),rgba(18,3,10,.94)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,55.556% center}
+.fable-app[data-theme="emeraldForest"] .home-hero{background-image:linear-gradient(180deg,rgba(3,24,18,.12),rgba(3,19,14,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,66.667% center}
+.fable-app[data-theme="cyberpunk"] .home-hero{background-image:linear-gradient(180deg,rgba(5,9,22,.1),rgba(4,8,20,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,77.778% center}
+.fable-app[data-theme="sunset"] .home-hero{background-image:linear-gradient(180deg,rgba(30,10,20,.1),rgba(24,9,18,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,88.889% center}
+.fable-app[data-theme="iceCrystal"] .home-hero{background-image:linear-gradient(180deg,rgba(4,21,35,.08),rgba(4,16,29,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,100% center}

@@ -11,6 +11,7 @@ import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story
 import { playUiSound, startAmbientMusic, stopAmbientMusic } from '@/services/audio/audio-service';
 import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
 import { pickRandom } from '@/utils/random';
+import { chooseNextWord } from '@/games/guess-the-word/rules';
 import { IDENTITY_BANKS, TOPIC_BANKS, WORD_BANKS } from '@/games/content/content-banks';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
@@ -626,7 +627,7 @@ export function App(): JSX.Element {
     if (!session) return;
     const teamScores: [number, number] = [...session.teamScores];
     if (correct) teamScores[session.index % 2] = (teamScores[session.index % 2] ?? 0) + 1;
-    const nextWord = pickRandom(WORD_BANKS[language]);
+    const nextWord = chooseNextWord(WORD_BANKS[language], session.secret);
     setSession({ ...session, teamScores, secret: nextWord, stage: 'word-reveal' });
     setRevealed(false);
   };

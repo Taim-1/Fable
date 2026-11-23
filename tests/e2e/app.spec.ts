@@ -167,3 +167,21 @@ test('Mafia teammates are revealed only to Mafia players on their private turn',
 
   expect(mafiaCards).toBe(2);
 });
+
+test('asks before leaving an active game and keeps the round on cancel', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Outside the Story/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Leave this game?' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Keep playing' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave game' }).click();
+  await expect(page.getByRole('heading', { name: 'Players' })).toBeVisible();
+});

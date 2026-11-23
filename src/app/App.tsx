@@ -49,6 +49,7 @@ const COPY = {
     mafiaPrompt: 'Pass the phone to each player privately. Remember your role, then hide it.',
     outsidePrompt: 'One player will not know the topic. Give clues without saying it.',
     settingsTitle: 'Make FABLE yours', moreTitle: 'A little more about FABLE',
+    leaveTitle: 'Leave this game?', leaveWarning: 'Your current round will be discarded. Are you sure you want to leave?', stay: 'Keep playing', leaveGame: 'Leave game',
   },
   ar: {
     tagline: 'هاتف واحد. أربع ألعاب. حكايات لا تنتهي.', subtitle: 'اجمعوا الكل حول هاتف واحد، بلا إنترنت.',
@@ -71,6 +72,7 @@ const COPY = {
     mafiaPrompt: 'مرّر الهاتف لكل لاعب على انفراد. تذكّر دورك ثم أخفه.',
     outsidePrompt: 'لاعب واحد لن يعرف الموضوع. أعطوا تلميحات دون ذكره.',
     settingsTitle: 'اجعل FABLE على ذوقك', moreTitle: 'المزيد عن FABLE',
+    leaveTitle: 'الخروج من اللعبة؟', leaveWarning: 'سيتم فقدان الجولة الحالية. هل أنت متأكد من الخروج؟', stay: 'متابعة اللعب', leaveGame: 'الخروج من اللعبة',
   },
   fr: {
     tagline: 'Un téléphone. Quatre jeux. Des histoires sans fin.', subtitle: 'Rassemblez tout le monde. Sans Internet.',
@@ -93,6 +95,7 @@ const COPY = {
     mafiaPrompt: 'Passez le téléphone à chaque joueur en privé. Mémorisez votre rôle.',
     outsidePrompt: 'Un joueur ignore le sujet. Donnez des indices sans le nommer.',
     settingsTitle: 'Personnalisez FABLE', moreTitle: 'À propos de FABLE',
+    leaveTitle: 'Quitter cette partie ?', leaveWarning: 'La manche en cours sera perdue. Voulez-vous vraiment quitter ?', stay: 'Continuer à jouer', leaveGame: 'Quitter la partie',
   },
   es: {
     tagline: 'Un teléfono. Cuatro juegos. Historias infinitas.', subtitle: 'Reúnan a todos. Sin Internet.',
@@ -115,6 +118,7 @@ const COPY = {
     mafiaPrompt: 'Pasa el teléfono en privado a cada jugador. Recuerda tu papel y escóndelo.',
     outsidePrompt: 'Una persona no conocerá el tema. Den pistas sin decirlo.',
     settingsTitle: 'Personaliza FABLE', moreTitle: 'Más sobre FABLE',
+    leaveTitle: '¿Salir de esta partida?', leaveWarning: 'Perderás la ronda actual. ¿Seguro que quieres salir?', stay: 'Seguir jugando', leaveGame: 'Salir del juego',
   },
 } as const;
 type CopyKey = keyof typeof COPY.en;
@@ -138,6 +142,7 @@ export function App(): JSX.Element {
   const [sound, setSound] = useState(true);
   const [nightSelection, setNightSelection] = useState<number | null>(null);
   const [guessInput, setGuessInput] = useState('');
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [seconds, setSeconds] = useState(45);
   const c = COPY[language] as Record<CopyKey,string>;
   const gameNames: Record<GameId,string> = language==='ar'
@@ -174,6 +179,15 @@ export function App(): JSX.Element {
     void hydrate().catch(() => undefined);
     return () => { active = false; };
   }, [initLocale, initNavigation, initTheme]);
+
+  useEffect(() => {
+    if (!confirmLeave) return;
+    const handleEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setConfirmLeave(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [confirmLeave]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -494,7 +508,7 @@ export function App(): JSX.Element {
 
       {session && game ? (
         <section className="game-screen">
-          <button className="back-link" onClick={()=>setSession(null)}><AppIcon name="arrow-left"/> {c.back}</button>
+          <button className="back-link" onClick={()=>setConfirmLeave(true)}><AppIcon name="arrow-left"/> {c.back}</button>
           <div className="game-heading"><img className={'game-heading-art game-heading-art--'+GAME_INFO[game].color} src={'/games/'+GAME_INFO[game].image+'-art.svg'} alt=""/><p>{gameNames[game]}</p></div>
           {session.stage === 'handoff' ? (
             <div className="play-card glass-card">
@@ -650,6 +664,19 @@ export function App(): JSX.Element {
       )}
 
       {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
+      {confirmLeave && session && (
+        <div className="dialog-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setConfirmLeave(false);}}>
+          <section className="leave-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-description">
+            <span className="dialog-mark"><AppIcon name="alert" size={23}/></span>
+            <h2 id="leave-dialog-title">{c.leaveTitle}</h2>
+            <p id="leave-dialog-description">{c.leaveWarning}</p>
+            <div className="dialog-actions">
+              <button className="secondary-action" autoFocus onClick={()=>setConfirmLeave(false)}>{c.stay}</button>
+              <button className="primary-action" onClick={()=>{setConfirmLeave(false);setSession(null);setRevealed(false);setGuessInput('');setNightSelection(null);}}>{c.leaveGame}</button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

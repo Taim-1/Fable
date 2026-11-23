@@ -74,3 +74,13 @@
 .game-screen .vote-option{min-height:46px;align-items:center;gap:12px}
 .game-screen .vote-option:focus-visible,.theme-choice:focus-visible,.game-tile:focus-visible{outline-offset:4px}
 @media(hover:hover){.theme-choice:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}}
+
+/* Focused confirmation overlay prevents an accidental loss of an active round. */
+.dialog-backdrop{position:fixed;z-index:60;inset:0;display:grid;place-items:center;padding:22px;background:rgba(5,2,12,.74);backdrop-filter:blur(12px);animation:screen-in .16s ease both}
+.leave-dialog{display:grid;width:min(100%,390px);gap:12px;padding:25px;text-align:center;background:linear-gradient(145deg,color-mix(in srgb,var(--surface-raised) 90%,#fff 10%),var(--glass-strong));box-shadow:0 28px 90px rgba(0,0,0,.5),0 0 45px var(--glow),inset 0 1px rgba(255,255,255,.13)}
+.dialog-mark{display:grid;width:48px;height:48px;place-items:center;margin:0 auto 2px;border:1px solid var(--border);border-radius:16px;background:var(--accent-soft);color:var(--accent)}
+.leave-dialog h2{margin:0;color:var(--text);font-size:20px;font-weight:800;letter-spacing:-.03em}
+.leave-dialog p{margin:0 auto 5px;max-width:300px;color:var(--muted);font-size:12px;line-height:1.65}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.dialog-actions button{min-width:0;min-height:48px;padding-inline:10px}
+@media(max-width:360px){.leave-dialog{padding:20px 16px}.dialog-actions{grid-template-columns:1fr}}

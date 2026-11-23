@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 export type AppIconName =
   | 'home' | 'palette' | 'settings' | 'more'
   | 'arrow-right' | 'arrow-left' | 'sparkle'
-  | 'plus' | 'close' | 'check' | 'circle'
+  | 'plus' | 'close' | 'check' | 'circle' | 'download'
   | 'globe' | 'volume' | 'shield' | 'refresh';
 
 interface AppIconProps {
@@ -21,6 +21,7 @@ const ICONS: Record<AppIconName, JSX.Element> = {
   'arrow-left': <><path d="M20 12H5"/><path d="m11 5-7 7 7 7"/></>,
   sparkle: <><path d="m12 2.8 2.3 6.9 6.9 2.3-6.9 2.3-2.3 6.9-2.3-6.9-6.9-2.3 6.9-2.3 2.3-6.9Z"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z"/></>,
   plus: <><path d="M12 5v14"/><path d="M5 12h14"/></>,
+  download: <><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></>,
   close: <><path d="m18 6-12 12"/><path d="M6 6 18 18"/></>,
   check: <path d="m5 12 4.5 4.5L19 7"/>,
   circle: <circle cx="12" cy="12" r="7.5"/>,

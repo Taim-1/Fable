@@ -260,3 +260,27 @@ test('restores a saved game safely without revealing the previous private role',
   await page.getByRole('button', { name: /I’m ready/ }).click();
   await expect(page.locator('.secret-card')).toBeVisible();
 });
+
+
+test('sets and remembers a custom round timer for Guess the Word', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Guess the Word/ }).click();
+
+  const duration = page.getByRole('slider', { name: 'Round timer' });
+  await expect(duration).toHaveValue('45');
+  await duration.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(duration).toHaveValue('75');
+
+  await page.reload();
+  await page.getByRole('button', { name: /Guess the Word/ }).click();
+  const restoredDuration = page.getByRole('slider', { name: 'Round timer' });
+  await expect(restoredDuration).toHaveValue('75');
+
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.getByRole('button', { name: /I’m ready/ }).click();
+  await page.locator('.secret-card').click();
+  await page.getByRole('button', { name: 'Hide the word and start the turn' }).click();
+  await expect(page.locator('.timer-ring strong')).toHaveText('75');
+});

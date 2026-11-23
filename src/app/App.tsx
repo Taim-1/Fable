@@ -19,7 +19,7 @@ type Stage = 'setup' | 'handoff' | 'reveal' | 'night-handoff' | 'night-action' |
 interface Player { id: number; name: string }
 interface NightActions { mafiaTargets: number[]; doctorSave: number | null; detectiveTarget: number | null }
 interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
-interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean; music?: boolean }
+interface Preferences { theme?: ThemeId; language?: LocaleLanguage; sound?: boolean; music?: boolean; timerDurations?: Partial<Record<GameId, number>> }
 interface SavedGame { session: Session; savedAt: number }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
 const ACTIVE_GAME_KEY = storageService.keyFor('offline_saves', 'active-game');
@@ -54,6 +54,7 @@ function restoreSavedGame(value: unknown): SavedGame | null {
   const session = { ...(s as Session), stage: SAFE_RESTORE_STAGE[s.stage], seconds: Math.max(0, Math.min(180, Math.floor(s.seconds))) };
   return { session, savedAt: candidate.savedAt };
 }
+const DEFAULT_TIMER_SECONDS: Record<GameId, number> = { mafia: 60, outside: 60, who: 90, word: 45 };
 const GAME_INFO: Record<GameId, { image: string; color: string; min: number; max: number }> = {
   mafia: { image: 'mafia', color: 'violet', min: 4, max: 20 },
   outside: { image: 'outside', color: 'gold', min: 3, max: 20 },
@@ -71,7 +72,7 @@ const COPY = {
     vote: 'Vote for the outsider', revealResult: 'Reveal result', correct: 'Correct', skip: 'Skip',
     nextTurn: 'Next turn', time: 'Time left', round: 'Round', score: 'Score', winner: 'The game is over',
     restart: 'Play again', menu: 'Main menu', language: 'Language', sound: 'Sound effects',
-    soundDesc: 'Subtle interface sounds', music: 'Music', musicDesc: 'Soft ambient music', restoreTitle: 'Continue your last game?', restoreDesc: 'FABLE saved your game on this device. Pick up where you left off.', resumeSaved: 'Resume game', discardSaved: 'Discard save', noNotifications: 'No notifications', noNotificationsDesc: 'FABLE never asks for notification permission.',
+    soundDesc: 'Subtle interface sounds', music: 'Music', musicDesc: 'Soft ambient music', roundDuration: 'Round timer', roundDurationDesc: 'Set how long each round lasts.', restoreTitle: 'Continue your last game?', restoreDesc: 'FABLE saved your game on this device. Pick up where you left off.', resumeSaved: 'Resume game', discardSaved: 'Discard save', noNotifications: 'No notifications', noNotificationsDesc: 'FABLE never asks for notification permission.',
     chooseTheme: 'Choose your atmosphere', themeDesc: 'Ten carefully tuned worlds. Your choice is saved on this device.',
     about: 'About FABLE', aboutDesc: 'A private, offline-first party game for friends sharing one device.',
     minPlayers: 'Minimum players', namePlaceholder: 'Player name', duplicate: 'Names must be unique.', nameRequired: 'Every player needs a name.', nameTooLong: 'Names must be 24 characters or fewer.',
@@ -94,7 +95,7 @@ const COPY = {
     vote: 'صوّتوا لكشف الغريب', revealResult: 'كشف النتيجة', correct: 'صحيح', skip: 'تخطي',
     nextTurn: 'الدور التالي', time: 'الوقت المتبقي', round: 'الجولة', score: 'النقاط', winner: 'انتهت اللعبة',
     restart: 'العبوا مجدداً', menu: 'القائمة الرئيسية', language: 'اللغة', sound: 'المؤثرات الصوتية',
-    soundDesc: 'أصوات واجهة بسيطة', music: 'الموسيقى', musicDesc: 'موسيقى هادئة لأجواء اللعب', restoreTitle: 'نكمل آخر لعبة؟', restoreDesc: 'حفظ FABLE جلستك على هذا الجهاز. يمكنك المتابعة من نفس المكان.', resumeSaved: 'متابعة اللعبة', discardSaved: 'حذف الحفظ', noNotifications: 'بلا إشعارات', noNotificationsDesc: 'FABLE لا يطلب صلاحية الإشعارات أبداً.',
+    soundDesc: 'أصوات واجهة بسيطة', music: 'الموسيقى', musicDesc: 'موسيقى هادئة لأجواء اللعب', roundDuration: 'مدة الجولة', roundDurationDesc: 'اختاروا وقت كل جولة حسب أسلوب لعبكم.', restoreTitle: 'نكمل آخر لعبة؟', restoreDesc: 'حفظ FABLE جلستك على هذا الجهاز. يمكنك المتابعة من نفس المكان.', resumeSaved: 'متابعة اللعبة', discardSaved: 'حذف الحفظ', noNotifications: 'بلا إشعارات', noNotificationsDesc: 'FABLE لا يطلب صلاحية الإشعارات أبداً.',
     chooseTheme: 'اختر أجواء لعبتك', themeDesc: 'عشرة عوالم لونية، ويتم حفظ اختيارك على هذا الجهاز.',
     about: 'عن FABLE', aboutDesc: 'ألعاب جماعية خاصة تعمل دون إنترنت على هاتف واحد.',
     minPlayers: 'الحد الأدنى للاعبين', namePlaceholder: 'اسم اللاعب', duplicate: 'يجب أن تكون الأسماء مختلفة.', nameRequired: 'اكتب اسم كل لاعب.', nameTooLong: 'يجب ألا يتجاوز الاسم 24 حرفاً.',
@@ -117,7 +118,7 @@ const COPY = {
     vote: 'Votez pour trouver l’intrus', revealResult: 'Voir le résultat', correct: 'Correct', skip: 'Passer',
     nextTurn: 'Tour suivant', time: 'Temps restant', round: 'Manche', score: 'Score', winner: 'Partie terminée',
     restart: 'Rejouer', menu: 'Menu principal', language: 'Langue', sound: 'Effets sonores',
-    soundDesc: 'Sons discrets de l’interface', music: 'Musique', musicDesc: 'Ambiance musicale douce', restoreTitle: 'Reprendre votre dernière partie ?', restoreDesc: 'FABLE a enregistré votre partie sur cet appareil.', resumeSaved: 'Reprendre', discardSaved: 'Supprimer la sauvegarde', noNotifications: 'Sans notifications', noNotificationsDesc: 'Aucune autorisation de notification.',
+    soundDesc: 'Sons discrets de l’interface', music: 'Musique', musicDesc: 'Ambiance musicale douce', roundDuration: 'Durée du tour', roundDurationDesc: 'Choisissez la durée de chaque tour.', restoreTitle: 'Reprendre votre dernière partie ?', restoreDesc: 'FABLE a enregistré votre partie sur cet appareil.', resumeSaved: 'Reprendre', discardSaved: 'Supprimer la sauvegarde', noNotifications: 'Sans notifications', noNotificationsDesc: 'Aucune autorisation de notification.',
     chooseTheme: 'Choisissez votre ambiance', themeDesc: 'Dix univers, enregistrés sur cet appareil.',
     about: 'À propos de FABLE', aboutDesc: 'Jeux entre amis, hors ligne, sur un seul appareil.',
     minPlayers: 'Joueurs minimum', namePlaceholder: 'Nom du joueur', duplicate: 'Les noms doivent être uniques.', nameRequired: 'Chaque joueur doit avoir un nom.', nameTooLong: 'Le nom doit contenir au maximum 24 caractères.',
@@ -140,7 +141,7 @@ const COPY = {
     vote: 'Voten para encontrar al infiltrado', revealResult: 'Ver resultado', correct: 'Correcto', skip: 'Saltar',
     nextTurn: 'Siguiente turno', time: 'Tiempo restante', round: 'Ronda', score: 'Puntos', winner: 'Fin del juego',
     restart: 'Jugar otra vez', menu: 'Menú principal', language: 'Idioma', sound: 'Efectos de sonido',
-    soundDesc: 'Sonidos sutiles de interfaz', music: 'Música', musicDesc: 'Música ambiental suave', restoreTitle: '¿Continuar la última partida?', restoreDesc: 'FABLE guardó tu partida en este dispositivo.', resumeSaved: 'Reanudar partida', discardSaved: 'Borrar guardado', noNotifications: 'Sin notificaciones', noNotificationsDesc: 'FABLE no solicita permisos de notificación.',
+    soundDesc: 'Sonidos sutiles de interfaz', music: 'Música', musicDesc: 'Música ambiental suave', roundDuration: 'Duración del turno', roundDurationDesc: 'Elige cuánto dura cada turno.', restoreTitle: '¿Continuar la última partida?', restoreDesc: 'FABLE guardó tu partida en este dispositivo.', resumeSaved: 'Reanudar partida', discardSaved: 'Borrar guardado', noNotifications: 'Sin notificaciones', noNotificationsDesc: 'FABLE no solicita permisos de notificación.',
     chooseTheme: 'Elige tu ambiente', themeDesc: 'Diez mundos visuales guardados en este dispositivo.',
     about: 'Acerca de FABLE', aboutDesc: 'Juegos sin conexión para compartir un solo dispositivo.',
     minPlayers: 'Mínimo de jugadores', namePlaceholder: 'Nombre del jugador', duplicate: 'Los nombres deben ser únicos.', nameRequired: 'Cada jugador debe tener un nombre.', nameTooLong: 'El nombre debe tener 24 caracteres o menos.',
@@ -176,6 +177,7 @@ export function App(): JSX.Element {
   const [nameError, setNameError] = useState('');
   const [sound, setSound] = useState(true);
   const [music, setMusic] = useState(false);
+  const [timerDurations, setTimerDurations] = useState<Record<GameId, number>>(DEFAULT_TIMER_SECONDS);
   const [nightSelection, setNightSelection] = useState<number | null>(null);
   const [guessInput, setGuessInput] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -219,6 +221,16 @@ export function App(): JSX.Element {
       await Promise.all([initTheme(saved?.theme), initLocale(saved?.language), initNavigation()]);
       if (active && typeof saved?.sound === 'boolean') setSound(saved.sound);
       if (active && typeof saved?.music === 'boolean') setMusic(saved.music);
+      if (active && saved?.timerDurations && typeof saved.timerDurations === 'object') {
+        const restoredDurations = { ...DEFAULT_TIMER_SECONDS };
+        for (const id of Object.keys(DEFAULT_TIMER_SECONDS) as GameId[]) {
+          const duration = saved.timerDurations[id];
+          if (typeof duration === 'number' && duration >= 30 && duration <= 180 && duration % 15 === 0) {
+            restoredDurations[id] = duration;
+          }
+        }
+        setTimerDurations(restoredDurations);
+      }
       if (active) {
         const validSave = restoreSavedGame(savedGame);
         if (validSave && validSave.session.stage !== 'result') setRecovery(validSave);
@@ -348,19 +360,25 @@ export function App(): JSX.Element {
             stage: 'word-handoff',
             index: nextIndex,
             round: completedRound ? session.round + 1 : session.round,
-            seconds: 45,
+            seconds: timerDurations.word,
           });
-          setSeconds(45);
+          setSeconds(timerDurations.word);
         }
       }
       return;
     }
     const timer = window.setTimeout(() => setSeconds(value => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
-  }, [session, seconds, c.turnFinished, paused]);
+  }, [session, seconds, c.turnFinished, paused, timerDurations]);
 
   const savePrefs = (patch: Partial<Preferences>): void => {
-    void storageService.set(PREF_KEY, { theme: themeId, language, sound, ...patch });
+    void storageService.set(PREF_KEY, { theme: themeId, language, sound, music, timerDurations, ...patch });
+  };
+  const updateGameTimer = (value: number): void => {
+    if (!game || value < 30 || value > 180 || value % 15 !== 0) return;
+    const next = { ...timerDurations, [game]: value };
+    setTimerDurations(next);
+    savePrefs({ timerDurations: next });
   };
   const changeLanguage = (value: LocaleLanguage): void => { void setLanguage(value); savePrefs({ language: value }); };
   const changeTheme = (value: ThemeId): void => { void setTheme(value); savePrefs({ theme: value }); };
@@ -422,7 +440,7 @@ export function App(): JSX.Element {
       resultMessage: '',
       winner: null,
       attempts: 0,
-      seconds: selectedGame === 'who' ? 90 : selectedGame === 'word' ? 45 : 60,
+      seconds: timerDurations[selectedGame],
       round: 1,
     };
     setSession(nextSession);
@@ -454,10 +472,10 @@ export function App(): JSX.Element {
       }
       if (session.game === 'mafia') {
         setSession({ ...session, stage: 'night-handoff', nightQueue: session.alive, nightIndex: 0 });
-        setSeconds(60);
+        setSeconds(timerDurations.mafia);
       } else {
         setSession({ ...session, stage: 'round', index: 0 });
-        setSeconds(session.game === 'who' ? 90 : 60);
+        setSeconds(timerDurations[session.game]);
       }
       return;
     }
@@ -505,7 +523,7 @@ export function App(): JSX.Element {
       voteIndex: 0,
       votes: [],
     });
-    setSeconds(60);
+    setSeconds(timerDurations.mafia);
   };
 
   const castVote = (targetId: number): void => {
@@ -572,7 +590,7 @@ export function App(): JSX.Element {
       dayResult,
       round: session.round + 1,
     });
-    setSeconds(60);
+    setSeconds(timerDurations.mafia);
   };
 
   const submitOutsiderGuess = (): void => {
@@ -764,6 +782,24 @@ export function App(): JSX.Element {
             {players.map((p,i)=><div className="player-row" key={p.id}><span className="player-number">{String(i+1).padStart(2,'0')}</span><input value={p.name} placeholder={c.namePlaceholder} maxLength={24} onChange={e=>updatePlayer(p.id,e.target.value)} aria-label={c.namePlaceholder+' '+(i+1)}/><button aria-label={c.remove} onClick={()=>removePlayer(p.id)} disabled={players.length<=GAME_INFO[game].min}><AppIcon name="close"/></button></div>)}
             <button className="add-player" onClick={addPlayer} disabled={players.length>=GAME_INFO[game].max}><AppIcon name="plus" size={15}/> {c.add}</button>
             {nameError&&<p className="error-text" role="alert">{nameError}</p>}
+          </div>
+          <div className="round-duration-card glass-card">
+            <div className="round-duration-head">
+              <span className="round-duration-icon" aria-hidden="true">◷</span>
+              <div><strong>{c.roundDuration}</strong><small>{c.roundDurationDesc}</small></div>
+              <output>{timerDurations[game]}s</output>
+            </div>
+            <input
+              className="round-duration-slider"
+              type="range"
+              min={30}
+              max={180}
+              step={15}
+              value={timerDurations[game]}
+              onChange={event=>updateGameTimer(Number(event.currentTarget.value))}
+              aria-label={c.roundDuration}
+            />
+            <div className="round-duration-scale"><span>30s</span><span>3 min</span></div>
           </div>
           <p className="setup-hint"><AppIcon name="sparkle" size={13}/> {c.startHint}</p>
           <button className="primary-action full-width" onClick={beginGame}>{c.start} <AppIcon name="arrow-right"/></button>

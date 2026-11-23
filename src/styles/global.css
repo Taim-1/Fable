@@ -171,3 +171,10 @@
 .fable-app[data-theme="cyberpunk"] .home-hero{background-image:linear-gradient(180deg,rgba(5,9,22,.1),rgba(4,8,20,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,77.778% center}
 .fable-app[data-theme="sunset"] .home-hero{background-image:linear-gradient(180deg,rgba(30,10,20,.1),rgba(24,9,18,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,88.889% center}
 .fable-app[data-theme="iceCrystal"] .home-hero{background-image:linear-gradient(180deg,rgba(4,21,35,.08),rgba(4,16,29,.93)),url('/themes/theme-atlas.svg');background-size:cover,1000% 100%;background-position:center,100% center}
+
+
+/* Match the approved FABLE lockup: standalone emblem centered above the wordmark. */
+.home-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-top:auto}
+.home-brand img{width:75px;height:70px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(187,135,255,.76))}
+.home-brand h1{font-size:32px;font-weight:600;letter-spacing:.31em;padding-inline-start:.31em}
+@media(max-width:390px){.home-brand img{width:67px;height:63px}.home-brand h1{font-size:29px}}

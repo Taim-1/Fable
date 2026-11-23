@@ -88,6 +88,11 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
 test('loads the standalone brand mark and all four game artworks without broken images', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-brand h1')).toHaveText('FABLE');
+  const emblemBox = await page.locator('.home-brand img').boundingBox();
+  const wordmarkBox = await page.locator('.home-brand h1').boundingBox();
+  expect(emblemBox).not.toBeNull();
+  expect(wordmarkBox).not.toBeNull();
+  expect(emblemBox!.y + emblemBox!.height).toBeLessThan(wordmarkBox!.y + 2);
   await expect(page.locator('.home-tagline')).toBeVisible();
   const images = page.locator('.home-brand img, .game-tile .tile-art img');
   await expect(images).toHaveCount(5);

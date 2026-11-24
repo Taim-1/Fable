@@ -571,10 +571,12 @@ test('renders the themed particle layer and lets the player disable it', async (
   await expect(particleSwitch).toHaveAttribute('aria-checked', 'true');
   await particleSwitch.click();
   await expect(particleSwitch).toHaveAttribute('aria-checked', 'false');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Home' }).click();
   await expect(particles).toHaveAttribute('data-active', 'false');
 
   await page.reload();
   await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('switch', { name: 'Ambient particles' })).toHaveAttribute('aria-checked', 'false');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Home' }).click();
   await expect(page.getByTestId('ambient-particles')).toHaveAttribute('data-active', 'false');
 });

@@ -62,12 +62,12 @@ jobs:
               raise SystemExit(f"Android app Gradle file was not found: {gradle_path}")
           
           source = gradle_path.read_text(encoding="utf-8")
-          pattern = re.compile(r"(release\\s*\\{\\s*)(minifyEnabled\\s+false)", re.MULTILINE)
+          pattern = re.compile(r"(release\s*\{\s*)(minifyEnabled\s+false)", re.MULTILINE)
           replacement = (
-              r"\\1"
-              "signingConfig signingConfigs.debug\\n"
-              "            minifyEnabled true\\n"
-              "            shrinkResources true\\n"
+              r"\1"
+              "signingConfig signingConfigs.debug\n"
+              "            minifyEnabled true\n"
+              "            shrinkResources true\n"
           )
           updated, count = pattern.subn(replacement, source, count=1)
           if count != 1:

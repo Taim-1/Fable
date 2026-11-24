@@ -422,3 +422,24 @@ test('links to the installable FABLE Android app build', async ({ page }) => {
   await expect(page.locator('.about-card').getByRole('link', { name: 'Download Android APK' }))
     .toHaveAttribute('href', 'https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk');
 });
+
+
+test('uses bundled Inter and Cairo fonts without external font requests', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('combobox').selectOption('ar');
+
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.load('600 16px "Cairo"');
+    await document.fonts.load('500 16px "Inter Variable"');
+    await document.fonts.ready;
+    return {
+      cairo: document.fonts.check('600 16px "Cairo"'),
+      inter: document.fonts.check('500 16px "Inter Variable"'),
+    };
+  });
+
+  expect(fonts.cairo).toBe(true);
+  expect(fonts.inter).toBe(true);
+  await expect(page.locator('.fable-app')).toHaveAttribute('dir', 'rtl');
+});

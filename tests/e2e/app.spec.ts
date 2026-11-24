@@ -407,3 +407,11 @@ test('advances to the next player after every Guess the Word turn and resets the
   await expect(page.getByText('Jordan')).toBeVisible();
   await expect(page.getByText('Round 1 · Team A')).toBeVisible();
 });
+
+
+test('links to the installable FABLE Android app build', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'More' }).click();
+  await expect(page.locator('.about-card').getByRole('link', { name: 'Download Android APK' }))
+    .toHaveAttribute('href', 'https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk');
+});

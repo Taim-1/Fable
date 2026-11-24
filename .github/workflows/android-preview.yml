@@ -1,4 +1,4 @@
-name: Android Preview
+name: Android App
 
 on:
   push:
@@ -50,6 +50,42 @@ jobs:
       - name: Sync bundled web assets
         run: npx cap sync android
 
+      - name: Configure optimized installable Android release
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+          
+          gradle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("android/app/build.gradle")
+          if not gradle_path.is_file():
+              raise SystemExit(f"Android app Gradle file was not found: {gradle_path}")
+          
+          source = gradle_path.read_text(encoding="utf-8")
+          pattern = re.compile(r"(release\\s*\\{\\s*)(minifyEnabled\\s+false)", re.MULTILINE)
+          replacement = (
+              r"\\1"
+              "signingConfig signingConfigs.debug\\n"
+              "            minifyEnabled true\\n"
+              "            shrinkResources true\\n"
+          )
+          updated, count = pattern.subn(replacement, source, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely configure the generated Android release build type.")
+          
+          # Keep Android's standard optimized ProGuard defaults and app-specific rules.
+          updated = updated.replace(
+              "getDefaultProguardFile('proguard-android.txt')",
+              "getDefaultProguardFile('proguard-android-optimize.txt')",
+              1,
+          )
+          if "signingConfig signingConfigs.debug" not in updated or "shrinkResources true" not in updated:
+              raise SystemExit("The optimized, installable release settings were not applied.")
+          gradle_path.write_text(updated, encoding="utf-8")
+          print("Configured optimized release APK with resource shrinking and CI sideload signing.")
+          
+          PY
+
       - name: Apply FABLE launcher icon and offline-only permissions
         run: |
           mkdir -p android/app/src/main/res/drawable
@@ -98,18 +134,18 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleRelease
 
       - name: Prepare APK
         run: |
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/FABLE-preview.apk
+          cp android/app/build/outputs/apk/release/app-release.apk artifacts/FABLE.apk
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FABLE-Android-Preview
-          path: artifacts/FABLE-preview.apk
+          name: FABLE-Android-App
+          path: artifacts/FABLE.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -117,14 +153,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: fable-preview
-          name: FABLE · Android Preview
+          name: FABLE · Android App
           target_commitish: main
           body: |
-            Automated Android alpha preview built from the latest main branch.
+            Installable, optimized Android app build generated from the latest main branch.
 
             Includes the FABLE mobile game hub, four first playable party-game flows, ten themes, four local languages, bundled offline content, and a standalone FABLE launcher mark.
 
-            The app is offline-first and does not request notification permissions. This is an alpha preview; expanded content, optional rules, accessibility review and final production polish are still in progress.
+            The app is fully bundled for offline play and does not request notification or network permissions. This is an alpha-quality sideload build signed with the CI debug certificate; it is not a Play Store production-signed package. On-device QA and remaining production polish are still required.
           prerelease: true
           make_latest: false
           overwrite_files: true

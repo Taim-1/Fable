@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk">
+  <a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk">
     <img src="https://img.shields.io/badge/ANDROID-Download%20page-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Download FABLE Android APK" />
   </a>
   <a href="https://github.com/Taim-1/NightVerse/actions/workflows/ci.yml">
@@ -18,7 +18,7 @@
   </a>
 </p>
 
-> **Android alpha preview:** [Download the APK](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk) · [Open the GitHub release page](https://github.com/Taim-1/NightVerse/releases/tag/fable-preview). The APK is replaced automatically after each successful Android build. This is a playable alpha, not a store-ready final release.
+> **Android installable app build:** [Download the APK](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk) · [Open the GitHub release page](https://github.com/Taim-1/NightVerse/releases/tag/fable-preview). The APK is replaced automatically after each successful Android build. This is a complete installable alpha build for sideload testing, not a store-ready production-signed release. The CI build uses a debug signing certificate; production distribution requires a private signing key and on-device QA.
 
 ## The experience
 
@@ -61,4 +61,4 @@ React 18.3 · TypeScript 5 (strict) · Vite 5 · Zustand 4 · Framer Motion 11 �
 
 ## Releases
 
-The Android alpha APK is published at [GitHub Releases](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk). The Android Preview workflow replaces the file only after a successful build.
+The Android APK is published at [GitHub Releases](https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk). The Android App workflow replaces the file only after a successful optimized release build.

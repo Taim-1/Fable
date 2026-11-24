@@ -324,3 +324,60 @@ test('freezes the round timer while the leave confirmation is open', async ({ pa
   await expect(dialog).toHaveCount(0);
   await expect.poll(async () => Number(await timer.innerText())).toBeLessThan(Number(frozenSeconds));
 });
+
+
+test('localizes the About screen, navigation and accessibility labels in all four languages', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+
+  const language = page.getByRole('combobox');
+  const locales = [
+    {
+      code: 'fr',
+      navigation: 'Navigation principale',
+      settings: 'Réglages',
+      more: 'Plus',
+      repository: 'Dépôt GitHub',
+      apk: 'Télécharger l’APK Android',
+      release: 'Notes de version sur GitHub',
+      home: 'Accueil FABLE',
+    },
+    {
+      code: 'es',
+      navigation: 'Navegación principal',
+      settings: 'Ajustes',
+      more: 'Más',
+      repository: 'Repositorio de GitHub',
+      apk: 'Descargar APK para Android',
+      release: 'Notas de la versión en GitHub',
+      home: 'Inicio de FABLE',
+    },
+    {
+      code: 'ar',
+      navigation: 'التنقل الرئيسي',
+      settings: 'الإعدادات',
+      more: 'المزيد',
+      repository: 'مستودع GitHub',
+      apk: 'تنزيل APK للأندرويد',
+      release: 'ملاحظات الإصدار على GitHub',
+      home: 'FABLE، الرئيسية',
+    },
+  ];
+
+  for (const locale of locales) {
+    await language.selectOption(locale.code);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale.code);
+    await expect(page.getByRole('navigation', { name: locale.navigation })).toBeVisible();
+    await page.locator('.bottom-nav').getByRole('button', { name: locale.more }).click();
+
+    const about = page.locator('.about-card');
+    await expect(about.getByRole('link', { name: new RegExp(locale.repository) })).toBeVisible();
+    await expect(about.getByRole('link', { name: new RegExp(locale.apk) })).toBeVisible();
+    await expect(about.getByRole('link', { name: new RegExp(locale.release) })).toBeVisible();
+    await expect(about).not.toContainText('Download Android APK');
+
+    await page.locator('.bottom-nav').getByRole('button', { name: locale.settings }).click();
+    await expect(page.locator('.brand-lockup')).toHaveAttribute('aria-label', locale.home);
+  }
+});

@@ -76,6 +76,7 @@ const COPY = {
     soundDesc: 'Subtle interface sounds', music: 'Music', musicDesc: 'Soft ambient music', roundDuration: 'Round timer', roundDurationDesc: 'Set how long each round lasts.', restoreTitle: 'Continue your last game?', restoreDesc: 'FABLE saved your game on this device. Pick up where you left off.', resumeSaved: 'Resume game', discardSaved: 'Discard save', noNotifications: 'No notifications', noNotificationsDesc: 'FABLE never asks for notification permission.',
     chooseTheme: 'Choose your atmosphere', themeDesc: 'Ten carefully tuned worlds. Your choice is saved on this device.',
     about: 'About FABLE', aboutDesc: 'A private, offline-first party game for friends sharing one device.',
+    change: 'Change', version: 'Version', repository: 'GitHub repository', downloadApk: 'Download Android APK', releaseNotes: 'Release notes on GitHub', navigation: 'Main navigation', homeAccessibility: 'FABLE home', statusOff: 'OFF',
     minPlayers: 'Minimum players', namePlaceholder: 'Player name', duplicate: 'Names must be unique.', nameRequired: 'Every player needs a name.', nameTooLong: 'Names must be 24 characters or fewer.',
     addAtLeast: 'Add at least', startHint: 'Everyone plays on one shared phone. Pass it when asked.',
     outsiderCaught: 'The group found the outsider!', outsiderWon: 'The outsider escaped the vote.',
@@ -99,6 +100,7 @@ const COPY = {
     soundDesc: 'أصوات واجهة بسيطة', music: 'الموسيقى', musicDesc: 'موسيقى هادئة لأجواء اللعب', roundDuration: 'مدة الجولة', roundDurationDesc: 'اختاروا وقت كل جولة حسب أسلوب لعبكم.', restoreTitle: 'نكمل آخر لعبة؟', restoreDesc: 'حفظ FABLE جلستك على هذا الجهاز. يمكنك المتابعة من نفس المكان.', resumeSaved: 'متابعة اللعبة', discardSaved: 'حذف الحفظ', noNotifications: 'بلا إشعارات', noNotificationsDesc: 'FABLE لا يطلب صلاحية الإشعارات أبداً.',
     chooseTheme: 'اختر أجواء لعبتك', themeDesc: 'عشرة عوالم لونية، ويتم حفظ اختيارك على هذا الجهاز.',
     about: 'عن FABLE', aboutDesc: 'ألعاب جماعية خاصة تعمل دون إنترنت على هاتف واحد.',
+    change: 'تغيير', version: 'الإصدار', repository: 'مستودع GitHub', downloadApk: 'تنزيل APK للأندرويد', releaseNotes: 'ملاحظات الإصدار على GitHub', navigation: 'التنقل الرئيسي', homeAccessibility: 'FABLE، الرئيسية', statusOff: 'غير مفعّل',
     minPlayers: 'الحد الأدنى للاعبين', namePlaceholder: 'اسم اللاعب', duplicate: 'يجب أن تكون الأسماء مختلفة.', nameRequired: 'اكتب اسم كل لاعب.', nameTooLong: 'يجب ألا يتجاوز الاسم 24 حرفاً.',
     addAtLeast: 'أضف على الأقل', startHint: 'الهاتف بين أيديكم جميعاً. مرّروه عندما يُطلب منكم.',
     outsiderCaught: 'اكتشفتم اللاعب الذي لا يعرف الموضوع!', outsiderWon: 'نجح اللاعب الغريب في النجاة من التصويت.',
@@ -122,6 +124,7 @@ const COPY = {
     soundDesc: 'Sons discrets de l’interface', music: 'Musique', musicDesc: 'Ambiance musicale douce', roundDuration: 'Durée du tour', roundDurationDesc: 'Choisissez la durée de chaque tour.', restoreTitle: 'Reprendre votre dernière partie ?', restoreDesc: 'FABLE a enregistré votre partie sur cet appareil.', resumeSaved: 'Reprendre', discardSaved: 'Supprimer la sauvegarde', noNotifications: 'Sans notifications', noNotificationsDesc: 'Aucune autorisation de notification.',
     chooseTheme: 'Choisissez votre ambiance', themeDesc: 'Dix univers, enregistrés sur cet appareil.',
     about: 'À propos de FABLE', aboutDesc: 'Jeux entre amis, hors ligne, sur un seul appareil.',
+    change: 'Modifier', version: 'Version', repository: 'Dépôt GitHub', downloadApk: 'Télécharger l’APK Android', releaseNotes: 'Notes de version sur GitHub', navigation: 'Navigation principale', homeAccessibility: 'Accueil FABLE', statusOff: 'DÉSACTIVÉ',
     minPlayers: 'Joueurs minimum', namePlaceholder: 'Nom du joueur', duplicate: 'Les noms doivent être uniques.', nameRequired: 'Chaque joueur doit avoir un nom.', nameTooLong: 'Le nom doit contenir au maximum 24 caractères.',
     addAtLeast: 'Ajoutez au moins', startHint: 'Un seul téléphone pour tous. Passez-le quand demandé.',
     outsiderCaught: 'Le groupe a trouvé l’intrus !', outsiderWon: 'L’intrus a échappé au vote.',
@@ -145,6 +148,7 @@ const COPY = {
     soundDesc: 'Sonidos sutiles de interfaz', music: 'Música', musicDesc: 'Música ambiental suave', roundDuration: 'Duración del turno', roundDurationDesc: 'Elige cuánto dura cada turno.', restoreTitle: '¿Continuar la última partida?', restoreDesc: 'FABLE guardó tu partida en este dispositivo.', resumeSaved: 'Reanudar partida', discardSaved: 'Borrar guardado', noNotifications: 'Sin notificaciones', noNotificationsDesc: 'FABLE no solicita permisos de notificación.',
     chooseTheme: 'Elige tu ambiente', themeDesc: 'Diez mundos visuales guardados en este dispositivo.',
     about: 'Acerca de FABLE', aboutDesc: 'Juegos sin conexión para compartir un solo dispositivo.',
+    change: 'Cambiar', version: 'Versión', repository: 'Repositorio de GitHub', downloadApk: 'Descargar APK para Android', releaseNotes: 'Notas de la versión en GitHub', navigation: 'Navegación principal', homeAccessibility: 'Inicio de FABLE', statusOff: 'DESACTIVADO',
     minPlayers: 'Mínimo de jugadores', namePlaceholder: 'Nombre del jugador', duplicate: 'Los nombres deben ser únicos.', nameRequired: 'Cada jugador debe tener un nombre.', nameTooLong: 'El nombre debe tener 24 caracteres o menos.',
     addAtLeast: 'Añade al menos', startHint: 'Un solo teléfono para todos. Pásalo cuando se indique.',
     outsiderCaught: '¡El grupo encontró al infiltrado!', outsiderWon: 'El infiltrado sobrevivió a la votación.',
@@ -650,7 +654,7 @@ export function App(): JSX.Element {
     <main className="fable-app" data-theme={theme.id} style={getThemeStyle(theme)} dir={direction} onClick={event=>{if((event.target as HTMLElement).closest?.("button"))playUiSound(sound);}}>
       <div className="app-atmosphere" aria-hidden="true"><i/><i/><i/></div>
       <header className={`mobile-header${!game && tab === 'home' ? ' mobile-header--home' : ''}`}>
-        <button className="brand-lockup" onClick={backToHome} aria-label="FABLE home">
+        <button className="brand-lockup" onClick={backToHome} aria-label={c.homeAccessibility}>
           <img src="/brand/fable-mark.svg" alt="" /><span>FABLE</span>
         </button>
         <div className="header-actions">
@@ -833,14 +837,14 @@ export function App(): JSX.Element {
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon"><AppIcon name="globe"/></span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
           <div className="setting-row"><span className="setting-icon"><AppIcon name="volume"/></span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button type="button" role="switch" aria-label={c.sound} className={'switch '+(sound?'on':'')} onClick={()=>{const next=!sound;setSound(next);savePrefs({sound:next});}} aria-checked={sound}><i/></button></div>
           <div className="setting-row"><span className="setting-icon music-setting-icon" aria-hidden="true">♫</span><div><strong>{c.music}</strong><small>{c.musicDesc}</small></div><button type="button" role="switch" aria-label={c.music} className={'switch '+(music?'on':'')} onClick={()=>{const next=!music;setMusic(next);if(next)startAmbientMusic();else stopAmbientMusic();savePrefs({music:next});}} aria-checked={music}><i/></button></div>
-          <div className="setting-row"><span className="setting-icon"><AppIcon name="shield"/></span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">OFF</span></div>
-          <div className="setting-row"><span className="setting-icon"><AppIcon name="palette"/></span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>Change <AppIcon name="arrow-right"/></button></div></div>
+          <div className="setting-row"><span className="setting-icon"><AppIcon name="shield"/></span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">{c.statusOff}</span></div>
+          <div className="setting-row"><span className="setting-icon"><AppIcon name="palette"/></span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>{c.change} <AppIcon name="arrow-right"/></button></div></div>
         </section>
       ) : (
-        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>Version {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">GitHub repository <AppIcon name="arrow-right" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk" target="_blank" rel="noreferrer">Download Android APK <AppIcon name="download" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases/tag/fable-preview" target="_blank" rel="noreferrer">Release notes on GitHub <AppIcon name="arrow-right" size={13}/></a></div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>{c.version} {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">{c.repository} <AppIcon name="arrow-right" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE-preview.apk" target="_blank" rel="noreferrer">{c.downloadApk} <AppIcon name="download" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases/tag/fable-preview" target="_blank" rel="noreferrer">{c.releaseNotes} <AppIcon name="arrow-right" size={13}/></a></div></section>
       )}
 
-      {!game&&<nav className="bottom-nav" aria-label="Main navigation">{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
+      {!game&&<nav className="bottom-nav" aria-label={c.navigation}>{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}
       {recovery && !session && (
         <div className="dialog-backdrop">
           <section className="recovery-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="recovery-dialog-title" aria-describedby="recovery-dialog-description">

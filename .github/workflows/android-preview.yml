@@ -9,12 +9,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: fable-android-preview
+  group: fable-android-app
   cancel-in-progress: true
 
 jobs:
   build-android:
-    name: Build and publish Android preview
+    name: Build and publish FABLE Android app
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -130,7 +130,7 @@ jobs:
           print("FABLE launcher icon configured; Internet and notification permissions removed.")
           PY
 
-      - name: Build installable preview APK
+      - name: Build optimized installable FABLE APK
         run: |
           chmod +x android/gradlew
           cd android
@@ -165,4 +165,4 @@ jobs:
           make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: artifacts/FABLE-preview.apk
+          files: artifacts/FABLE.apk

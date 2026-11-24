@@ -1,6 +1,10 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
+import process from 'node:process';
+import { Console } from 'node:console';
+
+const logger = new Console(process.stdout, process.stderr);
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -97,4 +101,4 @@ const written = await readFile(join(dist, 'sw.js'), 'utf8');
 if (!written.includes('event.waitUntil') || !written.includes('caches.match')) {
   throw new Error('Generated service worker failed its offline checks.');
 }
-console.log('Generated FABLE offline service worker with ' + assets.length + ' precached files.');
+logger.log('Generated FABLE offline service worker with ' + assets.length + ' precached files.');

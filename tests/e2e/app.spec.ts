@@ -3,7 +3,21 @@ import { expect, test, type Page } from '@playwright/test';
 
 
 async function completeOutsideClueTurns(page: Page): Promise<void> {
-  await completeOutsideClueTurns(page);
+  const players = ['Alex', 'Sam', 'Jordan', 'Taylor'];
+  for (let index = 0; index < players.length; index += 1) {
+    const player = players[index];
+    if (player === undefined) throw new Error('Missing expected clue player.');
+
+    await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+    await expect(page.getByText(player, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await expect(page.getByRole('heading', {
+      name: 'Give one short clue about the topic. Do not say the topic itself.',
+    })).toBeVisible();
+    await page.getByRole('button', {
+      name: index === players.length - 1 ? 'Discuss the clues' : 'Next turn',
+    }).click();
+  }
 }
 
 test('renders the FABLE game hub in English with four game modes', async ({ page }) => {
@@ -156,16 +170,7 @@ test('Outside the Story reaches private voting and resolves a full round', async
     await page.locator('.reveal-card .primary-action').click();
   }
 
-  const cluePlayers = ['Alex', 'Sam', 'Jordan', 'Taylor'];
-  for (let index = 0; index < cluePlayers.length; index += 1) {
-    await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
-    const cluePlayer = cluePlayers[index];
-    if (cluePlayer === undefined) throw new Error('Missing expected clue player.');
-    await expect(page.getByText(cluePlayer, { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: /I’m ready/ }).click();
-    await expect(page.getByRole('heading', { name: 'Give one short clue about the topic. Do not say the topic itself.' })).toBeVisible();
-    await page.getByRole('button', { name: index === cluePlayers.length - 1 ? 'Discuss the clues' : 'Next turn' }).click();
-  }
+  await completeOutsideClueTurns(page);
 
   await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();
   await page.getByRole('button', { name: 'Vote for the outsider' }).click();

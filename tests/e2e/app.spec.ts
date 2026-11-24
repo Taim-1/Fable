@@ -538,3 +538,22 @@ test('persists the independent ambient audio level', async ({ page }) => {
   await expect(page.getByRole('slider', { name: 'Ambient level' })).toHaveValue('0.6');
   await expect(page.getByText('60%', { exact: true })).toBeVisible();
 });
+
+
+test('persists performance profiles and applies battery-saver visual reductions', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+
+  const profile = page.getByRole('combobox', { name: 'Performance profile' });
+  await expect(profile).toHaveValue('automatic');
+  await profile.selectOption('battery-saver');
+  await expect(page.locator('.fable-app')).toHaveAttribute('data-performance-mode', 'battery-saver');
+
+  await page.reload();
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('combobox', { name: 'Performance profile' })).toHaveValue('battery-saver');
+  await expect(page.locator('.fable-app')).toHaveAttribute('data-performance-mode', 'battery-saver');
+
+  await profile.selectOption('balanced');
+  await expect(page.locator('.fable-app')).toHaveAttribute('data-performance-mode', 'balanced');
+});

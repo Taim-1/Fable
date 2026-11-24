@@ -66,7 +66,7 @@ test('changes and persists the selected theme', async ({ page }) => {
 test('switches language from settings and applies RTL for Arabic', async ({ page }) => {
   await page.goto('/');
   await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('combobox').selectOption('ar');
+  await page.getByTestId('language-select').selectOption('ar');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('.fable-app')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { name: 'اجعل FABLE على ذوقك' })).toBeVisible();
@@ -365,7 +365,7 @@ test('localizes the About screen, navigation and accessibility labels in all fou
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
 
-  const language = page.getByRole('combobox');
+  const language = page.getByTestId('language-select');
   const locales = [
     {
       code: 'fr',
@@ -454,7 +454,7 @@ test('links to the installable FABLE Android app build', async ({ page }) => {
 test('uses bundled Inter and Cairo fonts without external font requests', async ({ page }) => {
   await page.goto('/');
   await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('combobox').selectOption('ar');
+  await page.getByTestId('language-select').selectOption('ar');
 
   const fonts = await page.evaluate(async () => {
     await document.fonts.load('600 16px "Cairo"');

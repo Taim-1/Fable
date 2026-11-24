@@ -11,7 +11,7 @@ import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story
 import { playUiSound, startAmbientMusic, stopAmbientMusic } from '@/services/audio/audio-service';
 import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
 import { pickRandom } from '@/utils/random';
-import { chooseNextWord } from '@/games/guess-the-word/rules';
+import { chooseNextWord, getNextWordTurn } from '@/games/guess-the-word/rules';
 import { IDENTITY_BANKS, TOPIC_BANKS, WORD_BANKS } from '@/games/content/content-banks';
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
@@ -352,9 +352,8 @@ export function App(): JSX.Element {
       } else if (session.game === 'who') {
         setSession({ ...session, stage: 'result', resultMessage: session.secret, winner: 'draw' });
       } else {
-        const nextIndex = (session.index + 1) % session.players.length;
-        const completedRound = nextIndex === 0;
-        if (completedRound && session.round >= 2) {
+        const nextTurn = getNextWordTurn(session.players.length, session.index, session.round);
+        if (nextTurn.finished) {
           const winner = session.teamScores[0] === session.teamScores[1]
             ? 'draw'
             : session.teamScores[0] > session.teamScores[1] ? 'team-a' : 'team-b';
@@ -363,8 +362,8 @@ export function App(): JSX.Element {
           setSession({
             ...session,
             stage: 'word-handoff',
-            index: nextIndex,
-            round: completedRound ? session.round + 1 : session.round,
+            index: nextTurn.index,
+            round: nextTurn.round,
             seconds: timerDurations.word,
           });
           setSeconds(timerDurations.word);
@@ -631,8 +630,36 @@ export function App(): JSX.Element {
     if (!session) return;
     const teamScores: [number, number] = [...session.teamScores];
     if (correct) teamScores[session.index % 2] = (teamScores[session.index % 2] ?? 0) + 1;
+
     const nextWord = chooseNextWord(WORD_BANKS[language], session.secret);
-    setSession({ ...session, teamScores, secret: nextWord, stage: 'word-reveal' });
+    const nextTurn = getNextWordTurn(session.players.length, session.index, session.round);
+    if (nextTurn.finished) {
+      const winner = teamScores[0] === teamScores[1]
+        ? 'draw'
+        : teamScores[0] > teamScores[1] ? 'team-a' : 'team-b';
+      setSession({
+        ...session,
+        teamScores,
+        secret: nextWord,
+        stage: 'result',
+        winner,
+        resultMessage: c.turnFinished,
+      });
+      setSeconds(0);
+      setRevealed(false);
+      return;
+    }
+
+    setSession({
+      ...session,
+      teamScores,
+      secret: nextWord,
+      stage: 'word-handoff',
+      index: nextTurn.index,
+      round: nextTurn.round,
+      seconds: timerDurations.word,
+    });
+    setSeconds(timerDurations.word);
     setRevealed(false);
   };
 

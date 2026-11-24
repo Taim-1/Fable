@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assignMafiaRoles, getInvestigationAlignment, getMafiaCount, getMafiaTargets, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { chooseOutsider, evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
 import { chooseIdentity, getWhoAmIScore } from '@/games/who-am-i/rules';
-import { createBalancedTeams, getTeamWinner, chooseNextWord } from '@/games/guess-the-word/rules';
+import { createBalancedTeams, getTeamWinner, chooseNextWord, getNextWordTurn } from '@/games/guess-the-word/rules';
 import type { GamePlayer } from '@/types/game';
 const players:GamePlayer[]=Array.from({length:8},(_,i)=>({id:String(i+1),name:'Player '+(i+1)}));
 describe('Mafia rules',()=>{
@@ -63,6 +63,19 @@ describe('Guess the Word rules',()=>{
   const teams=createBalancedTeams(players);
   expect(teams.a).toHaveLength(4);expect(teams.b).toHaveLength(4);
   expect(getTeamWinner(4,2)).toBe('team-a');expect(getTeamWinner(2,4)).toBe('team-b');expect(getTeamWinner(3,3)).toBe('draw');
+ });
+ it('advances to the next player and alternates teams after every turn', () => {
+  expect(getNextWordTurn(4, 0, 1)).toEqual({ index: 1, round: 1, finished: false });
+  expect(getNextWordTurn(4, 1, 1)).toEqual({ index: 2, round: 1, finished: false });
+  expect(getNextWordTurn(4, 3, 1)).toEqual({ index: 0, round: 2, finished: false });
+ });
+ it('ends only after the final player finishes the last round', () => {
+  expect(getNextWordTurn(4, 2, 2)).toEqual({ index: 3, round: 2, finished: false });
+  expect(getNextWordTurn(4, 3, 2)).toEqual({ index: 0, round: 3, finished: true });
+ });
+ it('rejects invalid player counts and indices', () => {
+  expect(() => getNextWordTurn(3, 0, 1)).toThrow(RangeError);
+  expect(() => getNextWordTurn(4, 4, 1)).toThrow(RangeError);
  });
  it('avoids an immediate repeated word',()=>expect(chooseNextWord(['One','Two','Three'],'One',()=>0)).toBe('Two'));
 });

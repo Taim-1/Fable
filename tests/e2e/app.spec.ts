@@ -381,3 +381,29 @@ test('localizes the About screen, navigation and accessibility labels in all fou
     await expect(page.locator('.brand-lockup')).toHaveAttribute('aria-label', locale.home);
   }
 });
+
+test('advances to the next player after every Guess the Word turn and resets the timer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Guess the Word/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  await page.getByRole('button', { name: /I’m ready/ }).click();
+  await page.locator('.secret-card').click();
+  await page.getByRole('button', { name: 'Hide the word and start the turn' }).click();
+  await expect(page.getByText('Team A · Alex')).toBeVisible();
+  await page.getByRole('button', { name: 'Correct' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+  await expect(page.getByText('Sam')).toBeVisible();
+  await expect(page.getByText('Round 1 · Team B')).toBeVisible();
+
+  await page.getByRole('button', { name: /I’m ready/ }).click();
+  await page.locator('.secret-card').click();
+  await page.getByRole('button', { name: 'Hide the word and start the turn' }).click();
+  await expect(page.getByText('Team B · Sam')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+  await expect(page.getByText('Jordan')).toBeVisible();
+  await expect(page.getByText('Round 1 · Team A')).toBeVisible();
+});

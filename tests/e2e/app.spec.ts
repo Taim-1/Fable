@@ -91,6 +91,7 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
 test('loads the FABLE mark and four distinct high-detail offline game illustrations', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-brand h1')).toHaveText('FABLE');
+  await expect.poll(() => page.locator('.home-brand').evaluate(element => getComputedStyle(element).flexDirection)).toBe('column');
   const emblem = page.locator('.home-brand img');
   await expect(emblem).toHaveCount(1);
   await expect.poll(() => emblem.evaluate(node => {

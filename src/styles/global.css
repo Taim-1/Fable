@@ -311,3 +311,27 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
   -webkit-backdrop-filter: none !important;
   background: var(--panel-strong,rgba(18,9,34,.98));
 }
+
+
+/* The approved FABLE home lockup is stacked: standalone mark, wordmark, then tagline. */
+.home-hero {
+  min-height: 300px;
+}
+.home-brand {
+  flex-direction: column;
+  gap: 0;
+}
+.home-brand img {
+  width: 78px;
+  height: 78px;
+  margin-bottom: 1px;
+}
+.home-brand h1 {
+  font-size: 36px;
+  font-weight: 620;
+  letter-spacing: .34em;
+  padding-inline-start: .34em;
+}
+.home-tagline {
+  margin-top: 7px;
+}

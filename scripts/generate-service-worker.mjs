@@ -1,4 +1,3 @@
-/* global URL, process, console */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';

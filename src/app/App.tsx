@@ -247,7 +247,7 @@ export function App(): JSX.Element {
     };
     void hydrate().catch(() => undefined);
     return () => { active = false; };
-  }, [initLocale, initNavigation, initTheme]);
+  }, [initLocale, initNavigation, initSettings, initTheme]);
 
   useEffect(() => {
     if (!recoveryReady || recovery) return;

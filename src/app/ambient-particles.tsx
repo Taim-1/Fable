@@ -18,7 +18,6 @@ interface AmbientParticlesProps {
 
 interface NavigatorCapabilities extends Navigator {
   readonly deviceMemory?: number;
-  readonly hardwareConcurrency?: number;
 }
 
 export function AmbientParticles({

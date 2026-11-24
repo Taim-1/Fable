@@ -42,7 +42,7 @@ describe('Particle engine', () => {
     const particle = pool[0];
     expect(particle).toBeDefined();
     if (!particle) return;
-    particle.y = -1.07;
+    particle.y = -1.0795;
     const previousRotation = particle.rotation;
     advanceParticlePool(pool, 0.03);
     expect(particle.y).toBeGreaterThan(1);

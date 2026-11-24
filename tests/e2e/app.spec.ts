@@ -505,3 +505,20 @@ test('persists practical accessibility modes and applies them to the interface',
     await expect(page.locator('.fable-app')).toHaveAttribute(attribute, 'true');
   }
 });
+
+test('persists the independent ambient audio level', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+
+  const ambient = page.getByRole('slider', { name: 'Ambient level' });
+  await expect(ambient).toHaveValue('0.55');
+  await ambient.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(ambient).toHaveValue('0.6');
+  await expect(page.getByText('60%', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('slider', { name: 'Ambient level' })).toHaveValue('0.6');
+  await expect(page.getByText('60%', { exact: true })).toBeVisible();
+});

@@ -31,8 +31,13 @@ let masterBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let ambientBus: GainNode | null = null;
-let ambientMaster: GainNode | null = null;
-let ambientOscillators: OscillatorNode[] = [];
+interface AudioLayer {
+  readonly master: GainNode;
+  readonly oscillators: readonly OscillatorNode[];
+}
+
+let musicLayer: AudioLayer | null = null;
+let ambientLayer: AudioLayer | null = null;
 let currentMix: AudioMix = DEFAULT_AUDIO_MIX;
 
 function applyAudioMix(): void {
@@ -105,30 +110,25 @@ export function playUiSound(enabled = true): void {
 }
 
 /**
- * Starts a quiet, locally generated ambient chord.
- * It uses Web Audio only: no network, downloads, or audio permissions.
+ * Creates one locally synthesized layer routed through its own volume bus.
  * Call from a user gesture so browsers can unlock audio playback.
  */
-export function startAmbientMusic(): void {
+function createAudioLayer(
+  context: AudioContext,
+  destination: GainNode,
+  voices: readonly { frequency: number; gain: number; type: OscillatorType }[],
+  peakLevel: number,
+  fadeInSeconds: number,
+): AudioLayer {
+  const master = context.createGain();
+  const now = context.currentTime;
+  master.gain.setValueAtTime(0.0001, now);
+  master.gain.exponentialRampToValueAtTime(peakLevel, now + fadeInSeconds);
+  master.connect(destination);
+
+  const oscillators: OscillatorNode[] = [];
   try {
-    if (ambientMaster) return;
-    const context = getAudioContext();
-    if (!context || !musicBus) return;
-
-    const master = context.createGain();
-    const now = context.currentTime;
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.12, now + 2.2);
-    master.connect(musicBus);
-
-    const voices: Array<{ frequency: number; gain: number; type: OscillatorType }> = [
-      { frequency: 110, gain: 0.2, type: 'sine' },
-      { frequency: 164.81, gain: 0.13, type: 'sine' },
-      { frequency: 220, gain: 0.09, type: 'triangle' },
-      { frequency: 261.63, gain: 0.055, type: 'sine' },
-    ];
-
-    const oscillators = voices.map(voice => {
+    for (const voice of voices) {
       const oscillator = context.createOscillator();
       const level = context.createGain();
       oscillator.type = voice.type;
@@ -136,34 +136,87 @@ export function startAmbientMusic(): void {
       level.gain.setValueAtTime(voice.gain, now);
       oscillator.connect(level);
       level.connect(master);
+      oscillators.push(oscillator);
       oscillator.start(now);
-      return oscillator;
-    });
-
-    ambientMaster = master;
-    ambientOscillators = oscillators;
-  } catch {
-    stopAmbientMusic();
+    }
+  } catch (error) {
+    const stopAt = context.currentTime;
+    master.gain.cancelScheduledValues(stopAt);
+    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), stopAt);
+    master.gain.exponentialRampToValueAtTime(0.0001, stopAt + 0.08);
+    for (const oscillator of oscillators) {
+      try {
+        oscillator.stop(stopAt + 0.1);
+      } catch {
+        // An oscillator may not have started.
+      }
+    }
+    throw error;
   }
+
+  return { master, oscillators };
 }
 
-export function stopAmbientMusic(): void {
-  if (!ambientMaster || !audioContext) return;
-  const master = ambientMaster;
-  const oscillators = ambientOscillators;
-  const now = audioContext.currentTime;
-  master.gain.cancelScheduledValues(now);
-  master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
-  master.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-  for (const oscillator of oscillators) {
+function fadeOutAudioLayer(layer: AudioLayer | null, context: AudioContext): void {
+  if (!layer) return;
+  const now = context.currentTime;
+  layer.master.gain.cancelScheduledValues(now);
+  layer.master.gain.setValueAtTime(Math.max(layer.master.gain.value, 0.0001), now);
+  layer.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+  for (const oscillator of layer.oscillators) {
     try {
       oscillator.stop(now + 0.5);
     } catch {
       // An oscillator may already have stopped.
     }
   }
-  ambientMaster = null;
-  ambientOscillators = [];
+}
+
+/**
+ * Starts a quiet, original music bed and a separate ambient shimmer.
+ * Both layers are synthesized locally and controlled by independent volume buses.
+ */
+export function startAmbientMusic(): void {
+  try {
+    if (musicLayer || ambientLayer) return;
+    const context = getAudioContext();
+    if (!context || !musicBus || !ambientBus) return;
+
+    musicLayer = createAudioLayer(
+      context,
+      musicBus,
+      [
+        { frequency: 110, gain: 0.2, type: 'sine' },
+        { frequency: 164.81, gain: 0.13, type: 'sine' },
+        { frequency: 220, gain: 0.09, type: 'triangle' },
+        { frequency: 261.63, gain: 0.055, type: 'sine' },
+      ],
+      0.12,
+      2.2,
+    );
+
+    ambientLayer = createAudioLayer(
+      context,
+      ambientBus,
+      [
+        { frequency: 293.66, gain: 0.12, type: 'sine' },
+        { frequency: 369.99, gain: 0.07, type: 'sine' },
+        { frequency: 440, gain: 0.035, type: 'triangle' },
+      ],
+      0.035,
+      3.2,
+    );
+  } catch {
+    stopAmbientMusic();
+  }
+}
+
+export function stopAmbientMusic(): void {
+  if (!audioContext) return;
+  fadeOutAudioLayer(musicLayer, audioContext);
+  fadeOutAudioLayer(ambientLayer, audioContext);
+  musicLayer = null;
+  ambientLayer = null;
 }
 
 /** Releases audio resources when the app shell is disposed. */

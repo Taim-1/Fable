@@ -55,6 +55,11 @@ export function AmbientParticles({
     let activeRenderer = webglRenderer;
     setRendererName(webglRenderer ? 'webgl2' : context ? 'canvas2d' : 'none');
 
+    const particlePalette: ParticlePalette = {
+      primary: palette.primary,
+      secondary: palette.secondary,
+      accent: palette.accent,
+    };
     const particles = createParticlePool(count);
     let width = 1;
     let height = 1;
@@ -82,8 +87,8 @@ export function AmbientParticles({
         advanceParticlePool(particles, (time - previousTime) / 1000);
       }
       previousTime = time;
-      if (activeRenderer) activeRenderer.draw(particles, seconds);
-      else if (context) drawCanvasParticles(context, particles, width, height, seconds, palette);
+      if (activeRenderer) activeRenderer.draw(particles, seconds, particlePalette);
+      else if (context) drawCanvasParticles(context, particles, width, height, seconds, particlePalette);
     };
 
     const animate = (time: number): void => {

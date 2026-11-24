@@ -4,6 +4,7 @@ import {
   advanceParticlePool,
   createParticlePool,
   getParticleBudget,
+  hexColorToNormalizedRgb,
 } from './particle-engine';
 
 describe('Particle engine', () => {
@@ -24,6 +25,11 @@ describe('Particle engine', () => {
   it('disables motion effects for reduced-motion and explicit safe mode', () => {
     expect(getParticleBudget('ultra', true, false, 8, 8)).toBe(16);
     expect(getParticleBudget('high', false, true, 8, 8)).toBe(0);
+  });
+
+  it('converts per-theme hex colors for the WebGL renderer', () => {
+    expect(hexColorToNormalizedRgb('#FF8000')).toEqual([1, 128 / 255, 0]);
+    expect(hexColorToNormalizedRgb('invalid')).toEqual([0.78, 0.53, 1]);
   });
 
   it('creates deterministic, bounded particles from an injected random source', () => {

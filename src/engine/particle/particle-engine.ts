@@ -37,7 +37,7 @@ export interface ParticlePalette {
 
 export interface ParticleRenderer {
   resize(width: number, height: number, pixelRatio: number): void;
-  draw(particles: readonly Particle[], timeSeconds: number): void;
+  draw(particles: readonly Particle[], timeSeconds: number, palette: ParticlePalette): void;
   dispose(): void;
 }
 
@@ -46,6 +46,16 @@ export type RandomSource = () => number;
 const PARTICLE_TYPE_INDEX: Readonly<Record<ParticleType, number>> = Object.freeze(
   Object.fromEntries(PARTICLE_TYPES.map((type, index) => [type, index])) as Record<ParticleType, number>,
 );
+
+export function hexColorToNormalizedRgb(value: string): [number, number, number] {
+  const candidate = value.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(candidate)) return [0.78, 0.53, 1];
+  return [
+    Number.parseInt(candidate.slice(0, 2), 16) / 255,
+    Number.parseInt(candidate.slice(2, 4), 16) / 255,
+    Number.parseInt(candidate.slice(4, 6), 16) / 255,
+  ];
+}
 
 function safeRandom(random: RandomSource): number {
   const value = random();
@@ -309,18 +319,34 @@ export function createWebGLParticleRenderer(canvas: HTMLCanvasElement): Particle
       vec2 p = gl_PointCoord * 2.0 - 1.0;
       float radius = length(p);
       float mask = 1.0 - smoothstep(0.58, 1.0, radius);
-      if (v_kind > 0.5 && v_kind < 1.5) {
+      if (v_kind < 0.5 || (v_kind > 9.5 && v_kind < 10.5)) {
+        float rays = cos(atan(p.y, p.x) * 4.0);
+        float starRadius = mix(0.46, 0.96, smoothstep(-0.55, 0.92, rays));
+        mask = 1.0 - smoothstep(starRadius, starRadius + 0.08, radius);
+      } else if (v_kind > 0.5 && v_kind < 1.5) {
         float crossShape = max(
           1.0 - smoothstep(0.12, 0.35, abs(p.x)),
           1.0 - smoothstep(0.12, 0.35, abs(p.y))
         );
         mask *= crossShape;
       } else if (v_kind > 3.5 && v_kind < 4.5) {
-        mask *= smoothstep(0.45, 0.62, radius);
+        mask *= smoothstep(0.43, 0.58, radius);
+      } else if (v_kind > 4.5 && v_kind < 5.5) {
+        float leafShape = 1.0 - smoothstep(0.2, 0.6, abs(p.y) - (1.0 - abs(p.x)) * 0.34);
+        mask *= leafShape * step(abs(p.x), 0.95);
+      } else if (v_kind > 5.5 && v_kind < 6.5) {
+        float spokes = max(
+          1.0 - smoothstep(0.1, 0.25, abs(p.x)),
+          1.0 - smoothstep(0.1, 0.25, abs(p.y))
+        );
+        mask *= spokes;
       } else if (v_kind > 7.5 && v_kind < 8.5) {
         mask *= 1.0 - smoothstep(0.04, 0.22, abs(p.x));
-      } else if (v_kind > 9.5 && v_kind < 10.5) {
-        mask *= smoothstep(-0.7, 0.45, p.x);
+      } else if (v_kind > 8.5 && v_kind < 9.5) {
+        float tail = 1.0 - smoothstep(0.05, 0.3, abs(p.y));
+        mask *= max(tail * (1.0 - smoothstep(0.1, 0.95, p.x)), 1.0 - smoothstep(0.12, 0.38, radius));
+      } else if (v_kind > 10.5) {
+        mask *= exp(-radius * radius * 2.8);
       }
       float pulse = 0.62 + 0.25 * sin(u_time * 0.8 + v_phase * 6.28318);
       vec3 tint = mix(u_primary, u_secondary, step(0.5, v_phase));
@@ -330,7 +356,11 @@ export function createWebGLParticleRenderer(canvas: HTMLCanvasElement): Particle
 
   const vertexShader = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
   const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
-  if (!vertexShader || !fragmentShader) return null;
+  if (!vertexShader || !fragmentShader) {
+    if (vertexShader) gl.deleteShader(vertexShader);
+    if (fragmentShader) gl.deleteShader(fragmentShader);
+    return null;
+  }
 
   const program = gl.createProgram();
   if (!program) return null;
@@ -387,7 +417,7 @@ export function createWebGLParticleRenderer(canvas: HTMLCanvasElement): Particle
       canvas.height = Math.max(1, Math.floor(height * ratio));
       gl?.viewport(0, 0, canvas.width, canvas.height);
     },
-    draw(particles, timeSeconds) {
+    draw(particles, timeSeconds, palette) {
       if (disposed || !gl) return;
       const packed = new Float32Array(particles.length * 5);
       particles.forEach((particle, index) => {
@@ -401,8 +431,8 @@ export function createWebGLParticleRenderer(canvas: HTMLCanvasElement): Particle
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, packed, gl.DYNAMIC_DRAW);
-      gl.uniform3fv(primary, [0.78, 0.53, 1.0]);
-      gl.uniform3fv(secondary, [1.0, 0.83, 0.58]);
+      gl.uniform3fv(primary, hexColorToNormalizedRgb(palette.primary));
+      gl.uniform3fv(secondary, hexColorToNormalizedRgb(palette.accent));
       gl.uniform1f(time, timeSeconds);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, particles.length);

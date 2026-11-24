@@ -662,7 +662,7 @@ export function App(): JSX.Element {
       {session && game ? (
         <section className={`game-screen game-screen--${GAME_INFO[game].color}`}>
           <button className="back-link" onClick={()=>setConfirmLeave(true)}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading"><img className={'game-heading-art game-heading-art--'+GAME_INFO[game].color} src={'/games/'+GAME_INFO[game].image+'-art.svg'} alt=""/><p>{gameNames[game]}</p></div>
+          <div className="game-heading"><span aria-hidden="true" className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}/><p>{gameNames[game]}</p></div>
           {session.stage === 'handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{String(session.index+1).padStart(2,'0')} / {session.players.length}</span>
@@ -776,7 +776,7 @@ export function App(): JSX.Element {
       ) : game ? (
         <section className="setup-screen">
           <button className="back-link" onClick={backToHome}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading"><img className={'game-heading-art game-heading-art--'+GAME_INFO[game].color} src={'/games/'+GAME_INFO[game].image+'-art.svg'} alt=""/><p>{gameNames[game]}</p></div>
+          <div className="game-heading"><span aria-hidden="true" className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}/><p>{gameNames[game]}</p></div>
           <h1>{c.players}</h1><p className="screen-description">{descriptions[game]}</p>
           <div className="player-editor glass-card">
             <div className="editor-head"><span>{c.players} · {players.length}</span><span>{c.minPlayers}: {GAME_INFO[game].min}</span></div>
@@ -820,7 +820,7 @@ export function App(): JSX.Element {
           <div className="game-grid">
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
               <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)}>
-                <span className="tile-art"><img src={'/games/'+GAME_INFO[id].image+'-art.svg'} alt="" loading="lazy" decoding="async"/><b><AppIcon name="sparkle" size={14}/></b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
+                <span className="tile-art"><span aria-hidden="true" className="tile-art-image"/><b><AppIcon name="sparkle" size={14}/></b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
               </button>
             ))}
           </div>

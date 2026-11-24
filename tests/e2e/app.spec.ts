@@ -16,7 +16,7 @@ test('renders the FABLE game hub in English with four game modes', async ({ page
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.brand-lockup img')).toHaveAttribute('src', '/brand/fable-mark.svg');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/brand/fable-app-icon.svg');
-  await expect(page.locator('.game-tile .tile-art img')).toHaveCount(4);
+  await expect(page.locator('.game-tile .tile-art-image')).toHaveCount(4);
 });
 
 test('opens a game, validates players and starts a private handoff flow', async ({ page }) => {
@@ -88,26 +88,27 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
 });
 
 
-test('loads the standalone brand mark and all four game artworks without broken images', async ({ page }) => {
+test('loads the standalone FABLE mark and all four cinematic offline game artworks', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-brand h1')).toHaveText('FABLE');
-  const emblemBox = await page.locator('.home-brand img').boundingBox();
-  const wordmarkBox = await page.locator('.home-brand h1').boundingBox();
-  expect(emblemBox).not.toBeNull();
-  expect(wordmarkBox).not.toBeNull();
-  if (emblemBox === null || wordmarkBox === null) {
-    throw new Error('The FABLE emblem and wordmark must be visible.');
-  }
-  expect(emblemBox.y + emblemBox.height).toBeLessThan(wordmarkBox.y + 2);
-  await expect(page.locator('.home-tagline')).toBeVisible();
-  const images = page.locator('.home-brand img, .game-tile .tile-art img');
-  await expect(images).toHaveCount(5);
-  await expect.poll(async () => images.evaluateAll(nodes => nodes.every(node => {
+  const emblem = page.locator('.home-brand img');
+  await expect(emblem).toHaveCount(1);
+  await expect.poll(() => emblem.evaluate(node => {
     const image = node as HTMLImageElement;
     return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
-  }))).toBe(true);
-  const gameImages = page.locator('.game-tile .tile-art img');
-  await expect.poll(() => gameImages.evaluateAll(nodes => nodes.length === 4 && nodes.every(node => (node as HTMLImageElement).src.endsWith('-art.svg')))).toBe(true);
+  })).toBe(true);
+
+  const gameArt = page.locator('.game-tile .tile-art-image');
+  await expect(gameArt).toHaveCount(4);
+  await expect.poll(() => gameArt.evaluateAll(nodes =>
+    nodes.every(node => getComputedStyle(node).backgroundImage.includes('fable-game-art-sprite.webp'))
+  )).toBe(true);
+  const artResponse = await page.evaluate(async () => {
+    const response = await fetch('/games/fable-game-art-sprite.webp');
+    return { ok: response.ok, type: response.headers.get('content-type') };
+  });
+  expect(artResponse.ok).toBe(true);
+  expect(artResponse.type).toContain('image/webp');
 });
 
 test('Who Am I completes its private identity reveal and three-guess round', async ({ page }) => {

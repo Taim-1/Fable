@@ -196,3 +196,14 @@
 .bottom-nav button{min-width:62px;min-height:48px;border-radius:16px}
 .bottom-nav button.active{box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 23px rgba(168,107,255,.12)}
 @media(max-width:390px){.bottom-nav{right:10px;left:10px;width:calc(100% - 20px)}.bottom-nav button{min-width:56px;padding-inline:6px}}
+
+
+/* Cinematic game art atlas — four original FABLE scenes, bundled for offline use. */
+.tile-art-image{position:relative;z-index:1;display:block;width:150px;height:116px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background-image:url('/games/fable-game-art-sprite.webp');background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 14px 36px rgba(0,0,0,.34),0 0 28px var(--tile-glow)}
+.game-tile--crimson .tile-art-image,.game-heading-art--crimson{background-position:0 0}
+.game-tile--gold .tile-art-image,.game-heading-art--gold{background-position:100% 0}
+.game-tile--violet .tile-art-image,.game-heading-art--violet{background-position:0 100%}
+.game-tile--blue .tile-art-image,.game-heading-art--blue{background-position:100% 100%}
+.game-heading-art{position:relative;flex:0 0 auto;width:48px;height:48px;display:block;border:1px solid var(--border);border-radius:15px;background-image:url('/games/fable-game-art-sprite.webp');background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.tile-art img{display:none}
+@media(max-width:390px){.tile-art-image{width:126px;height:100px}}

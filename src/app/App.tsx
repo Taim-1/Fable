@@ -5,7 +5,7 @@ import { useLocalization } from '@/hooks/use-localization';
 import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettings } from '@/hooks/use-settings';
-import { AmbientParticles } from '@/components/visuals/ambient-particles';
+import { AmbientParticles } from '@/app/ambient-particles';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
 import type { PerformanceMode } from '@/types/settings';

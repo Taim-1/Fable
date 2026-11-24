@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 import {
   advanceParticlePool,
   createParticlePool,
@@ -143,7 +143,7 @@ export function AmbientParticles({
       webglRenderer?.dispose();
       context?.clearRect(0, 0, width, height);
     };
-  }, [disabled, palette, performanceMode, reduceMotion]);
+  }, [disabled, palette.accent, palette.primary, palette.secondary, performanceMode, reduceMotion]);
 
   return (
     <div

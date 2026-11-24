@@ -557,3 +557,24 @@ test('persists performance profiles and applies battery-saver visual reductions'
   await profile.selectOption('balanced');
   await expect(page.locator('.fable-app')).toHaveAttribute('data-performance-mode', 'balanced');
 });
+
+
+test('renders the themed particle layer and lets the player disable it', async ({ page }) => {
+  await page.goto('/');
+  const particles = page.getByTestId('ambient-particles');
+  await expect(particles).toBeVisible();
+  await expect(particles).toHaveAttribute('data-active', 'true');
+  await expect(particles).toHaveAttribute('data-renderer', /^(webgl2|canvas2d|none)$/);
+
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  const particleSwitch = page.getByRole('switch', { name: 'Ambient particles' });
+  await expect(particleSwitch).toHaveAttribute('aria-checked', 'true');
+  await particleSwitch.click();
+  await expect(particleSwitch).toHaveAttribute('aria-checked', 'false');
+  await expect(particles).toHaveAttribute('data-active', 'false');
+
+  await page.reload();
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('switch', { name: 'Ambient particles' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('ambient-particles')).toHaveAttribute('data-active', 'false');
+});

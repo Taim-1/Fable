@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+
+
+async function completeOutsideClueTurns(page: Page): Promise<void> {
+  await completeOutsideClueTurns(page);
+}
 
 test('renders the FABLE game hub in English with four game modes', async ({ page }) => {
   await page.goto('/');
@@ -238,6 +244,8 @@ test('pauses and resumes the discussion timer without losing the current round',
     await page.locator('.reveal-card .primary-action').click();
   }
 
+  await completeOutsideClueTurns(page);
+
   await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();
   const timer = page.locator('.timer-ring strong');
   await page.getByRole('button', { name: 'Pause' }).click();
@@ -329,6 +337,8 @@ test('freezes the round timer while the leave confirmation is open', async ({ pa
     await page.locator('.secret-card').click();
     await page.locator('.reveal-card .primary-action').click();
   }
+
+  await completeOutsideClueTurns(page);
 
   const timer = page.locator('.timer-ring strong');
   await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();

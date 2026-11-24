@@ -17,7 +17,7 @@ import { IDENTITY_BANKS, TOPIC_BANKS, WORD_BANKS } from '@/games/content/content
 
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
-type Stage = 'setup' | 'handoff' | 'reveal' | 'night-handoff' | 'night-action' | 'word-handoff' | 'word-reveal' | 'round' | 'vote-handoff' | 'vote' | 'outsider-guess-handoff' | 'outsider-guess' | 'result';
+type Stage = 'setup' | 'handoff' | 'reveal' | 'clue-handoff' | 'clue-turn' | 'night-handoff' | 'night-action' | 'word-handoff' | 'word-reveal' | 'round' | 'vote-handoff' | 'vote' | 'outsider-guess-handoff' | 'outsider-guess' | 'result';
 interface Player { id: number; name: string }
 interface NightActions { mafiaTargets: number[]; doctorSave: number | null; detectiveTarget: number | null }
 interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
@@ -26,9 +26,10 @@ interface SavedGame { session: Session; savedAt: number }
 const PREF_KEY = storageService.keyFor('settings', 'appearance');
 const ACTIVE_GAME_KEY = storageService.keyFor('offline_saves', 'active-game');
 const VALID_GAMES = new Set<GameId>(['mafia', 'outside', 'who', 'word']);
-const VALID_STAGES = new Set<Stage>(['setup', 'handoff', 'reveal', 'night-handoff', 'night-action', 'word-handoff', 'word-reveal', 'round', 'vote-handoff', 'vote', 'outsider-guess-handoff', 'outsider-guess', 'result']);
+const VALID_STAGES = new Set<Stage>(['setup', 'handoff', 'reveal', 'clue-handoff', 'clue-turn', 'night-handoff', 'night-action', 'word-handoff', 'word-reveal', 'round', 'vote-handoff', 'vote', 'outsider-guess-handoff', 'outsider-guess', 'result']);
 const SAFE_RESTORE_STAGE: Readonly<Record<Stage, Stage>> = {
   setup: 'setup', handoff: 'handoff', reveal: 'handoff',
+  'clue-handoff': 'clue-handoff', 'clue-turn': 'clue-handoff',
   'night-handoff': 'night-handoff', 'night-action': 'night-handoff',
   'word-handoff': 'word-handoff', 'word-reveal': 'word-handoff',
   round: 'round', 'vote-handoff': 'vote-handoff', vote: 'vote-handoff',
@@ -84,7 +85,7 @@ const COPY = {
     correctGuess: 'That’s correct!', wordPrompt: 'Describe the word without saying it.',
     whoPrompt: 'Everyone except the player holding the phone can see the identity.', nightPhase:'Night phase', mafiaChoose:'The Mafia choose one target.', doctorChoose:'Choose one player to protect tonight.', detectiveChoose:'Choose one player to inspect.', sleep:'Go back to sleep', daybreak:'Daybreak', noOneOut:'Nobody was eliminated.', playerOut:'{name} was eliminated.', townVictory:'The town wins!', mafiaVictory:'The Mafia wins!', finalGuess:'One final guess', guessPrompt:'Enter your guess', sendGuess:'Submit guess', outsiderVictory:'The outsider guessed correctly and wins!', groupVictory:'The group wins!', guessWrong:'Not quite. Try again.', whoCorrect:'Correct identity!', wordPass:'Pass the phone to the clue-giver.', wordTap:'Tap to see the word privately.', wordHide:'Hide the word and start the turn.', teamA:'Team A', teamB:'Team B', describeWord:'Give clues without saying the word.', turnFinished:'The turn is over.',
     mafiaPrompt: 'Pass the phone to each player privately. Remember your role, then hide it.',
-    outsidePrompt: 'One player will not know the topic. Give clues without saying it.',
+    outsidePrompt: 'One player will not know the topic. Give clues without saying it.', cluePrompt:'Give one short clue about the topic. Do not say the topic itself.',
     settingsTitle: 'Make FABLE yours', moreTitle: 'A little more about FABLE', masterVolume:'Master volume', musicLevel:'Music level', effectsLevel:'Sound effects level', ambientLevel:'Ambient level', muteAll:'Mute all audio', volumeDesc:'Set the balance that feels right.',
     leaveTitle: 'Leave this game?', leaveWarning: 'Your current round will be discarded. Are you sure you want to leave?', stay: 'Keep playing', leaveGame: 'Leave game', pause: 'Pause', resume: 'Resume', pausedTitle: 'Game paused', pausedDesc: 'The timer is stopped. Take your time.',
   },
@@ -108,7 +109,7 @@ const COPY = {
     correctGuess: 'إجابة صحيحة!', wordPrompt: 'اشرح الكلمة دون أن تنطقها.',
     whoPrompt: 'الجميع يرى الهوية ما عدا اللاعب الذي يحمل الهاتف.', nightPhase:'مرحلة الليل', mafiaChoose:'اختاروا لاعباً واحداً للتصويت عليه.', doctorChoose:'اختاروا لاعباً لحمايته هذه الليلة.', detectiveChoose:'اختاروا لاعباً للتحقق من دوره.', sleep:'العودة للنوم', daybreak:'طلع النهار', noOneOut:'لم يخرج أي لاعب.', playerOut:'تم استبعاد {name}.', townVictory:'فاز فريق المواطنين!', mafiaVictory:'فاز فريق المافيا!', finalGuess:'فرصة أخيرة للتخمين', guessPrompt:'اكتب تخمينك', sendGuess:'تأكيد التخمين', outsiderVictory:'عرف اللاعب الغريب الموضوع وفاز!', groupVictory:'فاز الفريق!', guessWrong:'مو صحيح، جرّب مرة ثانية.', whoCorrect:'إجابة صحيحة!', wordPass:'مرّر الهاتف للاعب الذي سيشرح الكلمة.', wordTap:'اضغط لرؤية الكلمة بسرية.', wordHide:'أخفِ الكلمة وابدأ الدور.', teamA:'الفريق A', teamB:'الفريق B', describeWord:'اشرحوا الكلمة دون نطقها.', turnFinished:'انتهى الدور.',
     mafiaPrompt: 'مرّر الهاتف لكل لاعب على انفراد. تذكّر دورك ثم أخفه.',
-    outsidePrompt: 'لاعب واحد لن يعرف الموضوع. أعطوا تلميحات دون ذكره.',
+    outsidePrompt: 'لاعب واحد لن يعرف الموضوع. أعطوا تلميحات دون ذكره.', cluePrompt:'قل تلميحاً قصيراً عن الموضوع دون أن تذكره صراحةً.',
     settingsTitle: 'اجعل FABLE على ذوقك', moreTitle: 'المزيد عن FABLE', masterVolume:'مستوى الصوت الرئيسي', musicLevel:'مستوى الموسيقى', effectsLevel:'مستوى المؤثرات', ambientLevel:'مستوى الأجواء', muteAll:'كتم كل الأصوات', volumeDesc:'اضبط مستويات الصوت كما تحب.',
     leaveTitle: 'الخروج من اللعبة؟', leaveWarning: 'سيتم فقدان الجولة الحالية. هل أنت متأكد من الخروج؟', stay: 'متابعة اللعب', leaveGame: 'الخروج من اللعبة', pause: 'إيقاف مؤقت', resume: 'متابعة اللعب', pausedTitle: 'اللعبة متوقفة مؤقتاً', pausedDesc: 'تم إيقاف المؤقت. خذوا وقتكم.',
   },
@@ -132,7 +133,7 @@ const COPY = {
     correctGuess: 'Bonne réponse !', wordPrompt: 'Décrivez le mot sans le prononcer.',
     whoPrompt: 'Tout le monde voit l’identité sauf la personne qui tient le téléphone.', nightPhase:'Phase de nuit', mafiaChoose:'La Mafia choisit une cible.', doctorChoose:'Choisissez une personne à protéger.', detectiveChoose:'Choisissez une personne à examiner.', sleep:'Se rendormir', daybreak:'Le jour se lève', noOneOut:'Personne n’a été éliminé.', playerOut:'{name} a été éliminé.', townVictory:'Le village gagne !', mafiaVictory:'La Mafia gagne !', finalGuess:'Une dernière tentative', guessPrompt:'Saisissez votre réponse', sendGuess:'Valider', outsiderVictory:'L’intrus a deviné le sujet et gagne !', groupVictory:'Le groupe gagne !', guessWrong:'Pas encore. Réessayez.', whoCorrect:'Bonne réponse !', wordPass:'Passez le téléphone au joueur qui décrit.', wordTap:'Touchez pour voir le mot en privé.', wordHide:'Masquez le mot et commencez.', teamA:'Équipe A', teamB:'Équipe B', describeWord:'Faites deviner le mot sans le prononcer.', turnFinished:'Le tour est terminé.',
     mafiaPrompt: 'Passez le téléphone à chaque joueur en privé. Mémorisez votre rôle.',
-    outsidePrompt: 'Un joueur ignore le sujet. Donnez des indices sans le nommer.',
+    outsidePrompt: 'Un joueur ignore le sujet. Donnez des indices sans le nommer.', cluePrompt:'Donnez un indice court sur le sujet sans le nommer.',
     settingsTitle: 'Personnalisez FABLE', moreTitle: 'À propos de FABLE', masterVolume:'Volume principal', musicLevel:'Volume de la musique', effectsLevel:'Volume des effets', ambientLevel:'Volume d’ambiance', muteAll:'Couper tous les sons', volumeDesc:'Réglez les niveaux sonores.',
     leaveTitle: 'Quitter cette partie ?', leaveWarning: 'La manche en cours sera perdue. Voulez-vous vraiment quitter ?', stay: 'Continuer à jouer', leaveGame: 'Quitter la partie', pause: 'Pause', resume: 'Reprendre', pausedTitle: 'Partie en pause', pausedDesc: 'Le chronomètre est arrêté. Prenez votre temps.',
   },
@@ -156,7 +157,7 @@ const COPY = {
     correctGuess: '¡Correcto!', wordPrompt: 'Describe la palabra sin decirla.',
     whoPrompt: 'Todos ven la identidad excepto quien sostiene el teléfono.', nightPhase:'Fase de noche', mafiaChoose:'La Mafia elige a una persona.', doctorChoose:'Elige a quién proteger esta noche.', detectiveChoose:'Elige a alguien para investigar.', sleep:'Volver a dormir', daybreak:'Amanece', noOneOut:'Nadie fue eliminado.', playerOut:'{name} fue eliminado.', townVictory:'¡Gana el pueblo!', mafiaVictory:'¡Gana la Mafia!', finalGuess:'Un último intento', guessPrompt:'Escribe tu respuesta', sendGuess:'Enviar respuesta', outsiderVictory:'¡El infiltrado adivinó el tema y gana!', groupVictory:'¡Gana el grupo!', guessWrong:'No es correcto. Inténtalo otra vez.', whoCorrect:'¡Respuesta correcta!', wordPass:'Pasa el teléfono a quien dará las pistas.', wordTap:'Toca para ver la palabra en privado.', wordHide:'Oculta la palabra y comienza.', teamA:'Equipo A', teamB:'Equipo B', describeWord:'Da pistas sin decir la palabra.', turnFinished:'Terminó el turno.',
     mafiaPrompt: 'Pasa el teléfono en privado a cada jugador. Recuerda tu papel y escóndelo.',
-    outsidePrompt: 'Una persona no conocerá el tema. Den pistas sin decirlo.',
+    outsidePrompt: 'Una persona no conocerá el tema. Den pistas sin decirlo.', cluePrompt:'Da una pista breve sobre el tema sin nombrarlo.',
     settingsTitle: 'Personaliza FABLE', moreTitle: 'Más sobre FABLE', masterVolume:'Volumen principal', musicLevel:'Volumen de música', effectsLevel:'Volumen de efectos', ambientLevel:'Volumen ambiental', muteAll:'Silenciar todo', volumeDesc:'Ajusta los niveles de sonido.',
     leaveTitle: '¿Salir de esta partida?', leaveWarning: 'Perderás la ronda actual. ¿Seguro que quieres salir?', stay: 'Seguir jugando', leaveGame: 'Salir del juego', pause: 'Pausa', resume: 'Reanudar', pausedTitle: 'Partida en pausa', pausedDesc: 'El temporizador está detenido. Tómate tu tiempo.',
   },
@@ -489,6 +490,9 @@ export function App(): JSX.Element {
       if (session.game === 'mafia') {
         setSession({ ...session, stage: 'night-handoff', nightQueue: session.alive, nightIndex: 0 });
         setSeconds(timerDurations.mafia);
+      } else if (session.game === 'outside') {
+        setSession({ ...session, stage: 'clue-handoff', index: 0 });
+        setSeconds(0);
       } else {
         setSession({ ...session, stage: 'round', index: 0 });
         setSeconds(timerDurations[session.game]);
@@ -729,6 +733,34 @@ export function App(): JSX.Element {
               )}
               <p>{game==='mafia'?c.mafiaPrompt:game==='outside'?c.outsidePrompt:game==='who'?(session.index===session.outsider?c.whoPrompt:c.identityHint.replace('{name}',session.players[session.outsider]?.name??'')):c.wordPrompt}</p>
               {revealed&&<button className="primary-action" onClick={()=>{setRevealed(false);advance();}}>{session.index===session.players.length-1?c.next:c.hide} <AppIcon name="arrow-right"/></button>}
+            </div>
+          ) : session.stage === 'clue-handoff' ? (
+            <div className="play-card glass-card">
+              <span className="step-label">{c.discuss} · {session.index + 1}/{session.players.length}</span>
+              <h1>{c.pass}</h1>
+              <strong className="player-name">{currentPlayer?.name}</strong>
+              <p>{c.outsidePrompt}</p>
+              <button className="primary-action" onClick={() => setSession({ ...session, stage: 'clue-turn' })}>
+                {c.ready} <AppIcon name="arrow-right"/>
+              </button>
+            </div>
+          ) : session.stage === 'clue-turn' ? (
+            <div className="play-card glass-card">
+              <span className="step-label">{c.discuss} · {session.index + 1}/{session.players.length}</span>
+              <p className="player-name">{currentPlayer?.name}</p>
+              <h1>{c.cluePrompt}</h1>
+              <p>{c.outsidePrompt}</p>
+              <button className="primary-action" onClick={() => {
+                if (session.index < session.players.length - 1) {
+                  setSession({ ...session, stage: 'clue-handoff', index: session.index + 1 });
+                  return;
+                }
+                setSession({ ...session, stage: 'round', index: 0, seconds: timerDurations.outside });
+                setSeconds(timerDurations.outside);
+              }}>
+                {session.index === session.players.length - 1 ? c.discuss : c.nextTurn}
+                <AppIcon name="arrow-right"/>
+              </button>
             </div>
           ) : session.stage === 'night-handoff' ? (
             <div className="play-card glass-card">

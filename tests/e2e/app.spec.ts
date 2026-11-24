@@ -149,6 +149,15 @@ test('Outside the Story reaches private voting and resolves a full round', async
     await page.locator('.reveal-card .primary-action').click();
   }
 
+  const cluePlayers = ['Alex', 'Sam', 'Jordan', 'Taylor'];
+  for (let index = 0; index < cluePlayers.length; index += 1) {
+    await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+    await expect(page.getByText(cluePlayers[index]!, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await expect(page.getByRole('heading', { name: 'Give one short clue about the topic. Do not say the topic itself.' })).toBeVisible();
+    await page.getByRole('button', { name: index === cluePlayers.length - 1 ? 'Discuss the clues' : 'Next turn' }).click();
+  }
+
   await expect(page.getByRole('heading', { name: 'Discuss the clues' })).toBeVisible();
   await page.getByRole('button', { name: 'Vote for the outsider' }).click();
   for (let index = 0; index < 4; index += 1) {
@@ -442,4 +451,27 @@ test('uses bundled Inter and Cairo fonts without external font requests', async 
   expect(fonts.cairo).toBe(true);
   expect(fonts.inter).toBe(true);
   await expect(page.locator('.fable-app')).toHaveAttribute('dir', 'rtl');
+});
+
+
+test('restores an Outside the Story clue pass safely at the correct player', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Outside the Story/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole('button', { name: /I’m ready/ }).click();
+    await page.locator('.secret-card').click();
+    await page.locator('.reveal-card .primary-action').click();
+  }
+
+  await page.getByRole('button', { name: /I’m ready/ }).click();
+  await page.reload();
+
+  const recovery = page.getByRole('dialog', { name: 'Continue your last game?' });
+  await expect(recovery).toBeVisible();
+  await recovery.getByRole('button', { name: 'Resume game' }).click();
+  await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
+  await expect(page.getByText('Alex', { exact: true })).toBeVisible();
+  await expect(page.locator('.secret-card')).toHaveCount(0);
 });

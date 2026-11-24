@@ -152,7 +152,9 @@ test('Outside the Story reaches private voting and resolves a full round', async
   const cluePlayers = ['Alex', 'Sam', 'Jordan', 'Taylor'];
   for (let index = 0; index < cluePlayers.length; index += 1) {
     await expect(page.getByRole('heading', { name: 'Pass the phone to' })).toBeVisible();
-    await expect(page.getByText(cluePlayers[index]!, { exact: true })).toBeVisible();
+    const cluePlayer = cluePlayers[index];
+    if (cluePlayer === undefined) throw new Error('Missing expected clue player.');
+    await expect(page.getByText(cluePlayer, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /I’m ready/ }).click();
     await expect(page.getByRole('heading', { name: 'Give one short clue about the topic. Do not say the topic itself.' })).toBeVisible();
     await page.getByRole('button', { name: index === cluePlayers.length - 1 ? 'Discuss the clues' : 'Next turn' }).click();

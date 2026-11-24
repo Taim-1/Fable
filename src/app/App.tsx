@@ -4,11 +4,12 @@ import { storageService } from '@/services/storage/storage-service';
 import { useLocalization } from '@/hooks/use-localization';
 import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
+import { useSettings } from '@/hooks/use-settings';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
 import { assignMafiaRoles, getInvestigationAlignment, getMafiaTargets, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
-import { playUiSound, startAmbientMusic, stopAmbientMusic } from '@/services/audio/audio-service';
+import { playUiSound, setAudioMix, startAmbientMusic, stopAmbientMusic } from '@/services/audio/audio-service';
 import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
 import { pickRandom } from '@/utils/random';
 import { chooseNextWord, getNextWordTurn } from '@/games/guess-the-word/rules';
@@ -84,7 +85,7 @@ const COPY = {
     whoPrompt: 'Everyone except the player holding the phone can see the identity.', nightPhase:'Night phase', mafiaChoose:'The Mafia choose one target.', doctorChoose:'Choose one player to protect tonight.', detectiveChoose:'Choose one player to inspect.', sleep:'Go back to sleep', daybreak:'Daybreak', noOneOut:'Nobody was eliminated.', playerOut:'{name} was eliminated.', townVictory:'The town wins!', mafiaVictory:'The Mafia wins!', finalGuess:'One final guess', guessPrompt:'Enter your guess', sendGuess:'Submit guess', outsiderVictory:'The outsider guessed correctly and wins!', groupVictory:'The group wins!', guessWrong:'Not quite. Try again.', whoCorrect:'Correct identity!', wordPass:'Pass the phone to the clue-giver.', wordTap:'Tap to see the word privately.', wordHide:'Hide the word and start the turn.', teamA:'Team A', teamB:'Team B', describeWord:'Give clues without saying the word.', turnFinished:'The turn is over.',
     mafiaPrompt: 'Pass the phone to each player privately. Remember your role, then hide it.',
     outsidePrompt: 'One player will not know the topic. Give clues without saying it.',
-    settingsTitle: 'Make FABLE yours', moreTitle: 'A little more about FABLE',
+    settingsTitle: 'Make FABLE yours', moreTitle: 'A little more about FABLE', masterVolume:'Master volume', musicLevel:'Music level', effectsLevel:'Sound effects level', ambientLevel:'Ambient level', muteAll:'Mute all audio', volumeDesc:'Set the balance that feels right.',
     leaveTitle: 'Leave this game?', leaveWarning: 'Your current round will be discarded. Are you sure you want to leave?', stay: 'Keep playing', leaveGame: 'Leave game', pause: 'Pause', resume: 'Resume', pausedTitle: 'Game paused', pausedDesc: 'The timer is stopped. Take your time.',
   },
   ar: {
@@ -108,7 +109,7 @@ const COPY = {
     whoPrompt: 'الجميع يرى الهوية ما عدا اللاعب الذي يحمل الهاتف.', nightPhase:'مرحلة الليل', mafiaChoose:'اختاروا لاعباً واحداً للتصويت عليه.', doctorChoose:'اختاروا لاعباً لحمايته هذه الليلة.', detectiveChoose:'اختاروا لاعباً للتحقق من دوره.', sleep:'العودة للنوم', daybreak:'طلع النهار', noOneOut:'لم يخرج أي لاعب.', playerOut:'تم استبعاد {name}.', townVictory:'فاز فريق المواطنين!', mafiaVictory:'فاز فريق المافيا!', finalGuess:'فرصة أخيرة للتخمين', guessPrompt:'اكتب تخمينك', sendGuess:'تأكيد التخمين', outsiderVictory:'عرف اللاعب الغريب الموضوع وفاز!', groupVictory:'فاز الفريق!', guessWrong:'مو صحيح، جرّب مرة ثانية.', whoCorrect:'إجابة صحيحة!', wordPass:'مرّر الهاتف للاعب الذي سيشرح الكلمة.', wordTap:'اضغط لرؤية الكلمة بسرية.', wordHide:'أخفِ الكلمة وابدأ الدور.', teamA:'الفريق A', teamB:'الفريق B', describeWord:'اشرحوا الكلمة دون نطقها.', turnFinished:'انتهى الدور.',
     mafiaPrompt: 'مرّر الهاتف لكل لاعب على انفراد. تذكّر دورك ثم أخفه.',
     outsidePrompt: 'لاعب واحد لن يعرف الموضوع. أعطوا تلميحات دون ذكره.',
-    settingsTitle: 'اجعل FABLE على ذوقك', moreTitle: 'المزيد عن FABLE',
+    settingsTitle: 'اجعل FABLE على ذوقك', moreTitle: 'المزيد عن FABLE', masterVolume:'مستوى الصوت الرئيسي', musicLevel:'مستوى الموسيقى', effectsLevel:'مستوى المؤثرات', ambientLevel:'مستوى الأجواء', muteAll:'كتم كل الأصوات', volumeDesc:'اضبط مستويات الصوت كما تحب.',
     leaveTitle: 'الخروج من اللعبة؟', leaveWarning: 'سيتم فقدان الجولة الحالية. هل أنت متأكد من الخروج؟', stay: 'متابعة اللعب', leaveGame: 'الخروج من اللعبة', pause: 'إيقاف مؤقت', resume: 'متابعة اللعب', pausedTitle: 'اللعبة متوقفة مؤقتاً', pausedDesc: 'تم إيقاف المؤقت. خذوا وقتكم.',
   },
   fr: {
@@ -132,7 +133,7 @@ const COPY = {
     whoPrompt: 'Tout le monde voit l’identité sauf la personne qui tient le téléphone.', nightPhase:'Phase de nuit', mafiaChoose:'La Mafia choisit une cible.', doctorChoose:'Choisissez une personne à protéger.', detectiveChoose:'Choisissez une personne à examiner.', sleep:'Se rendormir', daybreak:'Le jour se lève', noOneOut:'Personne n’a été éliminé.', playerOut:'{name} a été éliminé.', townVictory:'Le village gagne !', mafiaVictory:'La Mafia gagne !', finalGuess:'Une dernière tentative', guessPrompt:'Saisissez votre réponse', sendGuess:'Valider', outsiderVictory:'L’intrus a deviné le sujet et gagne !', groupVictory:'Le groupe gagne !', guessWrong:'Pas encore. Réessayez.', whoCorrect:'Bonne réponse !', wordPass:'Passez le téléphone au joueur qui décrit.', wordTap:'Touchez pour voir le mot en privé.', wordHide:'Masquez le mot et commencez.', teamA:'Équipe A', teamB:'Équipe B', describeWord:'Faites deviner le mot sans le prononcer.', turnFinished:'Le tour est terminé.',
     mafiaPrompt: 'Passez le téléphone à chaque joueur en privé. Mémorisez votre rôle.',
     outsidePrompt: 'Un joueur ignore le sujet. Donnez des indices sans le nommer.',
-    settingsTitle: 'Personnalisez FABLE', moreTitle: 'À propos de FABLE',
+    settingsTitle: 'Personnalisez FABLE', moreTitle: 'À propos de FABLE', masterVolume:'Volume principal', musicLevel:'Volume de la musique', effectsLevel:'Volume des effets', ambientLevel:'Volume d’ambiance', muteAll:'Couper tous les sons', volumeDesc:'Réglez les niveaux sonores.',
     leaveTitle: 'Quitter cette partie ?', leaveWarning: 'La manche en cours sera perdue. Voulez-vous vraiment quitter ?', stay: 'Continuer à jouer', leaveGame: 'Quitter la partie', pause: 'Pause', resume: 'Reprendre', pausedTitle: 'Partie en pause', pausedDesc: 'Le chronomètre est arrêté. Prenez votre temps.',
   },
   es: {
@@ -156,7 +157,7 @@ const COPY = {
     whoPrompt: 'Todos ven la identidad excepto quien sostiene el teléfono.', nightPhase:'Fase de noche', mafiaChoose:'La Mafia elige a una persona.', doctorChoose:'Elige a quién proteger esta noche.', detectiveChoose:'Elige a alguien para investigar.', sleep:'Volver a dormir', daybreak:'Amanece', noOneOut:'Nadie fue eliminado.', playerOut:'{name} fue eliminado.', townVictory:'¡Gana el pueblo!', mafiaVictory:'¡Gana la Mafia!', finalGuess:'Un último intento', guessPrompt:'Escribe tu respuesta', sendGuess:'Enviar respuesta', outsiderVictory:'¡El infiltrado adivinó el tema y gana!', groupVictory:'¡Gana el grupo!', guessWrong:'No es correcto. Inténtalo otra vez.', whoCorrect:'¡Respuesta correcta!', wordPass:'Pasa el teléfono a quien dará las pistas.', wordTap:'Toca para ver la palabra en privado.', wordHide:'Oculta la palabra y comienza.', teamA:'Equipo A', teamB:'Equipo B', describeWord:'Da pistas sin decir la palabra.', turnFinished:'Terminó el turno.',
     mafiaPrompt: 'Pasa el teléfono en privado a cada jugador. Recuerda tu papel y escóndelo.',
     outsidePrompt: 'Una persona no conocerá el tema. Den pistas sin decirlo.',
-    settingsTitle: 'Personaliza FABLE', moreTitle: 'Más sobre FABLE',
+    settingsTitle: 'Personaliza FABLE', moreTitle: 'Más sobre FABLE', masterVolume:'Volumen principal', musicLevel:'Volumen de música', effectsLevel:'Volumen de efectos', ambientLevel:'Volumen ambiental', muteAll:'Silenciar todo', volumeDesc:'Ajusta los niveles de sonido.',
     leaveTitle: '¿Salir de esta partida?', leaveWarning: 'Perderás la ronda actual. ¿Seguro que quieres salir?', stay: 'Seguir jugando', leaveGame: 'Salir del juego', pause: 'Pausa', resume: 'Reanudar', pausedTitle: 'Partida en pausa', pausedDesc: 'El temporizador está detenido. Tómate tu tiempo.',
   },
 } as const;
@@ -172,6 +173,7 @@ export function App(): JSX.Element {
   const { themeId, theme, initialized: themeReady, initialize: initTheme, setTheme } = useTheme();
   const { language, direction, initialized: localeReady, initialize: initLocale, setLanguage } = useLocalization();
   const { initialized: navReady, initialize: initNavigation } = useNavigation();
+  const { settings: engineSettings, initialized: settingsReady, initialize: initSettings, setVolume, setMasterMuted } = useSettings();
   const [tab, setTab] = useState<Tab>('home');
   const [game, setGame] = useState<GameId | null>(null);
   const [players, setPlayers] = useState<Player[]>([{id:1,name:'Alex'},{id:2,name:'Sam'},{id:3,name:'Jordan'},{id:4,name:'Taylor'}]);
@@ -223,7 +225,7 @@ export function App(): JSX.Element {
         storageService.get<Preferences>(PREF_KEY),
         storageService.get<unknown>(ACTIVE_GAME_KEY),
       ]);
-      await Promise.all([initTheme(saved?.theme), initLocale(saved?.language), initNavigation()]);
+      await Promise.all([initTheme(saved?.theme), initLocale(saved?.language), initNavigation(), initSettings()]);
       if (active && typeof saved?.sound === 'boolean') setSound(saved.sound);
       if (active && typeof saved?.music === 'boolean') setMusic(saved.music);
       if (active && saved?.timerDurations && typeof saved.timerDurations === 'object') {
@@ -332,6 +334,16 @@ export function App(): JSX.Element {
     document.addEventListener('pointerdown', unlockMusic, { once: true });
     return () => document.removeEventListener('pointerdown', unlockMusic);
   }, [music]);
+
+  useEffect(() => {
+    const soundSettings = engineSettings.sound;
+    setAudioMix({
+      master: soundSettings.masterMuted ? 0 : soundSettings.masterVolume,
+      music: music ? soundSettings.musicVolume : 0,
+      sfx: sound ? soundSettings.sfxVolume : 0,
+      ambient: soundSettings.ambientVolume,
+    });
+  }, [engineSettings.sound, music, sound]);
 
   useEffect(() => () => stopAmbientMusic(), []);
 
@@ -673,7 +685,7 @@ export function App(): JSX.Element {
     setNightSelection(null);
   };
 
-  const ready = themeReady&&localeReady&&navReady;
+  const ready = themeReady&&localeReady&&navReady&&settingsReady;
   if(!ready)return <main className="app-shell app-shell--boot" data-theme={theme.id} style={getThemeStyle(theme)}><img className="boot-logo" src="/brand/fable-mark.svg" alt="FABLE"/><strong>FABLE</strong><span className="boot-progress"><i/></span></main>;
 
   const backToHome=():void=>{setPaused(false);setSession(null);setGame(null);setTab('home');};
@@ -863,6 +875,35 @@ export function App(): JSX.Element {
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon"><AppIcon name="globe"/></span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
           <div className="setting-row"><span className="setting-icon"><AppIcon name="volume"/></span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button type="button" role="switch" aria-label={c.sound} className={'switch '+(sound?'on':'')} onClick={()=>{const next=!sound;setSound(next);savePrefs({sound:next});}} aria-checked={sound}><i/></button></div>
           <div className="setting-row"><span className="setting-icon music-setting-icon" aria-hidden="true">♫</span><div><strong>{c.music}</strong><small>{c.musicDesc}</small></div><button type="button" role="switch" aria-label={c.music} className={'switch '+(music?'on':'')} onClick={()=>{const next=!music;setMusic(next);if(next)startAmbientMusic();else stopAmbientMusic();savePrefs({music:next});}} aria-checked={music}><i/></button></div>
+          <div className="setting-row setting-row--volume">
+            <span className="setting-icon"><AppIcon name="volume"/></span>
+            <div className="setting-volume-control">
+              <div className="setting-volume-heading"><strong>{c.masterVolume}</strong><output>{Math.round((engineSettings.sound.masterMuted ? engineSettings.sound.previousMasterVolume : engineSettings.sound.masterVolume)*100)}%</output></div>
+              <input className="setting-range-slider" type="range" min={0} max={1} step={0.05} value={engineSettings.sound.masterMuted ? engineSettings.sound.previousMasterVolume : engineSettings.sound.masterVolume} onChange={event=>void setVolume('master',Number(event.currentTarget.value))} aria-label={c.masterVolume}/>
+              <button type="button" role="switch" aria-label={c.muteAll} aria-checked={engineSettings.sound.masterMuted} className={'switch '+(engineSettings.sound.masterMuted?'on':'')} onClick={()=>void setMasterMuted(!engineSettings.sound.masterMuted)}><i/></button>
+            </div>
+          </div>
+          <div className="setting-row setting-row--volume">
+            <span className="setting-icon music-setting-icon" aria-hidden="true">♫</span>
+            <div className="setting-volume-control">
+              <div className="setting-volume-heading"><strong>{c.musicLevel}</strong><output>{Math.round(engineSettings.sound.musicVolume*100)}%</output></div>
+              <input className="setting-range-slider" type="range" min={0} max={1} step={0.05} value={engineSettings.sound.musicVolume} onChange={event=>void setVolume('music',Number(event.currentTarget.value))} aria-label={c.musicLevel}/>
+            </div>
+          </div>
+          <div className="setting-row setting-row--volume">
+            <span className="setting-icon"><AppIcon name="volume"/></span>
+            <div className="setting-volume-control">
+              <div className="setting-volume-heading"><strong>{c.effectsLevel}</strong><output>{Math.round(engineSettings.sound.sfxVolume*100)}%</output></div>
+              <input className="setting-range-slider" type="range" min={0} max={1} step={0.05} value={engineSettings.sound.sfxVolume} onChange={event=>void setVolume('sfx',Number(event.currentTarget.value))} aria-label={c.effectsLevel}/>
+            </div>
+          </div>
+          <div className="setting-row setting-row--volume">
+            <span className="setting-icon"><AppIcon name="sparkle"/></span>
+            <div className="setting-volume-control">
+              <div className="setting-volume-heading"><strong>{c.ambientLevel}</strong><output>{Math.round(engineSettings.sound.ambientVolume*100)}%</output></div>
+              <input className="setting-range-slider" type="range" min={0} max={1} step={0.05} value={engineSettings.sound.ambientVolume} onChange={event=>void setVolume('ambient',Number(event.currentTarget.value))} aria-label={c.ambientLevel}/>
+            </div>
+          </div>
           <div className="setting-row"><span className="setting-icon"><AppIcon name="shield"/></span><div><strong>{c.noNotifications}</strong><small>{c.noNotificationsDesc}</small></div><span className="setting-status">{c.statusOff}</span></div>
           <div className="setting-row"><span className="setting-icon"><AppIcon name="palette"/></span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>{c.change} <AppIcon name="arrow-right"/></button></div></div>
         </section>

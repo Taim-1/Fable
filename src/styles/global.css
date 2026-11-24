@@ -214,3 +214,55 @@
 .game-tile--gold .tile-art-image{background-position:100% 9.2%}
 .game-tile--violet .tile-art-image{background-position:0 90.8%}
 .game-tile--blue .tile-art-image{background-position:100% 90.8%}
+
+
+/* Match the approved FABLE universe: a crisp castle skyline under the centered gold-violet mark. */
+.fable-app[data-theme="purpleGalaxy"] .home-hero {
+  background-image: linear-gradient(180deg,rgba(9,4,22,.04) 0%,rgba(10,5,25,.2) 43%,rgba(10,5,25,.96) 100%),url('/brand/fable-castle-scene.svg');
+  background-size: cover,100% auto;
+  background-position: center,50% 22%;
+}
+.home-hero:before {
+  background: radial-gradient(ellipse at 68% 28%,rgba(194,151,255,.2),transparent 42%),linear-gradient(180deg,transparent 42%,rgba(10,5,24,.72) 100%);
+}
+.home-hero .home-brand img {
+  filter: drop-shadow(0 0 17px rgba(188,145,255,.68)) drop-shadow(0 3px 12px rgba(4,1,10,.62));
+}
+.home-hero .home-brand h1 {
+  letter-spacing: .34em;
+  font-weight: 620;
+  text-shadow: 0 2px 24px rgba(235,207,255,.42),0 3px 14px rgba(4,1,10,.88);
+}
+
+/* The four cards use their own clean vector artwork instead of a single low-resolution sprite. */
+.tile-art-image {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.game-tile--crimson .tile-art-image,
+.game-heading-art--crimson { background-image: url('/games/mafia-art.svg'); }
+.game-tile--gold .tile-art-image,
+.game-heading-art--gold { background-image: url('/games/outside-art.svg'); }
+.game-tile--violet .tile-art-image,
+.game-heading-art--violet { background-image: url('/games/who-art.svg'); }
+.game-tile--blue .tile-art-image,
+.game-heading-art--blue { background-image: url('/games/word-art.svg'); }
+
+/* Keep the complete game selection visible on common Android phone heights. */
+.game-tile { min-height: 178px; }
+.tile-art { height: 112px; }
+.tile-art-image { width: 145px; height: 108px; }
+@media (max-width:390px) {
+  .game-tile { min-height: 168px; }
+  .tile-art { height: 104px; }
+  .tile-art-image { width: 126px; height: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

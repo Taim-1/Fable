@@ -88,7 +88,7 @@ test('Guess the Word keeps the word private before the timed round', async ({ pa
 });
 
 
-test('loads the standalone FABLE mark and all four cinematic offline game artworks', async ({ page }) => {
+test('loads the FABLE mark and four distinct high-detail offline game illustrations', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-brand h1')).toHaveText('FABLE');
   const emblem = page.locator('.home-brand img');
@@ -100,15 +100,22 @@ test('loads the standalone FABLE mark and all four cinematic offline game artwor
 
   const gameArt = page.locator('.game-tile .tile-art-image');
   await expect(gameArt).toHaveCount(4);
-  await expect.poll(() => gameArt.evaluateAll(nodes =>
-    nodes.every(node => getComputedStyle(node).backgroundImage.includes('fable-game-art-sprite.webp'))
-  )).toBe(true);
-  const artResponse = await page.evaluate(async () => {
-    const response = await fetch('/games/fable-game-art-sprite.webp');
-    return { ok: response.ok, type: response.headers.get('content-type') };
-  });
-  expect(artResponse.ok).toBe(true);
-  expect(artResponse.type).toContain('image/webp');
+  const expectedAssets = ['mafia-art.svg', 'outside-art.svg', 'who-art.svg', 'word-art.svg'];
+  const backgrounds = await gameArt.evaluateAll(nodes =>
+    nodes.map(node => getComputedStyle(node).backgroundImage),
+  );
+  expectedAssets.forEach((asset, index) => expect(backgrounds[index]).toContain(asset));
+
+  const artResponses = await page.evaluate(async assets => Promise.all(
+    assets.map(async asset => {
+      const response = await fetch('/games/' + asset);
+      return { ok: response.ok, type: response.headers.get('content-type') };
+    }),
+  ), expectedAssets);
+  expect(artResponses.every(response => response.ok && response.type.includes('image/svg+xml'))).toBe(true);
+
+  const logoSource = await page.locator('.home-brand img').getAttribute('src');
+  expect(logoSource).toBe('/brand/fable-mark.svg');
 });
 
 test('Who Am I completes its private identity reveal and three-guess round', async ({ page }) => {

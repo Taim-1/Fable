@@ -855,7 +855,6 @@ export function App(): JSX.Element {
               </button>
             ))}
           </div>
-          <div className="home-footer glass-card"><div><strong>10</strong><span>{c.themes}</span></div><i/><div><strong>4</strong><span>{c.language}</span></div><i/><div><strong>∞</strong><span>{c.offline}</span></div></div>
         </section>
       ) : tab==='themes' ? (
         <section className="settings-screen"><div className="page-heading"><small>{c.personalize}</small><h1>{c.chooseTheme}</h1><p>{c.themeDesc}</p></div><div className="theme-gallery">{themeOptions.map(o=><button key={o.id} className={'theme-choice '+(o.id===themeId?'active':'')} onClick={()=>changeTheme(o.id)} style={{'--swatch':THEMES[o.id].colors.primary,'--swatch2':THEMES[o.id].colors.secondary,'--theme-position':(THEME_IDS.indexOf(o.id)*100/(THEME_IDS.length-1))+'%'} as CSSProperties}><span/><strong>{o.name}</strong>{o.id===themeId&&<b><AppIcon name="check" size={13}/></b>}</button>)}</div></section>

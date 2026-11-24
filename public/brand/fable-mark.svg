@@ -1,26 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title desc">
-<title id="title">FABLE flowing F emblem</title>
-<desc id="desc">A clear sculpted pearl-lavender F with a fine champagne orbit and a small star.</desc>
-<defs>
- <linearGradient id="pearl" x1="45" y1="14" x2="142" y2="164" gradientUnits="userSpaceOnUse">
-  <stop stop-color="#fffdf8"/><stop offset=".22" stop-color="#eee0ff"/><stop offset=".52" stop-color="#c49aff"/><stop offset=".8" stop-color="#8957d4"/><stop offset="1" stop-color="#f8eaff"/>
- </linearGradient>
- <linearGradient id="gold" x1="16" y1="132" x2="166" y2="56" gradientUnits="userSpaceOnUse">
-  <stop stop-color="#fff2d1"/><stop offset=".48" stop-color="#d3a15f"/><stop offset="1" stop-color="#fff4d8"/>
- </linearGradient>
- <filter id="glow" x="-45%" y="-45%" width="190%" height="190%">
-  <feGaussianBlur stdDeviation="4" result="blur"/>
-  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
- </filter>
-</defs>
-<g filter="url(#glow)">
- <path d="M48 151C66 125 81 91 91 52C97 27 113 14 133 19C149 23 156 36 150 48C145 59 130 61 124 51C120 44 125 36 133 33C121 30 111 41 107 58L102 77C121 66 145 66 162 76C174 83 173 96 163 102C153 108 144 99 133 95C118 89 105 98 97 114L81 151C75 165 59 167 50 158C47 156 46 154 48 151Z" fill="url(#pearl)"/>
- <path d="M77 78C101 57 136 51 162 62C173 67 173 78 165 83C158 88 151 82 141 80C121 75 103 84 87 99L77 78Z" fill="url(#pearl)" opacity=".94"/>
- <path d="M100 49C107 31 123 23 140 29" fill="none" stroke="#fff" stroke-opacity=".82" stroke-width="3" stroke-linecap="round"/>
- <path d="M60 142C79 108 89 80 95 54" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2.4" stroke-linecap="round"/>
-</g>
-<path d="M14 128C51 57 122 29 166 61C136 69 77 89 14 128Z" fill="none" stroke="url(#gold)" stroke-width="3.4" stroke-linecap="round" filter="url(#glow)"/>
-<path d="M145 16Q145 30 159 30Q145 30 145 44Q145 30 131 30Q145 30 145 16Z" fill="#fff0cb" filter="url(#glow)"/>
-<circle cx="31" cy="47" r="2.2" fill="#fff2d3"/><circle cx="157" cy="137" r="2" fill="#e6d0ff"/>
+  <title id="title">FABLE flowing F emblem</title>
+  <desc id="desc">A sculpted flowing F in champagne gold and luminous violet.</desc>
+  <defs>
+    <linearGradient id="fable-metal" x1="36" y1="22" x2="144" y2="158" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1D0"/>
+      <stop offset=".2" stop-color="#E5B96F"/>
+      <stop offset=".48" stop-color="#E9D5FF"/>
+      <stop offset=".72" stop-color="#A77AE6"/>
+      <stop offset="1" stop-color="#7545C1"/>
+    </linearGradient>
+    <linearGradient id="fable-highlight" x1="85" y1="17" x2="145" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8E9"/>
+      <stop offset=".55" stop-color="#F2D5A2"/>
+      <stop offset="1" stop-color="#B88AF0"/>
+    </linearGradient>
+    <filter id="fable-glow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#fable-glow)">
+    <path d="M48 151C66 125 81 91 91 52C97 27 113 14 133 19C149 23 156 36 150 48C145 59 130 61 124 51C120 44 125 36 133 33C121 30 111 41 107 58L102 77C121 66 145 66 162 76C174 83 173 96 163 102C153 108 144 99 133 95C118 89 105 98 97 114L81 151C75 165 59 167 50 158C47 156 46 154 48 151Z" fill="url(#fable-metal)"/>
+    <path d="M77 78C101 57 136 51 162 62C173 67 173 78 165 83C158 88 151 82 141 80C121 75 103 84 87 99L77 78Z" fill="url(#fable-highlight)" opacity=".98"/>
+    <path d="M100 49C107 31 123 23 140 29" fill="none" stroke="#FFF9ED" stroke-opacity=".82" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M60 142C79 108 89 80 95 54" fill="none" stroke="#FFF5DF" stroke-opacity=".42" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <path d="M145 16Q145 30 159 30Q145 30 145 44Q145 30 131 30Q145 30 145 16Z" fill="#FFF0CF" filter="url(#fable-glow)"/>
 </svg>

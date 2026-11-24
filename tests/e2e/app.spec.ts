@@ -475,3 +475,31 @@ test('restores an Outside the Story clue pass safely at the correct player', asy
   await expect(page.getByText('Alex', { exact: true })).toBeVisible();
   await expect(page.locator('.secret-card')).toHaveCount(0);
 });
+
+
+test('persists practical accessibility modes and applies them to the interface', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+
+  const settings = [
+    ['Reduce motion', 'data-reduce-motion'],
+    ['High contrast', 'data-high-contrast'],
+    ['Larger interface', 'data-large-ui'],
+    ['Reduce transparency', 'data-reduced-transparency'],
+  ];
+
+  for (const [label, attribute] of settings) {
+    const control = page.getByRole('switch', { name: label });
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+    await control.click();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.fable-app')).toHaveAttribute(attribute, 'true');
+  }
+
+  await page.reload();
+  await page.locator('.bottom-nav').getByRole('button', { name: 'Settings' }).click();
+  for (const [label, attribute] of settings) {
+    await expect(page.getByRole('switch', { name: label })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.fable-app')).toHaveAttribute(attribute, 'true');
+  }
+});

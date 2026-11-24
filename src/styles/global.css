@@ -270,3 +270,44 @@
 
 /* Self-hosted typography: crisp Latin UI and a dedicated Arabic family. */
 html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","Inter Variable",Inter,ui-sans-serif,system-ui,sans-serif}
+
+
+/* Practical accessibility modes driven by persisted SettingsEngine state. */
+.fable-app[data-reduce-motion="true"] *,
+.fable-app[data-reduce-motion="true"] *::before,
+.fable-app[data-reduce-motion="true"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}
+.fable-app[data-high-contrast="true"] .glass-card,
+.fable-app[data-high-contrast="true"] .theme-choice,
+.fable-app[data-high-contrast="true"] .setting-row,
+.fable-app[data-high-contrast="true"] .bottom-nav {
+  border-color: rgba(255,255,255,.38);
+}
+.fable-app[data-high-contrast="true"] .page-heading p,
+.fable-app[data-high-contrast="true"] .screen-description,
+.fable-app[data-high-contrast="true"] .setting-row small,
+.fable-app[data-high-contrast="true"] .tile-copy small {
+  color: color-mix(in srgb,var(--text) 88%,white);
+}
+.fable-app[data-large-ui="true"] .primary-action,
+.fable-app[data-large-ui="true"] .secondary-action,
+.fable-app[data-large-ui="true"] .setting-row,
+.fable-app[data-large-ui="true"] .bottom-nav button {
+  min-height: 54px;
+}
+.fable-app[data-large-ui="true"] .page-heading h1,
+.fable-app[data-large-ui="true"] .setup-screen>h1,
+.fable-app[data-large-ui="true"] .section-title h2 {
+  font-size: 1.12em;
+}
+.fable-app[data-reduced-transparency="true"] .glass-card,
+.fable-app[data-reduced-transparency="true"] .bottom-nav,
+.fable-app[data-reduced-transparency="true"] .home-footer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--panel-strong,rgba(18,9,34,.98));
+}

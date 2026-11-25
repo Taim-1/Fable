@@ -38,6 +38,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Generate full offline media library
+        run: |
+          python3 -m pip install --break-system-packages numpy pillow
+          python3 scripts/generate-offline-media-pack.py \
+            --output public/packs \
+            --texture-size 2048 \
+            --music-seconds 150 \
+            --ambience-seconds 15 \
+            --sample-rate 44100 \
+            --minimum-bytes 280000000
+          python3 scripts/generate-offline-media-pack.py --output public/packs --verify-only --minimum-bytes 280000000
+
       - name: Verify source and build web app
         run: |
           npm run check:no-notifications
@@ -154,10 +166,20 @@ jobs:
           bundled = Path("dist")
           files = [item for item in bundled.rglob("*") if item.is_file()]
           total = sum(item.stat().st_size for item in files)
+          pack_root = bundled / "packs"
+          pack_files = [item for item in pack_root.rglob("*") if item.is_file()]
+          pack_total = sum(item.stat().st_size for item in pack_files)
+          if pack_total < 280_000_000:
+              raise SystemExit(f"Offline media pack is too small: {pack_total} bytes")
+          if size < 280_000_000 or size > 360_000_000:
+              raise SystemExit(f"APK is outside the expected content-rich size band: {size} bytes")
           manifest = {
               "apk_bytes": size,
+              "offline_media_bytes": pack_total,
+              "offline_media_mib": round(pack_total / (1024 * 1024), 2),
               "web_bundle_bytes": total,
               "web_bundle_file_count": len(files),
+              "offline_media_file_count": len(pack_files),
               "assets": [
                   {"path": item.as_posix().replace("dist/", ""), "bytes": item.stat().st_size}
                   for item in sorted(files)
@@ -167,7 +189,7 @@ jobs:
               json.dumps(manifest, indent=2), encoding="utf-8"
           )
           print(f"FABLE APK: {size / (1024 * 1024):.2f} MiB")
-          print(f"Bundled offline app assets: {total / (1024 * 1024):.2f} MiB across {len(files)} files")
+          print(f"Original offline media pack: {pack_total / (1024 * 1024):.2f} MiB across {len(pack_files)} files")\n          print(f"Full bundled app assets: {total / (1024 * 1024):.2f} MiB across {len(files)} files")
           for item in manifest["assets"]:
               print(f"  {item['bytes']:>10} bytes  {item['path']}")
           PY
@@ -176,7 +198,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FABLE-Android-App
-          path: artifacts/FABLE.apk
+          path: |\n            artifacts/FABLE.apk\n            artifacts/FABLE-build-manifest.json
           if-no-files-found: error
           retention-days: 30
 
@@ -189,11 +211,11 @@ jobs:
           body: |
             Installable, optimized Android app build generated from the latest main branch.
 
-            Includes four playable party-game flows, ten themes, four local languages, the Three.js interactive 3D worlds, locally synthesized phase sound cues, bundled offline content, and a standalone FABLE launcher mark.
+            Includes four playable party-game flows, ten local themes, four languages, interactive Three.js 3D scenes, ten original 2:30 stereo soundtracks, ten ambient loops, and forty 2K PBR texture maps. The 44.1 kHz WAV music and theme material files are included locally for offline use.
 
             The app is fully bundled for offline play and does not request notification or network permissions. This is an alpha-quality sideload build signed with the CI debug certificate; it is not a Play Store production-signed package. On-device QA and remaining production polish are still required.
           prerelease: true
           make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: artifacts/FABLE.apk
+          files: |\n            artifacts/FABLE.apk\n            artifacts/FABLE-build-manifest.json

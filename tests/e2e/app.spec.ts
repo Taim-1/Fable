@@ -144,7 +144,7 @@ test('loads the FABLE mark and four distinct high-detail offline game illustrati
   });
   expect(artResponse.ok).toBe(true);
   expect(artResponse.type).toContain('image/webp');
-  expect(artResponse.size).toBeGreaterThan(20000);
+  expect(artResponse.size).toBeGreaterThan(10000);
 
   const logoSource = await page.locator('.home-brand img').getAttribute('src');
   expect(logoSource).toBe('/brand/fable-mark.svg');

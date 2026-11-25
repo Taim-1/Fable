@@ -77,7 +77,7 @@ jobs:
           if "noCompress 'wav'" not in source:
               source = source.replace(
                   "android {",
-                  "android {\\n    aaptOptions { noCompress 'wav' }",
+                  "android {\n    aaptOptions { noCompress 'wav' }",
                   1,
               )
           pattern = re.compile(r"(release\s*\{\s*)(minifyEnabled\s+false)", re.MULTILINE)

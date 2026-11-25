@@ -370,7 +370,7 @@ export function App(): JSX.Element {
     if (!session) return;
     const cue = GAME_CUE_BY_STAGE[session.stage];
     if (cue) playGameCue(cue, sound);
-  }, [session?.stage, sound]);
+  }, [session, sound]);
 
 
   useEffect(() => {

@@ -33,6 +33,9 @@ FABLE is designed for real rooms, real people, and one shared phone or tablet.
 - **Four playable game flows:** Mafia role reveal, night actions and private voting; Outside the Story topic reveal, timed discussion, voting and final guess; Who Am I identity reveal and timed guessing; Guess the Word private clue cards, timed team turns and scoring.
 - **Four local languages:** English by default, plus Arabic (RTL), French, and Spanish.
 - **Ten visual themes:** persistent palettes with a glass interface, responsive layouts and translated names.
+- **Live 3D scenes:** Three.js/WebGL game-specific 3D objects, polished metal-and-glass materials, moving light rigs, particle stars and touch-responsive parallax. CSS fallback and device-aware frame limits keep lower-powered phones usable.
+- **Original phase audio:** locally synthesized, layered sound cues for handoffs, reveals, Mafia night, timed rounds, voting and results, routed through the independent sound-effects volume control.
+- **Motion and performance controls:** respects reduced-motion preference, page visibility and the selected performance mode; the 3D canvas pauses while off-screen or when the app is backgrounded.
 - **Bundled typography:** variable Inter for Latin UI and Cairo for Arabic, with no external font requests at runtime.
 - **Offline-first:** game content and artwork are bundled locally; Android works without a connection, and the web app caches its complete built shell for offline relaunch after its first successful load. No accounts, backend, analytics or runtime API dependency.
 - **No notifications:** no push/browser notification APIs or notification-permission requests; the Android build removes notification and unused network permissions.

@@ -720,3 +720,61 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
 .game-tile--violet .tile-art-image,.game-heading-art--violet{background-image:url('/games/fable-game-art-atlas.webp');background-position:0% 100%}
 .game-tile--blue .tile-art-image,.game-heading-art--blue{background-image:url('/games/fable-game-art-atlas.webp');background-position:100% 100%}
 .game-screen .play-card{background-image:linear-gradient(145deg,rgba(255,255,255,.055),rgba(8,4,17,.42));background-size:cover;background-position:center;background-repeat:no-repeat}
+
+
+/* Real-time 3D cinematic worlds. Canvas is GPU-backed; the CSS fallback remains decorative. */
+.cinematic-world{
+  position:absolute;z-index:1;inset:0;overflow:hidden;
+  pointer-events:none;isolation:isolate;
+  contain:layout paint style;
+}
+.cinematic-world:before{
+  position:absolute;inset:9% 18%;border:1px solid rgba(226,195,255,.16);
+  border-radius:50%;content:"";opacity:.55;
+  box-shadow:0 0 48px rgba(155,99,222,.13),inset 0 0 38px rgba(175,126,235,.08);
+  animation:cinematic-orbit 18s linear infinite;
+}
+.cinematic-world:after{
+  position:absolute;top:15%;left:50%;width:min(54%,210px);aspect-ratio:1;
+  border-radius:50%;content:"";transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(191,139,255,.18),rgba(104,61,150,.08) 48%,transparent 72%);
+  filter:blur(13px);
+}
+.cinematic-world-canvas{
+  position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;
+  pointer-events:none;mix-blend-mode:screen;
+}
+.home-hero>.home-scene{z-index:0}
+.home-hero>.cinematic-world{z-index:1}
+.home-hero>.ambient-particles{z-index:2}
+.home-hero .home-brand,.home-hero .home-tagline,.home-hero .home-offline,.home-hero .hero-glint{z-index:4}
+.home-hero:before{z-index:0;pointer-events:none}
+.cinematic-world--compact{
+  position:relative;inset:auto;width:100%;height:124px;margin:-6px 0 10px;
+  border:1px solid rgba(229,207,255,.12);border-radius:22px;
+  background:radial-gradient(ellipse at 50% 60%,rgba(155,99,222,.1),transparent 65%),linear-gradient(120deg,rgba(255,255,255,.035),transparent 70%);
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.13);
+}
+.cinematic-world--compact:before{inset:8% 28%}
+.cinematic-world--compact:after{top:6%;width:115px}
+.cinematic-world[data-renderer="fallback"]:before{animation-duration:24s}
+.cinematic-world[data-renderer="disabled"]{display:none}
+.game-screen .cinematic-world--compact{margin-top:-9px}
+.setup-screen .cinematic-world--compact{height:112px;margin-bottom:14px}
+.game-screen .game-heading{margin-bottom:16px}
+.game-screen .play-card{transform-style:preserve-3d;transition:transform .35s ease,box-shadow .35s ease}
+.game-screen .secret-card{transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
+.game-screen .secret-card:active{transform:perspective(900px) rotateX(4deg) scale(.985)}
+.game-screen .primary-action{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.game-screen .primary-action:hover{filter:brightness(1.12);box-shadow:0 12px 34px var(--glow),inset 0 1px rgba(255,255,255,.28)}
+.game-tile{transform-style:preserve-3d;will-change:transform}
+.game-tile:active{transform:perspective(700px) rotateX(1.5deg) scale(.985)}
+@keyframes cinematic-orbit{from{transform:rotate(0deg) scale(.97)}to{transform:rotate(360deg) scale(1.03)}}
+@media(max-width:390px){
+  .cinematic-world--compact{height:108px;border-radius:18px}
+  .setup-screen .cinematic-world--compact{height:100px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cinematic-world:before{animation:none}
+  .game-tile,.game-screen .secret-card{will-change:auto;transition:none}
+}

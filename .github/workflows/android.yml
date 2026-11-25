@@ -37,6 +37,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#100718' --iconBackgroundColorDark '#100718' --splashBackgroundColor '#100718' --splashBackgroundColorDark '#100718'
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4

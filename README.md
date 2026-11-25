@@ -35,6 +35,9 @@ FABLE is designed for real rooms, real people, and one shared phone or tablet.
 - **Ten visual themes:** persistent palettes with a glass interface, responsive layouts and translated names.
 - **Live 3D scenes:** Three.js/WebGL game-specific 3D objects, polished metal-and-glass materials, moving light rigs, particle stars and touch-responsive parallax. CSS fallback and device-aware frame limits keep lower-powered phones usable.
 - **Original phase audio:** locally synthesized, layered sound cues for handoffs, reveals, Mafia night, timed rounds, voting and results, routed through the independent sound-effects volume control.
+- **Ten original offline soundtracks:** theme-matched 2:30 instrumental WAV scores at 44.1 kHz stereo, plus ten separate ambient loops, streamed locally through independent music and ambience volume channels.
+- **Forty 2K PBR texture maps:** albedo, normal, roughness and emissive maps for every theme, applied to the live Three.js scene for material depth and lighting response.
+- **Full offline media library:** Android release builds generate and verify the complete theme media pack before packaging; the app does not fetch music or textures from external servers.
 - **Motion and performance controls:** respects reduced-motion preference, page visibility and the selected performance mode; the 3D canvas pauses while off-screen or when the app is backgrounded.
 - **Bundled typography:** variable Inter for Latin UI and Cairo for Arabic, with no external font requests at runtime.
 - **Offline-first:** game content and artwork are bundled locally; Android works without a connection, and the web app caches its complete built shell for offline relaunch after its first successful load. No accounts, backend, analytics or runtime API dependency.

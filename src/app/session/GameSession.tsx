@@ -207,9 +207,6 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   if(playerIndex<players.length-1){setPlayerIndex(value=>value+1);setPhase('letter-play');}
   else setPhase('letter-review');
  };
- const toggleAnswer=(index:number)=>{
-  setAnswers(rows=>rows.map((item,i)=>i===index?{...item,accepted:!item.accepted}:item));
- };
  const finishLetter=()=>{
   const accepted=answers.filter(item=>item.accepted).length;
   setScore(accepted);setResult(copy.result);setPhase('result');

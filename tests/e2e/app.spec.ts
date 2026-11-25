@@ -583,10 +583,10 @@ test('renders the themed particle layer and lets the player disable it', async (
 
 test('uses the matching game artwork in setup and live play screens', async ({ page }) => {
   const games = [
-    { label: /Mafia/, asset: '/games/mafia-card.svg', screen: 'game-screen--crimson' },
-    { label: /Outside the Story/, asset: '/games/outside-card.svg', screen: 'game-screen--gold' },
-    { label: /Who Am I/, asset: '/games/who-card.svg', screen: 'game-screen--violet' },
-    { label: /Guess the Word/, asset: '/games/word-card.svg', screen: 'game-screen--blue' },
+    { label: /Mafia/, asset: '/games/mafia-card.svg', screen: 'game-screen--crimson', heading: 'game-heading--crimson' },
+    { label: /Outside the Story/, asset: '/games/outside-card.svg', screen: 'game-screen--gold', heading: 'game-heading--gold' },
+    { label: /Who Am I/, asset: '/games/who-card.svg', screen: 'game-screen--violet', heading: 'game-heading--violet' },
+    { label: /Guess the Word/, asset: '/games/word-card.svg', screen: 'game-screen--blue', heading: 'game-heading--blue' },
   ];
 
   await page.goto('/');
@@ -594,6 +594,7 @@ test('uses the matching game artwork in setup and live play screens', async ({ p
     await page.getByRole('button', { name: game.label }).click();
     const artwork = page.locator('.setup-screen .game-heading-art');
     await expect(artwork).toHaveAttribute('src', game.asset);
+    await expect(page.locator('.setup-screen .game-heading')).toHaveClass(new RegExp(game.heading));
     await expect.poll(() => artwork.evaluate(node => {
       const image = node as HTMLImageElement;
       return image.complete && image.naturalWidth > 0;
@@ -606,4 +607,5 @@ test('uses the matching game artwork in setup and live play screens', async ({ p
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.locator('.game-screen')).toHaveClass(/game-screen--gold/);
   await expect(page.locator('.game-screen .game-heading-art')).toHaveAttribute('src', '/games/outside-card.svg');
+  await expect(page.locator('.game-screen .game-heading')).toHaveClass(/game-heading--gold/);
 });

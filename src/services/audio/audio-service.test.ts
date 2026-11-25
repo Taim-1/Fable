@@ -39,3 +39,22 @@ describe('Game phase sound cues', () => {
       .not.toEqual(getGameCueNotes('night').map(note => note.frequency));
   });
 });
+
+
+describe('Offline theme media map', () => {
+  it('resolves all theme-specific assets to local bundled files', async () => {
+    const { getThemeMediaPaths } = await import('./audio-service');
+    const paths = getThemeMediaPaths('royalGold');
+    expect(paths.music).toBe('/packs/music/royalGold.wav');
+    expect(paths.ambience).toBe('/packs/ambience/royalGold.wav');
+    expect(paths.albedo).toBe('/packs/textures/royalGold-albedo.webp');
+    expect(paths.normal).toBe('/packs/textures/royalGold-normal.webp');
+    expect(paths.roughness).toBe('/packs/textures/royalGold-roughness.webp');
+    expect(paths.emissive).toBe('/packs/textures/royalGold-emissive.webp');
+  });
+
+  it('falls back to the default theme for unsafe theme identifiers', async () => {
+    const { getThemeMediaPaths } = await import('./audio-service');
+    expect(getThemeMediaPaths('../remote')).toEqual(getThemeMediaPaths('purpleGalaxy'));
+  });
+});

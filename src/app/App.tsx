@@ -4,6 +4,7 @@ import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, writeStorage } from '@/core/storage';
+import { playUiSound } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -65,7 +66,7 @@ export function App():JSX.Element {
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
 
  return (
-  <main dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme}>
+  <main onClick={event=>{const target=event.target;if(target instanceof Element&&target.closest("button"))playUiSound(preferences.sound);}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme}>
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session

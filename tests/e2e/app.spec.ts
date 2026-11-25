@@ -121,19 +121,30 @@ test('loads the FABLE mark and four distinct high-detail offline game illustrati
 
   const gameArt = page.locator('.game-tile .tile-art-image');
   await expect(gameArt).toHaveCount(4);
-  const expectedAssets = ['mafia-art.svg', 'outside-art.svg', 'who-art.svg', 'word-art.svg'];
   const backgrounds = await gameArt.evaluateAll(nodes =>
-    nodes.map(node => getComputedStyle(node).backgroundImage),
+    nodes.map(node => ({
+      image: getComputedStyle(node).backgroundImage,
+      position: getComputedStyle(node).backgroundPosition,
+    })),
   );
-  expectedAssets.forEach((asset, index) => expect(backgrounds[index]).toContain(asset));
+  const expectedPositions = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
+  backgrounds.forEach((art, index) => {
+    expect(art.image).toContain('fable-game-art-atlas.webp');
+    expect(art.position).toBe(expectedPositions[index]);
+  });
 
-  const artResponses = await page.evaluate(async assets => Promise.all(
-    assets.map(async asset => {
-      const response = await fetch('/games/' + asset);
-      return { ok: response.ok, type: response.headers.get('content-type') };
-    }),
-  ), expectedAssets);
-  expect(artResponses.every(response => response.ok && response.type.includes('image/svg+xml'))).toBe(true);
+  const artResponse = await page.evaluate(async () => {
+    const response = await fetch('/games/fable-game-art-atlas.webp');
+    const bytes = await response.arrayBuffer();
+    return {
+      ok: response.ok,
+      type: response.headers.get('content-type'),
+      size: bytes.byteLength,
+    };
+  });
+  expect(artResponse.ok).toBe(true);
+  expect(artResponse.type).toContain('image/webp');
+  expect(artResponse.size).toBeGreaterThan(20000);
 
   const logoSource = await page.locator('.home-brand img').getAttribute('src');
   expect(logoSource).toBe('/brand/fable-mark.svg');
@@ -581,31 +592,35 @@ test('renders the themed particle layer and lets the player disable it', async (
   await expect(page.getByTestId('ambient-particles')).toHaveAttribute('data-active', 'false');
 });
 
-test('uses the matching game artwork in setup and live play screens', async ({ page }) => {
+test('uses the correct premium art quadrant in setup and live play screens', async ({ page }) => {
   const games = [
-    { label: /Mafia/, asset: '/games/mafia-card.svg', screen: 'game-screen--crimson', heading: 'game-heading--crimson' },
-    { label: /Outside the Story/, asset: '/games/outside-card.svg', screen: 'game-screen--gold', heading: 'game-heading--gold' },
-    { label: /Who Am I/, asset: '/games/who-card.svg', screen: 'game-screen--violet', heading: 'game-heading--violet' },
-    { label: /Guess the Word/, asset: '/games/word-card.svg', screen: 'game-screen--blue', heading: 'game-heading--blue' },
+    { label: /Mafia/, position: '0% 0%', heading: 'game-heading--crimson', screen: 'game-screen--crimson' },
+    { label: /Outside the Story/, position: '100% 0%', heading: 'game-heading--gold', screen: 'game-screen--gold' },
+    { label: /Who Am I/, position: '0% 100%', heading: 'game-heading--violet', screen: 'game-screen--violet' },
+    { label: /Guess the Word/, position: '100% 100%', heading: 'game-heading--blue', screen: 'game-screen--blue' },
   ];
 
   await page.goto('/');
   for (const game of games) {
     await page.getByRole('button', { name: game.label }).click();
-    const artwork = page.locator('.setup-screen .game-heading-art');
-    await expect(artwork).toHaveAttribute('src', game.asset);
+    const headingArt = page.locator('.setup-screen .game-heading-art');
     await expect(page.locator('.setup-screen .game-heading')).toHaveClass(new RegExp(game.heading));
-    await expect.poll(() => artwork.evaluate(node => {
-      const image = node as HTMLImageElement;
-      return image.complete && image.naturalWidth > 0;
-    })).toBe(true);
-
+    await expect.poll(() => headingArt.evaluate(node => getComputedStyle(node).backgroundImage))
+      .toContain('fable-game-art-atlas.webp');
+    await expect.poll(() => headingArt.evaluate(node => getComputedStyle(node).backgroundPosition))
+      .toBe(game.position);
     await page.getByRole('button', { name: 'Back' }).click();
   }
 
   await page.getByRole('button', { name: /Outside the Story/ }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.locator('.game-screen')).toHaveClass(/game-screen--gold/);
-  await expect(page.locator('.game-screen .game-heading-art')).toHaveAttribute('src', '/games/outside-card.svg');
+  const liveArtwork = page.locator('.game-screen .game-heading-art');
   await expect(page.locator('.game-screen .game-heading')).toHaveClass(/game-heading--gold/);
+  await expect(liveArtwork).toHaveCSS('background-image', /fable-game-art-atlas\.webp/);
+  await expect(liveArtwork).toHaveCSS('background-position', '100% 0%');
+  await expect(page.locator('.game-screen .play-card')).toBeVisible();
+  await expect.poll(() => page.locator('.game-screen .play-card').evaluate(node =>
+    getComputedStyle(node, '::before').backgroundImage,
+  )).toContain('fable-game-art-atlas.webp');
 });

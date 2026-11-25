@@ -447,7 +447,7 @@ test('links to the installable FABLE Android app build', async ({ page }) => {
   await page.goto('/');
   await page.locator('.bottom-nav').getByRole('button', { name: 'More' }).click();
   await expect(page.locator('.about-card').getByRole('link', { name: 'Download Android APK' }))
-    .toHaveAttribute('href', 'https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk');
+    .toHaveAttribute('href', 'https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk');
 });
 
 
@@ -579,4 +579,31 @@ test('renders the themed particle layer and lets the player disable it', async (
   await expect(page.getByRole('switch', { name: 'Ambient particles' })).toHaveAttribute('aria-checked', 'false');
   await page.locator('.bottom-nav').getByRole('button', { name: 'Home' }).click();
   await expect(page.getByTestId('ambient-particles')).toHaveAttribute('data-active', 'false');
+});
+
+test('uses the matching game artwork in setup and live play screens', async ({ page }) => {
+  const games = [
+    { label: /Mafia/, asset: '/games/mafia-card.svg', screen: 'game-screen--crimson' },
+    { label: /Outside the Story/, asset: '/games/outside-card.svg', screen: 'game-screen--gold' },
+    { label: /Who Am I/, asset: '/games/who-card.svg', screen: 'game-screen--violet' },
+    { label: /Guess the Word/, asset: '/games/word-card.svg', screen: 'game-screen--blue' },
+  ];
+
+  await page.goto('/');
+  for (const game of games) {
+    await page.getByRole('button', { name: game.label }).click();
+    const artwork = page.locator('.setup-screen .game-heading-art');
+    await expect(artwork).toHaveAttribute('src', game.asset);
+    await expect.poll(() => artwork.evaluate(node => {
+      const image = node as HTMLImageElement;
+      return image.complete && image.naturalWidth > 0;
+    })).toBe(true);
+
+    await page.getByRole('button', { name: 'Back' }).click();
+  }
+
+  await page.getByRole('button', { name: /Outside the Story/ }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page.locator('.game-screen')).toHaveClass(/game-screen--gold/);
+  await expect(page.locator('.game-screen .game-heading-art')).toHaveAttribute('src', '/games/outside-card.svg');
 });

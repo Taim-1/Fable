@@ -6,12 +6,13 @@ import { useNavigation } from '@/hooks/use-navigation';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettings } from '@/hooks/use-settings';
 import { AmbientParticles } from '@/app/ambient-particles';
+import { CinematicWorld } from '@/app/cinematic-world';
 import { getThemeStyle, THEME_IDS, THEMES, type ThemeId } from '@/theme/theme';
 import type { LocaleLanguage } from '@/types/localization';
 import type { PerformanceMode } from '@/types/settings';
 import { assignMafiaRoles, getInvestigationAlignment, getMafiaTargets, getMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
 import { evaluateOutsiderGuess, resolveOutsideVote } from '@/games/outside-story/rules';
-import { playUiSound, setAudioMix, startAmbientMusic, stopAmbientMusic } from '@/services/audio/audio-service';
+import { playGameCue, playUiSound, setAudioMix, startAmbientMusic, stopAmbientMusic, type GameCue } from '@/services/audio/audio-service';
 import { AppIcon, type AppIconName } from '@/components/icons/app-icon';
 import { pickRandom } from '@/utils/random';
 import { chooseNextWord, getNextWordTurn } from '@/games/guess-the-word/rules';
@@ -20,6 +21,21 @@ import { IDENTITY_BANKS, TOPIC_BANKS, WORD_BANKS } from '@/games/content/content
 type Tab = 'home' | 'themes' | 'settings' | 'more';
 type GameId = 'mafia' | 'outside' | 'who' | 'word';
 type Stage = 'setup' | 'handoff' | 'reveal' | 'clue-handoff' | 'clue-turn' | 'night-handoff' | 'night-action' | 'word-handoff' | 'word-reveal' | 'round' | 'vote-handoff' | 'vote' | 'outsider-guess-handoff' | 'outsider-guess' | 'result';
+const GAME_CUE_BY_STAGE: Partial<Record<Stage, GameCue>> = {
+  handoff: 'handoff',
+  'clue-handoff': 'handoff',
+  'word-handoff': 'handoff',
+  reveal: 'reveal',
+  'word-reveal': 'reveal',
+  'night-handoff': 'night',
+  'night-action': 'night',
+  round: 'round',
+  'vote-handoff': 'vote',
+  vote: 'vote',
+  'outsider-guess-handoff': 'reveal',
+  'outsider-guess': 'reveal',
+  result: 'result',
+};
 interface Player { id: number; name: string }
 interface NightActions { mafiaTargets: number[]; doctorSave: number | null; detectiveTarget: number | null }
 interface Session { game: GameId; players: Player[]; stage: Stage; index: number; secret: string; outsider: number; votes: number[]; voteIndex: number; voteQueue: number[]; scores: number[]; teamScores: [number, number]; roles: ReturnType<typeof assignMafiaRoles>; alive: number[]; nightQueue: number[]; nightIndex: number; nightActions: NightActions; dayResult: string; resultMessage: string; winner: 'town' | 'mafia' | 'group' | 'outsider' | 'team-a' | 'team-b' | 'draw' | null; attempts: number; seconds: number; round: number }
@@ -351,6 +367,13 @@ export function App(): JSX.Element {
   useEffect(() => () => stopAmbientMusic(), []);
 
   useEffect(() => {
+    if (!session) return;
+    const cue = GAME_CUE_BY_STAGE[session.stage];
+    if (cue) playGameCue(cue, sound);
+  }, [session?.stage, sound]);
+
+
+  useEffect(() => {
     const pauseWhenHidden = (): void => {
       if (document.hidden && session?.stage === 'round') setPaused(true);
     };
@@ -462,6 +485,7 @@ export function App(): JSX.Element {
       seconds: timerDurations[selectedGame],
       round: 1,
     };
+    playGameCue('start', sound);
     setSession(nextSession);
     setPaused(false);
     setSeconds(nextSession.seconds);
@@ -722,6 +746,16 @@ export function App(): JSX.Element {
             </div>
             <span className="game-heading-status"><i/> {c.offline}</span>
           </div>
+          <CinematicWorld
+            variant={game}
+            primary={theme.colors.primary}
+            secondary={theme.colors.secondary}
+            accent={theme.colors.accent}
+            performanceMode={engineSettings.performanceMode}
+            reduceMotion={engineSettings.accessibility.reduceMotion}
+            disabled={false}
+            compact
+          />
           {session.stage === 'handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{String(session.index+1).padStart(2,'0')} / {session.players.length}</span>
@@ -874,6 +908,16 @@ export function App(): JSX.Element {
             </div>
             <span className="game-heading-status"><i/> {c.offline}</span>
           </div>
+          <CinematicWorld
+            variant={game}
+            primary={theme.colors.primary}
+            secondary={theme.colors.secondary}
+            accent={theme.colors.accent}
+            performanceMode={engineSettings.performanceMode}
+            reduceMotion={engineSettings.accessibility.reduceMotion}
+            disabled={false}
+            compact
+          />
           <h1>{c.players}</h1><p className="screen-description">{descriptions[game]}</p>
           <div className="player-editor glass-card">
             <div className="editor-head"><span>{c.players} · {players.length}</span><span>{c.minPlayers}: {GAME_INFO[game].min}</span></div>
@@ -906,6 +950,15 @@ export function App(): JSX.Element {
         <section className="home-screen">
           <div className="home-hero">
             <div className="home-scene" aria-hidden="true"/>
+            <CinematicWorld
+              variant="hub"
+              primary={theme.colors.primary}
+              secondary={theme.colors.secondary}
+              accent={theme.colors.accent}
+              performanceMode={engineSettings.performanceMode}
+              reduceMotion={engineSettings.accessibility.reduceMotion}
+              disabled={false}
+            />
             <AmbientParticles
               palette={{ primary: theme.colors.primary, secondary: theme.colors.secondary, accent: theme.colors.accent }}
               performanceMode={engineSettings.performanceMode}

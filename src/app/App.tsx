@@ -711,7 +711,19 @@ export function App(): JSX.Element {
       {session && game ? (
         <section className={`game-screen game-screen--${GAME_INFO[game].color}`}>
           <button className="back-link" onClick={()=>setConfirmLeave(true)}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading"><span aria-hidden="true" className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}/><p>{gameNames[game]}</p></div>
+          <div className="game-heading game-heading--${GAME_INFO[game].color}">
+            <img
+              aria-hidden="true"
+              className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}
+              src={'/games/'+GAME_INFO[game].image+'-card.svg'}
+              alt=""
+            />
+            <div className="game-heading-copy">
+              <small>{c.universe}</small>
+              <p>{gameNames[game]}</p>
+            </div>
+            <span className="game-heading-status"><i/> {c.offline}</span>
+          </div>
           {session.stage === 'handoff' ? (
             <div className="play-card glass-card">
               <span className="step-label">{String(session.index+1).padStart(2,'0')} / {session.players.length}</span>
@@ -853,7 +865,19 @@ export function App(): JSX.Element {
       ) : game ? (
         <section className="setup-screen">
           <button className="back-link" onClick={backToHome}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading"><span aria-hidden="true" className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}/><p>{gameNames[game]}</p></div>
+          <div className="game-heading game-heading--${GAME_INFO[game].color}">
+            <img
+              aria-hidden="true"
+              className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}
+              src={'/games/'+GAME_INFO[game].image+'-card.svg'}
+              alt=""
+            />
+            <div className="game-heading-copy">
+              <small>{c.universe}</small>
+              <p>{gameNames[game]}</p>
+            </div>
+            <span className="game-heading-status"><i/> {c.offline}</span>
+          </div>
           <h1>{c.players}</h1><p className="screen-description">{descriptions[game]}</p>
           <div className="player-editor glass-card">
             <div className="editor-head"><span>{c.players} · {players.length}</span><span>{c.minPlayers}: {GAME_INFO[game].min}</span></div>
@@ -985,7 +1009,7 @@ export function App(): JSX.Element {
           <div className="setting-row"><span className="setting-icon"><AppIcon name="palette"/></span><div><strong>{c.themes}</strong><small>{THEME_NAMES[language][themeId]}</small></div><button className="text-action" onClick={()=>setTab('themes')}>{c.change} <AppIcon name="arrow-right"/></button></div></div>
         </section>
       ) : (
-        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>{c.version} {APP_VERSION}</span><a href="https://github.com/Taim-1/NightVerse" target="_blank" rel="noreferrer">{c.repository} <AppIcon name="arrow-right" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases/download/fable-preview/FABLE.apk" target="_blank" rel="noreferrer">{c.downloadApk} <AppIcon name="download" size={13}/></a><a href="https://github.com/Taim-1/NightVerse/releases/tag/fable-preview" target="_blank" rel="noreferrer">{c.releaseNotes} <AppIcon name="arrow-right" size={13}/></a></div></section>
+        <section className="settings-screen"><div className="page-heading"><small>{c.universe}</small><h1>{c.moreTitle}</h1><p>{c.aboutDesc}</p></div><div className="about-card glass-card"><img src="/brand/fable-mark.svg" alt=""/><strong>FABLE</strong><p>{c.tagline}</p><span>{c.version} {APP_VERSION}</span><a href="https://github.com/Taim-1/Fable" target="_blank" rel="noreferrer">{c.repository} <AppIcon name="arrow-right" size={13}/></a><a href="https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk" target="_blank" rel="noreferrer">{c.downloadApk} <AppIcon name="download" size={13}/></a><a href="https://github.com/Taim-1/Fable/releases/tag/fable-preview" target="_blank" rel="noreferrer">{c.releaseNotes} <AppIcon name="arrow-right" size={13}/></a></div></section>
       )}
 
       {!game&&<nav className="bottom-nav" aria-label={c.navigation}>{(['home','themes','settings','more'] as Tab[]).map(item=><button key={item} className={tab===item?'active':''} onClick={()=>setTab(item)}><AppIcon name={({home:'home',themes:'palette',settings:'settings',more:'more'} as Record<Tab,AppIconName>)[item]}/><small>{c[item]}</small></button>)}</nav>}

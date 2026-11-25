@@ -11,14 +11,20 @@
 
 <p align="center">
   <a href="https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk">
-    <img src="https://img.shields.io/badge/ANDROID-Download%20page-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Download FABLE Android APK" />
+    <img src="https://img.shields.io/badge/⬇_DOWNLOAD-FABLE%20FOR%20ANDROID-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest FABLE Android APK" />
   </a>
   <a href="https://github.com/Taim-1/Fable/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/badge/CI-GitHub%20Actions-6d5ce8?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions CI" />
+    <img src="https://img.shields.io/badge/CI-GitHub%20Actions-6d5ce8?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI build status" />
   </a>
 </p>
 
-> **Android installable app build:** [Download the APK](https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk) · [Open the GitHub release page](https://github.com/Taim-1/Fable/releases/tag/fable-preview). The APK is replaced automatically after each successful Android build. This is a complete installable alpha build for sideload testing, not a store-ready production-signed release. The CI build uses a debug signing certificate; production distribution requires a private signing key and on-device QA.
+## Download FABLE for Android
+
+**[⬇ Download the latest FABLE APK](https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk)**
+
+The link above always points to the APK published from the latest successful Android build. You can also [open all FABLE Android releases](https://github.com/Taim-1/Fable/releases).
+
+> This is an installable alpha build for sideload testing, not a store-ready production-signed release. CI uses a debug signing certificate; production distribution requires a private signing key and on-device QA.
 
 ## The experience
 

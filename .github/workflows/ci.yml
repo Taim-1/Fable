@@ -16,6 +16,11 @@ jobs:
           node-version: 20
       - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci --no-audit --no-fund
+      - name: Smoke-test the original offline media generator
+        run: |
+          python3 -m pip install --break-system-packages numpy pillow
+          python3 scripts/generate-offline-media-pack.py --output /tmp/fable-media-smoke --texture-size 256 --music-seconds 3 --ambience-seconds 2 --minimum-bytes 0
+          python3 scripts/generate-offline-media-pack.py --output /tmp/fable-media-smoke --verify-only --minimum-bytes 0
       - run: npm run lint
       - run: npm run check:no-notifications
       - run: npm run typecheck

@@ -711,7 +711,7 @@ export function App(): JSX.Element {
       {session && game ? (
         <section className={`game-screen game-screen--${GAME_INFO[game].color}`}>
           <button className="back-link" onClick={()=>setConfirmLeave(true)}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading game-heading--${GAME_INFO[game].color}">
+          <div className={'game-heading game-heading--'+GAME_INFO[game].color}>
             <img
               aria-hidden="true"
               className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}
@@ -865,7 +865,7 @@ export function App(): JSX.Element {
       ) : game ? (
         <section className="setup-screen">
           <button className="back-link" onClick={backToHome}><AppIcon name="arrow-left"/> {c.back}</button>
-          <div className="game-heading game-heading--${GAME_INFO[game].color}">
+          <div className={'game-heading game-heading--'+GAME_INFO[game].color}>
             <img
               aria-hidden="true"
               className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}

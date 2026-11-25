@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { GameDefinition, Language, Player, Preferences } from '@/domain/types';
+import type { GameDefinition, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';

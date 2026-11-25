@@ -151,11 +151,6 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   setPhase('discussion');
  };
 
- const beginHandoff=()=>{
-  if(game.id==='mission')setPlayerIndex(missionHolder);
-  setPhase('handoff');
- };
-
  const startDiscussionVote=()=>{
   setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');
  };
@@ -179,12 +174,12 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   const correct=game.id==='outside'
    ? guess.trim().normalize('NFKC').toLocaleLowerCase(language)===challenge?.title[language].normalize('NFKC').toLocaleLowerCase(language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
-  setResult(correct?copy.correct:copy.wrong);setScore(correct?1:0);setPhase('result');
+  setResult(correct?copy.correct:copy.no);setScore(correct?1:0);setPhase('result');
  };
 
  const submitTimedResult=(correct:boolean)=>{
   setTimerActive(false);
-  if(correct)setScore(value=>value+1);
+  if(correct)setScore(value=>value+(game.id==='charades'?scoreCharade(true,0).points:1));
   if(game.id==='word')setScores(value=>{
    const next:[number,number]=[value[0]??0,value[1]??0];
    next[playerIndex%2]=(next[playerIndex%2]??0)+(correct?1:0);
@@ -222,19 +217,19 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
 
  const chooseMemory=(item:string)=>{
   const outcome=checkSequenceStep(sequence,memoryIndex,item);
-  if(outcome==='wrong'){setResult(copy.wrong);setPhase('result');return;}
+  if(outcome==='wrong'){setResult(copy.no);setPhase('result');return;}
   if(outcome==='complete'){setScore(sequence.length);setResult(copy.correct);setPhase('result');return;}
   setMemoryIndex(index=>index+1);
  };
 
  const currentSuspect=(id:string)=>{
   const success=evaluateCase(challenge??({} as ContentCard),id);
-  setScore(success?1:0);setResult(success?copy.correct:copy.wrong);setPhase('result');
+  setScore(success?1:0);setResult(success?copy.correct:copy.no);setPhase('result');
  };
 
  const completeDrawing=(guessed:boolean)=>{
   const outcome=scoreDrawing(guessed);
-  setScore(value=>value+outcome.points);setResult(guessed?copy.correct:copy.wrong);
+  setScore(value=>value+outcome.points);setResult(guessed?copy.correct:copy.no);
   if(playerIndex<players.length-1){setPlayerIndex(index=>index+1);setPhase('handoff');}
   else setPhase('result');
  };

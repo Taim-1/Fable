@@ -64,16 +64,12 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <div className="game-grid">
         {filtered.map((game,index)=>(
-          <motion.button
+          <button
             type="button"
             key={game.id}
             className="game-card"
             style={{'--game-accent':game.accent} as React.CSSProperties}
             onClick={()=>onSelect(game)}
-            initial={{opacity:0,y:14}}
-            animate={{opacity:1,y:0}}
-            transition={{delay:index*.035,duration:.28}}
-            whileTap={{scale:.975}}
           >
             <span className="game-card-top"><span>FABLE ORIGINAL</span><i>{String(index+1).padStart(2,'0')}</i></span>
             <GameArt gameId={game.id}/>
@@ -82,7 +78,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
               <small>{game.tagline[language]}</small>
             </span>
             <span className="game-card-arrow" aria-hidden="true">↗</span>
-          </motion.button>
+          </button>
         ))}
       </div>
       {filtered.length===0&&<p className="empty-state">{copy.noMatches}</p>}

@@ -226,13 +226,19 @@ const alphabet:Record<Language,readonly string[]> = {
  es:'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split(''),
 };
 function letterItems(language:Language):readonly ContentItem<ContentCard>[] {
- return categories[language].flatMap((category,index)=>alphabet[language].map(letter=>({
+ const selectedLetters=alphabet[language];
+ return categories[language].flatMap((category,index)=>selectedLetters.map(letter=>({
   id:`letter-${index}-${letter}`,
   familyId:`letter-${index}-${letter}`,
   value:{
    title:t('سباق الحروف','Letter Race','Course aux lettres','Carrera de letras'),
    category:t('الفئة','Category','Catégorie','Categoría'),
-   prompt:language==='ar'?`اذكر ${category} يبدأ بحرف «${letter}»`:language==='fr'?`Trouve ${category.toLocaleLowerCase()} commençant par « ${letter} »`:language==='es'?`Di ${category.toLocaleLowerCase()} que empiece por « ${letter} »`:`Name a ${category.toLocaleLowerCase()} beginning with “${letter}”`,
+   prompt:t(
+    `اذكر ${category} يبدأ بحرف «${letter}»`,
+    `Name a ${category.toLocaleLowerCase()} beginning with “${letter}”`,
+    `Trouve ${category.toLocaleLowerCase()} commençant par « ${letter} »`,
+    `Di ${category.toLocaleLowerCase()} que empiece por « ${letter} »`,
+   ),
    letter:{ar:letter,en:letter,fr:letter,es:letter},
   },
  })));

@@ -1,0 +1,19 @@
+:root {
+ color-scheme: dark;
+ font-family: "Inter","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;
+ font-synthesis: none;
+ text-rendering: optimizeLegibility;
+ -webkit-font-smoothing: antialiased;
+ --app-bg:#100718; --app-surface:#21112E; --app-accent:#B889F2; --app-gold:#E8C99B;
+ --app-glow:rgba(173,113,240,.24); --ink:#FFF8F1; --muted:#B7A9C6; --muted-2:#897C9A;
+ --line:rgba(229,205,250,.15); --glass:rgba(29,17,45,.72); --glass-strong:rgba(22,12,36,.94);
+ --shadow:0 22px 62px rgba(0,0,0,.36);
+}
+*{box-sizing:border-box}
+html{min-width:320px;min-height:100%;scroll-behavior:smooth;background:#0A0610}
+body{margin:0;min-width:320px;min-height:100vh;background:#0A0610;color:var(--ink)}
+button,input,select{font:inherit}
+button{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}
+button:disabled{opacity:.42;cursor:not-allowed!important}
+::selection{background:rgba(185,139,242,.35);color:white}

@@ -1,39 +1,57 @@
-import type { GamePlayer, GameWinner, MafiaRole, RoleAssignment } from '@/types/game';
-import { shuffle, type RandomSource } from '@/utils/random';
-export { tallyVotes } from '@/utils/voting';
-export function getMafiaCount(count: number): number {
-  if (!Number.isInteger(count) || count < 4 || count > 20) throw new RangeError('Mafia supports 4–20 players.');
-  if (count <= 5) return 1;
-  if (count <= 8) return 2;
-  if (count <= 12) return 3;
-  if (count <= 16) return 4;
-  return 5;
-}
-export function assignMafiaRoles(players: readonly GamePlayer[], random: RandomSource = Math.random): RoleAssignment[] {
-  const mafiaCount = getMafiaCount(players.length);
-  const roles: MafiaRole[] = [...Array.from({length:mafiaCount},()=> 'mafia' as const),'doctor','detective',
-    ...Array.from({length:players.length-mafiaCount-2},()=> 'citizen' as const)];
-  const shuffled = shuffle(roles, random);
-  return players.map((player,index)=>({playerId:player.id,role:shuffled[index] ?? 'citizen'}));
-}
-export function getMafiaTargets(aliveIds: readonly string[], roles: readonly RoleAssignment[]): string[] {
-  const mafiaIds = new Set(roles.filter(assignment => assignment.role === 'mafia').map(assignment => assignment.playerId));
-  return aliveIds.filter(playerId => !mafiaIds.has(playerId));
+import type { Player } from '@/domain/types';
+
+export type MafiaRole = 'mafia' | 'citizen' | 'doctor' | 'detective';
+export interface MafiaAssignment { readonly playerId:string; readonly role:MafiaRole }
+export interface MafiaNightResult {
+  readonly eliminatedPlayerId:string|null;
+  readonly saved:boolean;
 }
 
-export function getInvestigationAlignment(role: MafiaRole): 'mafia' | 'citizen' {
-  return role === 'mafia' ? 'mafia' : 'citizen';
+export function shuffle<T>(items:readonly T[],random:()=>number=Math.random):T[] {
+  const result=[...items];
+  for(let index=result.length-1;index>0;index-=1) {
+    const target=Math.floor(Math.max(0,Math.min(.999999999,random()))*(index+1));
+    [result[index],result[target]]=[result[target]!,result[index]!];
+  }
+  return result;
 }
 
-export function resolveNight(victimId: string|null, protectedId: string|null, aliveIds: readonly string[]): string|null {
-  if(victimId===null||!aliveIds.includes(victimId)||victimId===protectedId)return null;
-  return victimId;
+export function assignMafiaRoles(players:readonly Player[],random:()=>number=Math.random):readonly MafiaAssignment[] {
+  if(players.length<4) throw new RangeError('Mafia requires at least four players.');
+  const mafiaCount=players.length<7?1:players.length<11?2:3;
+  const roles:MafiaRole[]=[
+    ...Array.from({length:mafiaCount},()=>'mafia' as const),
+    'doctor','detective',
+    ...Array.from({length:players.length-mafiaCount-2},()=>'citizen' as const),
+  ];
+  const shuffled=shuffle(roles,random);
+  return players.map((player,index)=>({playerId:player.id,role:shuffled[index]??'citizen'}));
 }
-export function getMafiaWinner(aliveIds: readonly string[], roles: readonly RoleAssignment[]): GameWinner|null {
-  const alive=new Set(aliveIds);
-  const mafia=roles.filter(role=>alive.has(role.playerId)&&role.role==='mafia').length;
-  const others=alive.size-mafia;
+
+export function resolveNight(
+  mafiaTargetId:string|null,
+  doctorTargetId:string|null,
+  aliveIds:readonly string[],
+):MafiaNightResult {
+  const validTarget=mafiaTargetId!==null&&aliveIds.includes(mafiaTargetId)?mafiaTargetId:null;
+  const saved=validTarget!==null&&validTarget===doctorTargetId;
+  return {eliminatedPlayerId:saved?null:validTarget,saved};
+}
+
+export function determineMafiaWinner(assignments:readonly MafiaAssignment[],aliveIds:readonly string[]):'mafia'|'town'|null {
+  const livingRoles=assignments.filter(item=>aliveIds.includes(item.playerId)).map(item=>item.role);
+  const mafia=livingRoles.filter(role=>role==='mafia').length;
+  const town=livingRoles.length-mafia;
   if(mafia===0)return 'town';
-  if(mafia>=others)return 'mafia';
+  if(mafia>=town)return 'mafia';
   return null;
+}
+
+export function tallyVotes(votes:readonly string[]):{winner:string|null; tied:boolean} {
+  if(!votes.length)return {winner:null,tied:false};
+  const counts=new Map<string,number>();
+  for(const id of votes)counts.set(id,(counts.get(id)??0)+1);
+  const high=Math.max(...counts.values());
+  const leaders=[...counts].filter(([,count])=>count===high).map(([id])=>id);
+  return {winner:leaders.length===1?leaders[0]!:null,tied:leaders.length>1};
 }

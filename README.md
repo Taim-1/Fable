@@ -1,77 +1,49 @@
 # FABLE
 
-<p align="center">
-  <img src="./public/brand/fable-hero.webp" alt="FABLE — One phone. Four games. Endless stories." width="100%" />
-</p>
+**One phone. Four games. Endless stories.**
 
-<p align="center">
-  <strong>One phone. Four games. Endless stories.</strong><br />
-  A beautifully crafted, offline-first party-game experience for friends sharing one device.
-</p>
+FABLE is a premium, offline-first party game for a group sharing one phone. The product identity is based on the supplied FABLE reference: the double flowing ribbon mark, violet-and-champagne palette, elegant spaced wordmark, glass surfaces, and a fantasy-cosmos atmosphere.
 
-<p align="center">
-  <a href="https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk">
-    <img src="https://img.shields.io/badge/⬇_DOWNLOAD-FABLE%20FOR%20ANDROID-8b5cf6?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest FABLE Android APK" />
-  </a>
-  <a href="https://github.com/Taim-1/Fable/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/badge/CI-GitHub%20Actions-6d5ce8?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI build status" />
-  </a>
-</p>
+## Product principles
+- Offline at runtime. No account, server, tracking, or network dependency for gameplay.
+- One shared device, passed privately between players.
+- Ten games with separate rules and play loops.
+- Persistent content history: exact prompts and related prompt families do not repeat until the current game pack is exhausted.
+- Arabic RTL, English, French, and Spanish.
+- Android-first through Capacitor, with a responsive installable web app.
 
-## Download FABLE for Android
+## Games
+1. Mafia — hidden roles, night actions, discussion and elimination.
+2. Outside the Story — one outsider, one shared secret topic, deduction and a final guess.
+3. Who Am I? — a hidden identity and yes/no deduction.
+4. Guess the Word — team clue rounds with a timer and scoring.
+5. Charades — silent acting, rotating players and a timer.
+6. Draw & Guess — private drawing prompt, touch canvas and group guess.
+7. Case File — evidence, suspects and a solution.
+8. Secret Mission — a private objective hidden in the group.
+9. Memory Vault — sequence recall and progressive difficulty.
+10. Letter Race — category-and-letter challenges with duplicate-answer checks.
 
-**[⬇ Download the latest FABLE APK](https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk)**
+## Development
+- Node.js 20+
+- `npm install`
+- `npm run dev`
+- `npm run typecheck`
+- `npm test`
+- `npm run build`
 
-The link above always points to the APK published from the latest successful Android build. You can also [open all FABLE Android releases](https://github.com/Taim-1/Fable/releases).
+## Android
+`npx cap add android` (once), then `npm run android:sync`. Open the Android project with `npm run android:open`.
 
-> This is an installable alpha build for sideload testing, not a store-ready production-signed release. CI uses a debug signing certificate; production distribution requires a private signing key and on-device QA.
+## Structure
+- `src/app`: screens and presentation components
+- `src/core`: persistence, randomization and anti-repeat engine
+- `src/domain`: domain types and game catalogue
+- `src/games`: isolated rules for each game
+- `src/data`: localized offline content packs
+- `src/i18n`: UI strings and direction
+- `src/styles`: design tokens and component styling
+- `public/brand`: newly authored FABLE identity assets
+- `public/games`: original game-card illustrations
 
-## The experience
-
-FABLE is designed for real rooms, real people, and one shared phone or tablet.
-
-- **Four playable game flows:** Mafia role reveal, night actions and private voting; Outside the Story topic reveal, timed discussion, voting and final guess; Who Am I identity reveal and timed guessing; Guess the Word private clue cards, timed team turns and scoring.
-- **Four local languages:** English by default, plus Arabic (RTL), French, and Spanish.
-- **Ten visual themes:** persistent palettes with a glass interface, responsive layouts and translated names.
-- **Live 3D scenes:** Three.js/WebGL game-specific 3D objects, polished metal-and-glass materials, moving light rigs, particle stars and touch-responsive parallax. CSS fallback and device-aware frame limits keep lower-powered phones usable.
-- **Original phase audio:** locally synthesized, layered sound cues for handoffs, reveals, Mafia night, timed rounds, voting and results, routed through the independent sound-effects volume control.
-- **Ten original offline soundtracks:** theme-matched 2:30 instrumental WAV scores at 44.1 kHz stereo, plus ten separate ambient loops, streamed locally through independent music and ambience volume channels.
-- **Forty 2K PBR texture maps:** albedo, normal, roughness and emissive maps for every theme, applied to the live Three.js scene for material depth and lighting response.
-- **Full offline media library:** Android release builds generate and verify the complete theme media pack before packaging; the app does not fetch music or textures from external servers.
-- **Motion and performance controls:** respects reduced-motion preference, page visibility and the selected performance mode; the 3D canvas pauses while off-screen or when the app is backgrounded.
-- **Bundled typography:** variable Inter for Latin UI and Cairo for Arabic, with no external font requests at runtime.
-- **Offline-first:** game content and artwork are bundled locally; Android works without a connection, and the web app caches its complete built shell for offline relaunch after its first successful load. No accounts, backend, analytics or runtime API dependency.
-- **No notifications:** no push/browser notification APIs or notification-permission requests; the Android build removes notification and unused network permissions.
-- **Shared-device privacy:** private role, topic, identity and word reveals use pass-the-phone screens.
-
-## Project status
-
-The repository now contains the mobile FABLE shell, theme and localization systems, offline content banks, core rule helpers, first playable loops for all four games, and an automated Android alpha build. The alpha is usable for trying the main flows, but is not yet production-complete: content targets, advanced game options, audio variety, accessibility review and on-device QA still need work.
-
-## Run locally
-
-Requirements: Node.js 20+ and npm 10+.
-
-```bash
-npm ci
-npm run dev
-```
-
-Useful checks:
-
-```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm run test:e2e
-npm run check:no-notifications
-```
-
-## Technology
-
-React 18.3 · TypeScript 5 (strict) · Vite 5 · Zustand 4 · Framer Motion 11 · Capacitor 6 · Vitest · Playwright
-
-## Releases
-
-The Android APK is published at [GitHub Releases](https://github.com/Taim-1/Fable/releases/download/fable-preview/FABLE.apk). The Android App workflow replaces the file only after a successful optimized release build.
+The old project tree is intentionally not carried into this rebuild. Only the visual brief from the user's FABLE reference is used; no former app logo or screen artwork is reused.

@@ -4,10 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.fable.party',
   appName: 'FABLE',
   webDir: 'dist',
-  bundledWebRuntime: false,
-  server: {
-    androidScheme: 'https',
-  },
+  server: { androidScheme: 'https' },
 };
 
 export default config;

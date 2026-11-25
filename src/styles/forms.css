@@ -1,0 +1,42 @@
+.setup-screen,.settings-screen{width:100%;min-height:calc(100vh - 120px);padding-bottom:20px;animation:screen-enter .3s ease both}
+.setup-game-hero{position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;margin:0 -3px 23px;padding:18px 18px 24px;border:1px solid rgba(235,214,249,.14);border-radius:24px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--game-accent) 21%,transparent),transparent 54%),linear-gradient(145deg,rgba(42,26,59,.9),rgba(17,10,27,.96));text-align:center}
+.setup-game-hero .game-art{height:125px}.setup-game-hero .game-art img{width:145px;height:130px}
+.setup-game-hero h1{margin:7px 0 5px;font-size:25px;font-weight:780;letter-spacing:-.04em}
+.setup-game-hero p{max-width:330px;margin:0;color:var(--muted);font-size:11px;line-height:1.65}
+.setup-heading{display:flex;align-items:flex-end;justify-content:space-between;margin:0 2px 12px}
+.setup-heading h2{margin:5px 0 0;font-size:19px}.setup-heading>span{color:var(--app-gold);font-size:11px;font-variant-numeric:tabular-nums}
+.player-editor{padding:14px;border:1px solid var(--line);border-radius:20px;background:rgba(25,15,38,.68);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.player-input-row{display:flex;align-items:center;gap:9px;margin:0 0 9px}
+.player-index{width:25px;color:var(--app-gold);font-size:9px;font-weight:850;font-variant-numeric:tabular-nums}
+.player-input-row input{width:100%;min-width:0;height:45px;padding:0 12px;border:1px solid rgba(230,210,245,.13);border-radius:12px;background:rgba(9,6,15,.45);color:#FBF5FF;font-size:12px}
+.player-input-row input::placeholder{color:#83758F}
+.player-input-row button{display:grid;width:35px;height:35px;flex:0 0 auto;place-items:center;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.035);color:#D6C4E4;font-size:19px;cursor:pointer}
+.add-player-button{display:flex;width:100%;height:42px;align-items:center;justify-content:center;gap:8px;margin-top:3px;border:1px dashed rgba(205,172,235,.3);border-radius:12px;background:rgba(165,115,218,.05);color:#D9B9F2;font-size:11px;font-weight:750;cursor:pointer}
+.add-player-button span{font-size:16px}
+.setup-hint{display:flex;justify-content:space-between;margin:12px 4px;color:#9585A2;font-size:9px}
+.validation-message{margin:11px 4px;color:#F0BC96;font-size:10px;line-height:1.5}
+.setup-launch{width:100%;margin-top:17px}
+.offline-note{margin:13px 3px;color:#8E7F9B;font-size:8px;line-height:1.55;text-align:center}
+.settings-heading{margin:12px 2px 22px}.settings-heading h1{margin:7px 0;font-size:27px;letter-spacing:-.04em}.settings-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.theme-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.theme-swatch{position:relative;display:grid;min-height:132px;align-content:start;gap:7px;overflow:hidden;padding:10px;border:1px solid rgba(226,205,245,.14);border-radius:17px;background:var(--swatch-bg);text-align:start;cursor:pointer}
+.theme-swatch.active{border-color:var(--swatch-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--swatch-accent) 45%,transparent),0 10px 28px rgba(0,0,0,.22)}
+.swatch-scene{position:relative;display:block;height:65px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--swatch-accent) 45%,transparent),transparent 75%),linear-gradient(140deg,var(--swatch-surface),var(--swatch-bg))}
+.swatch-scene:before{position:absolute;right:18%;bottom:-1px;width:47%;height:42px;border:1px solid color-mix(in srgb,var(--swatch-gold) 65%,transparent);border-bottom:0;border-radius:50% 50% 0 0;content:""}
+.swatch-scene i,.swatch-scene b,.swatch-scene em{position:absolute;top:14px;width:3px;height:3px;border-radius:50%;background:var(--swatch-gold);box-shadow:0 0 7px var(--swatch-gold)}
+.swatch-scene i{left:18%}.swatch-scene b{left:61%;top:8px}.swatch-scene em{right:15%;top:27px}
+.theme-swatch strong{color:#F8F0FA;font-size:11px}.theme-swatch small{color:#9E8DAA;font-size:7px;font-weight:850;letter-spacing:.15em}
+.swatch-check{position:absolute;top:16px;right:17px;display:grid;width:20px;height:20px;place-items:center;border-radius:50%;background:var(--swatch-accent);color:#1A1020;font-size:11px;font-weight:900}
+.settings-card{overflow:hidden;border:1px solid var(--line);border-radius:19px;background:rgba(27,16,40,.72)}
+.setting-row{display:flex;min-height:74px;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(228,207,245,.1)}
+.setting-row:last-child{border-bottom:0}.setting-row>div{display:grid;min-width:0;flex:1;gap:4px}
+.setting-row strong{color:#F3EAF8;font-size:12px}.setting-row small{color:#998AA6;font-size:9px;line-height:1.4}
+.setting-row select{max-width:130px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:#241630;color:#F8EFFA;font-size:10px}
+.subtle-button{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:#D5C1E9;font-size:9px;cursor:pointer}
+.toggle-switch{display:flex;width:43px;height:25px;align-items:center;padding:3px;border:1px solid rgba(255,255,255,.12);border-radius:99px;background:#41344B;cursor:pointer}
+.toggle-switch i{display:block;width:17px;height:17px;border-radius:50%;background:#E9E2EE;transition:transform .2s}
+.toggle-switch.on{background:#8C57C3}.toggle-switch.on i{transform:translateX(18px)}
+.fable-app[dir="rtl"] .toggle-switch.on i{transform:translateX(-18px)}
+.about-card{display:flex;flex-direction:column;align-items:center;margin-top:20px;padding:23px 15px;border:1px solid var(--line);border-radius:19px;background:rgba(30,17,44,.48);text-align:center}
+.about-card img{width:58px;height:58px;filter:drop-shadow(0 0 13px rgba(190,140,237,.5))}.about-card>strong{margin-top:4px;font-family:Georgia,serif;font-size:20px;font-weight:400;letter-spacing:.3em;padding-inline-start:.3em}
+.about-card>span{margin:7px 0;color:#D6C4E4;font-size:10px}.about-card p{margin:4px 0 12px;color:#9B8BA7;font-size:9px}.about-card small{color:#776983;font-size:7px;font-weight:850;letter-spacing:.19em}

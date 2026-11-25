@@ -231,3 +231,83 @@ export function disposeAudio(): void {
   ambientBus = null;
   void context.close().catch(() => undefined);
 }
+
+
+export type GameCue = 'start' | 'handoff' | 'reveal' | 'night' | 'round' | 'vote' | 'result';
+
+export interface GameCueNote {
+  readonly frequency: number;
+  readonly delay: number;
+  readonly duration: number;
+  readonly volume: number;
+  readonly wave: OscillatorType;
+}
+
+const GAME_CUE_NOTES: Readonly<Record<GameCue, readonly GameCueNote[]>> = Object.freeze({
+  start: [
+    { frequency: 523.25, delay: 0, duration: 0.22, volume: 0.045, wave: 'sine' },
+    { frequency: 659.25, delay: 0.11, duration: 0.26, volume: 0.04, wave: 'triangle' },
+    { frequency: 783.99, delay: 0.23, duration: 0.42, volume: 0.04, wave: 'sine' },
+  ],
+  handoff: [
+    { frequency: 493.88, delay: 0, duration: 0.14, volume: 0.022, wave: 'sine' },
+    { frequency: 659.25, delay: 0.055, duration: 0.2, volume: 0.018, wave: 'triangle' },
+  ],
+  reveal: [
+    { frequency: 392, delay: 0, duration: 0.18, volume: 0.035, wave: 'triangle' },
+    { frequency: 587.33, delay: 0.09, duration: 0.25, volume: 0.032, wave: 'sine' },
+    { frequency: 880, delay: 0.18, duration: 0.38, volume: 0.026, wave: 'sine' },
+  ],
+  night: [
+    { frequency: 220, delay: 0, duration: 0.38, volume: 0.026, wave: 'sine' },
+    { frequency: 164.81, delay: 0.14, duration: 0.48, volume: 0.022, wave: 'triangle' },
+    { frequency: 110, delay: 0.29, duration: 0.62, volume: 0.018, wave: 'sine' },
+  ],
+  round: [
+    { frequency: 329.63, delay: 0, duration: 0.16, volume: 0.024, wave: 'triangle' },
+    { frequency: 440, delay: 0.08, duration: 0.19, volume: 0.023, wave: 'triangle' },
+  ],
+  vote: [
+    { frequency: 440, delay: 0, duration: 0.13, volume: 0.028, wave: 'sine' },
+    { frequency: 554.37, delay: 0.1, duration: 0.15, volume: 0.026, wave: 'triangle' },
+    { frequency: 659.25, delay: 0.2, duration: 0.24, volume: 0.024, wave: 'sine' },
+  ],
+  result: [
+    { frequency: 523.25, delay: 0, duration: 0.2, volume: 0.035, wave: 'sine' },
+    { frequency: 659.25, delay: 0.1, duration: 0.22, volume: 0.033, wave: 'triangle' },
+    { frequency: 783.99, delay: 0.2, duration: 0.28, volume: 0.03, wave: 'triangle' },
+    { frequency: 1046.5, delay: 0.32, duration: 0.52, volume: 0.025, wave: 'sine' },
+  ],
+});
+
+export function getGameCueNotes(cue: GameCue): readonly GameCueNote[] {
+  return GAME_CUE_NOTES[cue];
+}
+
+/** Plays short original, locally synthesized cues for meaningful game phase changes. */
+export function playGameCue(cue: GameCue, enabled = true): void {
+  if (!enabled) return;
+  try {
+    const context = getAudioContext();
+    if (!context || !sfxBus) return;
+    const startAt = context.currentTime + 0.012;
+    for (const note of getGameCueNotes(cue)) {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const start = startAt + note.delay;
+      const end = start + note.duration;
+      oscillator.type = note.wave;
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(note.frequency * 0.985, end);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(note.volume, start + Math.min(0.025, note.duration * 0.2));
+      envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(envelope);
+      envelope.connect(sfxBus);
+      oscillator.start(start);
+      oscillator.stop(end + 0.025);
+    }
+  } catch {
+    // Unsupported or locked audio never blocks a game action.
+  }
+}

@@ -578,3 +578,88 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
 
 /* Keep the particle renderer as a full-bleed layer inside the hero. */
 .home-hero>.ambient-particles{position:absolute;z-index:1;inset:0}
+
+
+/* Full game identity continues from the hub into setup and every play phase. */
+.game-heading{
+  position:relative;
+  display:flex;
+  min-height:82px;
+  align-items:center;
+  gap:13px;
+  overflow:hidden;
+  margin:8px 0 21px;
+  padding:12px 14px;
+  border:1px solid rgba(231,211,255,.2);
+  border-radius:21px;
+  background:linear-gradient(110deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  box-shadow:0 14px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.12);
+  backdrop-filter:blur(22px) saturate(145%);
+}
+.game-heading:after{
+  position:absolute;inset:0;z-index:0;content:"";
+  pointer-events:none;opacity:.26;
+  background:radial-gradient(ellipse at 90% 50%,var(--game-aura),transparent 58%);
+}
+.game-heading-art{
+  position:relative;z-index:1;
+  display:block;width:57px;height:57px;flex:0 0 auto;
+  object-fit:cover;border:1px solid rgba(255,255,255,.28);
+  border-radius:17px;box-shadow:0 10px 25px rgba(0,0,0,.3);
+}
+.game-heading-copy{position:relative;z-index:1;display:grid;min-width:0;flex:1;gap:5px}
+.game-heading-copy small{
+  color:rgba(235,211,255,.72);font-size:7px;font-weight:850;
+  letter-spacing:.19em;text-transform:uppercase;
+}
+.game-heading-copy p{margin:0;color:var(--text);font-size:16px;font-weight:800;letter-spacing:-.025em}
+.game-heading-status{
+  position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;
+  flex:0 0 auto;padding:7px 9px;border:1px solid rgba(231,211,255,.16);
+  border-radius:999px;background:rgba(255,255,255,.055);
+  color:rgba(241,225,255,.78);font-size:7px;font-weight:850;letter-spacing:.07em;
+  white-space:nowrap;
+}
+.game-heading-status i{width:5px;height:5px;border-radius:50%;background:#9be8bf;box-shadow:0 0 9px #9be8bf}
+.game-heading--crimson{--game-aura:rgba(229,83,111,.36)}
+.game-heading--gold{--game-aura:rgba(237,181,104,.37)}
+.game-heading--violet{--game-aura:rgba(172,112,255,.38)}
+.game-heading--blue{--game-aura:rgba(106,167,255,.36)}
+.game-screen .play-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-color:rgba(232,213,255,.2);
+  background-repeat:no-repeat;
+  background-size:100% 100%,190px auto;
+  background-position:center,right -20px top -24px;
+}
+.game-screen--crimson .play-card{
+  background-image:linear-gradient(180deg,rgba(31,10,25,.56),rgba(17,8,24,.91) 43%,rgba(14,7,22,.97)),url('/games/mafia-card.svg');
+  box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(223,74,104,.08),inset 0 1px rgba(255,255,255,.1);
+}
+.game-screen--gold .play-card{
+  background-image:linear-gradient(180deg,rgba(35,22,24,.53),rgba(20,10,25,.91) 43%,rgba(14,7,22,.97)),url('/games/outside-card.svg');
+  box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(238,187,111,.08),inset 0 1px rgba(255,255,255,.1);
+}
+.game-screen--violet .play-card{
+  background-image:linear-gradient(180deg,rgba(33,13,45,.54),rgba(18,8,28,.91) 43%,rgba(13,6,23,.97)),url('/games/who-card.svg');
+  box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(183,116,255,.09),inset 0 1px rgba(255,255,255,.1);
+}
+.game-screen--blue .play-card{
+  background-image:linear-gradient(180deg,rgba(13,25,48,.53),rgba(15,10,29,.91) 43%,rgba(12,7,23,.97)),url('/games/word-card.svg');
+  box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(111,159,255,.08),inset 0 1px rgba(255,255,255,.1);
+}
+.game-screen .step-label{padding:6px 10px;border:1px solid rgba(237,216,255,.15);border-radius:999px;background:rgba(10,5,20,.32)}
+.game-screen .secret-card{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(0,0,0,.24)),radial-gradient(circle at 50% 35%,var(--accent-soft),transparent 70%)}
+.game-screen .vote-option{min-height:48px;align-items:center;border-radius:15px;background:rgba(12,7,24,.48);backdrop-filter:blur(12px)}
+.game-screen .vote-option:hover,.game-screen .vote-option.selected{border-color:var(--accent);background:var(--accent-soft)}
+.game-screen .timer-ring{background:rgba(9,5,18,.24)}
+.setup-screen .game-heading{margin-bottom:24px}
+.fable-app[dir="rtl"] .game-heading-status{letter-spacing:0}
+.fable-app[dir="rtl"] .game-screen .play-card{background-position:center,left -20px top -24px}
+@media(max-width:390px){
+  .game-heading{min-height:75px;gap:10px;padding:10px 11px;border-radius:18px}
+  .game-heading-art{width:50px;height:50px;border-radius:15px}
+  .game-heading-copy p{font-size:14px}
+  .game-heading-status{gap:5px;padding:6px 7px;font-size:6px}
+  .game-screen .play-card{background-size:100% 100%,155px auto}
+}

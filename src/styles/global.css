@@ -82,3 +82,9 @@
 @media(max-width:390px){.app-frame{padding-inline:13px}.hero-panel{min-height:280px;margin-inline:-13px}.game-card{min-height:190px;border-radius:18px}.game-art{height:101px}.game-art img{width:119px;height:99px}.game-card-copy{padding-inline:11px}.game-card-copy strong{font-size:12px}.game-card-copy small{font-size:8px}.bottom-nav{right:10px;left:10px;width:calc(100% - 20px)}}
 @media(min-width:600px){.app-frame{padding-inline:24px}.hero-panel{min-height:340px;margin-inline:-24px}.game-grid{gap:15px}.game-card{min-height:228px}.game-art{height:130px}.game-art img{width:150px;height:126px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* The approved FABLE wordmark is slender, geometric and widely tracked. */
+.brand-lockup span,.hero-brand h1,.about-card>strong,.session-brand{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:300;letter-spacing:.34em}
+.brand-lockup span{font-size:18px;padding-inline-start:.34em}
+.hero-brand h1{font-size:33px;letter-spacing:.36em;padding-inline-start:.36em}
+.session-brand{font-size:12px;letter-spacing:.32em}

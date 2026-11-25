@@ -564,3 +564,14 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
 .fable-app[dir=rtl] .tile-arrow{right:auto;left:11px}
 .fable-app[dir=rtl] .tile-art b{right:auto;left:14px}
 .fable-app[dir=rtl] .home-brand h1{padding-inline-start:0}
+
+/* Keep absolute artwork layers above the old base component rules. */
+.home-hero>.home-scene{position:absolute;inset:0;z-index:0}
+.home-hero .hero-glint{position:absolute;z-index:3;pointer-events:none}
+.home-hero .hero-glint--one{top:23%;left:12%}
+.home-hero .hero-glint--two{right:13%;bottom:28%}
+.game-tile .tile-art .tile-art-image{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center 31%;border:0;border-radius:0;box-shadow:none;
+  filter:saturate(1.06) contrast(1.04);
+}

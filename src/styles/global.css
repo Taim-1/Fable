@@ -778,3 +778,8 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
   .cinematic-world:before{animation:none}
   .game-tile,.game-screen .secret-card{will-change:auto;transition:none}
 }
+
+.fable-app[data-reduce-motion="true"] .cinematic-world:before{animation:none}
+.fable-app[data-reduce-motion="true"] .game-screen .play-card,
+.fable-app[data-reduce-motion="true"] .game-screen .secret-card,
+.fable-app[data-reduce-motion="true"] .game-tile{transition:none;will-change:auto}

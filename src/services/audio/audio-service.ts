@@ -46,7 +46,6 @@ let musicTrackSource: MediaElementAudioSourceNode | null = null;
 let ambienceTrackSource: MediaElementAudioSourceNode | null = null;
 let musicTrackGain: GainNode | null = null;
 let ambienceTrackGain: GainNode | null = null;
-let activeMediaTheme: string | null = null;
 
 export interface ThemeMediaPaths {
   readonly music: string;
@@ -309,7 +308,6 @@ export function startAmbientMusic(themeId = 'purpleGalaxy'): void {
     const paths = getThemeMediaPaths(themeId);
     const music = createMediaTrack(context, musicBus, 'music');
     const ambience = createMediaTrack(context, ambientBus, 'ambience');
-    activeMediaTheme = themeId;
 
     playMediaTrack(context, music.element, music.gain, paths.music, () => startMusicFallback(context));
     playMediaTrack(context, ambience.element, ambience.gain, paths.ambience, () => startAmbienceFallback(context));
@@ -377,7 +375,6 @@ export function disposeAudio(): void {
   ambienceTrackSource = null;
   musicTrackGain = null;
   ambienceTrackGain = null;
-  activeMediaTheme = null;
   audioContext = null;
   masterBus = null;
   musicBus = null;

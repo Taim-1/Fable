@@ -141,6 +141,37 @@ jobs:
           mkdir -p artifacts
           cp android/app/build/outputs/apk/release/app-release.apk artifacts/FABLE.apk
 
+      - name: Report real packaged content and APK size
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+
+          apk = Path("artifacts/FABLE.apk")
+          if not apk.is_file():
+              raise SystemExit("The FABLE APK was not created.")
+          size = apk.stat().st_size
+          bundled = Path("dist")
+          files = [item for item in bundled.rglob("*") if item.is_file()]
+          total = sum(item.stat().st_size for item in files)
+          manifest = {
+              "apk_bytes": size,
+              "web_bundle_bytes": total,
+              "web_bundle_file_count": len(files),
+              "assets": [
+                  {"path": item.as_posix().replace("dist/", ""), "bytes": item.stat().st_size}
+                  for item in sorted(files)
+              ],
+          }
+          Path("artifacts/FABLE-build-manifest.json").write_text(
+              json.dumps(manifest, indent=2), encoding="utf-8"
+          )
+          print(f"FABLE APK: {size / (1024 * 1024):.2f} MiB")
+          print(f"Bundled offline app assets: {total / (1024 * 1024):.2f} MiB across {len(files)} files")
+          for item in manifest["assets"]:
+              print(f"  {item['bytes']:>10} bytes  {item['path']}")
+          PY
+
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
@@ -158,7 +189,7 @@ jobs:
           body: |
             Installable, optimized Android app build generated from the latest main branch.
 
-            Includes the FABLE mobile game hub, four first playable party-game flows, ten themes, four local languages, bundled offline content, and a standalone FABLE launcher mark.
+            Includes four playable party-game flows, ten themes, four local languages, the Three.js interactive 3D worlds, locally synthesized phase sound cues, bundled offline content, and a standalone FABLE launcher mark.
 
             The app is fully bundled for offline play and does not request notification or network permissions. This is an alpha-quality sideload build signed with the CI debug certificate; it is not a Play Store production-signed package. On-device QA and remaining production polish are still required.
           prerelease: true

@@ -575,3 +575,6 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
   object-position:center 31%;border:0;border-radius:0;box-shadow:none;
   filter:saturate(1.06) contrast(1.04);
 }
+
+/* Keep the particle renderer as a full-bleed layer inside the hero. */
+.home-hero>.ambient-particles{position:absolute;z-index:1;inset:0}

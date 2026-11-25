@@ -304,53 +304,31 @@ export function CinematicWorld({
       if (!visible) window.cancelAnimationFrame(frameId);
       else frameId = window.requestAnimationFrame(renderFrame);
     };
-    document.addEventListener('visibilitychange', handleVisibility);
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries => {
-        const entry = entries[0];
-        if (!entry) return;
-        visible = entry.isIntersecting && !document.hidden;
-        if (visible && frameId === 0) frameId = window.requestAnimationFrame(renderFrame);
-        if (!visible) {
-          window.cancelAnimationFrame(frameId);
-          frameId = 0;
-        }
-      }, { threshold: 0.01 });
-      observer.observe(host);
-      frameId = window.requestAnimationFrame(renderFrame);
-      const dispose = (): void => observer.disconnect();
-      host.dataset.observer = 'active';
-      return () => {
-        disposed = true;
-        dispose();
-        document.removeEventListener('visibilitychange', handleVisibility);
-        window.removeEventListener('pointermove', handlePointerMove);
-        resizeObserver.disconnect();
-        window.cancelAnimationFrame(frameId);
-        scene.traverse(object => {
-          const mesh = object as THREE.Mesh;
-          if (mesh.geometry) mesh.geometry.dispose();
-          const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
-          for (const material of materials) {
-            const textured = material as THREE.Material & { map?: THREE.Texture | null };
-            textured.map?.dispose();
-            material.dispose();
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(entries => {
+          const entry = entries[0];
+          if (!entry) return;
+          visible = entry.isIntersecting && !document.hidden;
+          if (visible && frameId === 0) frameId = window.requestAnimationFrame(renderFrame);
+          if (!visible) {
+            window.cancelAnimationFrame(frameId);
+            frameId = 0;
           }
-        });
-        renderer.dispose();
-        renderer.forceContextLoss();
-        renderer.domElement.remove();
-      };
-    }
-
+        }, { threshold: 0.01 })
+      : null;
+    observer?.observe(host);
+    host.dataset.observer = observer ? 'active' : 'unavailable';
+    document.addEventListener('visibilitychange', handleVisibility);
     frameId = window.requestAnimationFrame(renderFrame);
+
     return () => {
       disposed = true;
+      observer?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pointermove', handlePointerMove);
       resizeObserver.disconnect();
       window.cancelAnimationFrame(frameId);
-      scene.traverse(object => {
+      scene.traverse((object: THREE.Object3D) => {
         const mesh = object as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
         const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];

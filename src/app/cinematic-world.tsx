@@ -279,9 +279,9 @@ export function CinematicWorld({
       if (time - previousFrame < frameInterval) return;
       previousFrame = time;
       const elapsed = (time - startTime) / 1000;
-      pointer.x += (pointer.targetX - pointer.x) * 0.045;
-      pointer.y += (pointer.targetY - pointer.y) * 0.045;
       if (!reduceMotion) {
+        pointer.x += (pointer.targetX - pointer.x) * 0.045;
+        pointer.y += (pointer.targetY - pointer.y) * 0.045;
         root.rotation.y = elapsed * 0.2 + pointer.x * 0.24;
         root.rotation.x = Math.sin(elapsed * 0.34) * 0.06 + pointer.y * 0.16;
         art.rotation.z = Math.sin(elapsed * 0.28) * 0.045;
@@ -289,9 +289,9 @@ export function CinematicWorld({
         stars.rotation.z = elapsed * 0.008;
         activeObjects.rotation.y = elapsed * 0.12;
         activeObjects.position.y = Math.sin(elapsed * 0.72) * 0.045;
+        camera.position.x += (pointer.x * 0.18 - camera.position.x) * 0.025;
+        camera.position.y += (-pointer.y * 0.12 - camera.position.y) * 0.025;
       }
-      camera.position.x += (pointer.x * 0.18 - camera.position.x) * 0.025;
-      camera.position.y += (-pointer.y * 0.12 - camera.position.y) * 0.025;
       camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
       if (reduceMotion) {

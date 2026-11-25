@@ -624,3 +624,18 @@ test('uses the correct premium art quadrant in setup and live play screens', asy
     getComputedStyle(node, '::before').backgroundImage,
   )).toContain('fable-game-art-atlas.webp');
 });
+
+
+test('renders the Three.js cinematic world on the hub and in game setup', async ({ page }) => {
+  await page.goto('/');
+  const hubWorld = page.locator('.home-hero .cinematic-world');
+  await expect(hubWorld).toHaveAttribute('data-variant', 'hub');
+  await expect(hubWorld).toHaveAttribute('data-ready', 'true');
+  await expect(hubWorld).toHaveAttribute('data-renderer', /threejs|fallback/);
+
+  await page.getByRole('button', { name: /Mafia/ }).click();
+  const gameWorld = page.locator('.setup-screen .cinematic-world');
+  await expect(gameWorld).toHaveAttribute('data-variant', 'mafia');
+  await expect(gameWorld).toHaveAttribute('data-ready', 'true');
+  await expect(gameWorld).toHaveAttribute('data-renderer', /threejs|fallback/);
+});

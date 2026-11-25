@@ -199,12 +199,12 @@
 
 
 /* Cinematic game art atlas — four original FABLE scenes, bundled for offline use. */
-.tile-art-image{position:relative;z-index:1;display:block;width:150px;height:116px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background-image:url('/games/fable-game-art-sprite.webp');background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 14px 36px rgba(0,0,0,.34),0 0 28px var(--tile-glow)}
+.tile-art-image{position:relative;z-index:1;display:block;width:150px;height:116px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background-image:url('/games/fable-game-art-atlas.webp');background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 14px 36px rgba(0,0,0,.34),0 0 28px var(--tile-glow)}
 .game-tile--crimson .tile-art-image,.game-heading-art--crimson{background-position:0 0}
 .game-tile--gold .tile-art-image,.game-heading-art--gold{background-position:100% 0}
 .game-tile--violet .tile-art-image,.game-heading-art--violet{background-position:0 100%}
 .game-tile--blue .tile-art-image,.game-heading-art--blue{background-position:100% 100%}
-.game-heading-art{position:relative;flex:0 0 auto;width:48px;height:48px;display:block;border:1px solid var(--border);border-radius:15px;background-image:url('/games/fable-game-art-sprite.webp');background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.game-heading-art{position:relative;flex:0 0 auto;width:48px;height:48px;display:block;border:1px solid var(--border);border-radius:15px;background-image:url('/games/fable-game-art-atlas.webp');background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .tile-art img{display:none}
 @media(max-width:390px){.tile-art-image{width:126px;height:100px}}
 
@@ -241,13 +241,13 @@
   background-repeat: no-repeat;
 }
 .game-tile--crimson .tile-art-image,
-.game-heading-art--crimson { background-image: url('/games/mafia-art.svg'); }
+.game-heading-art--crimson { background-image: url('/games/fable-game-art-atlas.webp'); }
 .game-tile--gold .tile-art-image,
-.game-heading-art--gold { background-image: url('/games/outside-art.svg'); }
+.game-heading-art--gold { background-image: url('/games/fable-game-art-atlas.webp'); }
 .game-tile--violet .tile-art-image,
-.game-heading-art--violet { background-image: url('/games/who-art.svg'); }
+.game-heading-art--violet { background-image: url('/games/fable-game-art-atlas.webp'); }
 .game-tile--blue .tile-art-image,
-.game-heading-art--blue { background-image: url('/games/word-art.svg'); }
+.game-heading-art--blue { background-image: url('/games/fable-game-art-atlas.webp'); }
 
 /* Keep the complete game selection visible on common Android phone heights. */
 .game-tile { min-height: 178px; }
@@ -633,19 +633,19 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
   background-position:center,right -20px top -24px;
 }
 .game-screen--crimson .play-card{
-  background-image:linear-gradient(180deg,rgba(31,10,25,.56),rgba(17,8,24,.91) 43%,rgba(14,7,22,.97)),url('/games/mafia-card.svg');
+  background-image:linear-gradient(180deg,rgba(31,10,25,.56),rgba(17,8,24,.91) 43%,rgba(14,7,22,.97)),url('/games/fable-game-art-atlas.webp');
   box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(223,74,104,.08),inset 0 1px rgba(255,255,255,.1);
 }
 .game-screen--gold .play-card{
-  background-image:linear-gradient(180deg,rgba(35,22,24,.53),rgba(20,10,25,.91) 43%,rgba(14,7,22,.97)),url('/games/outside-card.svg');
+  background-image:linear-gradient(180deg,rgba(35,22,24,.53),rgba(20,10,25,.91) 43%,rgba(14,7,22,.97)),url('/games/fable-game-art-atlas.webp');
   box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(238,187,111,.08),inset 0 1px rgba(255,255,255,.1);
 }
 .game-screen--violet .play-card{
-  background-image:linear-gradient(180deg,rgba(33,13,45,.54),rgba(18,8,28,.91) 43%,rgba(13,6,23,.97)),url('/games/who-card.svg');
+  background-image:linear-gradient(180deg,rgba(33,13,45,.54),rgba(18,8,28,.91) 43%,rgba(13,6,23,.97)),url('/games/fable-game-art-atlas.webp');
   box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(183,116,255,.09),inset 0 1px rgba(255,255,255,.1);
 }
 .game-screen--blue .play-card{
-  background-image:linear-gradient(180deg,rgba(13,25,48,.53),rgba(15,10,29,.91) 43%,rgba(12,7,23,.97)),url('/games/word-card.svg');
+  background-image:linear-gradient(180deg,rgba(13,25,48,.53),rgba(15,10,29,.91) 43%,rgba(12,7,23,.97)),url('/games/fable-game-art-atlas.webp');
   box-shadow:0 18px 52px rgba(0,0,0,.32),0 0 26px rgba(111,159,255,.08),inset 0 1px rgba(255,255,255,.1);
 }
 .game-screen .step-label{padding:6px 10px;border:1px solid rgba(237,216,255,.15);border-radius:999px;background:rgba(10,5,20,.32)}
@@ -663,3 +663,60 @@ html[lang="ar"],html[lang="ar"] body,.fable-app[dir="rtl"]{font-family:"Cairo","
   .game-heading-status{gap:5px;padding:6px 7px;font-size:6px}
   .game-screen .play-card{background-size:100% 100%,155px auto}
 }
+
+
+/* Premium four-scene art atlas. The single bundled WebP is split into four crisp sprite quadrants. */
+.tile-art{position:absolute;inset:0;overflow:hidden}
+.tile-art-image{
+  position:absolute;top:0;left:50%;display:block;
+  width:100%;height:auto;aspect-ratio:1/1;
+  border:0;border-radius:0;
+  background-image:url('/games/fable-game-art-atlas.webp');
+  background-size:200% 200%;background-repeat:no-repeat;
+  box-shadow:none;filter:saturate(1.1) contrast(1.04);
+  transform:translateX(-50%);
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s ease;
+}
+.game-tile--crimson .tile-art-image,.game-heading-art--crimson{background-position:0% 0%}
+.game-tile--gold .tile-art-image,.game-heading-art--gold{background-position:100% 0%}
+.game-tile--violet .tile-art-image,.game-heading-art--violet{background-position:0% 100%}
+.game-tile--blue .tile-art-image,.game-heading-art--blue{background-position:100% 100%}
+.game-tile:hover .tile-art-image{transform:translateX(-50%) scale(1.045);filter:saturate(1.18) contrast(1.06)}
+.game-heading-art{
+  display:block;position:relative;z-index:1;flex:0 0 auto;
+  width:57px;height:57px;border:1px solid rgba(255,255,255,.3);
+  border-radius:17px;background-image:url('/games/fable-game-art-atlas.webp');
+  background-size:200% 200%;background-repeat:no-repeat;
+  box-shadow:0 10px 25px rgba(0,0,0,.3);
+}
+.game-screen .play-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.055),rgba(8,4,17,.42));
+}
+.game-screen .play-card:before{
+  position:absolute;z-index:-1;top:-20px;right:-22px;
+  width:min(64%,224px);aspect-ratio:1/1;content:"";
+  border-radius:28px;opacity:.42;pointer-events:none;
+  background-image:linear-gradient(180deg,rgba(17,7,29,.08),rgba(12,5,22,.68)),url('/games/fable-game-art-atlas.webp');
+  background-size:100% 100%,200% 200%;background-repeat:no-repeat;
+  box-shadow:0 18px 40px rgba(0,0,0,.24);
+}
+.game-screen--crimson .play-card:before{background-position:center,0% 0%}
+.game-screen--gold .play-card:before{background-position:center,100% 0%}
+.game-screen--violet .play-card:before{background-position:center,0% 100%}
+.game-screen--blue .play-card:before{background-position:center,100% 100%}
+.game-screen .play-card>*{position:relative;z-index:1}
+.game-screen .play-card .step-label{z-index:2}
+@media(max-width:390px){
+  .game-heading-art{width:50px;height:50px}
+  .game-screen .play-card:before{width:min(58%,184px);top:-16px;right:-18px}
+}
+@media(prefers-reduced-motion:reduce){.tile-art-image{transition:none}}
+
+
+/* Force every legacy selector to use the same compressed cinematic atlas. */
+.game-tile--crimson .tile-art-image,.game-heading-art--crimson{background-image:url('/games/fable-game-art-atlas.webp');background-position:0% 0%}
+.game-tile--gold .tile-art-image,.game-heading-art--gold{background-image:url('/games/fable-game-art-atlas.webp');background-position:100% 0%}
+.game-tile--violet .tile-art-image,.game-heading-art--violet{background-image:url('/games/fable-game-art-atlas.webp');background-position:0% 100%}
+.game-tile--blue .tile-art-image,.game-heading-art--blue{background-image:url('/games/fable-game-art-atlas.webp');background-position:100% 100%}
+.game-screen .play-card{background-image:linear-gradient(145deg,rgba(255,255,255,.055),rgba(8,4,17,.42));background-size:cover;background-position:center;background-repeat:no-repeat}

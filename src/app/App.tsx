@@ -712,11 +712,9 @@ export function App(): JSX.Element {
         <section className={`game-screen game-screen--${GAME_INFO[game].color}`}>
           <button className="back-link" onClick={()=>setConfirmLeave(true)}><AppIcon name="arrow-left"/> {c.back}</button>
           <div className={'game-heading game-heading--'+GAME_INFO[game].color}>
-            <img
+            <span
               aria-hidden="true"
               className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}
-              src={'/games/'+GAME_INFO[game].image+'-card.svg'}
-              alt=""
             />
             <div className="game-heading-copy">
               <small>{c.universe}</small>
@@ -866,11 +864,9 @@ export function App(): JSX.Element {
         <section className="setup-screen">
           <button className="back-link" onClick={backToHome}><AppIcon name="arrow-left"/> {c.back}</button>
           <div className={'game-heading game-heading--'+GAME_INFO[game].color}>
-            <img
+            <span
               aria-hidden="true"
               className={'game-heading-art game-heading-art--'+GAME_INFO[game].color}
-              src={'/games/'+GAME_INFO[game].image+'-card.svg'}
-              alt=""
             />
             <div className="game-heading-copy">
               <small>{c.universe}</small>
@@ -934,7 +930,7 @@ export function App(): JSX.Element {
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
               <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)} aria-label={gameNames[id]+'. '+descriptions[id]}>
                 <span className="tile-art" aria-hidden="true">
-                  <img className="tile-art-image" src={'/games/'+GAME_INFO[id].image+'-card.svg'} alt="" loading="lazy"/>
+                  <span className="tile-art-image" aria-hidden="true"/>
                   <b>✦</b>
                 </span>
                 <span className="tile-copy">

@@ -895,17 +895,38 @@ export function App(): JSX.Element {
             <div className="home-brand">
               <img src="/brand/fable-mark.svg" alt="" fetchPriority="high"/>
               <h1>FABLE</h1>
+              <span className="home-brand-caption">THE ART OF PLAY</span>
             </div>
             <p className="home-tagline">{c.tagline}</p>
             <span className="home-offline"><i/> {c.offline}</span>
+            <span className="hero-glint hero-glint--one" aria-hidden="true">✦</span>
+            <span className="hero-glint hero-glint--two" aria-hidden="true">✧</span>
           </div>
-          <div className="section-title"><div><small>{c.collection}</small><h2>{c.games}</h2></div><span>04 / 04</span></div>
+          <div className="section-title">
+            <div><small>{c.collection}</small><h2>{c.games}</h2></div>
+            <span className="collection-count">04 <i/> 04</span>
+          </div>
           <div className="game-grid">
             {(['mafia','outside','who','word'] as GameId[]).map(id=>(
-              <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)}>
-                <span className="tile-art"><span aria-hidden="true" className="tile-art-image"/><b><AppIcon name="sparkle" size={14}/></b></span><span className="tile-copy"><strong>{gameNames[id]}</strong><small>{descriptions[id]}</small></span><span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
+              <button className={'game-tile game-tile--'+GAME_INFO[id].color} key={id} onClick={()=>openGame(id)} aria-label={gameNames[id]+'. '+descriptions[id]}>
+                <span className="tile-art" aria-hidden="true">
+                  <img className="tile-art-image" src={'/games/'+GAME_INFO[id].image+'-card.svg'} alt="" loading="lazy"/>
+                  <b>✦</b>
+                </span>
+                <span className="tile-copy">
+                  <small className="tile-kicker">FABLE EXPERIENCE</small>
+                  <strong>{gameNames[id]}</strong>
+                  <small>{descriptions[id]}</small>
+                </span>
+                <span className="tile-arrow"><AppIcon name="arrow-right" size={16}/></span>
               </button>
             ))}
+          </div>
+          <div className="home-footer" aria-label="FABLE features">
+            <div><strong>04</strong><span>{c.games}</span></div><i/>
+            <div><strong>10</strong><span>{c.themes}</span></div><i/>
+            <div><strong>04</strong><span>{c.language}</span></div><i/>
+            <div><strong>100%</strong><span>{c.offline}</span></div>
           </div>
         </section>
       ) : tab==='themes' ? (

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 540" fill="none">
+<defs>
+ <linearGradient id="bg" x1="80" y1="0" x2="460" y2="540" gradientUnits="userSpaceOnUse"><stop stop-color="#74503F"/><stop offset=".38" stop-color="#3D2341"/><stop offset="1" stop-color="#120918"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#FFE9B8" stop-opacity=".88"/><stop offset=".38" stop-color="#F0B967" stop-opacity=".28"/><stop offset="1" stop-color="#F0B967" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pages" x1="155" y1="225" x2="358" y2="356" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0D0"/><stop offset=".48" stop-color="#D9B98F"/><stop offset="1" stop-color="#9A6C4B"/></linearGradient>
+ <linearGradient id="cover" x1="160" y1="300" x2="356" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#F2D49B"/><stop offset=".47" stop-color="#8B5A5A"/><stop offset="1" stop-color="#3B2448"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="20"/></filter><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="540" fill="url(#bg)"/><circle cx="257" cy="230" r="220" fill="url(#light)"/>
+<circle cx="256" cy="236" r="156" stroke="#F7DCA8" stroke-opacity=".42"/><circle cx="256" cy="236" r="179" stroke="#E6C5FF" stroke-opacity=".24" stroke-dasharray="2 11"/>
+<g fill="#150C20" opacity=".58"><path d="M0 315V224h35v-43l23 43v91H0Zm63 0V260h30v-69l18-26 18 26v124H63Zm302 0V248h31v-77l20-27 19 27v77h26v67h-96Zm122 0V225h25v-39l14 39v90h-39Z"/></g>
+<g filter="url(#glow)">
+ <path d="M256 92c-4-35 17-60 39-68-9 30-4 49 15 59-25 5-39 8-54 9Z" fill="#F5D38E"/>
+ <path d="M256 96c-3-42 28-73 52-81-12 37-8 56 15 71-24 5-47 5-67 10Z" fill="#DDB4FF" fill-opacity=".62"/>
+ <path d="M255 112c-1-25 1-44 8-63" stroke="#FFF0D0" stroke-width="3" stroke-linecap="round"/>
+</g>
+<path d="M110 370c48-58 101-69 146-42 44-27 97-16 146 42l-11 62c-50-22-99-21-135 9-36-30-85-31-135-9l-11-62Z" fill="#3B2349" stroke="#E6C99B" stroke-opacity=".6" stroke-width="3"/>
+<path d="M119 362c51-46 94-49 137-24v80c-39-25-84-18-130 15l-7-71Z" fill="url(#pages)" stroke="#F9E9CA" stroke-width="2"/>
+<path d="M393 362c-51-46-94-49-137-24v80c39-25 84-18 130 15l7-71Z" fill="url(#pages)" stroke="#F9E9CA" stroke-width="2"/>
+<path d="M256 339v79" stroke="#805B67" stroke-width="3"/>
+<path d="M143 375c34-24 68-25 96-12M367 375c-34-24-68-25-96-12" stroke="#A77B53" stroke-width="2" stroke-opacity=".56"/>
+<path d="M128 430c65-37 104-31 128-8 25-23 63-29 128 8l-17 30c-50-15-86-9-111 17-25-26-61-32-111-17l-17-30Z" fill="url(#cover)" stroke="#E8C995" stroke-opacity=".6" stroke-width="2"/>
+<ellipse cx="256" cy="468" rx="170" ry="22" fill="#EFC17B" fill-opacity=".18" filter="url(#blur)"/>
+<path d="M256 59v40m-18-20h36" stroke="#FFF0C6" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<g fill="#FFE5B2" filter="url(#glow)"><path d="M97 167q0 15 15 15-15 0-15 15 0-15-15-15 15 0 15-15Zm318 50q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11Z"/></g>
+</svg>

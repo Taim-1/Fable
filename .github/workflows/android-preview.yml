@@ -189,7 +189,8 @@ jobs:
               json.dumps(manifest, indent=2), encoding="utf-8"
           )
           print(f"FABLE APK: {size / (1024 * 1024):.2f} MiB")
-          print(f"Original offline media pack: {pack_total / (1024 * 1024):.2f} MiB across {len(pack_files)} files")\n          print(f"Full bundled app assets: {total / (1024 * 1024):.2f} MiB across {len(files)} files")
+          print(f"Original offline media pack: {pack_total / (1024 * 1024):.2f} MiB across {len(pack_files)} files")
+          print(f"Full bundled app assets: {total / (1024 * 1024):.2f} MiB across {len(files)} files")
           for item in manifest["assets"]:
               print(f"  {item['bytes']:>10} bytes  {item['path']}")
           PY
@@ -198,7 +199,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FABLE-Android-App
-          path: |\n            artifacts/FABLE.apk\n            artifacts/FABLE-build-manifest.json
+          path: |
+            artifacts/FABLE.apk
+            artifacts/FABLE-build-manifest.json
           if-no-files-found: error
           retention-days: 30
 
@@ -218,4 +221,6 @@ jobs:
           make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: |\n            artifacts/FABLE.apk\n            artifacts/FABLE-build-manifest.json
+          files: |
+            artifacts/FABLE.apk
+            artifacts/FABLE-build-manifest.json

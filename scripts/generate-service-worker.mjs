@@ -37,7 +37,8 @@ if (!assets.some(asset => asset.startsWith('/assets/') && asset.endsWith('.css')
 
 const buildId = (process.env.GITHUB_SHA || 'local').slice(0, 10);
 const cacheName = 'fable-shell-' + packageJson.version + '-' + buildId;
-const shellAssets = assets.filter(asset => !asset.startsWith('/packs/'));\nconst worker = `/* FABLE offline application shell. Generated at build time. */
+const shellAssets = assets.filter(asset => !asset.startsWith('/packs/'));
+const worker = `/* FABLE offline application shell. Generated at build time. */
 const CACHE_NAME = ${JSON.stringify(cacheName)};
 const PRECACHE_URLS = ${JSON.stringify(['/', ...shellAssets])};
 

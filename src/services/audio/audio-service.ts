@@ -40,6 +40,37 @@ let musicLayer: AudioLayer | null = null;
 let ambientLayer: AudioLayer | null = null;
 let currentMix: AudioMix = DEFAULT_AUDIO_MIX;
 
+let musicTrackElement: HTMLAudioElement | null = null;
+let ambienceTrackElement: HTMLAudioElement | null = null;
+let musicTrackSource: MediaElementAudioSourceNode | null = null;
+let ambienceTrackSource: MediaElementAudioSourceNode | null = null;
+let musicTrackGain: GainNode | null = null;
+let ambienceTrackGain: GainNode | null = null;
+let activeMediaTheme: string | null = null;
+
+export interface ThemeMediaPaths {
+  readonly music: string;
+  readonly ambience: string;
+  readonly albedo: string;
+  readonly normal: string;
+  readonly roughness: string;
+  readonly emissive: string;
+}
+
+export function getThemeMediaPaths(themeId: string): ThemeMediaPaths {
+  const safeTheme = /^[a-zA-Z][a-zA-Z0-9]*$/.test(themeId) ? themeId : 'purpleGalaxy';
+  const base = '/packs/';
+  return {
+    music: base + 'music/' + safeTheme + '.wav',
+    ambience: base + 'ambience/' + safeTheme + '.wav',
+    albedo: base + 'textures/' + safeTheme + '-albedo.webp',
+    normal: base + 'textures/' + safeTheme + '-normal.webp',
+    roughness: base + 'textures/' + safeTheme + '-roughness.webp',
+    emissive: base + 'textures/' + safeTheme + '-emissive.webp',
+  };
+}
+
+
 function applyAudioMix(): void {
   if (!audioContext || !masterBus || !musicBus || !sfxBus || !ambientBus) return;
   const now = audioContext.currentTime;
@@ -176,36 +207,122 @@ function fadeOutAudioLayer(layer: AudioLayer | null, context: AudioContext): voi
  * Starts a quiet, original music bed and a separate ambient shimmer.
  * Both layers are synthesized locally and controlled by independent volume buses.
  */
-export function startAmbientMusic(): void {
+function createMediaTrack(
+  context: AudioContext,
+  destination: GainNode,
+  kind: 'music' | 'ambience',
+): { element: HTMLAudioElement; gain: GainNode } {
+  const existing = kind === 'music' ? musicTrackElement : ambienceTrackElement;
+  const existingGain = kind === 'music' ? musicTrackGain : ambienceTrackGain;
+  if (existing && existingGain) return { element: existing, gain: existingGain };
+
+  const element = document.createElement('audio');
+  element.preload = 'none';
+  element.loop = true;
+  element.volume = 1;
+  element.setAttribute('playsinline', '');
+  const source = context.createMediaElementSource(element);
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, context.currentTime);
+  source.connect(gain);
+  gain.connect(destination);
+
+  if (kind === 'music') {
+    musicTrackElement = element;
+    musicTrackSource = source;
+    musicTrackGain = gain;
+  } else {
+    ambienceTrackElement = element;
+    ambienceTrackSource = source;
+    ambienceTrackGain = gain;
+  }
+  return { element, gain };
+}
+
+function playMediaTrack(
+  context: AudioContext,
+  element: HTMLAudioElement,
+  gain: GainNode,
+  path: string,
+  onUnavailable: () => void,
+): void {
+  element.onerror = onUnavailable;
+  if (!element.src.endsWith(path)) {
+    element.pause();
+    element.src = path;
+    element.load();
+  }
+  const now = context.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(0.0001, now);
+  const attempt = element.play();
+  if (attempt && typeof attempt.then === 'function') {
+    void attempt.then(() => {
+      if (audioContext !== context) return;
+      gain.gain.setTargetAtTime(0.82, context.currentTime, 0.42);
+    }).catch(() => {
+      // Autoplay restrictions are retried on the next user gesture.
+    });
+  }
+}
+
+function startMusicFallback(context: AudioContext): void {
+  if (musicLayer || !musicBus) return;
+  musicLayer = createAudioLayer(
+    context,
+    musicBus,
+    [
+      { frequency: 110, gain: 0.2, type: 'sine' },
+      { frequency: 164.81, gain: 0.13, type: 'sine' },
+      { frequency: 220, gain: 0.09, type: 'triangle' },
+      { frequency: 261.63, gain: 0.055, type: 'sine' },
+    ],
+    0.12,
+    2.2,
+  );
+}
+
+function startAmbienceFallback(context: AudioContext): void {
+  if (ambientLayer || !ambientBus) return;
+  ambientLayer = createAudioLayer(
+    context,
+    ambientBus,
+    [
+      { frequency: 293.66, gain: 0.12, type: 'sine' },
+      { frequency: 369.99, gain: 0.07, type: 'sine' },
+      { frequency: 440, gain: 0.035, type: 'triangle' },
+    ],
+    0.035,
+    3.2,
+  );
+}
+
+/**
+ * Streams the selected theme's locally bundled WAV soundtrack and ambience through
+ * separate volume buses. The media elements loop without decoding the full track into RAM.
+ * Call from a user gesture so mobile browsers can unlock playback.
+ */
+export function startAmbientMusic(themeId = 'purpleGalaxy'): void {
   try {
-    if (musicLayer || ambientLayer) return;
     const context = getAudioContext();
     if (!context || !musicBus || !ambientBus) return;
+    const paths = getThemeMediaPaths(themeId);
+    const music = createMediaTrack(context, musicBus, 'music');
+    const ambience = createMediaTrack(context, ambientBus, 'ambience');
+    activeMediaTheme = themeId;
 
-    musicLayer = createAudioLayer(
-      context,
-      musicBus,
-      [
-        { frequency: 110, gain: 0.2, type: 'sine' },
-        { frequency: 164.81, gain: 0.13, type: 'sine' },
-        { frequency: 220, gain: 0.09, type: 'triangle' },
-        { frequency: 261.63, gain: 0.055, type: 'sine' },
-      ],
-      0.12,
-      2.2,
-    );
+    playMediaTrack(context, music.element, music.gain, paths.music, () => startMusicFallback(context));
+    playMediaTrack(context, ambience.element, ambience.gain, paths.ambience, () => startAmbienceFallback(context));
 
-    ambientLayer = createAudioLayer(
-      context,
-      ambientBus,
-      [
-        { frequency: 293.66, gain: 0.12, type: 'sine' },
-        { frequency: 369.99, gain: 0.07, type: 'sine' },
-        { frequency: 440, gain: 0.035, type: 'triangle' },
-      ],
-      0.035,
-      3.2,
-    );
+    // Old fallback layers are only retained while a browser cannot decode the bundled media.
+    if (musicLayer && music.element.error === null && music.element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      fadeOutAudioLayer(musicLayer, context);
+      musicLayer = null;
+    }
+    if (ambientLayer && ambience.element.error === null && ambience.element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      fadeOutAudioLayer(ambientLayer, context);
+      ambientLayer = null;
+    }
   } catch {
     stopAmbientMusic();
   }
@@ -213,10 +330,29 @@ export function startAmbientMusic(): void {
 
 export function stopAmbientMusic(): void {
   if (!audioContext) return;
+  const now = audioContext.currentTime;
   fadeOutAudioLayer(musicLayer, audioContext);
   fadeOutAudioLayer(ambientLayer, audioContext);
   musicLayer = null;
   ambientLayer = null;
+
+  for (const [element, gain] of [
+    [musicTrackElement, musicTrackGain],
+    [ambienceTrackElement, ambienceTrackGain],
+  ] as const) {
+    if (element) {
+      element.pause();
+      try {
+        element.currentTime = 0;
+      } catch {
+        // Metadata may not have loaded yet.
+      }
+    }
+    if (gain) {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0.0001, now, 0.055);
+    }
+  }
 }
 
 /** Releases audio resources when the app shell is disposed. */
@@ -224,6 +360,24 @@ export function disposeAudio(): void {
   stopAmbientMusic();
   if (!audioContext) return;
   const context = audioContext;
+  for (const element of [musicTrackElement, ambienceTrackElement]) {
+    if (!element) continue;
+    element.onerror = null;
+    element.pause();
+    element.removeAttribute('src');
+    element.load();
+  }
+  musicTrackSource?.disconnect();
+  ambienceTrackSource?.disconnect();
+  musicTrackGain?.disconnect();
+  ambienceTrackGain?.disconnect();
+  musicTrackElement = null;
+  ambienceTrackElement = null;
+  musicTrackSource = null;
+  ambienceTrackSource = null;
+  musicTrackGain = null;
+  ambienceTrackGain = null;
+  activeMediaTheme = null;
   audioContext = null;
   masterBus = null;
   musicBus = null;

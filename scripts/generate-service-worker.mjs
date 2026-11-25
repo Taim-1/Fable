@@ -37,9 +37,9 @@ if (!assets.some(asset => asset.startsWith('/assets/') && asset.endsWith('.css')
 
 const buildId = (process.env.GITHUB_SHA || 'local').slice(0, 10);
 const cacheName = 'fable-shell-' + packageJson.version + '-' + buildId;
-const worker = `/* FABLE offline application shell. Generated at build time. */
+const shellAssets = assets.filter(asset => !asset.startsWith('/packs/'));\nconst worker = `/* FABLE offline application shell. Generated at build time. */
 const CACHE_NAME = ${JSON.stringify(cacheName)};
-const PRECACHE_URLS = ${JSON.stringify(['/', ...assets])};
+const PRECACHE_URLS = ${JSON.stringify(['/', ...shellAssets])};
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -101,4 +101,4 @@ const written = await readFile(join(dist, 'sw.js'), 'utf8');
 if (!written.includes('event.waitUntil') || !written.includes('caches.match')) {
   throw new Error('Generated service worker failed its offline checks.');
 }
-logger.log('Generated FABLE offline service worker with ' + assets.length + ' precached files.');
+logger.log('Generated FABLE offline service worker with ' + shellAssets.length + ' shell files precached; theme packs are cached on first use.');

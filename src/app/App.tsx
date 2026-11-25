@@ -349,10 +349,10 @@ export function App(): JSX.Element {
       stopAmbientMusic();
       return;
     }
-    const unlockMusic = (): void => startAmbientMusic();
+    const unlockMusic = (): void => startAmbientMusic(themeId);
     document.addEventListener('pointerdown', unlockMusic, { once: true });
     return () => document.removeEventListener('pointerdown', unlockMusic);
-  }, [music]);
+  }, [music, themeId]);
 
   useEffect(() => {
     const soundSettings = engineSettings.sound;
@@ -423,7 +423,7 @@ export function App(): JSX.Element {
     savePrefs({ timerDurations: next });
   };
   const changeLanguage = (value: LocaleLanguage): void => { void setLanguage(value); savePrefs({ language: value }); };
-  const changeTheme = (value: ThemeId): void => { void setTheme(value); savePrefs({ theme: value }); };
+  const changeTheme = (value: ThemeId): void => { void setTheme(value); if (music) startAmbientMusic(value); savePrefs({ theme: value }); };
   const openGame = (id: GameId): void => { setGame(id); setSession(null); setTab('home'); setNameError(''); setGuessInput(''); };
   const updatePlayer = (id: number, name: string): void => setPlayers(list => list.map(player => player.id === id ? { ...player, name } : player));
   const addPlayer = (): void => setPlayers(list => [...list, { id: Math.max(0, ...list.map(player => player.id)) + 1, name: '' }]);
@@ -747,6 +747,7 @@ export function App(): JSX.Element {
             <span className="game-heading-status"><i/> {c.offline}</span>
           </div>
           <CinematicWorld
+            themeId={themeId}
             variant={game}
             primary={theme.colors.primary}
             secondary={theme.colors.secondary}
@@ -909,6 +910,7 @@ export function App(): JSX.Element {
             <span className="game-heading-status"><i/> {c.offline}</span>
           </div>
           <CinematicWorld
+            themeId={themeId}
             variant={game}
             primary={theme.colors.primary}
             secondary={theme.colors.secondary}
@@ -951,6 +953,7 @@ export function App(): JSX.Element {
           <div className="home-hero">
             <div className="home-scene" aria-hidden="true"/>
             <CinematicWorld
+              themeId={themeId}
               variant="hub"
               primary={theme.colors.primary}
               secondary={theme.colors.secondary}
@@ -1008,7 +1011,7 @@ export function App(): JSX.Element {
         <section className="settings-screen"><div className="page-heading"><small>{c.yourExperience}</small><h1>{c.settingsTitle}</h1><p>{c.subtitle}</p></div>
           <div className="settings-group glass-card"><div className="setting-row"><span className="setting-icon"><AppIcon name="globe"/></span><div><strong>{c.language}</strong><small>English · العربية · Français · Español</small></div><select data-testid="language-select" aria-label={c.language} value={language} onChange={e=>changeLanguage(e.target.value as LocaleLanguage)}><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option></select></div>
           <div className="setting-row"><span className="setting-icon"><AppIcon name="volume"/></span><div><strong>{c.sound}</strong><small>{c.soundDesc}</small></div><button type="button" role="switch" aria-label={c.sound} className={'switch '+(sound?'on':'')} onClick={()=>{const next=!sound;setSound(next);savePrefs({sound:next});}} aria-checked={sound}><i/></button></div>
-          <div className="setting-row"><span className="setting-icon music-setting-icon" aria-hidden="true">♫</span><div><strong>{c.music}</strong><small>{c.musicDesc}</small></div><button type="button" role="switch" aria-label={c.music} className={'switch '+(music?'on':'')} onClick={()=>{const next=!music;setMusic(next);if(next)startAmbientMusic();else stopAmbientMusic();savePrefs({music:next});}} aria-checked={music}><i/></button></div>
+          <div className="setting-row"><span className="setting-icon music-setting-icon" aria-hidden="true">♫</span><div><strong>{c.music}</strong><small>{c.musicDesc}</small></div><button type="button" role="switch" aria-label={c.music} className={'switch '+(music?'on':'')} onClick={()=>{const next=!music;setMusic(next);if(next)startAmbientMusic(themeId);else stopAmbientMusic();savePrefs({music:next});}} aria-checked={music}><i/></button></div>
           <div className="setting-row setting-row--volume">
             <span className="setting-icon"><AppIcon name="volume"/></span>
             <div className="setting-volume-control">

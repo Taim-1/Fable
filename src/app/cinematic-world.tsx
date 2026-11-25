@@ -6,6 +6,7 @@ export type CinematicVariant = 'hub' | 'mafia' | 'outside' | 'who' | 'word';
 
 interface CinematicWorldProps {
   readonly variant: CinematicVariant;
+  readonly themeId: string;
   readonly primary: string;
   readonly secondary: string;
   readonly accent: string;
@@ -51,6 +52,7 @@ function makeMaskGeometry(): THREE.ExtrudeGeometry {
 
 function addGameObject(group: THREE.Group, variant: CinematicVariant, primary: string, accent: string): THREE.Object3D {
   const jewelMaterial = createMaterial(primary, accent);
+  jewelMaterial.userData.fableThemeSurface = true;
   const goldMaterial = createMaterial('#E9C894', '#BB8D55', 0.2);
   const darkMaterial = createMaterial('#171024', primary, 0.34);
   const objects: THREE.Object3D[] = [];
@@ -153,6 +155,7 @@ function addGameObject(group: THREE.Group, variant: CinematicVariant, primary: s
 
 export function CinematicWorld({
   variant,
+  themeId,
   primary,
   secondary,
   accent,
@@ -219,6 +222,54 @@ export function CinematicWorld({
     const art = new THREE.Group();
     root.add(art);
     const activeObjects = addGameObject(art, variant, primary, accent);
+
+    // Load the current theme's complete locally bundled PBR material set.
+    // The scene remains fully usable when a development build has no offline pack.
+    const textureLoader = new THREE.TextureLoader();
+    const texturePaths = {
+      albedo: '/packs/textures/' + themeId + '-albedo.webp',
+      normal: '/packs/textures/' + themeId + '-normal.webp',
+      roughness: '/packs/textures/' + themeId + '-roughness.webp',
+      emissive: '/packs/textures/' + themeId + '-emissive.webp',
+    };
+    const loadTexture = (path: string): Promise<THREE.Texture | null> =>
+      textureLoader.loadAsync(path).catch(() => null);
+    void Promise.all([
+      loadTexture(texturePaths.albedo),
+      loadTexture(texturePaths.normal),
+      loadTexture(texturePaths.roughness),
+      loadTexture(texturePaths.emissive),
+    ]).then(([albedo, normal, roughness, emissive]) => {
+      const textures = [albedo, normal, roughness, emissive].filter((item): item is THREE.Texture => item !== null);
+      if (disposed) {
+        textures.forEach(texture => texture.dispose());
+        return;
+      }
+      for (const texture of textures) {
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(1.25, 1.25);
+        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+      if (albedo) albedo.colorSpace = THREE.SRGBColorSpace;
+      if (emissive) emissive.colorSpace = THREE.SRGBColorSpace;
+      scene.traverse(object => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          if (!(material instanceof THREE.MeshPhysicalMaterial) || material.userData.fableThemeSurface !== true) continue;
+          if (albedo) material.map = albedo;
+          if (normal) material.normalMap = normal;
+          if (roughness) material.roughnessMap = roughness;
+          if (emissive) material.emissiveMap = emissive;
+          material.normalScale.set(0.42, 0.42);
+          material.roughness = 0.34;
+          material.emissiveIntensity = 0.72;
+          material.needsUpdate = true;
+        }
+      });
+      host.dataset.materials = textures.length === 4 ? 'pbr' : 'partial';
+    });
 
     const halo = new THREE.Mesh(
       new THREE.TorusGeometry(1.72, 0.006, 6, 160),
@@ -333,8 +384,14 @@ export function CinematicWorld({
         if (mesh.geometry) mesh.geometry.dispose();
         const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
         for (const material of materials) {
-          const textured = material as THREE.Material & { map?: THREE.Texture | null };
-          textured.map?.dispose();
+          const textured = material as THREE.Material & {
+            map?: THREE.Texture | null;
+            normalMap?: THREE.Texture | null;
+            roughnessMap?: THREE.Texture | null;
+            emissiveMap?: THREE.Texture | null;
+          };
+          new Set([textured.map, textured.normalMap, textured.roughnessMap, textured.emissiveMap])
+            .forEach(texture => texture?.dispose());
           material.dispose();
         }
       });
@@ -342,7 +399,7 @@ export function CinematicWorld({
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [accent, compact, disabled, performanceMode, primary, reduceMotion, secondary, variant]);
+  }, [accent, compact, disabled, performanceMode, primary, reduceMotion, secondary, themeId, variant]);
 
   return (
     <div

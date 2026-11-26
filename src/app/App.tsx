@@ -4,7 +4,7 @@ import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, writeStorage } from '@/core/storage';
-import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
+import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { playUiSound } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
@@ -63,7 +63,7 @@ export function App():JSX.Element {
  const startGame=()=>{
   if(!selected)return;
   const clean=players.map(player=>({...player,name:player.name.trim()}));
-  const names=clean.map(player=>player.name.toLocaleLowerCase(preferences.language));
+  const names=clean.map(player=>playerScoreKey(player.name));
   const valid=clean.length>=selected.minPlayers&&clean.every(player=>player.name.length>0)&&new Set(names).size===names.length;
   setInvalid(!valid);
   if(!valid)return;

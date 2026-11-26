@@ -184,7 +184,7 @@ const chainSeeds:Record<Language,readonly string[]>={
  ar:['قمر','وردة','مفتاح','بحر','كتاب','تفاحة','مدرسة','نجمة','باب','نهر','حديقة','سيارة','مطر','شمس','قلم','موسيقى'],
  en:['Apple','River','Tiger','Garden','Night','House','Eagle','Earth','Honey','Yellow','Window','Ocean','Notebook','Kite','Elephant','Tree'],
  fr:['Avion','Nuage','Étoile','École','Orange','Éléphant','Table','Livre','Eau','Arbre','Église','Image','Enfant','Train','Neige','Oiseau'],
- es:['Avión','Nube','Estrella','Escuela','Amigo','Oso','Oliva','Árbol','Libro','Ola','Anillo','Isla','Avión','Naranja','Agua','Uva'],
+ es:['Avión','Nube','Estrella','Escuela','Amigo','Oso','Oliva','Árbol','Libro','Ola','Anillo','Isla','Reloj','Naranja','Agua','Uva'],
 };
 const wordChainItems:readonly ContentItem<ContentCard>[]=chainSeeds.ar.map((_,index)=>({
  id:'chain-seed-'+index,familyId:'chain-seed-'+index,

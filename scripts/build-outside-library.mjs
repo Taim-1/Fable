@@ -1,0 +1,204 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const TARGET_TOTAL = 1_000_000;
+const MAX_PER_CATEGORY = 200_000;
+const MIN_PER_CATEGORY = 15_000;
+const PAGE_SIZE = 2_000;
+const ENDPOINT = 'https://query.wikidata.org/sparql';
+
+const categories = [
+  { id: 'food', roots: ['Q2095'] },
+  { id: 'drinks', roots: ['Q2647467'] },
+  { id: 'places', roots: ['Q2221906'] },
+  { id: 'animals', roots: ['Q729'] },
+  { id: 'professions', roots: ['Q12737077'] },
+  { id: 'tools', roots: ['Q39546'], excludeWeapons: true },
+  { id: 'clothing', roots: ['Q11460'] },
+  { id: 'sports', roots: ['Q31629'] },
+  { id: 'transport', roots: ['Q42889'], excludeWeapons: true },
+  { id: 'nature', roots: ['Q271669', 'Q20719696', 'Q6999'] },
+];
+
+const prompts = {
+  food: 'كلمة من تصنيف الأكل',
+  drinks: 'مشروب غير كحولي',
+  places: 'مكان معروف أو موقع جغرافي',
+  animals: 'حيوان أو نوع حيواني',
+  professions: 'مهنة أو اختصاص عمل',
+  tools: 'أداة أو غرض للاستعمال اليومي',
+  clothing: 'قطعة ملابس أو إكسسوار',
+  sports: 'رياضة أو نشاط رياضي',
+  transport: 'وسيلة نقل',
+  nature: 'عنصر أو معلم من الطبيعة',
+};
+
+const sleepMs = ms => sleep(ms);
+const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
+const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+
+function makeQuery(category, cursor) {
+  const roots = category.roots.map(id => 'wd:' + id).join(' ');
+  const cursorFilter = cursor ? 'FILTER(?item > wd:' + cursor + ')' : '';
+  const weaponFilter = category.excludeWeapons
+    ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
+    : '';
+  return [
+    'SELECT DISTINCT ?item ?ar ?en ?fr ?es WHERE {',
+    '  VALUES ?root { ' + roots + ' }',
+    '  ?item wdt:P31/wdt:P279* ?root ;',
+    '        wikibase:sitelinks ?sitelinks ;',
+    '        rdfs:label ?en .',
+    '  FILTER(?sitelinks >= 1)',
+    '  FILTER(LANG(?en) = "en")',
+    '  FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
+    '  ' + cursorFilter,
+    '  ' + weaponFilter,
+    '  FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
+    '  OPTIONAL { ?item rdfs:label ?ar . FILTER(LANG(?ar) = "ar") }',
+    '  OPTIONAL { ?item rdfs:label ?fr . FILTER(LANG(?fr) = "fr") }',
+    '  OPTIONAL { ?item rdfs:label ?es . FILTER(LANG(?es) = "es") }',
+    '}',
+    'ORDER BY ?item',
+    'LIMIT ' + PAGE_SIZE,
+  ].join('\n');
+}
+
+async function fetchPage(category, cursor) {
+  const url = new URL(ENDPOINT);
+  url.searchParams.set('query', makeQuery(category, cursor));
+  url.searchParams.set('format', 'json');
+
+  let lastError;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          Accept: 'application/sparql-results+json',
+          'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
+        },
+        signal: AbortSignal.timeout(90_000),
+      });
+      if (!response.ok) throw new Error('Wikidata returned HTTP ' + response.status);
+      const body = await response.json();
+      return body.results.bindings;
+    } catch (error) {
+      lastError = error;
+      await sleepMs(1_500 * (attempt + 1));
+    }
+  }
+  throw new Error('Wikidata request failed for ' + category.id + ': ' + String(lastError));
+}
+
+function cleanLabel(value) {
+  return (value || '').normalize('NFC').replace(/\s+/gu, ' ').trim();
+}
+
+async function main() {
+  const outputDir = new URL('../public/content/outside/', import.meta.url);
+  await mkdir(outputDir, { recursive: true });
+
+  const seenIds = new Set();
+  const seenEnglish = new Set();
+  const banks = new Map(categories.map(category => [category.id, []]));
+  const cursors = new Map(categories.map(category => [category.id, null]));
+  const exhausted = new Set();
+  let total = 0;
+  let round = 0;
+
+  while (total < TARGET_TOTAL && exhausted.size < categories.length) {
+    round += 1;
+    let addedThisRound = 0;
+
+    for (const category of categories) {
+      const items = banks.get(category.id);
+      if (exhausted.has(category.id) || items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) continue;
+
+      const bindings = await fetchPage(category, cursors.get(category.id));
+      if (!bindings.length) {
+        exhausted.add(category.id);
+        continue;
+      }
+
+      let nextCursor = cursors.get(category.id);
+      for (const row of bindings) {
+        const qid = qidFromUri(row.item.value);
+        nextCursor = qid;
+        if (seenIds.has(qid)) continue;
+
+        const en = cleanLabel(row.en && row.en.value);
+        if (!en || en.length < 2 || en.length > 64) continue;
+        const englishKey = normalize(en);
+        if (!englishKey || seenEnglish.has(englishKey)) continue;
+
+        const ar = cleanLabel(row.ar && row.ar.value) || en;
+        const fr = cleanLabel(row.fr && row.fr.value) || en;
+        const es = cleanLabel(row.es && row.es.value) || en;
+
+        seenIds.add(qid);
+        seenEnglish.add(englishKey);
+        items.push(['wd-' + qid, ar, en, fr, es]);
+        total += 1;
+        addedThisRound += 1;
+        if (items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) break;
+      }
+
+      cursors.set(category.id, nextCursor);
+      if (bindings.length < PAGE_SIZE) exhausted.add(category.id);
+      await sleepMs(350);
+    }
+
+    console.log('Round ' + round + ': ' + total.toLocaleString('en-US') + ' / ' + TARGET_TOTAL.toLocaleString('en-US') + ' unique entries');
+    if (addedThisRound === 0 && exhausted.size < categories.length) await sleepMs(1_000);
+  }
+
+  const counts = Object.fromEntries(categories.map(category => [category.id, banks.get(category.id).length]));
+  const belowMinimum = Object.entries(counts).filter(([, count]) => count < MIN_PER_CATEGORY);
+  if (total < TARGET_TOTAL || belowMinimum.length) {
+    throw new Error(
+      'Library target not met. Collected ' + total.toLocaleString('en-US') + ' / ' + TARGET_TOTAL.toLocaleString('en-US') +
+      '. Per-category counts: ' + JSON.stringify(counts) +
+      (belowMinimum.length ? '. Below minimum: ' + JSON.stringify(belowMinimum) : ''),
+    );
+  }
+
+  const generatedAt = new Date().toISOString();
+  for (const category of categories) {
+    const items = banks.get(category.id);
+    const document = {
+      schema: 1,
+      category: category.id,
+      source: 'Wikidata structured data (CC0)',
+      generatedAt,
+      count: items.length,
+      prompt: prompts[category.id],
+      items,
+    };
+    await writeFile(new URL(category.id + '.json', outputDir), JSON.stringify(document), 'utf8');
+  }
+
+  const manifest = {
+    schema: 1,
+    source: 'Wikidata structured data (CC0)',
+    generatedAt,
+    target: TARGET_TOTAL,
+    total,
+    counts,
+    languages: ['ar', 'en', 'fr', 'es'],
+    uniqueAcrossLibrary: true,
+    notes: [
+      'Every row has a stable Wikidata item identifier.',
+      'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated.',
+      'Alcoholic beverage descendants are excluded.',
+      'Weapon descendants are excluded from tools and transport.',
+      'Items without at least one Wikimedia sitelink are excluded as a basic quality filter.',
+    ],
+  };
+  await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries: ' + JSON.stringify(counts));
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

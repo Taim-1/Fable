@@ -18,6 +18,10 @@ describe('Outside the Story rules',()=>{
   expect(normalizeOutsideGuess('مَـدْرَسَة','ar')).toBe('مدرسة');
   expect(isOutsideGuessCorrect('مَـدْرَسَة','مدرسة','ar')).toBe(true);
  });
+ it('accepts common Arabic hamza and taa marbuta spelling variants',()=>{
+  expect(isOutsideGuessCorrect('اسد','أَسَد','ar')).toBe(true);
+  expect(isOutsideGuessCorrect('مدرسه','مدرسة','ar')).toBe(true);
+ });
  it('ignores spacing and punctuation without accepting an empty answer',()=>{
   expect(isOutsideGuessCorrect('Ice-Cream!','ice cream','en')).toBe(true);
   expect(isOutsideGuessCorrect('   ','','en')).toBe(false);

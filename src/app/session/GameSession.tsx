@@ -163,7 +163,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   if(game.id==='outside'){
    const outcome=resolveOutsiderVote(next,outsiderIndex);
    if(outcome.caught){setResult(copy.caught);setPhase('guess');}
-   else{setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
+   else{onAward(players[outsiderIndex]?.name??'',2,'outside');setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
   }else if(game.id==='most-likely'){
    const tally=tallyMostLikelyVotes(next,players.length);
    const winner=tally.winners.length===1?players[tally.winners[0]!] : undefined;

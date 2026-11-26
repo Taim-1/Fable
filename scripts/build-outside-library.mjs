@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const TARGET_PER_CATEGORY = 1_000_000;
+const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;

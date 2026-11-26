@@ -96,3 +96,7 @@
 .tournament-row strong{overflow:hidden;color:#E7E0D5;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .tournament-row b{color:var(--app-gold);font-size:14px;font-variant-numeric:tabular-nums}
 .tournament-note{margin:11px 2px 0;color:var(--muted);font-size:10px;line-height:1.5}
+
+.tournament-player-copy{display:grid;min-width:0;gap:3px}
+.tournament-player-copy strong{overflow:hidden;color:#E7E0D5;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.tournament-player-copy small{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}

@@ -9,12 +9,13 @@ import { scoreCharade } from '@/games/charades/rules';
 import { scoreDrawing } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
+import { OUTSIDE_CATEGORIES, type OutsideCategoryId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
 import { MafiaSession } from '@/app/session/MafiaSession';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
- | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'result';
+ | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'category-select'|'result';
 
 interface Props {
  readonly game:GameDefinition;
@@ -55,11 +56,13 @@ export function GameSession(props:Props):JSX.Element {
 function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const copy=messages[language];
  const bank=useMemo(()=>getContentBank(game.id,language),[game.id,language]);
- const pool=useMemo(()=>new UniquePool<ContentCard>(game.id),[game.id]);
+ const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
+ const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
+ const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
  const [challenge,setChallenge]=useState<ContentCard|null>(null);
- const [phase,setPhase]=useState<Phase>('loading');
+ const [phase,setPhase]=useState<Phase>(game.id==='outside'?'category-select':'loading');
  const [cycle,setCycle]=useState(pool.cycle);
- const [remaining,setRemaining]=useState(pool.remaining(bank));
+ const [remaining,setRemaining]=useState(pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useState(0);
  const [outsiderIndex]=useState(()=>selectOutsider(players.length));
  const [identityIndex]=useState(()=>selectIdentityPlayer(players.length));
@@ -83,16 +86,16 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const drawNext=useCallback(async()=>{
   setPhase('loading');setError('');
   try{
-   const drawn=await pool.draw(bank);
+   const drawn=await pool.draw(categoryBank);
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
    setScore(0);setChainWords([]);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,bank,game.id,copy.noRepeat]);
+ },[pool,categoryBank,game.id,copy.noRepeat]);
 
- useEffect(()=>{void drawNext();},[drawNext]);
+ useEffect(()=>{if(game.id==='outside'&&!selectedCategory)return;void drawNext();},[drawNext,game.id,selectedCategory]);
  useEffect(()=>{
   if(!timerActive||timer<=0)return;
   const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);
@@ -212,6 +215,16 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
     {art}<div><span className="eyebrow">FABLE ORIGINAL</span><h1>{game.name[language]}</h1></div>
    </div>
 
+   {phase==='category-select'&&<div className="session-card category-select-card">
+    <span className="eyebrow">{copy.category} · 10</span><h2>{copy.chooseCategory}</h2>
+    <p>{game.description[language]}</p>
+    <div className="outside-category-grid">{OUTSIDE_CATEGORIES.map(category=>(
+     <button type="button" key={category.id} className="outside-category-card" onClick={()=>{setSelectedCategory(category.id);setPhase('loading');}}>
+      <img src={category.image} alt="" loading="lazy"/><span><strong>{category.title[language]}</strong><small>{category.description[language]}</small></span><i aria-hidden="true">↗</i>
+     </button>
+    ))}</div>
+   </div>}
+
    {phase==='loading'&&<div className="session-card"><span className="loader-orbit"/><p>{copy.loading}</p></div>}
 
    {phase==='intro'&&<div className="session-card session-intro">
@@ -319,6 +332,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
     {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
+    {game.id==='outside'&&<button className="text-button" onClick={()=>{setSelectedCategory(null);setPhase('category-select');}}>{copy.chooseCategory}</button>}
     <button className="text-button" onClick={onExit}>{copy.backGames}</button>
    </div>}
 

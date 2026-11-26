@@ -150,6 +150,7 @@ const charadeItems=localizedRows(charadeRows,'charade','en');
 const drawItems=localizedRows(drawRows,'draw','en');
 
 export function getContentBank(gameId:GameId,language:Language):readonly ContentItem<ContentCard>[] {
+  void language;
   switch(gameId) {
     case 'mafia': return [];
     case 'outside': return outside;

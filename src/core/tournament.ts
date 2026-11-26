@@ -17,7 +17,7 @@ export interface TournamentState {
 export const EMPTY_TOURNAMENT: TournamentState = { version: 1, scores: {}, gamesPlayed: [], participants: [], roster: [] };
 
 export function playerScoreKey(name: string): string {
-  return name.normalize('NFKC').trim().toLocaleLowerCase()
+  return name.normalize('NFKC').trim().toLowerCase()
     .normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
 }
 

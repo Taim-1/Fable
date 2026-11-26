@@ -41,6 +41,9 @@ export function App():JSX.Element {
   writeStorage('preferences',preferences);
  },[preferences,theme]);
 
+ useEffect(()=>{writeStorage('tournament',tournament);},[tournament]);
+ const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
+ const resetTournament=()=>{if(window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':'Reset all game night scores?'))setTournament(EMPTY_TOURNAMENT);};
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));
  const chooseGame=(game:GameDefinition)=>{
   const returningPlayers=tournament.participants.slice(0,game.maxPlayers);

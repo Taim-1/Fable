@@ -16,7 +16,7 @@ export const EMPTY_TOURNAMENT: TournamentState = { version: 1, scores: {}, games
 
 export function playerScoreKey(name: string): string {
   return name.normalize('NFKC').trim().toLocaleLowerCase()
-    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/\\s+/g, ' ');
+    .normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
 }
 
 export function normalizeTournament(value: unknown): TournamentState {

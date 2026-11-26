@@ -1,4 +1,4 @@
-name: FABLE million-word library
+name: FABLE content library (100k entries)
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,6 @@ on:
       - 'src/data/outside-loader.ts'
       - 'src/app/session/GameSession.tsx'
       - 'src/core/unique-pool.ts'
-      - '.github/workflows/outside-library.yml'
 
 permissions:
   contents: write
@@ -24,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Collect one million unique entries
+      - name: Collect 10,000 unique entries per category
         run: node scripts/build-outside-library.mjs
       - name: Install app dependencies
         run: npm install --no-audit --no-fund
@@ -41,7 +40,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No generated library changes to commit."
           else
-            git commit -m "Add verified one-million-entry Outside the Story library"
+            git commit -m "Add verified 100k-entry Outside the Story library"
             git push origin HEAD:main
           fi
       - uses: actions/setup-java@v4
@@ -57,7 +56,7 @@ jobs:
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: FABLE-Android-APK-with-million-word-library
+          name: FABLE-Android-APK-100k-library
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

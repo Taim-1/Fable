@@ -57,7 +57,7 @@ export function GameSession(props:Props):JSX.Element {
  return <StandardGameSession {...props}/>;
 }
 
-function StandardGameSession({game,players,language,onExit,onAward}:Props):JSX.Element {
+function StandardGameSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
  const copy=messages[language];
  const bank=useMemo(()=>getContentBank(game.id,language),[game.id,language]);
  const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
@@ -162,8 +162,8 @@ function StandardGameSession({game,players,language,onExit,onAward}:Props):JSX.E
   if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
   if(game.id==='outside'){
    const outcome=resolveOutsiderVote(next,outsiderIndex);
-   if(outcome.caught){next.forEach((vote,playerIndex)=>{if(vote===outsiderIndex)onAward(players[playerIndex]?.name??'',2,'outside');});setResult(copy.caught);setPhase('guess');}
-   else{onAward(players[outsiderIndex]?.name??'',2,'outside');setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
+   if(outcome.caught){const correctVotes=next.filter(vote=>vote===outsiderIndex).length;next.forEach((vote,playerIndex)=>{if(vote===outsiderIndex)onAward(players[playerIndex]?.name??'',2,'outside');});setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');}
+   else{if(!outcome.tie){onAward(players[outsiderIndex]?.name??'',2,'outside');setScore(2);}setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
   }else if(game.id==='most-likely'){
    const tally=tallyMostLikelyVotes(next,players.length);
    const winner=tally.winners.length===1?players[tally.winners[0]!] : undefined;
@@ -180,7 +180,7 @@ function StandardGameSession({game,players,language,onExit,onAward}:Props):JSX.E
   const correct=game.id==='outside'
    ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
-  setResult(correct?copy.correct:copy.no);setScore(correct?1:0);
+  setResult(correct?copy.correct:copy.no);setScore(correct?3:0);
   if(correct){const scorer=players[game.id==='outside'?outsiderIndex:identityIndex];if(scorer)onAward(scorer.name,3,game.id);}
   setPhase('result');
  };
@@ -384,6 +384,7 @@ function StandardGameSession({game,players,language,onExit,onAward}:Props):JSX.E
     {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
     {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
+    {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
     <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
     {game.id==='outside'&&<button className="text-button" onClick={()=>{setSelectedCategory(null);setPhase('category-select');}}>{copy.chooseCategory}</button>}
     <button className="text-button" onClick={onExit}>{copy.backGames}</button>

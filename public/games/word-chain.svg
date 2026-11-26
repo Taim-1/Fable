@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+<defs><linearGradient id="tile" x1="150" y1="90" x2="500" y2="330" gradientUnits="userSpaceOnUse"><stop stop-color="#343638"/><stop offset="1" stop-color="#17191B"/></linearGradient><linearGradient id="gold" x1="120" y1="80" x2="520" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#F0D8A8"/><stop offset="1" stop-color="#9B7442"/></linearGradient><radialGradient id="halo"><stop stop-color="#C9A56A" stop-opacity=".24"/><stop offset="1" stop-color="#C9A56A" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="320" cy="210" rx="260" ry="190" fill="url(#halo)"/>
+<path d="M118 210h404" stroke="#C9A56A" stroke-opacity=".45" stroke-width="3" stroke-dasharray="5 12"/>
+<g transform="rotate(-9 205 210)"><rect x="125" y="130" width="160" height="160" rx="24" fill="url(#tile)" stroke="url(#gold)" stroke-width="3"/><text x="205" y="232" text-anchor="middle" fill="#F1E9DC" font-family="serif" font-size="92">A</text></g>
+<g><rect x="250" y="92" width="160" height="160" rx="24" fill="url(#tile)" stroke="#B9BCC2" stroke-width="3"/><text x="330" y="194" text-anchor="middle" fill="#F1E9DC" font-family="serif" font-size="92">B</text></g>
+<g transform="rotate(9 455 210)"><rect x="375" y="130" width="160" height="160" rx="24" fill="url(#tile)" stroke="url(#gold)" stroke-width="3"/><text x="455" y="232" text-anchor="middle" fill="#F1E9DC" font-family="serif" font-size="92">C</text></g>
+<circle cx="330" cy="300" r="6" fill="#C9A56A"/><circle cx="330" cy="300" r="19" stroke="#C9A56A" stroke-opacity=".5"/>
+<path d="M320 53l10-18 10 18" stroke="#C9A56A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

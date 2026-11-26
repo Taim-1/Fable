@@ -15,7 +15,7 @@ import { MafiaSession } from '@/app/session/MafiaSession';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
- | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'category-select'|'result';
+ | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'category-select'|'who-question'|'who-answer'|'who-response'|'who-guess'|'result';
 
 interface Props {
  readonly game:GameDefinition;
@@ -80,6 +80,10 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
  const [drawingData,setDrawingData]=useState('');
+ const [identityQuestion,setIdentityQuestion]=useState('');
+ const [identityCurrentQuestion,setIdentityCurrentQuestion]=useState('');
+ const [identityResponse,setIdentityResponse]=useState<boolean|null>(null);
+ const [identityQuestionCount,setIdentityQuestionCount]=useState(0);
  const drawEffectKey=useRef<string|null>(null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
@@ -91,7 +95,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    const drawn=await pool.draw(categoryBank);
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
-   setScore(0);setChainWords([]);setDrawingData('');setTimer(game.id==='word'?45:60);
+   setScore(0);setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -116,7 +120,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
-  setPrivatePassCount(0);
+  setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){setPlayerIndex(Math.floor(Math.random()*players.length));setPhase('handoff');return;}
   if(game.id==='most-likely'){setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
   if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
@@ -130,7 +134,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
-   if(privatePassCount>=players.length-2){setPhase('discussion');return;}
+   if(privatePassCount>=players.length-2){setPhase('who-question');return;}
    setPrivatePassCount(count=>count+1);
    setPlayerIndex(index=>(index+1)%players.length);
    setPhase('handoff');return;
@@ -167,6 +171,17 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
   setResult(correct?copy.correct:copy.no);setScore(correct?1:0);setPhase('result');
+ };
+ const askIdentityQuestion=()=>{
+  const question=identityQuestion.trim();
+  if(!question)return;
+  setIdentityCurrentQuestion(question);setIdentityQuestion('');setPhase('who-answer');
+ };
+ const answerIdentityQuestion=(yes:boolean)=>{
+  setIdentityResponse(yes);setIdentityQuestionCount(count=>count+1);setPhase('who-response');
+ };
+ const continueIdentityQuestions=()=>{
+  setIdentityResponse(null);setPhase(identityQuestionCount>=5?'who-guess':'who-question');
  };
 
  const submitTimedResult=(correct:boolean)=>{
@@ -261,11 +276,28 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    </div>}
 
    {phase==='discussion'&&<div className="session-card">
-    <span className="eyebrow">{game.id==='who'?copy.guess:copy.topic}</span>
-    <h2>{game.id==='who'?players[identityIndex]?.name:copy.topic}</h2>
-    <p>{game.id==='outside'?copy.noRepeat:game.id==='who'?copy.answer:copy.vote}</p>
-    {game.id==='who'&&<input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>}
-    <button className="primary-button" onClick={()=>game.id==='who'?submitGuess():startDiscussionVote()}>{game.id==='who'?copy.submit:copy.vote} <span>↗</span></button>
+    <span className="eyebrow">{copy.topic}</span><h2>{copy.topic}</h2><p>{copy.noRepeat}</p>
+    <button className="primary-button" onClick={startDiscussionVote}>{copy.vote} <span>↗</span></button>
+   </div>}
+
+   {phase==='who-question'&&<div className="session-card">
+    <span className="eyebrow">{copy.guess} · {identityQuestionCount+1}/5</span><h2>{players[identityIndex]?.name}</h2><p>{copy.askQuestion}</p>
+    <input className="session-input" value={identityQuestion} onChange={event=>setIdentityQuestion(event.target.value)} placeholder={copy.askQuestion}/>
+    <button className="primary-button" disabled={!identityQuestion.trim()} onClick={askIdentityQuestion}>{copy.submit} <span>↗</span></button>
+   </div>}
+   {phase==='who-answer'&&<div className="session-card">
+    <span className="eyebrow">{copy.groupAnswer}</span><h2>{identityCurrentQuestion}</h2><p>{copy.groupAnswer}</p>
+    <div className="button-row"><button className="secondary-button" onClick={()=>answerIdentityQuestion(false)}>{copy.no}</button><button className="primary-button" onClick={()=>answerIdentityQuestion(true)}>{copy.yes}</button></div>
+   </div>}
+   {phase==='who-response'&&<div className="session-card">
+    <span className="eyebrow">{copy.answer} · {identityQuestionCount}/5</span><h2>{identityCurrentQuestion}</h2>
+    <div className="private-content">{identityResponse?copy.yes:copy.no}</div>
+    <button className="primary-button" onClick={continueIdentityQuestions}>{copy.continue} <span>↗</span></button>
+   </div>}
+   {phase==='who-guess'&&<div className="session-card">
+    <span className="eyebrow">{copy.finalGuess}</span><h2>{players[identityIndex]?.name}</h2><p>{copy.finalGuess}</p>
+    <input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>
+    <button className="primary-button" disabled={!guess.trim()} onClick={submitGuess}>{copy.submit} <span>↗</span></button>
    </div>}
 
    {phase==='vote-handoff'&&<div className="session-card handoff-card">

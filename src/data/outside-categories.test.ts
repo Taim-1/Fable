@@ -19,6 +19,21 @@ describe('Outside the Story category library',()=>{
    }
   }
  });
+
+ it('keeps visible category words unique in every supported language',()=>{
+  const bank=getContentBank('outside','ar');
+  const normalize=(value:string)=>value.normalize('NFKC').toLowerCase()
+   .replace(/[\u064B-\u065F\u0670\u0640]/gu,'')
+   .replace(/\p{M}/gu,'')
+   .replace(/[\s\p{P}\p{S}]+/gu,'');
+  for(const category of OUTSIDE_CATEGORIES){
+   const entries=bank.filter(item=>item.value.category===category.id);
+   for(const language of ['ar','en','fr','es'] as const){
+    const labels=entries.map(item=>normalize(item.value.title[language]));
+    expect(new Set(labels).size,category.id+' / '+language).toBe(labels.length);
+   }
+  }
+ });
  it('provides a useful localized starter bank for every non-place category',()=>{
   for(const category of OUTSIDE_CATEGORIES.filter(item=>item.id!=='places')){
    const entries=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category===category.id);

@@ -1,5 +1,5 @@
 const CACHE = 'fable-shell-v1';
-const CORE = ['/', '/index.html', '/brand/fable-mark.svg', '/world/fable-cosmos.svg'];
+const CORE = ['/', '/index.html', '/brand/fable-mark.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });

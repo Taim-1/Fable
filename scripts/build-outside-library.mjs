@@ -5,7 +5,7 @@ const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
-const PAGE_SIZE = 2_000;
+const PAGE_SIZE = 300;
 const ENDPOINT = 'https://query.wikidata.org/sparql';
 
 const categories = [
@@ -48,7 +48,7 @@ function makeQuery(category, cursor) {
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
     : '';
   return [
-    'SELECT DISTINCT ?item ?ar ?en ?fr ?es WHERE {',
+    'SELECT DISTINCT ?item ?en WHERE {',
     '  VALUES ?root { ' + roots + ' }',
     '  ?item wdt:P31/wdt:P279* ?root ;',
     '        wikibase:sitelinks ?sitelinks ;',
@@ -59,22 +59,32 @@ function makeQuery(category, cursor) {
     '  ' + cursorFilter,
     '  ' + weaponFilter,
     '  FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
-    '  OPTIONAL { ?item rdfs:label ?ar . FILTER(LANG(?ar) = "ar") }',
-    '  OPTIONAL { ?item rdfs:label ?fr . FILTER(LANG(?fr) = "fr") }',
-    '  OPTIONAL { ?item rdfs:label ?es . FILTER(LANG(?es) = "es") }',
     '}',
     'ORDER BY ?item',
     'LIMIT ' + PAGE_SIZE,
   ].join('\n');
 }
 
-async function fetchPage(category, cursor) {
+function makeLabelsQuery(qids) {
+  const values = qids.map(qid => 'wd:' + qid).join(' ');
+  return [
+    'SELECT ?item ?language ?label WHERE {',
+    '  VALUES ?item { ' + values + ' }',
+    '  ?item rdfs:label ?label .',
+    '  BIND(LANG(?label) AS ?language)',
+    '  FILTER(?language IN ("ar", "fr", "es"))',
+    '}',
+  ].join('\n');
+}
+
+async function requestBindings(query, description) {
   const url = new URL(ENDPOINT);
-  url.searchParams.set('query', makeQuery(category, cursor));
+  url.searchParams.set('query', query);
   url.searchParams.set('format', 'json');
 
   let lastError;
   for (let attempt = 0; attempt < 5; attempt += 1) {
+    let retryAfterMs = null;
     try {
       const response = await fetch(url, {
         headers: {
@@ -83,17 +93,37 @@ async function fetchPage(category, cursor) {
         },
         signal: AbortSignal.timeout(90_000),
       });
-      if (!response.ok) throw new Error('Wikidata returned HTTP ' + response.status);
-      const body = await response.json();
-      return body.results.bindings;
+      if (!response.ok) {
+        const error = new Error('Wikidata returned HTTP ' + response.status);
+        error.status = response.status;
+        const retryAfter = Number(response.headers.get('retry-after'));
+        if (Number.isFinite(retryAfter) && retryAfter > 0) retryAfterMs = Math.min(30_000, retryAfter * 1_000);
+        if (response.status !== 429 && response.status < 500) throw error;
+        lastError = error;
+      } else {
+        const body = await response.json();
+        if (!Array.isArray(body?.results?.bindings)) throw new Error('Wikidata returned an invalid SPARQL response.');
+        return body.results.bindings;
+      }
     } catch (error) {
+      if (error?.status && error.status !== 429 && error.status < 500) throw error;
       lastError = error;
-      await sleepMs(1_500 * (attempt + 1));
     }
+
+    if (attempt < 4) await sleepMs(retryAfterMs ?? Math.min(30_000, 2_000 * (2 ** attempt)));
   }
-  throw new Error('Wikidata request failed for ' + category.id + ': ' + String(lastError));
+
+  throw new Error('Wikidata request failed while ' + description + ': ' + String(lastError));
 }
 
+async function fetchPage(category, cursor) {
+  return requestBindings(makeQuery(category, cursor), 'collecting ' + category.id + ' item labels');
+}
+
+async function fetchLabels(qids) {
+  if (!qids.length) return [];
+  return requestBindings(makeLabelsQuery(qids), 'loading localized labels for ' + qids.length + ' entries');
+}
 function cleanLabel(value) {
   return (value || '').normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
@@ -128,6 +158,16 @@ async function main() {
         continue;
       }
 
+      const qids = [...new Set(bindings.map(row => qidFromUri(row.item.value)).filter(qid => /^Q\d+$/u.test(qid)))];
+      const labelRows = await fetchLabels(qids);
+      const localizedById = new Map();
+      for (const labelRow of labelRows) {
+        const qid = qidFromUri(labelRow.item.value);
+        const language = labelRow.language.value;
+        if (!localizedById.has(qid)) localizedById.set(qid, {});
+        localizedById.get(qid)[language] = labelRow.label.value;
+      }
+
       let nextCursor = cursors.get(category.id);
       for (const row of bindings) {
         const qid = qidFromUri(row.item.value);
@@ -136,11 +176,12 @@ async function main() {
 
         const en = cleanLabel(row.en && row.en.value);
         if (!en || en.length < 2 || en.length > 64) continue;
+        const localized = localizedById.get(qid) ?? {};
         const labels = {
-          ar: cleanLabel(row.ar && row.ar.value) || en,
+          ar: cleanLabel(localized.ar) || en,
           en,
-          fr: cleanLabel(row.fr && row.fr.value) || en,
-          es: cleanLabel(row.es && row.es.value) || en,
+          fr: cleanLabel(localized.fr) || en,
+          es: cleanLabel(localized.es) || en,
         };
         const normalizedLabels = Object.fromEntries(
           Object.entries(labels).map(([language, label]) => [language, normalize(label)]),

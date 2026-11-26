@@ -77,7 +77,8 @@ export class UniquePool<T> {
     writeStorage(this.storageKey, this.state);
 
     const usedSet = new Set(usedFamilies);
-    const remaining = items.filter(item => !usedIds.includes(item.id) && !usedSet.has(family(item))).length;
+    const usedIdSet = new Set(usedIds);
+    const remaining = items.filter(item => !usedIdSet.has(item.id) && !usedSet.has(family(item))).length;
     return { item: selected, cycle: this.state.cycle, remaining, total: items.length, startedNewCycle };
   }
 

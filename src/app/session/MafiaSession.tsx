@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from 'react';
-import type { PlayerTournamentScore } from '@/core/tournament';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import { assignMafiaRoles, determineMafiaWinner, resolveNight, tallyVotes, type MafiaAssignment } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';

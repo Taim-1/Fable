@@ -110,7 +110,14 @@ export function MafiaSession({game,players,language,onExit}:Props):JSX.Element {
    {phase==='intro'&&<div className="session-card session-intro"><span className="session-emblem">✦</span><span className="eyebrow">{copy.players} · {players.length}</span><h2>{game.name[language]}</h2><p>{game.description[language]}</p><div className="session-note">{copy.private}</div><button className="primary-button" onClick={startRoles}>{copy.start} <span>↗</span></button></div>}
 
    {phase==='role-handoff'&&<div className="session-card handoff-card"><span className="step-label">{roleIndex+1}/{players.length}</span><p>{copy.pass}</p><strong className="handoff-player">{players[roleIndex]?.name}</strong><small>{copy.private}</small><button className="primary-button" onClick={revealRole}>{copy.reveal} <span>↗</span></button></div>}
-   {phase==='role-card'&&<div className="session-card private-card"><span className="eyebrow">{copy.players} · {roleIndex+1}</span><h2>{players[roleIndex]?.name}</h2><div className={`role-badge role-${currentRole}`}>{roleText[language][currentRole]}</div><p>{copy.private}</p><button className="primary-button" onClick={nextRole}>{roleIndex===players.length-1?copy.continue:copy.next} <span>↗</span></button></div>}
+   {phase==='role-card'&&<div className="session-card private-card"><span className="eyebrow">{copy.players} · {roleIndex+1}</span><h2>{players[roleIndex]?.name}</h2><div className={`role-badge role-${currentRole}`}>{roleText[language][currentRole]}</div>
+    {currentRole==='mafia'&&<p>{(()=>{
+     const teammates=roles.filter(item=>item.role==='mafia'&&item.playerId!==players[roleIndex]?.id)
+      .map(item=>players.find(player=>player.id===item.playerId)?.name).filter(Boolean).join(language==='ar'?'، ':' · ');
+     if(!teammates)return ({ar:'أنت عضو المافيا الوحيد.',en:'You are the only Mafia member.',fr:'Tu es le seul membre de la Mafia.',es:'Eres el único miembro de la Mafia.'})[language];
+     return ({ar:'فريق المافيا: '+teammates,en:'Your Mafia team: '+teammates,fr:'Ton équipe Mafia : '+teammates,es:'Tu equipo de Mafia: '+teammates})[language];
+    })()}</p>}
+    <p>{copy.private}</p><button className="primary-button" onClick={nextRole}>{roleIndex===players.length-1?copy.continue:copy.next} <span>↗</span></button></div>}
 
    {phase==='night-intro'&&<div className="session-card"><span className="eyebrow">{copy.night} · {round}</span><h2>{copy.night}</h2><p>{({ar:'تبدأ المافيا باختيار هدف، ثم يحاول المسعف إنقاذ لاعب، ويتحقق المحقق من لاعب واحد.',en:'The Mafia chooses a target, the Doctor may save one player, and the Detective checks one player.',fr:'La Mafia choisit une cible, le Médecin peut sauver une personne et le Détective enquête sur un joueur.',es:'La Mafia elige un objetivo, el Médico puede salvar a una persona y el Detective investiga a un jugador.'})[language]}</p><button className="primary-button" onClick={beginNight}>{copy.continue} <span>↗</span></button></div>}
 

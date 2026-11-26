@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - '!src/**/*.test.ts'
       - 'public/**'
       - 'assets/**'
       - 'scripts/generate-offline-cache.mjs'

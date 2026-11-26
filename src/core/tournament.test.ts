@@ -18,6 +18,14 @@ describe('tournament scoring', () => {
     expect(rankTournament(scored).map(player => [player.playerName, player.total])).toEqual([['Alex', 1], ['Jordan', 0], ['Sam', 0]]);
   });
 
+
+  it('updates the active roster while retaining everyone in the tournament', () => {
+    const firstGame = registerTournamentPlayers(EMPTY_TOURNAMENT, ['Alex', 'Sam']);
+    const nextGame = registerTournamentPlayers(firstGame, ['Sam', 'Jordan']);
+    expect(nextGame.roster).toEqual(['Sam', 'Jordan']);
+    expect(nextGame.participants).toEqual(['Alex', 'Sam', 'Jordan']);
+  });
+
   it('normalizes names consistently without merging distinct spellings unnecessarily', () => {
     expect(playerScoreKey('  Élodie   Martin ')).toBe('elodie martin');
   });

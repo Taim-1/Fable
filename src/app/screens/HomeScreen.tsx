@@ -60,7 +60,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
         <div className="tournament-ranking">
           {tournament.map((player,index) => <div className="tournament-row" key={player.playerName}>
             <span className="tournament-rank">{String(index + 1).padStart(2,'0')}</span>
-            <strong>{player.playerName}</strong><b>{player.total}</b>
+            <span className="tournament-player-copy"><strong>{player.playerName}</strong><small>{Object.entries(player.byGame).map(([gameId,points]) => `${games.find(game => game.id === gameId)?.name[language] ?? gameId} ${points}`).join(' · ') || (language === 'ar' ? 'لم يحرز نقاطاً بعد' : 'No points yet')}</small></span><b>{player.total}</b>
           </div>)}
         </div>
         <p className="tournament-note">{language === 'ar' ? 'النقاط محفوظة وبتكمل معكم حتى لو غيّرتوا اللعبة.' : 'Scores are saved and carry over when you switch games.'}</p>

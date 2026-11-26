@@ -57,7 +57,7 @@ export function GameSession(props:Props):JSX.Element {
  return <StandardGameSession {...props}/>;
 }
 
-function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
+function StandardGameSession({game,players,language,onExit,onAward}:Props):JSX.Element {
  const copy=messages[language];
  const bank=useMemo(()=>getContentBank(game.id,language),[game.id,language]);
  const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);

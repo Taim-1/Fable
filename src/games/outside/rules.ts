@@ -18,6 +18,7 @@ export function resolveOutsiderVote(votes:readonly number[],outsiderIndex:number
 export function normalizeOutsideGuess(value:string,language:string):string {
   return value.normalize('NFKC').toLocaleLowerCase(language)
     .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
     .replace(/[\s\p{P}\p{S}]+/gu,'');
 }
 

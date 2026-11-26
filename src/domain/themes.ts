@@ -11,14 +11,14 @@ export interface ThemeDefinition {
 }
 
 export const THEMES: readonly ThemeDefinition[] = [
-  {id:'aurora',name:'Aurora Violet',background:'#100718',surface:'#21112E',accent:'#B889F2',accent2:'#E8C99B',glow:'rgba(173,113,240,.24)'},
-  {id:'midnight',name:'Midnight',background:'#090E22',surface:'#141D3A',accent:'#879CF2',accent2:'#D6C6FF',glow:'rgba(104,132,238,.22)'},
-  {id:'royal',name:'Royal Gold',background:'#160F0A',surface:'#2C1E17',accent:'#D8B477',accent2:'#F2DDBA',glow:'rgba(218,170,97,.2)'},
-  {id:'ocean',name:'Ocean Blue',background:'#07141D',surface:'#102B3A',accent:'#79C6E6',accent2:'#D7DDF0',glow:'rgba(80,174,215,.2)'},
-  {id:'crimson',name:'Crimson',background:'#170A12',surface:'#321421',accent:'#E17D9A',accent2:'#EBC7A5',glow:'rgba(218,85,128,.2)'},
-  {id:'emerald',name:'Emerald',background:'#07150F',surface:'#122D22',accent:'#83D0A7',accent2:'#E8D39B',glow:'rgba(88,195,132,.2)'},
-  {id:'rose',name:'Rose Quartz',background:'#1A0D19',surface:'#32172D',accent:'#E9A8CD',accent2:'#F1D9B7',glow:'rgba(220,120,183,.2)'},
-  {id:'cyber',name:'Cyberpunk',background:'#090E1C',surface:'#17213C',accent:'#D3E57B',accent2:'#8CE2E6',glow:'rgba(165,225,119,.17)'},
-  {id:'sunset',name:'Sunset',background:'#1A0D1B',surface:'#381C32',accent:'#F29A7A',accent2:'#F1CA93',glow:'rgba(235,126,100,.2)'},
-  {id:'ice',name:'Ice Crystal',background:'#07141E',surface:'#122D40',accent:'#A3DFEB',accent2:'#F1E8D5',glow:'rgba(111,204,224,.2)'},
+  {id:'aurora',name:'Obsidian Gold',background:'#101112',surface:'#1B1D20',accent:'#C9A56A',accent2:'#E6D4B8',glow:'rgba(201,165,106,.16)'},
+  {id:'midnight',name:'Midnight Navy',background:'#090F18',surface:'#151F2B',accent:'#86A9C7',accent2:'#D5C8AD',glow:'rgba(105,151,190,.17)'},
+  {id:'royal',name:'Silver Noir',background:'#111315',surface:'#22262A',accent:'#BFC5CC',accent2:'#E4D8C5',glow:'rgba(191,197,204,.14)'},
+  {id:'ocean',name:'Deep Ocean',background:'#07171C',surface:'#10282D',accent:'#65B7B1',accent2:'#D8CBAE',glow:'rgba(80,174,165,.16)'},
+  {id:'crimson',name:'Burgundy Velvet',background:'#190D12',surface:'#301820',accent:'#C77B83',accent2:'#E6C9A9',glow:'rgba(190,91,105,.16)'},
+  {id:'emerald',name:'Emerald Lounge',background:'#09150F',surface:'#17291F',accent:'#8EBA91',accent2:'#D8C69B',glow:'rgba(100,164,116,.16)'},
+  {id:'rose',name:'Copper Club',background:'#17110D',surface:'#2A211A',accent:'#C58B62',accent2:'#E7D0B0',glow:'rgba(197,139,98,.16)'},
+  {id:'cyber',name:'Carbon Red',background:'#141011',surface:'#281A1B',accent:'#D16F69',accent2:'#E6C9B0',glow:'rgba(209,111,105,.15)'},
+  {id:'sunset',name:'Sapphire Night',background:'#0B1020',surface:'#18213A',accent:'#809AD0',accent2:'#D8D0BB',glow:'rgba(112,137,202,.16)'},
+  {id:'ice',name:'Arctic Frost',background:'#10171B',surface:'#202B31',accent:'#A9C7D1',accent2:'#E8E3D7',glow:'rgba(169,199,209,.15)'},
 ];

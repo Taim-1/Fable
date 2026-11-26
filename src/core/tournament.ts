@@ -63,7 +63,8 @@ export function awardTournamentPoints(state: TournamentState, playerName: string
   return {
     version: 1,
     scores: { ...state.scores, [key]: { playerName: previous.playerName, total: previous.total + safePoints, byGame } },
-    gamesPlayed: state.gamesPlayed.includes(gameId) ? state.gamesPlayed : [...state.gamesPlayed, gameId],\n    participants: state.participants.some(participant => playerScoreKey(participant) === key) ? state.participants : [...state.participants, name],
+    gamesPlayed: state.gamesPlayed.includes(gameId) ? state.gamesPlayed : [...state.gamesPlayed, gameId],
+    participants: state.participants.some(participant => playerScoreKey(participant) === key) ? state.participants : [...state.participants, name],
   };
 }
 

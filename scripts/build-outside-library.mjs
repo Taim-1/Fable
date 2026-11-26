@@ -79,19 +79,21 @@ function makeLabelsQuery(qids) {
 
 async function requestBindings(query, description) {
   const url = new URL(ENDPOINT);
-  url.searchParams.set('query', query);
-  url.searchParams.set('format', 'json');
   url.searchParams.set('timeout', '60s');
+  const body = new URLSearchParams({ query }).toString();
 
   let lastError;
   for (let attempt = 0; attempt < 5; attempt += 1) {
     let retryAfterMs = null;
     try {
       const response = await fetch(url, {
+        method: 'POST',
         headers: {
           Accept: 'application/sparql-results+json',
+          'Content-Type': 'application/x-www-form-urlencoded',
           'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
         },
+        body,
         signal: AbortSignal.timeout(75_000),
       });
       if (!response.ok) {

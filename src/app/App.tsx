@@ -43,7 +43,9 @@ export function App():JSX.Element {
 
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));
  const chooseGame=(game:GameDefinition)=>{
-  setSelected(game);setPlayers(Array.from({length:game.minPlayers},(_,index)=>makePlayer(index)));
+  const returningPlayers=rankTournament(tournament).slice(0,game.maxPlayers);
+  const playerCount=Math.max(game.minPlayers,returningPlayers.length);
+  setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>returningPlayers[index]?{id:makePlayer(index).id,name:returningPlayers[index]!.playerName}:makePlayer(index)));
   setInvalid(false);setQuery('');
  };
  const updatePlayer=(id:string,name:string)=>setPlayers(current=>current.map(player=>player.id===id?{...player,name}:player));

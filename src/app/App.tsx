@@ -4,8 +4,9 @@ import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, writeStorage } from '@/core/storage';
-import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
+import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
+import { normalizePlayerNames } from '@/core/player-roster';
 import { playUiSound } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
@@ -15,7 +16,14 @@ import { GameSession } from '@/app/session/GameSession';
 type Page='home'|'themes'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
 const defaultPreferences:Preferences={language:'ar',theme:'aurora',sound:true,reducedMotion:false};
-const makePlayer=(index:number):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name:''});
+const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
+function loadSavedPlayerNames():string[] {
+ const stored=readStorage<unknown>('player-names',null);
+ if(stored!==null)return normalizePlayerNames(stored);
+ const legacy=readStorage<unknown>('tournament',null);
+ const legacyRoster=legacy&&typeof legacy==='object'&&!Array.isArray(legacy)?(legacy as {roster?:unknown}).roster:null;
+ return normalizePlayerNames(legacyRoster);
+}
 
 export function App():JSX.Element {
  const [preferences,setPreferences]=useState<Preferences>(()=>normalizePreferences(readStorage<unknown>('preferences',defaultPreferences),defaultPreferences));
@@ -25,7 +33,9 @@ export function App():JSX.Element {
  const [players,setPlayers]=useState<Player[]>([]);
  const [invalid,setInvalid]=useState(false);
  const [session,setSession]=useState<Session|null>(null);
- const [tournament,setTournament]=useState<TournamentState>(()=>normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
+ const [savedNames,setSavedNames]=useState<string[]>(loadSavedPlayerNames);
+ // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
+ const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
  const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
  const copy=messages[preferences.language];
 
@@ -41,24 +51,32 @@ export function App():JSX.Element {
   writeStorage('preferences',preferences);
  },[preferences,theme]);
 
- useEffect(()=>{writeStorage('tournament',tournament);},[tournament]);
+ useEffect(()=>{writeStorage('player-names',savedNames);},[savedNames]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
  const resetTournament=()=>{if(window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?'))setTournament(EMPTY_TOURNAMENT);};
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));
  const chooseGame=(game:GameDefinition)=>{
-  const returningPlayers=tournament.roster.slice(0,game.maxPlayers);
+  const returningPlayers=savedNames.slice(0,game.maxPlayers);
   const playerCount=Math.max(game.minPlayers,returningPlayers.length);
-  setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>returningPlayers[index]?{id:makePlayer(index).id,name:returningPlayers[index]!}:makePlayer(index)));
+  setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>makePlayer(index,returningPlayers[index]??'')));
   setInvalid(false);setQuery('');
  };
- const updatePlayer=(id:string,name:string)=>setPlayers(current=>current.map(player=>player.id===id?{...player,name}:player));
+ const updatePlayer=(id:string,name:string)=>setPlayers(current=>{
+  const next=current.map(player=>player.id===id?{...player,name}:player);
+  setSavedNames(normalizePlayerNames(next.map(player=>player.name)));
+  return next;
+ });
  const addPlayer=()=>{
   if(!selected)return;
   setPlayers(current=>current.length>=selected.maxPlayers?current:[...current,makePlayer(current.length)]);
  };
  const removePlayer=(id:string)=>{
   if(!selected)return;
-  setPlayers(current=>current.length<=selected.minPlayers?current:current.filter(player=>player.id!==id));
+  setPlayers(current=>{
+   const next=current.length<=selected.minPlayers?current:current.filter(player=>player.id!==id);
+   setSavedNames(normalizePlayerNames(next.map(player=>player.name)));
+   return next;
+  });
  };
  const startGame=()=>{
   if(!selected)return;
@@ -67,6 +85,7 @@ export function App():JSX.Element {
   const valid=clean.length>=selected.minPlayers&&clean.every(player=>player.name.length>0)&&new Set(names).size===names.length;
   setInvalid(!valid);
   if(!valid)return;
+  setSavedNames(normalizePlayerNames(clean.map(player=>player.name)));
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
   setSession({game:selected,players:clean});
   setSelected(null);setPage('home');

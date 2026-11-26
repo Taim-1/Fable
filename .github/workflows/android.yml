@@ -6,6 +6,9 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'public/content/outside/**'
       - 'package.json'
       - 'capacitor.config.ts'
       - 'index.html'

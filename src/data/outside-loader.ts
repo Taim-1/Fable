@@ -35,6 +35,33 @@ function isDataset(value: unknown, category: OutsideCategoryId): value is Outsid
   return data.schema === 1 && data.category === category && Array.isArray(data.items);
 }
 
+export function mergeOutsideCategoryBank(
+  curated: readonly ContentItem<ContentCard>[],
+  remote: readonly ContentItem<ContentCard>[],
+): readonly ContentItem<ContentCard>[] {
+  const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
+  const seenLabels = new Map<Language, Set<string>>(
+    languages.map(language => [language, new Set<string>()]),
+  );
+
+  for (const item of curated) {
+    for (const language of languages) {
+      seenLabels.get(language)!.add(normalizeVisibleLabel(item.value.title[language], language));
+    }
+  }
+
+  const merged = new Map<string, ContentItem<ContentCard>>();
+  for (const item of curated) merged.set(item.id, item);
+  for (const item of remote) {
+    if (merged.has(item.id)) continue;
+    const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
+    if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
+    languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
+    merged.set(item.id, item);
+  }
+  return [...merged.values()];
+}
+
 async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
   const response = await fetch('/content/outside/' + category + '.json', { cache: 'force-cache' });
   if (!response.ok) throw new Error('Outside category data is not available yet.');
@@ -67,28 +94,8 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
   }
 
   const curated = getContentBank('outside', 'ar').filter(item => item.value.category === category);
-  const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
-  const seenLabels = new Map<Language, Set<string>>(
-    languages.map(language => [language, new Set<string>()]),
-  );
-
-  for (const item of curated) {
-    for (const language of languages) {
-      seenLabels.get(language)!.add(normalizeVisibleLabel(item.value.title[language], language));
-    }
-  }
-
-  const merged = new Map<string, ContentItem<ContentCard>>();
-  for (const item of curated) merged.set(item.id, item);
-  for (const item of remote) {
-    const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
-    if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
-    languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
-    merged.set(item.id, item);
-  }
-  return [...merged.values()];
+  return mergeOutsideCategoryBank(curated, remote);
 }
-
 export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
   const existing = cache.get(category);
   if (existing) return existing;

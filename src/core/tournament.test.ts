@@ -95,4 +95,9 @@ describe('tournament scoring', () => {
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'not-a-game' as never, 1)).toBe(EMPTY_TOURNAMENT);
   });
 
+  it('normalizes player identity consistently across device locales', () => {
+    expect(playerScoreKey('I')).toBe(playerScoreKey('i'));
+    expect(playerScoreKey('İ')).toBe(playerScoreKey('i'));
+  });
+
 });

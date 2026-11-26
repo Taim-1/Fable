@@ -1,0 +1,63 @@
+name: FABLE million-word library
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-outside-library.mjs'
+      - 'src/data/outside-loader.ts'
+      - 'src/app/session/GameSession.tsx'
+      - 'src/core/unique-pool.ts'
+      - '.github/workflows/outside-library.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Collect one million unique entries
+        run: node scripts/build-outside-library.mjs
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify app and tests
+        run: |
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Commit verified offline library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/content/outside
+          if git diff --cached --quiet; then
+            echo "No generated library changes to commit."
+          else
+            git commit -m "Add verified one-million-entry Outside the Story library"
+            git push origin HEAD:main
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#101112' --iconBackgroundColorDark '#101112' --splashBackgroundColor '#101112' --splashBackgroundColorDark '#101112'
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FABLE-Android-APK-with-million-word-library
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

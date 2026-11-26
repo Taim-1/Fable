@@ -79,4 +79,20 @@ describe('tournament scoring', () => {
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', 0)).toBe(EMPTY_TOURNAMENT);
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', Number.NaN)).toBe(EMPTY_TOURNAMENT);
   });
+  it('safely scores player names that match JavaScript object prototype keys', () => {
+    const scored = awardTournamentPoints(EMPTY_TOURNAMENT, '__proto__', 'mafia', 2);
+    expect(scored.scores['__proto__']?.total).toBe(2);
+    expect(rankTournament(scored).map(player => player.playerName)).toEqual(['__proto__']);
+  });
+
+  it('rejects an award that would overflow the safe integer total', () => {
+    const almostFull = awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', Number.MAX_SAFE_INTEGER);
+    expect(almostFull.scores.alex?.total).toBe(Number.MAX_SAFE_INTEGER);
+    expect(awardTournamentPoints(almostFull, 'Alex', 'draw', 1)).toBe(almostFull);
+  });
+
+  it('does not accept unknown game identifiers at runtime', () => {
+    expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'not-a-game' as never, 1)).toBe(EMPTY_TOURNAMENT);
+  });
+
 });

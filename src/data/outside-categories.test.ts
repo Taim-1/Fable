@@ -10,10 +10,10 @@ describe('Outside the Story category library',()=>{
  });
  it('assigns every available topic to exactly one of the ten categories',()=>{
   const bank=getContentBank('outside','ar');
-  expect(bank.length).toBe(108);
+  expect(bank.length).toBe(198);
   for(const category of OUTSIDE_CATEGORIES){
    const entries=bank.filter(item=>item.value.category===category.id);
-   expect(entries.length).toBeGreaterThanOrEqual(10);
+   expect(entries.length).toBeGreaterThanOrEqual(18);
    for(const entry of entries){
     for(const language of ['ar','en','fr','es'] as const)expect(entry.value.title[language].trim()).not.toBe('');
    }
@@ -22,7 +22,7 @@ describe('Outside the Story category library',()=>{
  it('provides a useful localized starter bank for every non-place category',()=>{
   for(const category of OUTSIDE_CATEGORIES.filter(item=>item.id!=='places')){
    const entries=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category===category.id);
-   expect(entries.length).toBeGreaterThanOrEqual(10);
+   expect(entries.length).toBeGreaterThanOrEqual(20);
    expect(new Set(entries.map(item=>item.id)).size).toBe(entries.length);
    for(const entry of entries){
     expect(entry.value.title.ar.trim()).not.toBe('');

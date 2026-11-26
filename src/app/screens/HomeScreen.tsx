@@ -46,7 +46,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
         <div className="hero-feature-row">
           <span><i className="feature-mark feature-mark--offline"/>{copy.offline}</span>
           <b/>
-          <span><i className="feature-mark feature-mark--games"/>10 {language==='ar'?'ألعاب':language==='fr'?'JEUX':language==='es'?'JUEGOS':'GAMES'}</span>
+          <span><i className="feature-mark feature-mark--games"/>8 {language==='ar'?'ألعاب':language==='fr'?'JEUX':language==='es'?'JUEGOS':'GAMES'}</span>
         </div>
         <div className="hero-castle-line"/>
         <span className="hero-caption">THE FABLE COLLECTION</span>
@@ -54,7 +54,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <div className="section-heading">
         <div><span className="eyebrow">A WORLD OF STORIES</span><h2>{copy.games}</h2><p>{copy.subtitle}</p></div>
-        <span className="games-count"><strong>10</strong><small>/ 10</small></span>
+        <span className="games-count"><strong>8</strong><small>/ 8</small></span>
       </div>
       <label className="search-field">
         <svg viewBox="0 0 24 24" className="ui-icon"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>

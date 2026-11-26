@@ -32,10 +32,10 @@ export function MafiaSession({game,players,language,onExit,onAward}:Props):JSX.E
  const [votes,setVotes]=useState<readonly string[]>([]);
  const [round,setRound]=useState(1);
  const tournamentAwarded=useRef(false);
- const awardMafiaWinner=(side:'mafia'|'town')=>{
+ const awardMafiaWinner=(side:'mafia'|'town',survivors:readonly string[])=>{
   if(tournamentAwarded.current)return;
   tournamentAwarded.current=true;
-  players.filter(player=>alive.includes(player.id)&&((side==='mafia'&&roleFor(player.id)==='mafia')||(side==='town'&&roleFor(player.id)!=='mafia'))).forEach(player=>onAward(player.name,3,'mafia'));
+  players.filter(player=>survivors.includes(player.id)&&((side==='mafia'&&roleFor(player.id)==='mafia')||(side==='town'&&roleFor(player.id)!=='mafia'))).forEach(player=>onAward(player.name,3,'mafia'));
  };
  const roleFor=(id:string):MafiaAssignment['role']=>roles.find(item=>item.playerId===id)?.role??'citizen';
  const firstMafia=roles.find(item=>item.role==='mafia'&&alive.includes(item.playerId));
@@ -47,7 +47,7 @@ export function MafiaSession({game,players,language,onExit,onAward}:Props):JSX.E
  const finishResult=(nextAlive:readonly string[],message:string)=>{
   setAlive(nextAlive);setDayResult(message);
   const outcome=determineMafiaWinner(roles,nextAlive);
-  if(outcome){setWinner(outcome);awardMafiaWinner(outcome);setPhase('result');}
+  if(outcome){setWinner(outcome);awardMafiaWinner(outcome,nextAlive);setPhase('result');}
   else setPhase('day-report');
  };
  const startRoles=()=>{setRoleIndex(0);setPhase('role-handoff');};

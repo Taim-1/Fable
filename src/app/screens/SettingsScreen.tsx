@@ -11,23 +11,23 @@ interface Props {
   readonly page:'themes'|'settings';
 }
 const themeNames:Record<ThemeId,Record<Language,string>>={
- aurora:{ar:'الشفق البنفسجي',en:'Aurora Violet',fr:'Aurore violette',es:'Aurora violeta'},
- midnight:{ar:'منتصف الليل',en:'Midnight',fr:'Minuit',es:'Medianoche'},
- royal:{ar:'الملكي الذهبي',en:'Royal Gold',fr:'Or royal',es:'Oro real'},
- ocean:{ar:'المحيط الأزرق',en:'Ocean Blue',fr:'Bleu océan',es:'Azul océano'},
- crimson:{ar:'القرمزي',en:'Crimson',fr:'Cramoisi',es:'Carmesí'},
- emerald:{ar:'الغابة الزمردية',en:'Emerald Forest',fr:'Forêt émeraude',es:'Bosque esmeralda'},
- rose:{ar:'الكوارتز الوردي',en:'Rose Quartz',fr:'Quartz rose',es:'Cuarzo rosa'},
- cyber:{ar:'سايبربانك',en:'Cyberpunk',fr:'Cyberpunk',es:'Cyberpunk'},
- sunset:{ar:'الغروب',en:'Sunset',fr:'Coucher de soleil',es:'Atardecer'},
- ice:{ar:'الكريستال الجليدي',en:'Ice Crystal',fr:'Cristal de glace',es:'Cristal de hielo'},
+ aurora:{ar:'أوبسيديان الذهبي',en:'Obsidian Gold',fr:'Or obsidienne',es:'Oro obsidiana'},
+ midnight:{ar:'منتصف الليل الكحلي',en:'Midnight Navy',fr:'Bleu nuit',es:'Azul medianoche'},
+ royal:{ar:'سيلفر نوار',en:'Silver Noir',fr:'Noir argenté',es:'Negro plateado'},
+ ocean:{ar:'المحيط العميق',en:'Deep Ocean',fr:'Océan profond',es:'Océano profundo'},
+ crimson:{ar:'المخمل العنابي',en:'Burgundy Velvet',fr:'Velours bordeaux',es:'Terciopelo burdeos'},
+ emerald:{ar:'الصالة الزمردية',en:'Emerald Lounge',fr:'Salon émeraude',es:'Salón esmeralda'},
+ rose:{ar:'النادي النحاسي',en:'Copper Club',fr:'Club cuivré',es:'Club cobrizo'},
+ cyber:{ar:'الأحمر الكربوني',en:'Carbon Red',fr:'Rouge carbone',es:'Rojo carbono'},
+ sunset:{ar:'ليلة الياقوت',en:'Sapphire Night',fr:'Nuit saphir',es:'Noche zafiro'},
+ ice:{ar:'الصقيع القطبي',en:'Arctic Frost',fr:'Givre arctique',es:'Escarcha ártica'},
 };
 export function SettingsScreen({preferences,copy,onChange,onBack,onOpenThemes,page}:Props):JSX.Element {
  const language=preferences.language;
  return (
   <section className="settings-screen">
    <button className="back-button" onClick={onBack}><span>‹</span>{copy.back}</button>
-   <div className="settings-heading"><span className="eyebrow">PERSONALIZE YOUR WORLD</span><h1>{page==='themes'?copy.theme:copy.settingsTitle}</h1><p>{page==='themes'?'Ten carefully tuned atmospheres.':copy.offlineInfo}</p></div>
+   <div className="settings-heading"><span className="eyebrow">PERSONALIZE YOUR WORLD</span><h1>{page==='themes'?copy.theme:copy.settingsTitle}</h1><p>{page==='themes'?(language==='ar'?'عشرة أجواء مختلفة مصممة بعناية.':language==='fr'?'Dix ambiances distinctes, soigneusement conçues.':language==='es'?'Diez ambientes distintos, diseñados con cuidado.':'Ten distinct, carefully tuned atmospheres.'):copy.offlineInfo}</p></div>
    {page==='themes'?<div className="theme-gallery">
     {THEMES.map(item=><button key={item.id} className={preferences.theme===item.id?'theme-swatch active':'theme-swatch'} onClick={()=>onChange({theme:item.id})} style={{'--swatch-bg':item.background,'--swatch-surface':item.surface,'--swatch-accent':item.accent,'--swatch-gold':item.accent2} as React.CSSProperties}>
       <span className="swatch-scene"><i/><b/><em/></span><strong>{themeNames[item.id][language]}</strong><small>{preferences.theme===item.id?'SELECTED':'FABLE THEME'}</small>

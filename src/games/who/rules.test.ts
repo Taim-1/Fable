@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateIdentityGuess, normalizeIdentity, selectIdentityPlayer } from './rules';
+import { evaluateIdentityGuess, hasCompletedIdentityHandoff, normalizeIdentity, selectIdentityPlayer } from './rules';
 
 describe('Who Am I? rules',()=>{
   it('selects a valid identity index for bounded random values',()=>{
@@ -15,6 +15,18 @@ describe('Who Am I? rules',()=>{
   it('rejects invalid player counts',()=>{
     expect(()=>selectIdentityPlayer(1)).toThrow(RangeError);
     expect(()=>selectIdentityPlayer(2.5)).toThrow(RangeError);
+  });
+  it('shows the private identity to every player before ending the handoff',()=>{
+    expect(hasCompletedIdentityHandoff(0,4)).toBe(false);
+    expect(hasCompletedIdentityHandoff(1,4)).toBe(false);
+    expect(hasCompletedIdentityHandoff(2,4)).toBe(false);
+    expect(hasCompletedIdentityHandoff(3,4)).toBe(true);
+    expect(hasCompletedIdentityHandoff(2,3)).toBe(true);
+    expect(hasCompletedIdentityHandoff(1,2)).toBe(true);
+  });
+  it('rejects invalid handoff counts',()=>{
+    expect(()=>hasCompletedIdentityHandoff(-1,4)).toThrow(RangeError);
+    expect(()=>hasCompletedIdentityHandoff(0,1)).toThrow(RangeError);
   });
   it('normalizes Arabic diacritics, tatweel and punctuation',()=>{
     expect(normalizeIdentity('السَّلَامُ عَلَيْكُم!','ar')).toBe('السلامعليكم');

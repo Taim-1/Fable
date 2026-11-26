@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import type { MotionStyle } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import type { ThemeDefinition } from '@/domain/themes';
@@ -95,7 +96,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
             type="button"
             key={game.id}
             className="game-card"
-            style={{'--game-accent':game.accent} as React.CSSProperties}
+            style={{'--game-accent':game.accent} as MotionStyle}
             onClick={()=>onSelect(game)}
             initial={reducedMotion?false:{opacity:0,y:14}}
             animate={{opacity:1,y:0}}

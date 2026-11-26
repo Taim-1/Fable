@@ -8,9 +8,8 @@ export function selectIdentityPlayer(playerCount:number,random:()=>number=Math.r
 export function normalizeIdentity(value:string,language:string):string {
   return value.normalize('NFKC')
     .toLocaleLowerCase(language)
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu,'')
-    .replace(/[’'\"\x60]/g,'')
-    .replace(/[^\\p{L}\\p{N}]+/gu,'')
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu,'')
+    .replace(/[^\p{L}\p{N}]+/gu,'')
     .trim();
 }
 

@@ -4,6 +4,7 @@ import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, writeStorage } from '@/core/storage';
+import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, rankTournament, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { playUiSound } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
@@ -23,7 +24,7 @@ export function App():JSX.Element {
  const [selected,setSelected]=useState<GameDefinition|null>(null);
  const [players,setPlayers]=useState<Player[]>([]);
  const [invalid,setInvalid]=useState(false);
- const [session,setSession]=useState<Session|null>(null);
+ const [session,setSession]=useState<Session|null>(null);\n const [tournament,setTournament]=useState<TournamentState>(()=>normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
  const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
  const copy=messages[preferences.language];
 
@@ -71,11 +72,11 @@ export function App():JSX.Element {
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session
-      ? <GameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession}/>
+      ? <GameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
-          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage}/>
+          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')} onOpenThemes={()=>setPage('themes')} page={page}/>
     }
    </div>

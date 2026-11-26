@@ -7,6 +7,8 @@ import { selectOutsider, resolveOutsiderVote } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
 import { scoreDrawing } from '@/games/draw/rules';
+import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
+import { validateNextWord } from '@/games/word-chain/rules';
 import { GameArt } from '@/app/components/GameArt';
 import { MafiaSession } from '@/app/session/MafiaSession';
 
@@ -138,11 +140,10 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    if(outcome.caught){setResult(copy.caught);setPhase('guess');}
    else{setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
   }else if(game.id==='most-likely'){
-   const counts=players.map((_,index)=>next.filter(vote=>vote===index).length);
-   const highest=Math.max(...counts);
-   const winners=players.filter((_,index)=>counts[index]===highest);
-   setScore(highest);
-   setResult(winners.length===1?(language==='ar'?'الأغلب هو '+winners[0]!.name:language==='fr'?winners[0]!.name+' est le plus choisi':language==='es'?winners[0]!.name+' recibió más votos':winners[0]!.name+' got the most votes'):copy.tie);
+   const tally=tallyMostLikelyVotes(next,players.length);
+   const winner=tally.winners.length===1?players[tally.winners[0]!] : undefined;
+   setScore(tally.votesForWinner);
+   setResult(winner?(language==='ar'?'الأغلب هو '+winner.name:language==='fr'?winner.name+' est le plus choisi':language==='es'?winner.name+' recibió más votos':winner.name+' got the most votes'):copy.tie);
    setPhase('result');
   }else{
    setResult(copy.result);setPhase('result');
@@ -176,14 +177,15 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
 
  const submitChainWord=()=>{
   const value=answer.trim();
-  const normalize=(word:string)=>word.normalize('NFKC').toLocaleLowerCase(language).replace(/[\\s\\p{P}]+/gu,'');
   const previous=chainWords[chainWords.length-1]??'';
-  const previousLetters=Array.from(normalize(previous));
-  const nextLetters=Array.from(normalize(value));
-  const required=previousLetters[previousLetters.length-1]??'';
-  if(!value||!nextLetters.length){setError(copy.enterNames);return;}
-  if(!nextLetters[0]||nextLetters[0]!==required){setResult(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name);setPhase('chain-result');return;}
-  if(chainWords.some(item=>normalize(item)===normalize(value))){setResult(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word');setPhase('chain-result');return;}
+  const validation=validateNextWord(value,previous,chainWords,language);
+  if(validation==='empty'){setError(copy.enterNames);return;}
+  if(validation!=='valid'){
+   setResult(validation==='duplicate'
+    ?(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word')
+    :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name));
+   setPhase('chain-result');return;
+  }
   const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');
   setPlayerIndex(index=>(index+1)%players.length);
  };

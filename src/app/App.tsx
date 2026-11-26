@@ -3,7 +3,7 @@ import type { GameDefinition, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
-import { readStorage, writeStorage } from '@/core/storage';
+import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { normalizePlayerNames } from '@/core/player-roster';
@@ -51,7 +51,7 @@ export function App():JSX.Element {
   writeStorage('preferences',preferences);
  },[preferences,theme]);
 
- useEffect(()=>{writeStorage('player-names',savedNames);},[savedNames]);
+ useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
  const resetTournament=()=>{if(window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?'))setTournament(EMPTY_TOURNAMENT);};
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));

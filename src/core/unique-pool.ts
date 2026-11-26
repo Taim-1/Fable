@@ -8,7 +8,7 @@ export class UniquePool<T> {
  private state:PoolState;
  private queue:Promise<unknown>=Promise.resolve();
  private readonly storageKey:string;
- constructor(private readonly gameId:GameId,scope?:string) {
+ constructor(gameId:GameId,scope?:string) {
   this.storageKey=scope?'history.'+gameId+'.'+scope:'history.'+gameId;
   const saved=readStorage<PoolState>(this.storageKey,fresh());
   this.state=saved?.schema===1&&Array.isArray(saved.usedIds)&&Array.isArray(saved.usedFamilies)?saved:fresh();

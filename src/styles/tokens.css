@@ -6,7 +6,7 @@
  -webkit-font-smoothing: antialiased;
  --app-bg:#101112; --app-surface:#1B1D20; --app-accent:#C9A56A; --app-gold:#E6D4B8;
  --app-glow:rgba(201,165,106,.16); --ink:#F1E9DC; --muted:#AAA49B; --muted-2:#77736D;
- --line:rgba(230,212,184,.16); --glass:rgba(27,29,32,.78); --glass-strong:rgba(18,19,20,.96);
+ --line:color-mix(in srgb,var(--app-gold) 16%,transparent); --glass:color-mix(in srgb,var(--app-surface) 78%,transparent); --glass-strong:color-mix(in srgb,var(--app-bg) 94%,black);
  --shadow:0 22px 62px rgba(0,0,0,.36);
 }
 *{box-sizing:border-box}

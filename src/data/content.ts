@@ -1,11 +1,12 @@
 import type { ContentCard, ContentItem, GameId, Language, Localized } from '@/domain/types';
+import { OUTSIDE_EXTRA_ITEMS } from '@/data/outside-categories';
 
 const t=(ar:string,en:string,fr:string,es:string):Localized=>({ar,en,fr,es});
 const card=(id:string,title:Localized,prompt:Localized,extra:Partial<ContentCard>={}):ContentItem<ContentCard>=>({
   id,familyId:id,value:{title,prompt,...extra},
 });
 
-const outside:readonly ContentItem<ContentCard>[]=[
+const outsideBase:readonly ContentItem<ContentCard>[]=[
   card('place-observatory',t('المرصد الفلكي','Observatory','Observatoire','Observatorio'),t('تلسكوبات وسقف مفتوح وسماء مليئة بالنجوم.','Telescopes, an open roof and a sky full of stars.','Des télescopes, un toit ouvert et un ciel étoilé.','Telescopios, una cúpula abierta y un cielo lleno de estrellas.')),
   card('place-aquarium',t('حوض الأسماك','Aquarium','Aquarium','Acuario'),t('أنفاق زجاجية وكائنات مائية وأضواء زرقاء.','Glass tunnels, sea life and blue lighting.','Des tunnels de verre, des animaux marins et des lumières bleues.','Túneles de cristal, vida marina y luces azules.')),
   card('place-antique-market',t('سوق التحف','Antique market','Marché aux antiquités','Mercado de antigüedades'),t('أغراض قديمة وساعات وقطع لا تشبه بعضها.','Old objects, clocks and unusual collectibles.','Des objets anciens, des horloges et des trouvailles insolites.','Objetos antiguos, relojes y piezas curiosas.')),
@@ -24,6 +25,10 @@ const outside:readonly ContentItem<ContentCard>[]=[
   card('place-camping-site',t('مخيم الغابة','Forest campsite','Campement en forêt','Campamento del bosque'),t('خيام ومصابيح وممرات بين الأشجار.','Tents, lanterns and paths between trees.','Des tentes, des lanternes et des sentiers entre les arbres.','Tiendas, linternas y senderos entre árboles.')),
   card('place-library',t('المكتبة المركزية','Central library','Bibliothèque centrale','Biblioteca central'),t('رفوف طويلة وكتب نادرة وقاعات قراءة.','Tall shelves, rare books and reading halls.','De hautes étagères, des livres rares et des salles de lecture.','Estanterías altas, libros raros y salas de lectura.')),
   card('place-rooftop-cafe',t('مقهى على السطح','Rooftop café','Café sur le toit','Café en la azotea'),t('طاولات صغيرة وإطلالة على أضواء المدينة.','Small tables and a view over city lights.','De petites tables et une vue sur les lumières de la ville.','Mesas pequeñas y vistas a las luces de la ciudad.')),
+];
+const outside:readonly ContentItem<ContentCard>[]=[
+ ...outsideBase.map(item=>({...item,value:{...item.value,category:'places'}})),
+ ...OUTSIDE_EXTRA_ITEMS,
 ];
 
 const wordRows=[

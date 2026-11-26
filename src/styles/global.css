@@ -108,3 +108,15 @@
 .score-rules summary{color:var(--app-gold);font-size:11px;font-weight:700;cursor:pointer;list-style:none}
 .score-rules summary::-webkit-details-marker{display:none}
 .score-rules ul{display:grid;gap:6px;margin:10px 0 0;padding-inline-start:17px;color:var(--muted);font-size:10px;line-height:1.55}
+
+
+/* Restrained motion language: a soft metallic arrival, responsive cards and live score feedback. */
+.hero-brand .brand-lockup--compact img{animation:fable-mark-arrive .72s cubic-bezier(.2,.72,.22,1) both}
+.hero-brand h1{animation:fable-wordmark-arrive .62s .08s cubic-bezier(.2,.72,.22,1) both}
+.game-card{will-change:transform}
+.game-card:focus-visible{outline:2px solid var(--app-gold);outline-offset:4px}
+.tournament-row{transition:border-color .2s ease,background .2s ease}
+.tournament-row:active{border-color:color-mix(in srgb,var(--app-accent) 50%,transparent);background:rgba(201,165,106,.07)}
+@keyframes fable-mark-arrive{from{opacity:0;transform:translateY(8px) scale(.94);filter:drop-shadow(0 0 0 rgba(201,165,106,0))}to{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 20px rgba(201,165,106,.45))}}
+@keyframes fable-wordmark-arrive{from{opacity:0;letter-spacing:.48em;transform:translateY(5px)}to{opacity:1;letter-spacing:.36em;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.hero-brand .brand-lockup--compact img,.hero-brand h1{animation:none!important}}

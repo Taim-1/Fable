@@ -1,9 +1,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const TARGET_TOTAL = 1_000_000;
-const MAX_PER_CATEGORY = 200_000;
-const MIN_PER_CATEGORY = 15_000;
+const TARGET_PER_CATEGORY = 1_000_000;
+const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
+const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
+const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 2_000;
 const ENDPOINT = 'https://query.wikidata.org/sparql';
 
@@ -154,7 +155,7 @@ async function main() {
 
   const counts = Object.fromEntries(categories.map(category => [category.id, banks.get(category.id).length]));
   const belowMinimum = Object.entries(counts).filter(([, count]) => count < MIN_PER_CATEGORY);
-  if (total < TARGET_TOTAL || belowMinimum.length) {
+  if (total < TARGET_TOTAL || belowMinimum.length || Object.values(counts).some(count => count !== TARGET_PER_CATEGORY)) {
     throw new Error(
       'Library target not met. Collected ' + total.toLocaleString('en-US') + ' / ' + TARGET_TOTAL.toLocaleString('en-US') +
       '. Per-category counts: ' + JSON.stringify(counts) +
@@ -181,7 +182,8 @@ async function main() {
     schema: 1,
     source: 'Wikidata structured data (CC0)',
     generatedAt,
-    target: TARGET_TOTAL,
+    targetPerCategory: TARGET_PER_CATEGORY,
+    targetTotal: TARGET_TOTAL,
     total,
     counts,
     languages: ['ar', 'en', 'fr', 'es'],
@@ -195,7 +197,7 @@ async function main() {
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries: ' + JSON.stringify(counts));
+  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (one million per category): ' + JSON.stringify(counts));
 }
 
 main().catch(error => {

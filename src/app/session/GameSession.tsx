@@ -227,13 +227,12 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    </div>}
 
    {phase==='reveal'&&<div className="session-card private-card">
-    <span className="eyebrow">{game.id==='mission'?copy.mission:game.id==='outside'?copy.topic:game.id==='who'?copy.guess:game.name[language]}</span>
+    <span className="eyebrow">{game.id==='outside'?copy.topic:game.id==='who'?copy.guess:game.name[language]}</span>
     <h2>{currentPlayer.name}</h2>
     <div className="private-content">
      {game.id==='outside'?(playerIndex===outsiderIndex?outsiderText:title):
       game.id==='who'?(playerIndex===identityIndex?'???':title):
-      game.id==='mission'?(challenge?.prompt[language]??''):
-      game.id==='word'||game.id==='charades'||game.id==='draw'?title:title}
+            game.id==='word'||game.id==='charades'||game.id==='draw'?title:title}
     </div>
     <p>{copy.private}</p>
     <button className="primary-button" onClick={revealNext}>{playerIndex===players.length-1?copy.continue:copy.next} <span>↗</span></button>
@@ -314,7 +313,6 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
 
    {phase==='result'&&<div className="session-card result-card">
     <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · FABLE</span><h2>{result||copy.result}</h2>
-    {challenge?.solution&&<div className="solution-panel"><small>{copy.solution}</small><p>{challenge.solution[language]}</p></div>}
     {game.id==='outside'&&<p>{copy.topic}: {challenge?.title[language]}</p>}
     {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>

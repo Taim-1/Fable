@@ -99,8 +99,8 @@ async function main() {
   const outputDir = new URL('../public/content/outside/', import.meta.url);
   await mkdir(outputDir, { recursive: true });
 
-  const seenIds = new Set();
-  const seenEnglish = new Set();
+  const seenIds = new Map(categories.map(category => [category.id, new Set()]));
+  const seenEnglish = new Map(categories.map(category => [category.id, new Set()]));
   const banks = new Map(categories.map(category => [category.id, []]));
   const cursors = new Map(categories.map(category => [category.id, null]));
   const exhausted = new Set();
@@ -125,19 +125,19 @@ async function main() {
       for (const row of bindings) {
         const qid = qidFromUri(row.item.value);
         nextCursor = qid;
-        if (seenIds.has(qid)) continue;
+        if (seenIds.get(category.id).has(qid)) continue;
 
         const en = cleanLabel(row.en && row.en.value);
         if (!en || en.length < 2 || en.length > 64) continue;
         const englishKey = normalize(en);
-        if (!englishKey || seenEnglish.has(englishKey)) continue;
+        if (!englishKey || seenEnglish.get(category.id).has(englishKey)) continue;
 
         const ar = cleanLabel(row.ar && row.ar.value) || en;
         const fr = cleanLabel(row.fr && row.fr.value) || en;
         const es = cleanLabel(row.es && row.es.value) || en;
 
-        seenIds.add(qid);
-        seenEnglish.add(englishKey);
+        seenIds.get(category.id).add(qid);
+        seenEnglish.get(category.id).add(englishKey);
         items.push(['wd-' + qid, ar, en, fr, es]);
         total += 1;
         addedThisRound += 1;
@@ -187,9 +187,10 @@ async function main() {
     total,
     counts,
     languages: ['ar', 'en', 'fr', 'es'],
-    uniqueAcrossLibrary: true,
+    uniqueWithinEachCategory: true,
+    categoryOverlapAllowed: true,
     notes: [
-      'Every row has a stable Wikidata item identifier.',
+      'Every row has a stable Wikidata item identifier; duplicates are removed within each category.',
       'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated.',
       'Alcoholic beverage descendants are excluded.',
       'Weapon descendants are excluded from tools and transport.',

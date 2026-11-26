@@ -212,7 +212,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    </header>
 
    <div className="session-title-row">
-    {art}<div><span className="eyebrow">FABLE ORIGINAL</span><h1>{game.name[language]}</h1></div>
+    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]:'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
    </div>
 
    {phase==='category-select'&&<div className="session-card category-select-card">
@@ -336,9 +336,9 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
     <button className="text-button" onClick={onExit}>{copy.backGames}</button>
    </div>}
 
-   <footer className="session-footer">
+   {phase!=='category-select'&&<footer className="session-footer">
     <span>{copy.remaining}: {remaining}</span><span>{copy.round} {cycle}</span>
-   </footer>
+   </footer>}
   </section>
  );
 }

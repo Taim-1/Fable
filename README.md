@@ -1,28 +1,42 @@
 # FABLE
 
-**One phone. Four games. Endless stories.**
+**One phone. Eight games. Endless stories.**
 
-FABLE is a premium, offline-first party game for a group sharing one phone. The product identity is based on the supplied FABLE reference: the double flowing ribbon mark, violet-and-champagne palette, elegant spaced wordmark, glass surfaces, and a fantasy-cosmos atmosphere.
+FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity is a refined dark graphite and champagne-gold experience: elegant metallic details, restrained lighting, large readable controls, and original cinematic artwork for every game.
 
 ## Product principles
-- Offline at runtime. No account, server, tracking, or network dependency for gameplay.
+- Portrait-first mobile experience. No landscape-first layouts.
+- Offline gameplay; no account or server required for local play.
 - One shared device, passed privately between players.
-- Ten games with separate rules and play loops.
-- Persistent content history: exact prompts and related prompt families do not repeat until the current game pack is exhausted.
+- Eight selected games only. Additional games are not part of the current release.
+- Persistent content history: prompts should not repeat until the available pack is exhausted.
 - Arabic RTL, English, French, and Spanish.
 - Android-first through Capacitor, with a responsive installable web app.
+- No emoji artwork, no palace/castle fantasy backgrounds, and no dominant purple palette.
 
-## Games
+## The eight approved games
 1. Mafia — hidden roles, night actions, discussion and elimination.
-2. Outside the Story — one outsider, one shared secret topic, deduction and a final guess.
+2. Outside the Story (برا السالفة) — one outsider, one shared category/topic, deduction and a final guess.
 3. Who Am I? — a hidden identity and yes/no deduction.
 4. Guess the Word — team clue rounds with a timer and scoring.
 5. Charades — silent acting, rotating players and a timer.
-6. Draw & Guess — private drawing prompt, touch canvas and group guess.
-7. Case File — evidence, suspects and a solution.
-8. Secret Mission — a private objective hidden in the group.
-9. Memory Vault — sequence recall and progressive difficulty.
-10. Letter Race — category-and-letter challenges with duplicate-answer checks.
+6. Most Likely To — group prompts and player voting.
+7. Word Chain — each new word starts with the final letter of the previous word.
+8. Draw & Guess — private drawing prompt, touch canvas and group guess.
+
+## Outside the Story content target
+- Ten large visual categories, including food, places, animals, professions, objects, transport, clothing, sports, drinks, and nature.
+- Long-term target: up to 1,000,000 distinct, reviewed entries per category.
+- Words must be familiar, simple, age-appropriate, and useful in a party game.
+- The app must persist usage history and avoid repeats until the available category pack is exhausted.
+- **Important:** the current small seed list is not one million entries. Never claim that a million-entry pack is already included until the data is actually authored, validated, packaged, and tested. Use a scalable, chunked content-pack design rather than generating meaningless filler words.
+
+## Visual direction
+- Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
+- Ten themes should each create a distinct atmosphere while remaining refined and readable.
+- All app screens and game art are designed for portrait mobile use.
+- No emoji in place of artwork or interface icons.
+- No castles, palaces, or crowded fantasy-cosmos scenes.
 
 ## Development
 - Node.js 20+
@@ -43,7 +57,5 @@ FABLE is a premium, offline-first party game for a group sharing one phone. The 
 - `src/data`: localized offline content packs
 - `src/i18n`: UI strings and direction
 - `src/styles`: design tokens and component styling
-- `public/brand`: newly authored FABLE identity assets
+- `public/brand`: FABLE identity assets
 - `public/games`: original game-card illustrations
-
-The old project tree is intentionally not carried into this rebuild. Only the visual brief from the user's FABLE reference is used; no former app logo or screen artwork is reused.

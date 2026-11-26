@@ -66,7 +66,8 @@ export function App():JSX.Element {
   setPlayers(current=>current.map(player=>player.id===id?{...player,name}:player));
   const previousKey=previous?playerScoreKey(previous.name):'';
   const retained=savedNames.filter(saved=>!previousKey||playerScoreKey(saved)!==previousKey);
-  setSavedNames(normalizePlayerNames([...retained,name]));
+  const nextNames=normalizePlayerNames([...retained,name]);
+  setSavedNames(nextNames);writeStorage('player-names',nextNames);
  };
  const addPlayer=()=>{
   if(!selected)return;
@@ -78,7 +79,8 @@ export function App():JSX.Element {
   setPlayers(current=>current.length<=selected.minPlayers?current:current.filter(player=>player.id!==id));
   if(removed?.name.trim()){
    const key=playerScoreKey(removed.name);
-   setSavedNames(current=>current.filter(name=>playerScoreKey(name)!==key));
+   const nextNames=savedNames.filter(name=>playerScoreKey(name)!==key);
+   setSavedNames(nextNames);writeStorage('player-names',nextNames);
   }
  };
  const startGame=()=>{

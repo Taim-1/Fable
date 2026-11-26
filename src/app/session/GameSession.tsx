@@ -3,10 +3,6 @@ import type { ContentCard, GameDefinition, Language, Player } from '@/domain/typ
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
 import { messages, type MessageKey } from '@/i18n/messages';
-import { createMemoryChoices, checkSequenceStep } from '@/games/memory/rules';
-import { validateLetterAnswer, type LetterAnswer } from '@/games/letter/rules';
-import { evaluateCase } from '@/games/case/rules';
-import { chooseMissionHolder, evaluateMissionGuess } from '@/games/mission/rules';
 import { selectOutsider, resolveOutsiderVote } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
@@ -16,8 +12,7 @@ import { MafiaSession } from '@/app/session/MafiaSession';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
- | 'timed'|'turn-result'|'drawing'|'draw-review'|'clues'|'suspects'
- | 'sequence-show'|'sequence-play'|'letter-play'|'letter-review'|'result';
+ | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'result';
 
 interface Props {
  readonly game:GameDefinition;
@@ -25,16 +20,8 @@ interface Props {
  readonly language:Language;
  readonly onExit:()=>void;
 }
-interface ReviewAnswer extends LetterAnswer { readonly playerName:string }
 
 const text=(language:Language,key:MessageKey):string=>messages[language][key];
-const decoys:Record<Language,readonly string[]>={
- ar:['قمر','وردة','مفتاح','تاج','صدفة','جرس','فانوس','ريشة','بوصلة','نجمة'],
- en:['Moon','Rose','Key','Crown','Shell','Bell','Lantern','Feather','Compass','Star'],
- fr:['Lune','Rose','Clé','Couronne','Coquillage','Cloche','Lanterne','Plume','Boussole','Étoile'],
- es:['Luna','Rosa','Llave','Corona','Concha','Campana','Linterna','Pluma','Brújula','Estrella'],
-};
-
 function DrawingBoard({onClear}:{readonly onClear:()=>void}):JSX.Element {
  const ref=useRef<HTMLCanvasElement|null>(null);
  const drawing=useRef(false);
@@ -74,29 +61,22 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [playerIndex,setPlayerIndex]=useState(0);
  const [outsiderIndex]=useState(()=>selectOutsider(players.length));
  const [identityIndex]=useState(()=>selectIdentityPlayer(players.length));
- const [missionHolder]=useState(()=>chooseMissionHolder(players.length>=4?players.length:4)%players.length);
  const [votes,setVotes]=useState<readonly number[]>([]);
  const [voteIndex,setVoteIndex]=useState(0);
  const [voteChoice,setVoteChoice]=useState<number|null>(null);
  const [guess,setGuess]=useState('');
  const [answer,setAnswer]=useState('');
- const [answers,setAnswers]=useState<readonly ReviewAnswer[]>([]);
  const [privatePassCount,setPrivatePassCount]=useState(0);
  const [score,setScore]=useState(0);
  const [scores,setScores]=useState<readonly number[]>([0,0]);
  const [timer,setTimer]=useState(game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useState(false);
- const [clueIndex,setClueIndex]=useState(0);
- const [memoryIndex,setMemoryIndex]=useState(0);
- const [memoryChoices,setMemoryChoices]=useState<readonly string[]>([]);
+ const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
- const sequence=challenge?.sequence?.[language]??[];
- const clues=challenge?.clues??[];
- const suspects=challenge?.suspects??[];
 
  const drawNext=useCallback(async()=>{
   setPhase('loading');setError('');
@@ -104,7 +84,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    const drawn=await pool.draw(bank);
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
-   setAnswers([]);setScore(0);setClueIndex(0);setMemoryIndex(0);setTimer(game.id==='word'?45:60);
+   setScore(0);setChainWords([]);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -122,15 +102,10 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
 
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{
-  setPlayerIndex(game.id==='mission'?missionHolder:game.id==='who'?(identityIndex+1)%players.length:0);
+  setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);
-  if(game.id==='case'){setPhase('clues');return;}
-  if(game.id==='memory'){
-   const available=decoys[language].filter(item=>!sequence.includes(item));
-   setMemoryChoices(createMemoryChoices(sequence,available));setPhase('sequence-show');return;
-  }
-  if(game.id==='letter'){setPhase('letter-play');return;}
-  if(game.id==='mission'){setPhase('handoff');return;}
+  if(game.id==='most-likely'){setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
+  if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
   setPhase('handoff');
  };
 
@@ -138,7 +113,6 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   setPhase('reveal');
  };
  const revealNext=()=>{
-  if(game.id==='mission'){setPhase('discussion');return;}
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
@@ -163,8 +137,13 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    const outcome=resolveOutsiderVote(next,outsiderIndex);
    if(outcome.caught){setResult(copy.caught);setPhase('guess');}
    else{setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
-  }else if(game.id==='mission'){
-   setResult(evaluateMissionGuess(next,missionHolder)?copy.caught:copy.escaped);setPhase('result');
+  }else if(game.id==='most-likely'){
+   const counts=players.map((_,index)=>next.filter(vote=>vote===index).length);
+   const highest=Math.max(...counts);
+   const winners=players.filter((_,index)=>counts[index]===highest);
+   setScore(highest);
+   setResult(winners.length===1?(language==='ar'?'الأغلب هو '+winners[0]!.name:language==='fr'?winners[0]!.name+' est le plus choisi':language==='es'?winners[0]!.name+' recibió más votos':winners[0]!.name+' got the most votes'):copy.tie);
+   setPhase('result');
   }else{
    setResult(copy.result);setPhase('result');
   }
@@ -195,35 +174,19 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   await drawNext();
  };
 
- const submitLetter=()=>{
-  const letter=challenge?.letter?.[language]??'';
-  const validation=validateLetterAnswer(answer,letter,answers,language);
-  if(validation!=='valid'){
-   setError(validation==='duplicate'?copy.duplicateName:validation==='wrong-letter'?copy.letter+' · '+letter:copy.enterNames);
-   return;
-  }
-  const next=[...answers,{playerId:currentPlayer.id,playerName:currentPlayer.name,text:answer.trim(),accepted:true}];
-  setAnswers(next);setAnswer('');setError('');
-  if(playerIndex<players.length-1){setPlayerIndex(value=>value+1);setPhase('letter-play');}
-  else setPhase('letter-review');
+ const submitChainWord=()=>{
+  const value=answer.trim();
+  const normalize=(word:string)=>word.normalize('NFKC').toLocaleLowerCase(language).replace(/[\\s\\p{P}]+/gu,'');
+  const previous=chainWords[chainWords.length-1]??'';
+  const previousLetters=Array.from(normalize(previous));
+  const nextLetters=Array.from(normalize(value));
+  const required=previousLetters[previousLetters.length-1]??'';
+  if(!value||!nextLetters.length){setError(copy.enterNames);return;}
+  if(!nextLetters[0]||nextLetters[0]!==required){setResult(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name);setPhase('chain-result');return;}
+  if(chainWords.some(item=>normalize(item)===normalize(value))){setResult(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word');setPhase('chain-result');return;}
+  const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');
+  setPlayerIndex(index=>(index+1)%players.length);
  };
- const finishLetter=()=>{
-  const accepted=answers.filter(item=>item.accepted).length;
-  setScore(accepted);setResult(copy.result);setPhase('result');
- };
-
- const chooseMemory=(item:string)=>{
-  const outcome=checkSequenceStep(sequence,memoryIndex,item);
-  if(outcome==='wrong'){setResult(copy.no);setPhase('result');return;}
-  if(outcome==='complete'){setScore(sequence.length);setResult(copy.correct);setPhase('result');return;}
-  setMemoryIndex(index=>index+1);
- };
-
- const currentSuspect=(id:string)=>{
-  const success=evaluateCase(challenge??({} as ContentCard),id);
-  setScore(success?1:0);setResult(success?copy.correct:copy.no);setPhase('result');
- };
-
  const completeDrawing=(guessed:boolean)=>{
   const outcome=scoreDrawing(guessed);
   setScore(value=>value+outcome.points);setResult(guessed?copy.correct:copy.no);
@@ -277,9 +240,9 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    </div>}
 
    {phase==='discussion'&&<div className="session-card">
-    <span className="eyebrow">{game.id==='mission'?copy.mission:game.id==='who'?copy.guess:copy.topic}</span>
-    <h2>{game.id==='mission'?copy.mission:game.id==='who'?players[identityIndex]?.name:copy.topic}</h2>
-    <p>{game.id==='outside'?copy.noRepeat:game.id==='mission'?(challenge?.missionReveal?.[language]??''):game.id==='who'?copy.answer:copy.vote}</p>
+    <span className="eyebrow">{game.id==='who'?copy.guess:copy.topic}</span>
+    <h2>{game.id==='who'?players[identityIndex]?.name:copy.topic}</h2>
+    <p>{game.id==='outside'?copy.noRepeat:game.id==='who'?copy.answer:copy.vote}</p>
     {game.id==='who'&&<input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>}
     <button className="primary-button" onClick={()=>game.id==='who'?submitGuess():startDiscussionVote()}>{game.id==='who'?copy.submit:copy.vote} <span>↗</span></button>
    </div>}
@@ -291,7 +254,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    </div>}
 
    {phase==='vote'&&<div className="session-card">
-    <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{copy.choose}</p>
+    <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}</p>
     <div className="choice-list">{players.map((person,index)=>(
      <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={voteIndex===index} onClick={()=>setVoteChoice(index)}>
       <span>{person.name}</span><i>{voteChoice===index?'✓':''}</i>
@@ -332,46 +295,28 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
     <div className="button-row"><button className="secondary-button" onClick={()=>completeDrawing(false)}>{copy.no}</button><button className="primary-button" onClick={()=>completeDrawing(true)}>{copy.yes}</button></div>
    </div>}
 
-   {phase==='clues'&&<div className="session-card case-card">
-    <span className="eyebrow">{copy.case} · {clueIndex+1}/{clues.length}</span><h2>{title}</h2><p>{challenge?.prompt[language]}</p>
-    <div className="clue-panel"><small>{copy.clue} {clueIndex+1}</small><strong>{clues[clueIndex]?.[language]}</strong></div>
-    <button className="primary-button" onClick={()=>clueIndex<clues.length-1?setClueIndex(index=>index+1):setPhase('suspects')}>{clueIndex<clues.length-1?copy.nextClue:copy.suspect} <span>↗</span></button>
-   </div>}
-
-   {phase==='suspects'&&<div className="session-card">
-    <span className="eyebrow">{copy.suspect}</span><h2>{title}</h2>
-    <div className="choice-list">{suspects.map(item=><button className="choice choice--detail" key={item.id} onClick={()=>currentSuspect(item.id)}><span><strong>{item.name[language]}</strong><small>{item.detail[language]}</small></span><i>›</i></button>)}</div>
-   </div>}
-
-   {phase==='sequence-show'&&<div className="session-card">
-    <span className="eyebrow">{copy.memory}</span><h2>{title}</h2><p>{copy.noRepeat}</p>
-    <div className="memory-sequence">{sequence.map((item,index)=><span key={index}><small>{index+1}</small>{item}</span>)}</div>
-    <button className="primary-button" onClick={()=>{setMemoryIndex(0);setPhase('sequence-play');}}>{copy.continue} <span>↗</span></button>
-   </div>}
-
-   {phase==='sequence-play'&&<div className="session-card">
-    <span className="eyebrow">{copy.memory} · {memoryIndex+1}/{sequence.length}</span><h2>{copy.guess}</h2>
-    <div className="memory-options">{memoryChoices.map(item=><button key={item} onClick={()=>chooseMemory(item)}>{item}</button>)}</div>
-   </div>}
-
-   {phase==='letter-play'&&<div className="session-card">
-    <span className="eyebrow">{copy.letter} · {playerIndex+1}/{players.length}</span><h2>{currentPlayer.name}</h2>
-    <div className="letter-challenge"><small>{copy.category}</small><strong>{challenge?.letter?.[language]}</strong><p>{challenge?.prompt[language]}</p></div>
+   {phase==='chain-play'&&<div className="session-card">
+    <span className="eyebrow">{game.name[language]} · {currentPlayer.name}</span>
+    <h2>{language==='ar'?'آخر كلمة':language==='fr'?'Dernier mot':language==='es'?'Última palabra':'Last word'}</h2>
+    <div className="prompt-panel">{chainWords[chainWords.length-1]??challenge?.title[language]}</div>
+    <p>{challenge?.prompt[language]}</p>
     <input className="session-input" value={answer} onChange={event=>{setAnswer(event.target.value);setError('');}} placeholder={copy.answer}/>
     {error&&<p className="validation-message">{error}</p>}
-    <button className="primary-button" disabled={!answer.trim()} onClick={submitLetter}>{copy.submit} <span>↗</span></button>
+    <button className="primary-button" disabled={!answer.trim()} onClick={submitChainWord}>{copy.submit} <span>↗</span></button>
    </div>}
-
-   {phase==='letter-review'&&<div className="session-card">
-    <span className="eyebrow">{copy.review}</span><h2>{challenge?.prompt[language]}</h2>
-    <div className="review-list">{answers.map((item,index)=><button key={item.playerId} className={item.accepted?'review-row accepted':'review-row'} onClick={()=>setAnswers(rows=>rows.map((row,i)=>i===index?{...row,accepted:!row.accepted}:row))}><span><strong>{item.playerName}</strong><small>{item.text}</small></span><i>{item.accepted?copy.accept:copy.reject}</i></button>)}</div>
-    <button className="primary-button" onClick={finishLetter}>{copy.finish} <span>↗</span></button>
+   {phase==='chain-result'&&<div className="session-card">
+    <span className="eyebrow">{copy.result}</span><h2>{result}</h2>
+    <div className="review-list">{chainWords.map((item,index)=><div className="review-row accepted" key={index}><span><strong>{String(index+1).padStart(2,'0')}</strong><small>{item}</small></span></div>)}</div>
+    <div className="score-strip"><span>{copy.score}</span><strong>{Math.max(0,chainWords.length-1)}</strong></div>
+    <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
+    <button className="text-button" onClick={onExit}>{copy.backGames}</button>
    </div>}
 
    {phase==='result'&&<div className="session-card result-card">
     <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · FABLE</span><h2>{result||copy.result}</h2>
     {challenge?.solution&&<div className="solution-panel"><small>{copy.solution}</small><p>{challenge.solution[language]}</p></div>}
     {game.id==='outside'&&<p>{copy.topic}: {challenge?.title[language]}</p>}
+    {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
     <button className="text-button" onClick={onExit}>{copy.backGames}</button>

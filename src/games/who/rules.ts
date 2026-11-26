@@ -10,6 +10,7 @@ export function normalizeIdentity(value:string,language:string):string {
   return value.normalize('NFKC')
     .toLocaleLowerCase(language)
     .replace(/[\u064B-\u065F\u0670\u0640]/gu,'')
+    .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
     .replace(/[^\p{L}\p{N}]+/gu,'')
     .trim();
 }

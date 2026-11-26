@@ -24,6 +24,12 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 7. Word Chain — each new word starts with the final letter of the previous word.
 8. Draw & Guess — private drawing prompt, touch canvas and group guess.
 
+## Game-night scores and saved players
+- Scores are session-only and remain available while moving between games and rounds.
+- Scores are held in runtime memory, not written to persistent storage; a fresh app launch starts a new score session.
+- Player names are stored locally and remain available between app launches.
+- App preferences and the selected theme are stored locally.
+
 ## Outside the Story content target
 - Ten large visual categories, including food, places, animals, professions, objects, transport, clothing, sports, drinks, and nature.
 - Long-term target: up to 1,000,000 distinct, reviewed entries per category.

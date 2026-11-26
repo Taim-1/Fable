@@ -25,15 +25,18 @@ export function normalizeTournament(value: unknown): TournamentState {
   const raw = value as Partial<TournamentState>;
   if (raw.version !== 1 || !raw.scores || typeof raw.scores !== 'object') return EMPTY_TOURNAMENT;
   const scores: Record<string, PlayerTournamentScore> = Object.create(null) as Record<string, PlayerTournamentScore>;
-  for (const [key, entry] of Object.entries(raw.scores)) {
+  for (const entry of Object.values(raw.scores)) {
     if (!entry || typeof entry !== 'object' || typeof entry.playerName !== 'string' || !entry.playerName.trim()) continue;
-    const canonicalKey = playerScoreKey(entry.playerName);\n    if (!canonicalKey) continue;\n    const byGame: Partial<Record<GameId, number>> = { ...(scores[canonicalKey]?.byGame ?? {}) };
+    const canonicalKey = playerScoreKey(entry.playerName);
+    if (!canonicalKey) continue;
+    const byGame: Partial<Record<GameId, number>> = { ...(scores[canonicalKey]?.byGame ?? {}) };
     for (const [game, points] of Object.entries(entry.byGame && typeof entry.byGame === 'object' ? entry.byGame : {})) {
       if (['mafia','outside','who','word','charades','most-likely','word-chain','draw'].includes(game) && Number.isFinite(points) && (points as number) >= 0) {
         byGame[game as GameId] = (byGame[game as GameId] ?? 0) + Math.floor(points as number);
       }
     }
-    const playerName = scores[canonicalKey]?.playerName ?? entry.playerName.trim();\n    scores[canonicalKey] = { playerName, total: Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0), byGame };
+    const playerName = scores[canonicalKey]?.playerName ?? entry.playerName.trim();
+    scores[canonicalKey] = { playerName, total: Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0), byGame };
   }
   const validGames = ['mafia','outside','who','word','charades','most-likely','word-chain','draw'];
   const gamesPlayed = Array.isArray(raw.gamesPlayed) ? [...new Set(raw.gamesPlayed.filter((id): id is GameId => validGames.includes(id)))]:[];

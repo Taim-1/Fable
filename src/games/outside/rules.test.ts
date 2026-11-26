@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { isOutsideGuessCorrect, normalizeOutsideGuess, resolveOutsiderVote, selectOutsider } from '@/games/outside/rules';
+
+describe('Outside the Story rules',()=>{
+ it('selects a valid outsider and rejects impossible player counts',()=>{
+  expect(selectOutsider(5,()=>0.8)).toBe(4);
+  expect(()=>selectOutsider(2)).toThrow(RangeError);
+ });
+ it('finds the outsider only when the vote has one clear leader',()=>{
+  expect(resolveOutsiderVote([2,0,2,2],2)).toMatchObject({caught:true,tie:false});
+  expect(resolveOutsiderVote([1,0,1,0],1)).toMatchObject({caught:false,tie:true});
+ });
+ it('normalizes Arabic diacritics and tatweel',()=>{
+  expect(normalizeOutsideGuess('مَـدْرَسَة','ar')).toBe('مدرسة');
+  expect(isOutsideGuessCorrect('مَـدْرَسَة','مدرسة','ar')).toBe(true);
+ });
+ it('ignores spacing and punctuation without accepting an empty answer',()=>{
+  expect(isOutsideGuessCorrect('Ice-Cream!','ice cream','en')).toBe(true);
+  expect(isOutsideGuessCorrect('   ','','en')).toBe(false);
+ });
+});

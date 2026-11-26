@@ -10,8 +10,8 @@
  --shadow:0 22px 62px rgba(0,0,0,.36);
 }
 *{box-sizing:border-box}
-html{min-width:320px;min-height:100%;scroll-behavior:smooth;background:#101112}
-body{margin:0;min-width:320px;min-height:100vh;background:#101112;color:var(--ink)}
+html{min-width:320px;min-height:100%;scroll-behavior:smooth;background:var(--app-bg)}
+body{margin:0;min-width:320px;min-height:100vh;background:var(--app-bg);color:var(--ink)}
 button,input,select{font:inherit}
 button{color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}

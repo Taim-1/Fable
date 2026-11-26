@@ -43,6 +43,28 @@ describe('tournament scoring', () => {
     expect(state.gamesPlayed).toEqual(['draw']);
   });
 
+
+  it('canonicalizes persisted score keys and merges duplicate player identities safely', () => {
+    const state = normalizeTournament({
+      version: 1,
+      scores: {
+        legacyAlex: { playerName: 'Álex', byGame: { draw: 2 } },
+        anotherAlex: { playerName: 'alex', byGame: { word: 3 } },
+        unsafe: { playerName: '__proto__', byGame: { mafia: 1 } },
+      },
+      gamesPlayed: [],
+    });
+    expect(state.scores.alex?.total).toBe(5);
+    expect(state.scores.alex?.byGame).toEqual({ draw: 2, word: 3 });
+    expect(state.scores['__proto__']?.total).toBe(1);
+    expect(rankTournament(state).map(player => player.total)).toEqual([5, 1]);
+  });
+
+  it('rejects non-integer and unsafe score awards', () => {
+    expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', 1.5)).toBe(EMPTY_TOURNAMENT);
+    expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', Number.MAX_SAFE_INTEGER + 1)).toBe(EMPTY_TOURNAMENT);
+  });
+
   it('ignores zero, negative and non-finite awards', () => {
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', 0)).toBe(EMPTY_TOURNAMENT);
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', Number.NaN)).toBe(EMPTY_TOURNAMENT);

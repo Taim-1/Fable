@@ -6,7 +6,7 @@ import { messages, type MessageKey } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
-import { scoreDrawing } from '@/games/draw/rules';
+import { scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideCategoryId } from '@/data/outside-categories';
@@ -85,6 +85,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [identityResponse,setIdentityResponse]=useState<boolean|null>(null);
  const [identityQuestionCount,setIdentityQuestionCount]=useState(0);
  const drawEffectKey=useRef<string|null>(null);
+ const lastDrawingArtist=useRef<number|null>(null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
@@ -121,7 +122,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
-  if(game.id==='draw'){setPlayerIndex(Math.floor(Math.random()*players.length));setPhase('handoff');return;}
+  if(game.id==='draw'){const artist=selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
   if(game.id==='most-likely'){setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
   if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
   setPhase('handoff');

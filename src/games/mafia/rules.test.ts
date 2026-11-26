@@ -1,24 +1,57 @@
 import { describe, expect, it } from 'vitest';
-import { assignMafiaRoles, determineMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
+import { assignMafiaRoles, determineMafiaWinner, resolveNight, shuffle, tallyVotes } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
-const players:Player[]=[
- {id:'p1',name:'A'},{id:'p2',name:'B'},{id:'p3',name:'C'},{id:'p4',name:'D'},{id:'p5',name:'E'},{id:'p6',name:'F'},
-];
-describe('Mafia rules',()=>{
- it('assigns one mafia, a doctor and detective in a six-player game',()=>{
-  const roles=assignMafiaRoles(players,()=>0);
-  expect(roles.filter(item=>item.role==='mafia')).toHaveLength(1);
-  expect(roles.filter(item=>item.role==='doctor')).toHaveLength(1);
-  expect(roles.filter(item=>item.role==='detective')).toHaveLength(1);
- });
- it('prevents a night elimination when the doctor saves the target',()=>{
-  expect(resolveNight('p2','p2',players.map(item=>item.id))).toEqual({eliminatedPlayerId:null,saved:true});
- });
- it('detects the winning side',()=>{
-  const roles=assignMafiaRoles(players,()=>0);
-  expect(determineMafiaWinner(roles,[])).toBe('town');
- });
- it('reports a tie instead of randomly eliminating a player',()=>{
-  expect(tallyVotes(['a','b'])).toEqual({winner:null,tied:true});
- });
+
+const players: Player[] = Array.from({ length: 12 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
+
+describe('Mafia rules', () => {
+  it('assigns a complete, unique role set for every supported player count', () => {
+    for (let count = 4; count <= 18; count += 1) {
+      const assignments = assignMafiaRoles(players.slice(0, count), () => 0);
+      expect(assignments).toHaveLength(count);
+      expect(new Set(assignments.map(item => item.playerId)).size).toBe(count);
+      expect(assignments.filter(item => item.role === 'mafia')).toHaveLength(count < 7 ? 1 : count < 11 ? 2 : 3);
+      expect(assignments.filter(item => item.role === 'doctor')).toHaveLength(1);
+      expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
+    }
+  });
+  it('rejects a player count below the game minimum', () => {
+    expect(() => assignMafiaRoles(players.slice(0, 3))).toThrow(RangeError);
+  });
+  it('prevents a night elimination when the doctor saves the target', () => {
+    expect(resolveNight('p2', 'p2', players.map(item => item.id))).toEqual({ eliminatedPlayerId: null, saved: true });
+  });
+  it('eliminates a living target when they are not saved', () => {
+    expect(resolveNight('p2', null, ['p1', 'p2'])).toEqual({ eliminatedPlayerId: 'p2', saved: false });
+  });
+  it('ignores a target who is already out of the game', () => {
+    expect(resolveNight('p9', 'p9', ['p1', 'p2'])).toEqual({ eliminatedPlayerId: null, saved: false });
+  });
+  it('ends the game when the town has eliminated every Mafia member', () => {
+    const roles = [
+      { playerId: 'p1', role: 'mafia' as const },
+      { playerId: 'p2', role: 'doctor' as const },
+      { playerId: 'p3', role: 'citizen' as const },
+      { playerId: 'p4', role: 'detective' as const },
+    ];
+    expect(determineMafiaWinner(roles, ['p2', 'p3', 'p4'])).toBe('town');
+  });
+  it('ends the game when Mafia reaches parity with the town', () => {
+    const roles = [
+      { playerId: 'p1', role: 'mafia' as const },
+      { playerId: 'p2', role: 'mafia' as const },
+      { playerId: 'p3', role: 'citizen' as const },
+      { playerId: 'p4', role: 'doctor' as const },
+    ];
+    expect(determineMafiaWinner(roles, ['p1', 'p2', 'p3', 'p4'])).toBe('mafia');
+  });
+  it('reports a tie instead of randomly eliminating a player', () => {
+    expect(tallyVotes(['a', 'b'])).toEqual({ winner: null, tied: true });
+  });
+  it('returns a clear winner when one vote target leads', () => {
+    expect(tallyVotes(['a', 'b', 'a'])).toEqual({ winner: 'a', tied: false });
+  });
+  it('keeps shuffle deterministic for invalid random samples', () => {
+    expect(shuffle([1, 2, 3], () => Number.NaN)).toEqual([2, 3, 1]);
+  });
 });

@@ -65,9 +65,11 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   const existing = cache.get(category);
   if (existing) return existing;
 
-  const pending = load(category).catch(() =>
-    getContentBank('outside', 'ar').filter(item => item.value.category === category),
-  );
+  const pending = load(category).catch(() => {
+    // Keep the curated fallback usable offline, but allow a later selection to retry the full pack.
+    cache.delete(category);
+    return getContentBank('outside', 'ar').filter(item => item.value.category === category);
+  });
   cache.set(category, pending);
   return pending;
 }

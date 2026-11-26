@@ -6,7 +6,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 300;
-const ENDPOINT = 'https://query.wikidata.org/sparql';
+const ENDPOINT = 'https://query-next.wikidata.org/sparql';
 
 const categories = [
   { id: 'food', roots: ['Q2095'] },
@@ -81,6 +81,7 @@ async function requestBindings(query, description) {
   const url = new URL(ENDPOINT);
   url.searchParams.set('query', query);
   url.searchParams.set('format', 'json');
+  url.searchParams.set('timeout', '60s');
 
   let lastError;
   for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -91,7 +92,7 @@ async function requestBindings(query, description) {
           Accept: 'application/sparql-results+json',
           'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
         },
-        signal: AbortSignal.timeout(90_000),
+        signal: AbortSignal.timeout(75_000),
       });
       if (!response.ok) {
         const error = new Error('Wikidata returned HTTP ' + response.status);

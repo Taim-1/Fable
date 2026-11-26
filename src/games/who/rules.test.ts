@@ -32,6 +32,10 @@ describe('Who Am I? rules',()=>{
     expect(normalizeIdentity('السَّلَامُ عَلَيْكُم!','ar')).toBe('السلامعليكم');
     expect(evaluateIdentityGuess('السَّلَامُ','السلام','ar')).toBe(true);
   });
+  it('accepts common Arabic hamza and taa marbuta spelling variants',()=>{
+    expect(evaluateIdentityGuess('اسد','أَسَد','ar')).toBe(true);
+    expect(evaluateIdentityGuess('مدرسه','مدرسة','ar')).toBe(true);
+  });
   it('matches Unicode-equivalent and case-insensitive answers',()=>{
     expect(evaluateIdentityGuess('Ｃａｆé','café','en')).toBe(true);
     expect(evaluateIdentityGuess('   ','answer','en')).toBe(false);

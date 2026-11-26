@@ -3,7 +3,7 @@ import type { ContentCard, GameDefinition, Language, Player } from '@/domain/typ
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
 import { messages, type MessageKey } from '@/i18n/messages';
-import { selectOutsider, resolveOutsiderVote } from '@/games/outside/rules';
+import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
 import { scoreDrawing } from '@/games/draw/rules';
@@ -155,7 +155,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
 
  const submitGuess=()=>{
   const correct=game.id==='outside'
-   ? guess.trim().normalize('NFKC').toLocaleLowerCase(language)===challenge?.title[language].normalize('NFKC').toLocaleLowerCase(language)
+   ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
   setResult(correct?copy.correct:copy.no);setScore(correct?1:0);setPhase('result');
  };

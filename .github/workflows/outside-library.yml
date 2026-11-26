@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: fable-content-library-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-library:
     runs-on: ubuntu-latest

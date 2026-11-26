@@ -10,14 +10,14 @@ type Phase =
  | 'doctor-handoff'|'doctor-action'|'detective-handoff'|'detective-action'|'detective-result'
  | 'day-report'|'day-discussion'|'vote-handoff'|'vote'|'result';
 
-interface Props { readonly game:GameDefinition; readonly players:readonly Player[]; readonly language:Language; readonly onExit:()=>void; readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void; readonly tournament:readonly PlayerTournamentScore[] }
+interface Props { readonly game:GameDefinition; readonly players:readonly Player[]; readonly language:Language; readonly onExit:()=>void; readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void }
 const roleText:Record<Language,Record<string,string>>={
  ar:{mafia:'مافيا',citizen:'مواطن',doctor:'مسعف',detective:'محقق'},
  en:{mafia:'Mafia',citizen:'Citizen',doctor:'Doctor',detective:'Detective'},
  fr:{mafia:'Mafia',citizen:'Citoyen',doctor:'Médecin',detective:'Détective'},
  es:{mafia:'Mafia',citizen:'Ciudadano',doctor:'Médico',detective:'Detective'},
 };
-export function MafiaSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
+export function MafiaSession({game,players,language,onExit,onAward}:Props):JSX.Element {
  const copy=messages[language];
  const roles=useMemo(()=>assignMafiaRoles(players),[players]);
  const [phase,setPhase]=useState<Phase>('intro');

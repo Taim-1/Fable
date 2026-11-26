@@ -100,7 +100,7 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament}:P
   setDayResult(text);
   const outcome=determineMafiaWinner(roles,nextAlive);
   setAlive(nextAlive);
-  if(outcome){setWinner(outcome);awardMafiaWinner(outcome);setPhase('result');}
+  if(outcome){setWinner(outcome);awardMafiaWinner(outcome,nextAlive);setPhase('result');}
   else setPhase('day-report');
  };
  const nightTargetList=(excludeMafia:boolean)=>activePlayers.filter(player=>!excludeMafia||roleFor(player.id)!=='mafia');

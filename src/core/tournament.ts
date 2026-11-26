@@ -1,0 +1,58 @@
+import type { GameId } from '@/domain/types';
+
+export interface PlayerTournamentScore {
+  readonly playerName: string;
+  readonly total: number;
+  readonly byGame: Readonly<Partial<Record<GameId, number>>>;
+}
+
+export interface TournamentState {
+  readonly version: 1;
+  readonly scores: Readonly<Record<string, PlayerTournamentScore>>;
+  readonly gamesPlayed: readonly GameId[];
+}
+
+export const EMPTY_TOURNAMENT: TournamentState = { version: 1, scores: {}, gamesPlayed: [] };
+
+export function playerScoreKey(name: string): string {
+  return name.normalize('NFKC').trim().toLocaleLowerCase()
+    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/\\s+/g, ' ');
+}
+
+export function normalizeTournament(value: unknown): TournamentState {
+  if (!value || typeof value !== 'object') return EMPTY_TOURNAMENT;
+  const raw = value as Partial<TournamentState>;
+  if (raw.version !== 1 || !raw.scores || typeof raw.scores !== 'object') return EMPTY_TOURNAMENT;
+  const scores: Record<string, PlayerTournamentScore> = {};
+  for (const [key, entry] of Object.entries(raw.scores)) {
+    if (!entry || typeof entry !== 'object' || typeof entry.playerName !== 'string' || !entry.playerName.trim()) continue;
+    const byGame: Partial<Record<GameId, number>> = {};
+    for (const [game, points] of Object.entries(entry.byGame ?? {})) {
+      if (['mafia','outside','who','word','charades','most-likely','word-chain','draw'].includes(game) && Number.isFinite(points) && (points as number) >= 0) {
+        byGame[game as GameId] = Math.floor(points as number);
+      }
+    }
+    scores[key] = { playerName: entry.playerName.trim(), total: Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0), byGame };
+  }
+  const validGames = ['mafia','outside','who','word','charades','most-likely','word-chain','draw'];
+  const gamesPlayed = Array.isArray(raw.gamesPlayed) ? [...new Set(raw.gamesPlayed.filter((id): id is GameId => validGames.includes(id)))]:[];
+  return { version: 1, scores, gamesPlayed };
+}
+
+export function awardTournamentPoints(state: TournamentState, playerName: string, gameId: GameId, points: number): TournamentState {
+  const name = playerName.trim();
+  const key = playerScoreKey(name);
+  if (!key || !Number.isFinite(points) || points <= 0) return state;
+  const safePoints = Math.floor(points);
+  const previous = state.scores[key] ?? { playerName: name, total: 0, byGame: {} };
+  const byGame = { ...previous.byGame, [gameId]: (previous.byGame[gameId] ?? 0) + safePoints };
+  return {
+    version: 1,
+    scores: { ...state.scores, [key]: { playerName: previous.playerName, total: previous.total + safePoints, byGame } },
+    gamesPlayed: state.gamesPlayed.includes(gameId) ? state.gamesPlayed : [...state.gamesPlayed, gameId],
+  };
+}
+
+export function rankTournament(state: TournamentState): readonly PlayerTournamentScore[] {
+  return Object.values(state.scores).sort((a, b) => b.total - a.total || a.playerName.localeCompare(b.playerName));
+}

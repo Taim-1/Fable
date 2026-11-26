@@ -11,6 +11,17 @@ interface OutsideDataset {
 }
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
+
+function normalizeVisibleLabel(value: string, language: Language): string {
+  let normalized = value.normalize('NFKC')
+    .toLocaleLowerCase(language)
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
+    .replace(/\p{M}/gu, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي');
+  if (language === 'ar') normalized = normalized.replace(/ة/g, 'ه');
+  return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
+}
 const fallbackPrompts: Record<Language, string> = {
   ar: 'كلمة من هذا التصنيف',
   en: 'A word from this category',
@@ -56,8 +67,25 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
   }
 
   const curated = getContentBank('outside', 'ar').filter(item => item.value.category === category);
+  const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
+  const seenLabels = new Map<Language, Set<string>>(
+    languages.map(language => [language, new Set<string>()]),
+  );
+
+  for (const item of curated) {
+    for (const language of languages) {
+      seenLabels.get(language)!.add(normalizeVisibleLabel(item.value.title[language], language));
+    }
+  }
+
   const merged = new Map<string, ContentItem<ContentCard>>();
-  for (const item of [...curated, ...remote]) merged.set(item.id, item);
+  for (const item of curated) merged.set(item.id, item);
+  for (const item of remote) {
+    const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
+    if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
+    languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
+    merged.set(item.id, item);
+  }
   return [...merged.values()];
 }
 

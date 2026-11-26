@@ -24,7 +24,8 @@ export function App():JSX.Element {
  const [selected,setSelected]=useState<GameDefinition|null>(null);
  const [players,setPlayers]=useState<Player[]>([]);
  const [invalid,setInvalid]=useState(false);
- const [session,setSession]=useState<Session|null>(null);\n const [tournament,setTournament]=useState<TournamentState>(()=>normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
+ const [session,setSession]=useState<Session|null>(null);
+ const [tournament,setTournament]=useState<TournamentState>(()=>normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
  const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
  const copy=messages[preferences.language];
 

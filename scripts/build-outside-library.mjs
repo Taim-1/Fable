@@ -146,6 +146,7 @@ async function main() {
 
       cursors.set(category.id, nextCursor);
       if (bindings.length < PAGE_SIZE) exhausted.add(category.id);
+      console.log(category.id + ': ' + items.length.toLocaleString('en-US') + ' / ' + TARGET_PER_CATEGORY.toLocaleString('en-US'));
       await sleepMs(350);
     }
 

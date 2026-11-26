@@ -64,7 +64,8 @@ export function App():JSX.Element {
   const valid=clean.length>=selected.minPlayers&&clean.every(player=>player.name.length>0)&&new Set(names).size===names.length;
   setInvalid(!valid);
   if(!valid)return;
-  setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));\n  setSession({game:selected,players:clean});
+  setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
+  setSession({game:selected,players:clean});
   setSelected(null);setPage('home');
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};

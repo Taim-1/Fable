@@ -18,3 +18,11 @@ export function evaluateIdentityGuess(guess:string,answer:string,language:string
   const normalizedGuess=normalizeIdentity(guess,language);
   return normalizedGuess.length>0&&normalizedGuess===normalizeIdentity(answer,language);
 }
+
+/** Returns true once every player has had one private identity reveal. */
+export function hasCompletedIdentityHandoff(completedHandoffs: number, playerCount: number): boolean {
+  if (!Number.isInteger(playerCount) || playerCount < 2 || !Number.isInteger(completedHandoffs) || completedHandoffs < 0) {
+    throw new RangeError('Identity handoff requires valid player and handoff counts.');
+  }
+  return completedHandoffs >= playerCount - 1;
+}

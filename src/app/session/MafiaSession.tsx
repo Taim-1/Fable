@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { PlayerTournamentScore } from '@/core/tournament';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import { assignMafiaRoles, determineMafiaWinner, resolveNight, tallyVotes, type MafiaAssignment } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';
@@ -9,14 +10,14 @@ type Phase =
  | 'doctor-handoff'|'doctor-action'|'detective-handoff'|'detective-action'|'detective-result'
  | 'day-report'|'day-discussion'|'vote-handoff'|'vote'|'result';
 
-interface Props { readonly game:GameDefinition; readonly players:readonly Player[]; readonly language:Language; readonly onExit:()=>void }
+interface Props { readonly game:GameDefinition; readonly players:readonly Player[]; readonly language:Language; readonly onExit:()=>void; readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void; readonly tournament:readonly PlayerTournamentScore[] }
 const roleText:Record<Language,Record<string,string>>={
  ar:{mafia:'مافيا',citizen:'مواطن',doctor:'مسعف',detective:'محقق'},
  en:{mafia:'Mafia',citizen:'Citizen',doctor:'Doctor',detective:'Detective'},
  fr:{mafia:'Mafia',citizen:'Citoyen',doctor:'Médecin',detective:'Détective'},
  es:{mafia:'Mafia',citizen:'Ciudadano',doctor:'Médico',detective:'Detective'},
 };
-export function MafiaSession({game,players,language,onExit}:Props):JSX.Element {
+export function MafiaSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
  const copy=messages[language];
  const roles=useMemo(()=>assignMafiaRoles(players),[players]);
  const [phase,setPhase]=useState<Phase>('intro');
@@ -31,6 +32,12 @@ export function MafiaSession({game,players,language,onExit}:Props):JSX.Element {
  const [voteTarget,setVoteTarget]=useState('');
  const [votes,setVotes]=useState<readonly string[]>([]);
  const [round,setRound]=useState(1);
+ const tournamentAwarded=useRef(false);
+ const awardMafiaWinner=(side:'mafia'|'town')=>{
+  if(tournamentAwarded.current)return;
+  tournamentAwarded.current=true;
+  players.filter(player=>alive.includes(player.id)&&((side==='mafia'&&roleFor(player.id)==='mafia')||(side==='town'&&roleFor(player.id)!=='mafia'))).forEach(player=>onAward(player.name,3,'mafia'));
+ };
  const roleFor=(id:string):MafiaAssignment['role']=>roles.find(item=>item.playerId===id)?.role??'citizen';
  const firstMafia=roles.find(item=>item.role==='mafia'&&alive.includes(item.playerId));
  const doctor=roles.find(item=>item.role==='doctor'&&alive.includes(item.playerId));
@@ -41,7 +48,7 @@ export function MafiaSession({game,players,language,onExit}:Props):JSX.Element {
  const finishResult=(nextAlive:readonly string[],message:string)=>{
   setAlive(nextAlive);setDayResult(message);
   const outcome=determineMafiaWinner(roles,nextAlive);
-  if(outcome){setWinner(outcome);setPhase('result');}
+  if(outcome){setWinner(outcome);awardMafiaWinner(outcome);setPhase('result');}
   else setPhase('day-report');
  };
  const startRoles=()=>{setRoleIndex(0);setPhase('role-handoff');};
@@ -93,7 +100,7 @@ export function MafiaSession({game,players,language,onExit}:Props):JSX.Element {
   setDayResult(text);
   const outcome=determineMafiaWinner(roles,nextAlive);
   setAlive(nextAlive);
-  if(outcome){setWinner(outcome);setPhase('result');}
+  if(outcome){setWinner(outcome);awardMafiaWinner(outcome);setPhase('result');}
   else setPhase('day-report');
  };
  const nightTargetList=(excludeMafia:boolean)=>activePlayers.filter(player=>!excludeMafia||roleFor(player.id)!=='mafia');

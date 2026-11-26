@@ -17,7 +17,9 @@ export function normalizeIdentity(value:string,language:string):string {
 
 export function evaluateIdentityGuess(guess:string,answer:string,language:string):boolean {
   const normalizedGuess=normalizeIdentity(guess,language);
-  return normalizedGuess.length>0&&normalizedGuess===normalizeIdentity(answer,language);
+  const normalizedAnswer=normalizeIdentity(answer,language);
+  const comparable=(value:string)=>language==='ar'?value.replace(/ة/g,'ه'):value;
+  return normalizedGuess.length>0&&comparable(normalizedGuess)===comparable(normalizedAnswer);
 }
 
 /** Returns true once every player has had one private identity reveal. */

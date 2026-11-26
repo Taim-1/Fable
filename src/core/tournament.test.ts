@@ -14,6 +14,7 @@ describe('tournament scoring', () => {
     const roster = registerTournamentPlayers(EMPTY_TOURNAMENT, ['Alex', 'Sam', 'Jordan']);
     const scored = awardTournamentPoints(roster, 'Alex', 'draw', 1);
     expect(scored.participants).toEqual(['Alex', 'Sam', 'Jordan']);
+    expect(scored.roster).toEqual(['Alex', 'Sam', 'Jordan']);
     expect(rankTournament(scored).map(player => [player.playerName, player.total])).toEqual([['Alex', 1], ['Jordan', 0], ['Sam', 0]]);
   });
 
@@ -41,6 +42,7 @@ describe('tournament scoring', () => {
     expect(state.scores.alex?.total).toBe(4);
     expect(Object.keys(state.scores)).toEqual(['alex']);
     expect(state.gamesPlayed).toEqual(['draw']);
+    expect(state.roster).toEqual(['Alex']);
   });
 
 

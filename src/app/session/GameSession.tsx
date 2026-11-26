@@ -64,7 +64,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [cycle,setCycle]=useState(pool.cycle);
  const [remaining,setRemaining]=useState(pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useState(0);
- const [outsiderIndex]=useState(()=>selectOutsider(players.length));
+ const [outsiderIndex]=useState(()=>game.id==='outside'?selectOutsider(players.length):0);
  const [identityIndex]=useState(()=>selectIdentityPlayer(players.length));
  const [votes,setVotes]=useState<readonly number[]>([]);
  const [voteIndex,setVoteIndex]=useState(0);

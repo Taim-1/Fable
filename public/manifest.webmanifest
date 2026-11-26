@@ -1,11 +1,11 @@
 {
   "name": "FABLE",
   "short_name": "FABLE",
-  "description": "One phone. Four games. Endless stories.",
+  "description": "One phone. Eight games. Endless stories.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#100718",
-  "theme_color": "#100718",
+  "background_color": "#101112",
+  "theme_color": "#101112",
   "icons": [
     { "src": "/brand/fable-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

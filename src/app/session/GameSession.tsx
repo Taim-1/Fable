@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ContentCard, GameDefinition, Language, Player } from '@/domain/types';
+import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
 import { messages, type MessageKey } from '@/i18n/messages';
@@ -22,6 +23,9 @@ interface Props {
  readonly players:readonly Player[];
  readonly language:Language;
  readonly onExit:()=>void;
+ readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void;
+ readonly tournament:readonly PlayerTournamentScore[];
+ readonly onResetTournament:()=>void;
 }
 
 const text=(language:Language,key:MessageKey):string=>messages[language][key];
@@ -49,7 +53,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
 }
 
 export function GameSession(props:Props):JSX.Element {
- if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit}/>;
+ if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament}/>
  return <StandardGameSession {...props}/>;
 }
 
@@ -164,6 +168,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    const tally=tallyMostLikelyVotes(next,players.length);
    const winner=tally.winners.length===1?players[tally.winners[0]!] : undefined;
    setScore(tally.votesForWinner);
+   if(winner)onAward(winner.name,Math.max(1,tally.votesForWinner),'most-likely');
    setResult(winner?(language==='ar'?'الأغلب هو '+winner.name:language==='fr'?winner.name+' est le plus choisi':language==='es'?winner.name+' recibió más votos':winner.name+' got the most votes'):copy.tie);
    setPhase('result');
   }else{
@@ -175,7 +180,9 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   const correct=game.id==='outside'
    ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
-  setResult(correct?copy.correct:copy.no);setScore(correct?1:0);setPhase('result');
+  setResult(correct?copy.correct:copy.no);setScore(correct?1:0);
+  if(correct){const scorer=players[game.id==='outside'?outsiderIndex:identityIndex];if(scorer)onAward(scorer.name,3,game.id);}
+  setPhase('result');
  };
  const askIdentityQuestion=()=>{
   const question=identityQuestion.trim();
@@ -191,7 +198,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
 
  const submitTimedResult=(correct:boolean)=>{
   setTimerActive(false);
-  if(correct)setScore(value=>value+(game.id==='charades'?scoreCharade(true,0).points:1));
+  if(correct){const points=game.id==='charades'?scoreCharade(true,0).points:1;setScore(value=>value+points);onAward(currentPlayer.name,points,game.id);}
   if(game.id==='word')setScores(value=>{
    const next:[number,number]=[value[0]??0,value[1]??0];
    next[playerIndex%2]=(next[playerIndex%2]??0)+(correct?1:0);
@@ -218,12 +225,12 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
     :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name));
    setPhase('chain-result');return;
   }
-  const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');
+  const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');onAward(currentPlayer.name,1,'word-chain');
   setPlayerIndex(index=>(index+1)%players.length);
  };
  const completeDrawing=(guessed:boolean)=>{
   const outcome=scoreDrawing(guessed);
-  setScore(value=>value+outcome.points);setResult(guessed?copy.correct:copy.no);setPhase('result');
+  setScore(value=>value+outcome.points);if(guessed)onAward(currentPlayer.name,outcome.points,'draw');setResult(guessed?copy.correct:copy.no);setPhase('result');
  };
 
  const art=<GameArt gameId={game.id}/>;

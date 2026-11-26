@@ -62,7 +62,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const copy=messages[language];
  const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
- const [outsideBankReady,setOutsideBankReady]=useState(false);
+ const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideCategoryId|null>(null);
  const bank=useMemo(()=>game.id==='outside'?outsideCategoryBank:getContentBank(game.id,language),[game.id,language,outsideCategoryBank]);
  const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
  const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
@@ -114,22 +114,21 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  },[pool,categoryBank,game.id,copy.noRepeat,players.length]);
 
  useEffect(()=>{
-  if(game.id!=='outside'||!selectedCategory){setOutsideBankReady(false);return;}
+  if(game.id!=='outside'||!selectedCategory){setOutsideReadyCategory(null);return;}
   let active=true;
-  setOutsideBankReady(false);
   void loadOutsideCategoryBank(selectedCategory).then(items=>{
-   if(active){setOutsideCategoryBank(items);setOutsideBankReady(true);}
+   if(active){setOutsideCategoryBank(items);setOutsideReadyCategory(selectedCategory);}
   });
   return ()=>{active=false;};
  },[game.id,selectedCategory]);
 
  useEffect(()=>{
-  if(game.id==='outside'&&(!selectedCategory||!outsideBankReady)){drawEffectKey.current=null;return;}
+  if(game.id==='outside'&&(!selectedCategory||outsideReadyCategory!==selectedCategory)){drawEffectKey.current=null;return;}
   const key=`${game.id}:${selectedCategory??'all'}:${language}`;
   if(drawEffectKey.current===key)return;
   drawEffectKey.current=key;
   void drawNext();
- },[drawNext,game.id,selectedCategory,language,outsideBankReady]);
+ },[drawNext,game.id,selectedCategory,language,outsideReadyCategory]);
  useEffect(()=>{
   if(!timerActive||timer<=0)return;
   const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);

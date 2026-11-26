@@ -53,7 +53,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
 }
 
 export function GameSession(props:Props):JSX.Element {
- if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament}/>
+ if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward}/>
  return <StandardGameSession {...props}/>;
 }
 

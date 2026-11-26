@@ -4,3 +4,5 @@ export { normalizeAnswer, isDuplicateAnswer, startsWithChallengeLetter } from '@
 export { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
 export { scoreCharade } from '@/games/charades/rules';
 export { scoreDrawing } from '@/games/draw/rules';
+export { tallyMostLikelyVotes } from '@/games/most-likely/rules';
+export { normalizeChainWord, validateNextWord } from '@/games/word-chain/rules';

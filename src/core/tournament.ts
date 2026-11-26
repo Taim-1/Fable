@@ -24,16 +24,16 @@ export function normalizeTournament(value: unknown): TournamentState {
   if (!value || typeof value !== 'object') return EMPTY_TOURNAMENT;
   const raw = value as Partial<TournamentState>;
   if (raw.version !== 1 || !raw.scores || typeof raw.scores !== 'object') return EMPTY_TOURNAMENT;
-  const scores: Record<string, PlayerTournamentScore> = {};
+  const scores: Record<string, PlayerTournamentScore> = Object.create(null) as Record<string, PlayerTournamentScore>;
   for (const [key, entry] of Object.entries(raw.scores)) {
     if (!entry || typeof entry !== 'object' || typeof entry.playerName !== 'string' || !entry.playerName.trim()) continue;
-    const byGame: Partial<Record<GameId, number>> = {};
-    for (const [game, points] of Object.entries(entry.byGame ?? {})) {
+    const canonicalKey = playerScoreKey(entry.playerName);\n    if (!canonicalKey) continue;\n    const byGame: Partial<Record<GameId, number>> = { ...(scores[canonicalKey]?.byGame ?? {}) };
+    for (const [game, points] of Object.entries(entry.byGame && typeof entry.byGame === 'object' ? entry.byGame : {})) {
       if (['mafia','outside','who','word','charades','most-likely','word-chain','draw'].includes(game) && Number.isFinite(points) && (points as number) >= 0) {
-        byGame[game as GameId] = Math.floor(points as number);
+        byGame[game as GameId] = (byGame[game as GameId] ?? 0) + Math.floor(points as number);
       }
     }
-    scores[key] = { playerName: entry.playerName.trim(), total: Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0), byGame };
+    const playerName = scores[canonicalKey]?.playerName ?? entry.playerName.trim();\n    scores[canonicalKey] = { playerName, total: Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0), byGame };
   }
   const validGames = ['mafia','outside','who','word','charades','most-likely','word-chain','draw'];
   const gamesPlayed = Array.isArray(raw.gamesPlayed) ? [...new Set(raw.gamesPlayed.filter((id): id is GameId => validGames.includes(id)))]:[];
@@ -56,8 +56,8 @@ export function registerTournamentPlayers(state: TournamentState, names: readonl
 export function awardTournamentPoints(state: TournamentState, playerName: string, gameId: GameId, points: number): TournamentState {
   const name = playerName.trim();
   const key = playerScoreKey(name);
-  if (!key || !Number.isFinite(points) || points <= 0) return state;
-  const safePoints = Math.floor(points);
+  if (!key || !Number.isSafeInteger(points) || points <= 0) return state;
+  const safePoints = points;
   const previous = state.scores[key] ?? { playerName: name, total: 0, byGame: {} };
   const byGame = { ...previous.byGame, [gameId]: (previous.byGame[gameId] ?? 0) + safePoints };
   return {

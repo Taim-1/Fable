@@ -6,7 +6,7 @@ import { getContentBank } from '@/data/content';
 import { loadOutsideCategoryBank } from '@/data/outside-loader';
 import { messages, type MessageKey } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
-import { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
+import { selectIdentityPlayer, evaluateIdentityGuess, hasCompletedIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
 import { scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';

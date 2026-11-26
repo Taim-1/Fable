@@ -49,7 +49,7 @@ describe('UniquePool',()=>{
   expect(fourth.item.familyId).not.toBe(third.item.familyId);
  });
  it('rejects an empty content pack',async()=>{
-  const pool=new UniquePool<Demo>('memory');
+  const pool=new UniquePool<Demo>('word-chain');
   await expect(pool.draw([])).rejects.toThrow('No content is available');
  });
 });

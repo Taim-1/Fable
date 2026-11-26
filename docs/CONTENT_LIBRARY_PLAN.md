@@ -5,14 +5,14 @@ The game must offer ten large, image-led categories. The long-term target is **1
 
 Suggested starting categories:
 1. Food
-2. Places
-3. Animals
-4. Professions
-5. Everyday objects
-6. Transport
+2. Drinks
+3. Places
+4. Animals
+5. Professions
+6. Tools
 7. Clothing
 8. Sports
-9. Drinks
+9. Transport
 10. Nature
 
 Category names and their visual artwork are presentation metadata. Each entry must be a simple, familiar word or short phrase suitable for a quick social deduction round.
@@ -46,4 +46,4 @@ Do not bundle a million repeated or randomly fabricated strings into the initial
 - Report real validated counts in developer tooling only, never as a marketing claim unless verified.
 
 ## Current repository status
-The repository currently contains a small seed list for Outside the Story, not one million entries per category. The million-entry requirement is a target and must not be represented as completed until the real content has been generated from legitimate sources, reviewed, packaged, and tested. The existing persistent unique-pool mechanism is a useful foundation, but its behavior must be tested against large packs and category-scoped histories.
+The repository currently contains 108 curated starter entries across the ten categories (18 place entries and 10 entries in each of the other nine categories), localized in Arabic, English, French, and Spanish. This is a starter library, not one million entries per category. The million-entry requirement is a target and must not be represented as completed until real content has been sourced, reviewed, packaged, and tested. Category artwork and the ten-category picker are implemented. Persistent history is scoped independently per category, and tests cover category isolation. The next content phases must expand each bank in reviewed batches, with native-speaker review before claiming production completeness.

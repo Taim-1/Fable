@@ -149,6 +149,46 @@ const identityItems=localizedRows(identityRows,'identity','en');
 const charadeItems=localizedRows(charadeRows,'charade','en');
 const drawItems=localizedRows(drawRows,'draw','en');
 
+const mostLikelyRows:readonly (readonly [string,Localized])[]=[
+ ['ml-late',t('من الأغلب أن يتأخر عن الموعد؟','Who is most likely to arrive late?','Qui risque le plus d’arriver en retard ?','¿Quién tiene más probabilidades de llegar tarde?')],
+ ['ml-laugh',t('من يضحك أولاً في موقف جدي؟','Who is most likely to laugh in a serious moment?','Qui risque de rire dans un moment sérieux ?','¿Quién se reiría en un momento serio?')],
+ ['ml-travel',t('من قد يسافر فجأة دون تخطيط؟','Who is most likely to take a spontaneous trip?','Qui partirait en voyage sur un coup de tête ?','¿Quién haría un viaje espontáneo?')],
+ ['ml-chef',t('من سيصبح طباخ المجموعة؟','Who is most likely to become the group chef?','Qui deviendrait le chef du groupe ?','¿Quién sería el cocinero del grupo?')],
+ ['ml-famous',t('من قد يصبح مشهوراً؟','Who is most likely to become famous?','Qui pourrait devenir célèbre ?','¿Quién podría hacerse famoso?')],
+ ['ml-lost',t('من سيضيع حتى مع استخدام الخريطة؟','Who is most likely to get lost with a map?','Qui risque de se perdre même avec une carte ?','¿Quién se perdería incluso con un mapa?')],
+ ['ml-plan',t('من ينظم أفضل سهرة؟','Who is most likely to plan the best game night?','Qui organiserait la meilleure soirée ?','¿Quién organizaría la mejor noche de juegos?')],
+ ['ml-sing',t('من يبدأ بالغناء دون أن يطلب منه أحد؟','Who is most likely to start singing unprompted?','Qui se mettrait à chanter sans qu’on le demande ?','¿Quién empezaría a cantar sin que nadie se lo pida?')],
+ ['ml-memory',t('من يتذكر التفاصيل الصغيرة دائماً؟','Who is most likely to remember tiny details?','Qui se souvient toujours des petits détails ?','¿Quién recuerda siempre los pequeños detalles?')],
+ ['ml-adventure',t('من يجرب نشاطاً جديداً أولاً؟','Who is most likely to try a new activity first?','Qui essaierait une nouvelle activité en premier ?','¿Quién probaría primero una actividad nueva?')],
+ ['ml-phone',t('من يرد على الرسائل بأسرع وقت؟','Who is most likely to reply to messages fastest?','Qui répond le plus vite aux messages ?','¿Quién responde más rápido a los mensajes?')],
+ ['ml-shopping',t('من يشتري شيئاً لمجرد أنه أعجبه؟','Who is most likely to buy something just because they like it?','Qui achèterait quelque chose sur un coup de cœur ?','¿Quién compraría algo solo porque le gustó?')],
+ ['ml-dance',t('من يرقص أولاً عندما تبدأ الموسيقى؟','Who is most likely to dance first when music starts?','Qui danserait en premier quand la musique commence ?','¿Quién sería el primero en bailar cuando suena música?')],
+ ['ml-invent',t('من يخترع أغرب فكرة؟','Who is most likely to come up with the strangest idea?','Qui aurait l’idée la plus étrange ?','¿Quién tendría la idea más extraña?')],
+ ['ml-calm',t('من يحافظ على هدوئه في كل الظروف؟','Who is most likely to stay calm in every situation?','Qui garderait son calme en toute circonstance ?','¿Quién mantendría la calma en cualquier situación?')],
+ ['ml-photo',t('من يلتقط أكبر عدد من الصور؟','Who is most likely to take the most photos?','Qui prendrait le plus de photos ?','¿Quién tomaría más fotos?')],
+ ['ml-surprise',t('من يخطط لمفاجأة للجميع؟','Who is most likely to plan a surprise for everyone?','Qui préparerait une surprise pour tout le monde ?','¿Quién prepararía una sorpresa para todos?')],
+ ['ml-book',t('من يقرأ كتاباً كاملاً في يوم واحد؟','Who is most likely to finish a book in one day?','Qui finirait un livre en une journée ?','¿Quién terminaría un libro en un día?')],
+ ['ml-game',t('من يأخذ الألعاب على محمل الجد؟','Who is most likely to take games very seriously?','Qui prend les jeux très au sérieux ?','¿Quién se toma los juegos demasiado en serio?')],
+ ['ml-story',t('من يحكي أطول قصة؟','Who is most likely to tell the longest story?','Qui raconterait l’histoire la plus longue ?','¿Quién contaría la historia más larga?')],
+];
+const mostLikelyItems:readonly ContentItem<ContentCard>[]=mostLikelyRows.map(([id,prompt])=>({
+ id,familyId:id,value:{title:t('مين الأغلب؟','Most Likely To','Qui est le plus susceptible ?','¿Quién es más probable?'),prompt},
+}));
+
+const chainSeeds:Record<Language,readonly string[]>={
+ ar:['قمر','وردة','مفتاح','بحر','كتاب','تفاحة','مدرسة','نجمة','باب','نهر','حديقة','سيارة','مطر','شمس','قلم','موسيقى'],
+ en:['Apple','River','Tiger','Garden','Night','House','Eagle','Earth','Honey','Yellow','Window','Ocean','Notebook','Kite','Elephant','Tree'],
+ fr:['Avion','Nuage','Étoile','École','Orange','Éléphant','Table','Livre','Eau','Arbre','Église','Image','Enfant','Train','Neige','Oiseau'],
+ es:['Avión','Nube','Estrella','Escuela','Amigo','Oso','Oliva','Árbol','Libro','Ola','Anillo','Isla','Avión','Naranja','Agua','Uva'],
+};
+const wordChainItems:readonly ContentItem<ContentCard>[]=chainSeeds.ar.map((_,index)=>({
+ id:'chain-seed-'+index,familyId:'chain-seed-'+index,
+ value:{
+  title:{ar:chainSeeds.ar[index]!,en:chainSeeds.en[index]!,fr:chainSeeds.fr[index]!,es:chainSeeds.es[index]!},
+  prompt:t('ابدأوا بهذه الكلمة، ثم اكتبوا كلمة تبدأ بآخر حرف من الكلمة السابقة.','Start with this word. Each next word must begin with the previous word’s last letter.','Commencez par ce mot. Chaque mot suivant doit commencer par la dernière lettre du précédent.','Empezad con esta palabra. Cada palabra debe comenzar con la última letra de la anterior.'),
+ },
+}));
+
 export function getContentBank(gameId:GameId,language:Language):readonly ContentItem<ContentCard>[] {
   void language;
   switch(gameId) {

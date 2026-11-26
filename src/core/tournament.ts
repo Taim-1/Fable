@@ -43,11 +43,25 @@ export function normalizeTournament(value: unknown): TournamentState {
   const gamesPlayed = Array.isArray(raw.gamesPlayed) ? [...new Set(raw.gamesPlayed.filter((id): id is GameId => validGames.includes(id)))]:[];
   const participants = Array.isArray(raw.participants) ? raw.participants.filter((name): name is string => typeof name === 'string' && !!name.trim()) : [];
   const uniqueParticipants = [...new Map([...participants, ...Object.values(scores).map(score => score.playerName)].map(name => [playerScoreKey(name), name.trim()])).values()];
-  const roster = Array.isArray(raw.roster) ? raw.roster.filter((name): name is string => typeof name === 'string' && !!name.trim()) : uniqueParticipants;\n  const uniqueRoster = [...new Map(roster.map(name => [playerScoreKey(name), name.trim()])).values()];\n  return { version: 1, scores, gamesPlayed, participants: uniqueParticipants, roster: uniqueRoster };
+  const roster = Array.isArray(raw.roster) ? raw.roster.filter((name): name is string => typeof name === 'string' && !!name.trim()) : uniqueParticipants;
+  const uniqueRoster = [...new Map(roster.map(name => [playerScoreKey(name), name.trim()])).values()];
+  return { version: 1, scores, gamesPlayed, participants: uniqueParticipants, roster: uniqueRoster };
 }
 
 export function registerTournamentPlayers(state: TournamentState, names: readonly string[]): TournamentState {
-  const cleanNames = [...new Map(names.map(name => [playerScoreKey(name), name.trim()]).filter(([key, name]) => !!key && !!name)).values()];\n  const known = new Set(state.participants.map(playerScoreKey));\n  const participants = [...state.participants, ...cleanNames.filter(name => !known.has(playerScoreKey(name)))];\n  return { ...state, participants, roster: cleanNames };
+  const cleanNames: string[] = [];
+  const currentKeys = new Set<string>();
+  for (const rawName of names) {
+    const name = rawName.trim();
+    const key = playerScoreKey(name);
+    if (key && !currentKeys.has(key)) {
+      cleanNames.push(name);
+      currentKeys.add(key);
+    }
+  }
+  const known = new Set(state.participants.map(playerScoreKey));
+  const participants = [...state.participants, ...cleanNames.filter(name => !known.has(playerScoreKey(name)))];
+  return { ...state, participants, roster: cleanNames };
 }
 
 export function awardTournamentPoints(state: TournamentState, playerName: string, gameId: GameId, points: number): TournamentState {
@@ -61,7 +75,8 @@ export function awardTournamentPoints(state: TournamentState, playerName: string
     version: 1,
     scores: { ...state.scores, [key]: { playerName: previous.playerName, total: previous.total + safePoints, byGame } },
     gamesPlayed: state.gamesPlayed.includes(gameId) ? state.gamesPlayed : [...state.gamesPlayed, gameId],
-    participants: state.participants.some(participant => playerScoreKey(participant) === key) ? state.participants : [...state.participants, name],\n    roster: state.roster.some(participant => playerScoreKey(participant) === key) ? state.roster : [...state.roster, name],
+    participants: state.participants.some(participant => playerScoreKey(participant) === key) ? state.participants : [...state.participants, name],
+    roster: state.roster.some(participant => playerScoreKey(participant) === key) ? state.roster : [...state.roster, name],
   };
 }
 

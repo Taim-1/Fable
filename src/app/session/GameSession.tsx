@@ -25,7 +25,7 @@ interface Props {
 }
 
 const text=(language:Language,key:MessageKey):string=>messages[language][key];
-function DrawingBoard({onClear,language}:{readonly onClear:()=>void;readonly language:Language}):JSX.Element {
+function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {
  const ref=useRef<HTMLCanvasElement|null>(null);
  const drawing=useRef(false);
  const previous=useRef<{x:number;y:number}|null>(null);
@@ -43,8 +43,8 @@ function DrawingBoard({onClear,language}:{readonly onClear:()=>void;readonly lan
   if(ctx&&from){ctx.strokeStyle='#F2DCC1';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(point.x,point.y);ctx.stroke();}
   previous.current=point;
  };
- const stop=()=>{drawing.current=false;previous.current=null;};
- const clear=()=>{const canvas=ref.current;const ctx=canvas?.getContext('2d');if(canvas&&ctx)ctx.clearRect(0,0,canvas.width,canvas.height);onClear();};
+ const stop=()=>{drawing.current=false;previous.current=null;if(ref.current)onSnapshot(ref.current.toDataURL('image/png'));};
+ const clear=()=>{const canvas=ref.current;const ctx=canvas?.getContext('2d');if(canvas&&ctx)ctx.clearRect(0,0,canvas.width,canvas.height);onSnapshot('');};
  return <div className="drawing-area"><canvas ref={ref} width={840} height={500} onPointerDown={begin} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} className="drawing-board" aria-label="Drawing canvas"/><button type="button" className="text-button" onClick={clear}>{text(language,'clear')}</button></div>;
 }
 
@@ -79,6 +79,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
+ const [drawingData,setDrawingData]=useState('');
  const drawEffectKey=useRef<string|null>(null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
@@ -90,7 +91,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    const drawn=await pool.draw(categoryBank);
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
-   setScore(0);setChainWords([]);setTimer(game.id==='word'?45:60);
+   setScore(0);setChainWords([]);setDrawingData('');setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -116,6 +117,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);
+  if(game.id==='draw'){setPlayerIndex(Math.floor(Math.random()*players.length));setPhase('handoff');return;}
   if(game.id==='most-likely'){setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
   if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
   setPhase('handoff');
@@ -201,9 +203,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  };
  const completeDrawing=(guessed:boolean)=>{
   const outcome=scoreDrawing(guessed);
-  setScore(value=>value+outcome.points);setResult(guessed?copy.correct:copy.no);
-  if(playerIndex<players.length-1){setPlayerIndex(index=>index+1);setPhase('handoff');}
-  else setPhase('result');
+  setScore(value=>value+outcome.points);setResult(guessed?copy.correct:copy.no);setPhase('result');
  };
 
  const art=<GameArt gameId={game.id}/>;
@@ -307,12 +307,13 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    {phase==='drawing'&&<div className="session-card drawing-card">
     <span className="eyebrow">{copy.draw} · {timer}s</span><h2>{currentPlayer.name}</h2><p>{title}</p>
     <p className="drawing-hint">{copy.noRepeat}</p>
-    <DrawingBoard language={language} onClear={()=>undefined}/>
+    <DrawingBoard language={language} onSnapshot={setDrawingData}/>
     <button className="primary-button" onClick={()=>{setTimerActive(false);setPhase('draw-review');}}>{copy.finish} <span>↗</span></button>
    </div>}
 
    {phase==='draw-review'&&<div className="session-card">
     <span className="eyebrow">{copy.result}</span><h2>{copy.draw}</h2><p>{title}</p>
+    {drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="button-row"><button className="secondary-button" onClick={()=>completeDrawing(false)}>{copy.no}</button><button className="primary-button" onClick={()=>completeDrawing(true)}>{copy.yes}</button></div>
    </div>}
 
@@ -337,6 +338,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
     <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · FABLE</span><h2>{result||copy.result}</h2>
     {game.id==='outside'&&<p>{copy.topic}: {challenge?.title[language]}</p>}
     {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
+    {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
     {game.id==='outside'&&<button className="text-button" onClick={()=>{setSelectedCategory(null);setPhase('category-select');}}>{copy.chooseCategory}</button>}

@@ -61,3 +61,5 @@
 .outside-category-card small{color:var(--muted);font-size:8px;line-height:1.4}
 .outside-category-card>i{color:var(--app-gold);font-size:12px;font-style:normal}
 @media(max-width:360px){.outside-category-grid{gap:7px}.outside-category-card{min-height:84px;gap:6px;padding:8px}.outside-category-card img{width:34px;height:34px;flex-basis:34px}.outside-category-card strong{font-size:10px}}
+
+.drawing-preview{display:block;width:100%;max-height:300px;object-fit:contain;border:1px solid rgba(201,165,106,.2);border-radius:14px;background:#17191B}

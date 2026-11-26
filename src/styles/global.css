@@ -120,3 +120,9 @@
 @keyframes fable-mark-arrive{from{opacity:0;transform:translateY(8px) scale(.94);filter:drop-shadow(0 0 0 rgba(201,165,106,0))}to{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 20px rgba(201,165,106,.45))}}
 @keyframes fable-wordmark-arrive{from{opacity:0;letter-spacing:.48em;transform:translateY(5px)}to{opacity:1;letter-spacing:.36em;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.hero-brand .brand-lockup--compact img,.hero-brand h1{animation:none!important}}
+
+/* The in-app accessibility preference must suppress CSS motion as well as Framer Motion. */
+.fable-app.reduced-motion .hero-brand .brand-lockup--compact img,
+.fable-app.reduced-motion .hero-brand h1{animation:none!important}
+.fable-app.reduced-motion .game-card,
+.fable-app.reduced-motion .tournament-row{transition:none!important;will-change:auto}

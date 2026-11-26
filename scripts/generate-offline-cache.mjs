@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,9 +21,22 @@ if (!files.some(file => relative(root, file) === 'index.html')) {
   throw new Error('Offline cache generation failed: dist/index.html is missing.');
 }
 
-const paths = files.map(file => '/' + relative(root, file).split(sep).join('/'));
-const precache = [...new Set(['/', ...paths])];
-const revision = createHash('sha256').update(precache.join('\n')).digest('hex').slice(0, 12);
+// Large Outside the Story packs are fetched and cached per category, not during first launch.
+const relativePaths = files.map(file => relative(root, file).split(sep).join('/'));
+const shellPaths = relativePaths.filter(path => !path.startsWith('content/outside/'));
+const precache = [...new Set(['/', ...shellPaths.map(path => '/' + path)])];
+
+// Fingerprint every built file, including lazy packs, so changed content invalidates old caches.
+const fingerprints = await Promise.all(files.map(async (file, index) => {
+  const bytes = await readFile(file);
+  return relativePaths[index] + ':' + createHash('sha256').update(bytes).digest('hex');
+}));
+const revision = createHash('sha256')
+  .update(precache.join('\n'))
+  .update('\n')
+  .update(fingerprints.join('\n'))
+  .digest('hex')
+  .slice(0, 12);
 
 const worker = `const CACHE_NAME = 'fable-shell-${revision}';
 const PRECACHE_URLS = ${JSON.stringify(precache, null, 2)};
@@ -86,4 +99,4 @@ self.addEventListener('fetch', event => {
 `;
 
 await writeFile(join(root, 'sw.js'), worker, 'utf8');
-console.log(`FABLE offline shell ${revision}: precached ${precache.length} local files.`);
+console.log(`FABLE offline shell ${revision}: precached ${precache.length} shell files; category packs are cached on first use.`);

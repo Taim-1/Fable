@@ -129,16 +129,21 @@ async function main() {
 
         const en = cleanLabel(row.en && row.en.value);
         if (!en || en.length < 2 || en.length > 64) continue;
-        const englishKey = normalize(en);
-        if (!englishKey || seenEnglish.get(category.id).has(englishKey)) continue;
-
-        const ar = cleanLabel(row.ar && row.ar.value) || en;
-        const fr = cleanLabel(row.fr && row.fr.value) || en;
-        const es = cleanLabel(row.es && row.es.value) || en;
+        const labels = {
+          ar: cleanLabel(row.ar && row.ar.value) || en,
+          en,
+          fr: cleanLabel(row.fr && row.fr.value) || en,
+          es: cleanLabel(row.es && row.es.value) || en,
+        };
+        const normalizedLabels = Object.fromEntries(
+          Object.entries(labels).map(([language, label]) => [language, normalize(label)]),
+        );
+        const categoryLabels = seenLabels.get(category.id);
+        if (Object.entries(normalizedLabels).some(([language, key]) => !key || categoryLabels[language].has(key))) continue;
 
         seenIds.get(category.id).add(qid);
-        seenEnglish.get(category.id).add(englishKey);
-        items.push(['wd-' + qid, ar, en, fr, es]);
+        for (const [language, key] of Object.entries(normalizedLabels)) categoryLabels[language].add(key);
+        items.push(['wd-' + qid, labels.ar, labels.en, labels.fr, labels.es]);
         total += 1;
         addedThisRound += 1;
         if (items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) break;
@@ -191,8 +196,8 @@ async function main() {
     uniqueWithinEachCategory: true,
     categoryOverlapAllowed: true,
     notes: [
-      'Every row has a stable Wikidata item identifier; duplicates are removed within each category.',
-      'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated.',
+      'Every row has a stable Wikidata item identifier; duplicate visible labels are removed within each category in every supported language.',
+      'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated. Uniqueness is checked after fallback in all four languages.',
       'Alcoholic beverage descendants are excluded.',
       'Weapon descendants are excluded from tools and transport.',
       'Items without at least one Wikimedia sitelink are excluded as a basic quality filter.',

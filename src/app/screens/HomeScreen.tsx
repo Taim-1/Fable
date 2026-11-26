@@ -17,6 +17,7 @@ interface Props {
   readonly onPage:(page:'home'|'themes'|'settings')=>void;
   readonly tournament:readonly PlayerTournamentScore[];
   readonly onResetTournament:()=>void;
+  readonly reducedMotion:boolean;
 }
 
 
@@ -27,14 +28,14 @@ const scoreRules:Record<Language,readonly string[]> = {
  es:['Mafia: 3 puntos para cada miembro vivo del equipo ganador.','Fuera de tema: 2 por cada voto correcto si descubren al infiltrado; 2 para el infiltrado si escapa; 3 si adivina la palabra después de ser descubierto.','¿Quién soy?: 3 puntos si el jugador adivina su identidad.','Adivina la palabra: 1 punto por palabra correcta.','Mímica: 1 punto por cada actuación adivinada.','¿Quién es más probable?: el único jugador con más votos recibe tantos puntos como votos; empate = 0.','Cadena de palabras: 1 punto por palabra válida.','Dibuja y adivina: 1 punto para quien dibuja si el grupo acierta.'],
 };
 
-export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onPage,tournament,onResetTournament}:Props):JSX.Element {
+export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onPage,tournament,onResetTournament,reducedMotion}:Props):JSX.Element {
   const rtl=language==='ar';
   const filtered=games.filter(game=>
     [game.name[language],game.tagline[language],game.description[language]]
       .join(' ').toLocaleLowerCase(language).includes(query.toLocaleLowerCase(language)),
   );
   return (
-    <motion.section className="home-screen" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.38}}>
+    <motion.section className="home-screen" initial={reducedMotion?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:reducedMotion?0:.38,ease:[.22,.68,0,1]}}>
       <header className="topbar">
         <Brand/>
         <div className="topbar-actions">
@@ -62,16 +63,16 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       {tournament.length > 0 && <section className="tournament-panel">
         <div className="section-heading tournament-heading">
-          <div><span className="eyebrow">{language === 'ar' ? 'ترتيب ليلة اللعب' : 'GAME NIGHT STANDINGS'}</span><h2>{language === 'ar' ? 'النتائج المجمّعة' : 'Cumulative scores'}</h2></div>
+          <div><span className="eyebrow">{language === 'ar' ? 'ترتيب ليلة اللعب' : language==='fr'?'CLASSEMENT DE LA SESSION':language==='es'?'CLASIFICACIÓN DE LA SESIÓN':'GAME NIGHT STANDINGS'}</span><h2>{language === 'ar' ? 'نتائج الجلسة' : language==='fr'?'Scores de la session':language==='es'?'Puntuaciones de la sesión':'Session scores'}</h2></div>
           <button className="text-button" onClick={onResetTournament}>{language === 'ar' ? 'تصفير' : 'Reset'}</button>
         </div>
         <div className="tournament-ranking">
-          {tournament.map((player,index) => <div className="tournament-row" key={player.playerName}>
+          {tournament.map((player,index) => <motion.div layout={!reducedMotion} initial={reducedMotion?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reducedMotion?0:.22,delay:reducedMotion?0:index*.025}} className="tournament-row" key={player.playerName}>
             <span className="tournament-rank">{String(index + 1).padStart(2,'0')}</span>
             <span className="tournament-player-copy"><strong>{player.playerName}</strong><small>{Object.entries(player.byGame).map(([gameId,points]) => `${games.find(game => game.id === gameId)?.name[language] ?? gameId} ${points}`).join(' · ') || (language === 'ar' ? 'لم يحرز نقاطاً بعد' : 'No points yet')}</small></span><b>{player.total}</b>
-          </div>)}
+          </motion.div>)}
         </div>
-        <p className="tournament-note">{language === 'ar' ? 'النقاط محفوظة وبتكمل معكم حتى لو غيّرتوا اللعبة.' : language==='fr'?'Les scores sont enregistrés et conservés lorsque vous changez de jeu.':language==='es'?'Las puntuaciones se guardan y continúan al cambiar de juego.':'Scores are saved and carry over when you switch games.'}</p>
+        <p className="tournament-note">{language === 'ar' ? 'النقاط بتبقى خلال جلسة اللعب وبين الألعاب، وبتبدأ من الصفر بعد إغلاق التطبيق نهائياً.' : language==='fr'?'Les scores restent pendant la session et entre les jeux. Ils repartent à zéro après la fermeture complète de l’application.':language==='es'?'Las puntuaciones se mantienen durante la sesión y entre juegos. Se reinician al cerrar la aplicación por completo.':'Scores carry across games during this session and reset after the app is fully closed.'}</p>
         <details className="score-rules">
           <summary>{language==='ar'?'كيف تُحتسب النقاط؟':language==='fr'?'Comment les points sont-ils calculés ?':language==='es'?'¿Cómo se calculan los puntos?':'How are points scored?'}</summary>
           <ul>{scoreRules[language].map(rule=><li key={rule}>{rule}</li>)}</ul>
@@ -90,12 +91,16 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <div className="game-grid">
         {filtered.map((game,index)=>(
-          <button
+          <motion.button
             type="button"
             key={game.id}
             className="game-card"
             style={{'--game-accent':game.accent} as React.CSSProperties}
             onClick={()=>onSelect(game)}
+            initial={reducedMotion?false:{opacity:0,y:14}}
+            animate={{opacity:1,y:0}}
+            whileTap={reducedMotion?undefined:{scale:.985}}
+            transition={{duration:reducedMotion?0:.28,delay:reducedMotion?0:index*.045,ease:[.22,.68,0,1]}}
           >
             <span className="game-card-top"><span>FABLE ORIGINAL</span><i>{String(index+1).padStart(2,'0')}</i></span>
             <GameArt gameId={game.id}/>
@@ -104,7 +109,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
               <small>{game.tagline[language]}</small>
             </span>
             <span className="game-card-arrow" aria-hidden="true">↗</span>
-          </button>
+          </motion.button>
         ))}
       </div>
       {filtered.length===0&&<p className="empty-state">{copy.noMatches}</p>}

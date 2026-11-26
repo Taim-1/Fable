@@ -162,7 +162,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
   if(game.id==='outside'){
    const outcome=resolveOutsiderVote(next,outsiderIndex);
-   if(outcome.caught){setResult(copy.caught);setPhase('guess');}
+   if(outcome.caught){next.forEach((vote,playerIndex)=>{if(vote===outsiderIndex)onAward(players[playerIndex]?.name??'',2,'outside');});setResult(copy.caught);setPhase('guess');}
    else{onAward(players[outsiderIndex]?.name??'',2,'outside');setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
   }else if(game.id==='most-likely'){
    const tally=tallyMostLikelyVotes(next,players.length);

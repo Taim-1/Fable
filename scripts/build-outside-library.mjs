@@ -36,7 +36,10 @@ const prompts = {
 
 const sleepMs = ms => sleep(ms);
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
-const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+const normalize = value => value.normalize('NFKC').toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
+  .replace(/\p{M}/gu, '')
+  .replace(/[\s\p{P}\p{S}]+/gu, '');
 
 function makeQuery(category, cursor) {
   const roots = category.roots.map(id => 'wd:' + id).join(' ');
@@ -100,7 +103,11 @@ async function main() {
   await mkdir(outputDir, { recursive: true });
 
   const seenIds = new Map(categories.map(category => [category.id, new Set()]));
-  const seenEnglish = new Map(categories.map(category => [category.id, new Set()]));
+  const languages = ['ar', 'en', 'fr', 'es'];
+  const seenLabels = new Map(categories.map(category => [
+    category.id,
+    Object.fromEntries(languages.map(language => [language, new Set()])),
+  ]));
   const banks = new Map(categories.map(category => [category.id, []]));
   const cursors = new Map(categories.map(category => [category.id, null]));
   const exhausted = new Set();

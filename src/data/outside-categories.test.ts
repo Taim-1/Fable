@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { OUTSIDE_CATEGORIES, OUTSIDE_EXTRA_ITEMS } from '@/data/outside-categories';
+import { getContentBank } from '@/data/content';
 
 describe('Outside the Story category library',()=>{
  it('provides the ten agreed categories exactly once',()=>{
   expect(OUTSIDE_CATEGORIES.map(item=>item.id)).toEqual([
    'food','drinks','places','animals','professions','tools','clothing','sports','transport','nature',
   ]);
+ });
+ it('assigns every available topic to exactly one of the ten categories',()=>{
+  const bank=getContentBank('outside','ar');
+  expect(bank.length).toBe(108);
+  for(const category of OUTSIDE_CATEGORIES){
+   const entries=bank.filter(item=>item.value.category===category.id);
+   expect(entries.length).toBeGreaterThanOrEqual(10);
+   for(const entry of entries){
+    for(const language of ['ar','en','fr','es'] as const)expect(entry.value.title[language].trim()).not.toBe('');
+   }
+  }
  });
  it('provides a useful localized starter bank for every non-place category',()=>{
   for(const category of OUTSIDE_CATEGORIES.filter(item=>item.id!=='places')){

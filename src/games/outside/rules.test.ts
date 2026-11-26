@@ -6,6 +6,10 @@ describe('Outside the Story rules',()=>{
   expect(selectOutsider(5,()=>0.8)).toBe(4);
   expect(()=>selectOutsider(2)).toThrow(RangeError);
  });
+ it('avoids selecting the same outsider in consecutive rounds',()=>{
+  expect(selectOutsider(4,()=>0,0)).toBe(1);
+  expect(selectOutsider(4,()=>0.999999,0)).toBe(3);
+ });
  it('finds the outsider only when the vote has one clear leader',()=>{
   expect(resolveOutsiderVote([2,0,2,2],2)).toMatchObject({caught:true,tie:false});
   expect(resolveOutsiderVote([1,0,1,0],1)).toMatchObject({caught:false,tie:true});

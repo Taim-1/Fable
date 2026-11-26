@@ -48,6 +48,16 @@ describe('UniquePool',()=>{
   expect(fourth.cycle).toBe(2);
   expect(fourth.item.familyId).not.toBe(third.item.familyId);
  });
+ it('keeps category histories isolated from each other',async()=>{
+  const food=new UniquePool<Demo>('outside','food');
+  const drinks=new UniquePool<Demo>('outside','drinks');
+  const firstFood=await food.draw(items,()=>0);
+  const firstDrink=await drinks.draw(items,()=>0);
+  const secondFood=await new UniquePool<Demo>('outside','food').draw(items,()=>0);
+  expect(firstFood.item.id).toBe('one');
+  expect(firstDrink.item.id).toBe('one');
+  expect(secondFood.item.id).toBe('two');
+ });
  it('rejects an empty content pack',async()=>{
   const pool=new UniquePool<Demo>('word-chain');
   await expect(pool.draw([])).rejects.toThrow('No content is available');

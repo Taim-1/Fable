@@ -69,11 +69,19 @@ export function awardTournamentPoints(state: TournamentState, playerName: string
   const key = playerScoreKey(name);
   if (!key || !Number.isSafeInteger(points) || points <= 0) return state;
   const safePoints = points;
-  const previous = state.scores[key] ?? { playerName: name, total: 0, byGame: {} };
-  const byGame = { ...previous.byGame, [gameId]: (previous.byGame[gameId] ?? 0) + safePoints };
+  if (!['mafia','outside','who','word','charades','most-likely','word-chain','draw'].includes(gameId)) return state;
+  const hasPrevious = Object.prototype.hasOwnProperty.call(state.scores, key);
+  const previous = hasPrevious ? state.scores[key]! : { playerName: name, total: 0, byGame: {} };
+  const previousGamePoints = previous.byGame[gameId] ?? 0;
+  const nextGamePoints = previousGamePoints + safePoints;
+  const nextTotal = previous.total + safePoints;
+  if (!Number.isSafeInteger(nextGamePoints) || !Number.isSafeInteger(nextTotal)) return state;
+  const scores: Record<string, PlayerTournamentScore> = Object.assign(Object.create(null) as Record<string, PlayerTournamentScore>, state.scores);
+  const byGame = { ...previous.byGame, [gameId]: nextGamePoints };
+  scores[key] = { playerName: previous.playerName, total: nextTotal, byGame };
   return {
     version: 1,
-    scores: { ...state.scores, [key]: { playerName: previous.playerName, total: previous.total + safePoints, byGame } },
+    scores,
     gamesPlayed: state.gamesPlayed.includes(gameId) ? state.gamesPlayed : [...state.gamesPlayed, gameId],
     participants: state.participants.some(participant => playerScoreKey(participant) === key) ? state.participants : [...state.participants, name],
     roster: state.roster.some(participant => playerScoreKey(participant) === key) ? state.roster : [...state.roster, name],

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, playerScoreKey, rankTournament } from './tournament';
+
+describe('tournament scoring', () => {
+  it('accumulates points across games for the same player name', () => {
+    const afterFirst = awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'charades', 3);
+    const afterSecond = awardTournamentPoints(afterFirst, ' alex ', 'draw', 2);
+    expect(afterSecond.scores.alex?.total).toBe(5);
+    expect(afterSecond.scores.alex?.byGame).toEqual({ charades: 3, draw: 2 });
+    expect(afterSecond.gamesPlayed).toEqual(['charades', 'draw']);
+  });
+
+  it('normalizes names consistently without merging distinct spellings unnecessarily', () => {
+    expect(playerScoreKey('  Élodie   Martin ')).toBe('elodie martin');
+  });
+
+  it('ranks by total and uses a stable alphabetical tie break', () => {
+    const state = awardTournamentPoints(
+      awardTournamentPoints(EMPTY_TOURNAMENT, 'Zoe', 'word', 2),
+      'Amir', 'draw', 2,
+    );
+    expect(rankTournament(state).map(player => player.playerName)).toEqual(['Amir', 'Zoe']);
+  });
+
+  it('repairs malformed persisted data and recomputes totals from game breakdowns', () => {
+    const state = normalizeTournament({
+      version: 1,
+      scores: {
+        alex: { playerName: 'Alex', total: 999, byGame: { draw: 4, unknown: 50, word: -1 } },
+        broken: { playerName: '', byGame: {} },
+      },
+      gamesPlayed: ['draw', 'unknown'],
+    });
+    expect(state.scores.alex?.total).toBe(4);
+    expect(Object.keys(state.scores)).toEqual(['alex']);
+    expect(state.gamesPlayed).toEqual(['draw']);
+  });
+
+  it('ignores zero, negative and non-finite awards', () => {
+    expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', 0)).toBe(EMPTY_TOURNAMENT);
+    expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', Number.NaN)).toBe(EMPTY_TOURNAMENT);
+  });
+});

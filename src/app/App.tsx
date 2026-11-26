@@ -43,10 +43,10 @@ export function App():JSX.Element {
 
  useEffect(()=>{writeStorage('tournament',tournament);},[tournament]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
- const resetTournament=()=>{if(window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':'Reset all game night scores?'))setTournament(EMPTY_TOURNAMENT);};
+ const resetTournament=()=>{if(window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?'))setTournament(EMPTY_TOURNAMENT);};
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));
  const chooseGame=(game:GameDefinition)=>{
-  const returningPlayers=tournament.participants.slice(0,game.maxPlayers);
+  const returningPlayers=tournament.roster.slice(0,game.maxPlayers);
   const playerCount=Math.max(game.minPlayers,returningPlayers.length);
   setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>returningPlayers[index]?{id:makePlayer(index).id,name:returningPlayers[index]!}:makePlayer(index)));
   setInvalid(false);setQuery('');

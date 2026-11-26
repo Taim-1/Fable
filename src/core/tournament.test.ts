@@ -10,7 +10,13 @@ describe('tournament scoring', () => {
     expect(afterSecond.gamesPlayed).toEqual(['charades', 'draw']);
   });
 
-  it('keeps the entire player roster, including players who have not scored yet', () => {\n    const roster = registerTournamentPlayers(EMPTY_TOURNAMENT, ['Alex', 'Sam', 'Jordan']);\n    const scored = awardTournamentPoints(roster, 'Alex', 'draw', 1);\n    expect(scored.participants).toEqual(['Alex', 'Sam', 'Jordan']);\n  });\n\n  it('normalizes names consistently without merging distinct spellings unnecessarily', () => {
+  it('keeps the entire player roster, including players who have not scored yet', () => {
+    const roster = registerTournamentPlayers(EMPTY_TOURNAMENT, ['Alex', 'Sam', 'Jordan']);
+    const scored = awardTournamentPoints(roster, 'Alex', 'draw', 1);
+    expect(scored.participants).toEqual(['Alex', 'Sam', 'Jordan']);
+  });
+
+  it('normalizes names consistently without merging distinct spellings unnecessarily', () => {
     expect(playerScoreKey('  Élodie   Martin ')).toBe('elodie martin');
   });
 

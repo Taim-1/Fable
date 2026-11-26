@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import type { ContentCard, GameDefinition, Language, Player } from '@/domain/types';
+import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
+import { loadOutsideCategoryBank } from '@/data/outside-loader';
 import { messages, type MessageKey } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';
@@ -59,8 +60,10 @@ export function GameSession(props:Props):JSX.Element {
 
 function StandardGameSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
  const copy=messages[language];
- const bank=useMemo(()=>getContentBank(game.id,language),[game.id,language]);
  const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
+ const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
+ const [outsideBankReady,setOutsideBankReady]=useState(false);
+ const bank=useMemo(()=>game.id==='outside'?outsideCategoryBank:getContentBank(game.id,language),[game.id,language,outsideCategoryBank]);
  const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
  const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
  const [challenge,setChallenge]=useState<ContentCard|null>(null);
@@ -111,12 +114,22 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  },[pool,categoryBank,game.id,copy.noRepeat,players.length]);
 
  useEffect(()=>{
-  if(game.id==='outside'&&!selectedCategory){drawEffectKey.current=null;return;}
+  if(game.id!=='outside'||!selectedCategory){setOutsideBankReady(false);return;}
+  let active=true;
+  setOutsideBankReady(false);
+  void loadOutsideCategoryBank(selectedCategory).then(items=>{
+   if(active){setOutsideCategoryBank(items);setOutsideBankReady(true);}
+  });
+  return ()=>{active=false;};
+ },[game.id,selectedCategory]);
+
+ useEffect(()=>{
+  if(game.id==='outside'&&(!selectedCategory||!outsideBankReady)){drawEffectKey.current=null;return;}
   const key=`${game.id}:${selectedCategory??'all'}:${language}`;
   if(drawEffectKey.current===key)return;
   drawEffectKey.current=key;
   void drawNext();
- },[drawNext,game.id,selectedCategory,language]);
+ },[drawNext,game.id,selectedCategory,language,outsideBankReady]);
  useEffect(()=>{
   if(!timerActive||timer<=0)return;
   const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);

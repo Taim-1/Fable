@@ -61,22 +61,25 @@ export function App():JSX.Element {
   setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>makePlayer(index,returningPlayers[index]??'')));
   setInvalid(false);setQuery('');
  };
- const updatePlayer=(id:string,name:string)=>setPlayers(current=>{
-  const next=current.map(player=>player.id===id?{...player,name}:player);
-  setSavedNames(normalizePlayerNames(next.map(player=>player.name)));
-  return next;
- });
+ const updatePlayer=(id:string,name:string)=>{
+  const previous=players.find(player=>player.id===id);
+  setPlayers(current=>current.map(player=>player.id===id?{...player,name}:player));
+  const previousKey=previous?playerScoreKey(previous.name):'';
+  const retained=savedNames.filter(saved=>!previousKey||playerScoreKey(saved)!==previousKey);
+  setSavedNames(normalizePlayerNames([...retained,name]));
+ };
  const addPlayer=()=>{
   if(!selected)return;
   setPlayers(current=>current.length>=selected.maxPlayers?current:[...current,makePlayer(current.length)]);
  };
  const removePlayer=(id:string)=>{
   if(!selected)return;
-  setPlayers(current=>{
-   const next=current.length<=selected.minPlayers?current:current.filter(player=>player.id!==id);
-   setSavedNames(normalizePlayerNames(next.map(player=>player.name)));
-   return next;
-  });
+  const removed=players.find(player=>player.id===id);
+  setPlayers(current=>current.length<=selected.minPlayers?current:current.filter(player=>player.id!==id));
+  if(removed?.name.trim()){
+   const key=playerScoreKey(removed.name);
+   setSavedNames(current=>current.filter(name=>playerScoreKey(name)!==key));
+  }
  };
  const startGame=()=>{
   if(!selected)return;
@@ -85,7 +88,6 @@ export function App():JSX.Element {
   const valid=clean.length>=selected.minPlayers&&clean.every(player=>player.name.length>0)&&new Set(names).size===names.length;
   setInvalid(!valid);
   if(!valid)return;
-  setSavedNames(normalizePlayerNames(clean.map(player=>player.name)));
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
   setSession({game:selected,players:clean});
   setSelected(null);setPage('home');
@@ -102,7 +104,7 @@ export function App():JSX.Element {
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
-          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
+          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')} onOpenThemes={()=>setPage('themes')} page={page}/>
     }
    </div>

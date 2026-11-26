@@ -25,7 +25,7 @@ interface Props {
 }
 
 const text=(language:Language,key:MessageKey):string=>messages[language][key];
-function DrawingBoard({onClear}:{readonly onClear:()=>void}):JSX.Element {
+function DrawingBoard({onClear,language}:{readonly onClear:()=>void;readonly language:Language}):JSX.Element {
  const ref=useRef<HTMLCanvasElement|null>(null);
  const drawing=useRef(false);
  const previous=useRef<{x:number;y:number}|null>(null);
@@ -45,7 +45,7 @@ function DrawingBoard({onClear}:{readonly onClear:()=>void}):JSX.Element {
  };
  const stop=()=>{drawing.current=false;previous.current=null;};
  const clear=()=>{const canvas=ref.current;const ctx=canvas?.getContext('2d');if(canvas&&ctx)ctx.clearRect(0,0,canvas.width,canvas.height);onClear();};
- return <div className="drawing-area"><canvas ref={ref} width={840} height={500} onPointerDown={begin} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} className="drawing-board" aria-label="Drawing canvas"/><button type="button" className="text-button" onClick={clear}>{text('ar','clear')}</button></div>;
+ return <div className="drawing-area"><canvas ref={ref} width={840} height={500} onPointerDown={begin} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} className="drawing-board" aria-label="Drawing canvas"/><button type="button" className="text-button" onClick={clear}>{text(language,'clear')}</button></div>;
 }
 
 export function GameSession(props:Props):JSX.Element {
@@ -300,7 +300,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
    {phase==='drawing'&&<div className="session-card drawing-card">
     <span className="eyebrow">{copy.draw} · {timer}s</span><h2>{currentPlayer.name}</h2><p>{title}</p>
     <p className="drawing-hint">{copy.noRepeat}</p>
-    <DrawingBoard onClear={()=>undefined}/>
+    <DrawingBoard language={language} onClear={()=>undefined}/>
     <button className="primary-button" onClick={()=>{setTimerActive(false);setPhase('draw-review');}}>{copy.finish} <span>↗</span></button>
    </div>}
 

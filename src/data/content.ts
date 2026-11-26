@@ -126,63 +126,6 @@ const drawRows=[
  ['draw-penguin-chef','بطريق طاهٍ يصنع جبلاً من الفطائر','A penguin chef making a mountain of pancakes','Un chef pingouin préparant une montagne de crêpes','Un chef pingüino preparando una montaña de tortitas'],
 ] as const;
 
-const missionRows=[
- ['mission-cloud',t('استخدم كلمة «غيمة» ثلاث مرات بشكل طبيعي.','Naturally use the word “cloud” three times.','Utilise naturellement le mot « nuage » trois fois.','Usa la palabra «nube» tres veces de forma natural.'),t('من كرر الكلمة الغريبة؟','Who kept using the unusual word?','Qui répétait le mot inhabituel ?','¿Quién repetía la palabra poco común ?')],
- ['mission-compliments',t('امدح لاعبين مختلفين مدحاً صادقاً.','Give two sincere compliments to different players.','Fais deux compliments sincères à des joueurs différents.','Haz dos cumplidos sinceros a personas distintas.'),t('من كان يوزع المجاملات؟','Who was generous with compliments?','Qui distribuait les compliments ?','¿Quién repartía cumplidos?')],
- ['mission-weather',t('اسأل شخصين عن الطقس المثالي بالنسبة لهما.','Ask two players about their ideal weather.','Demande à deux personnes leur météo idéale.','Pregunta a dos personas por su clima ideal.'),t('من بدأ حديث الطقس؟','Who started the weather conversation?','Qui a lancé la conversation météo ?','¿Quién inició la conversación del clima?')],
- ['mission-colours',t('اذكر ثلاثة ألوان وأنت تصف أشياء عادية.','Mention three colours while describing ordinary things.','Mentionne trois couleurs en décrivant des objets ordinaires.','Menciona tres colores al describir cosas cotidianas.'),t('من لاحظ الألوان أكثر؟','Who noticed colours the most?','Qui remarquait le plus les couleurs ?','¿Quién se fijaba más en los colores?')],
- ['mission-song',t('اسأل عن أغنية تذكّر أحدهم بذكرى سعيدة.','Ask about a song that brings back a happy memory.','Demande quelle chanson rappelle un bon souvenir.','Pregunta por una canción que recuerde algo feliz.'),t('من فتح موضوع ذكريات الأغاني؟','Who started the music-memory chat?','Qui a lancé la discussion sur les souvenirs musicaux ?','¿Quién inició la charla sobre recuerdos musicales?')],
- ['mission-dessert',t('اطلب من المجموعة التصويت على الحلوى المفضلة.','Ask the group to vote for a favourite dessert.','Demande au groupe de voter pour son dessert préféré.','Pide al grupo votar por su postre favorito.'),t('من حوّل الحديث إلى تصويت؟','Who turned the chat into a poll?','Qui a transformé la discussion en sondage ?','¿Quién convirtió la charla en una votación?')],
- ['mission-travel',t('اسأل أحدهم عن مكان يرغب بزيارته مجدداً.','Ask someone which place they would revisit.','Demande à quelqu’un quel endroit il reverrait.','Pregunta qué lugar volvería a visitar.'),t('من بدأ التخطيط لرحلة؟','Who started planning a trip?','Qui a commencé à planifier un voyage ?','¿Quién empezó a planear un viaje?')],
- ['mission-thanks',t('اشكر ثلاثة أشخاص على مساعدات بسيطة.','Thank three different people for small helpful things.','Remercie trois personnes pour de petits gestes utiles.','Da las gracias a tres personas por pequeñas ayudas.'),t('من كان الأكثر شكراً؟','Who was especially thankful?','Qui remerciait le plus ?','¿Quién estuvo más agradecido?')],
- ['mission-superpower',t('اسأل لاعبين عن قوة خارقة لطيفة يختارونها.','Ask two players which harmless superpower they would choose.','Demande à deux joueurs quel super-pouvoir inoffensif ils choisiraient.','Pregunta a dos jugadores qué superpoder inofensivo elegirían.'),t('من بدأ نقاش القوى الخارقة؟','Who started the superpower debate?','Qui a lancé le débat sur les super-pouvoirs ?','¿Quién inició el debate sobre superpoderes?')],
- ['mission-phrase',t('قل «هذه مفاجأة بالأحداث» عند حدوث شيء غير متوقع.','Say “what a plot twist” when something unexpected happens.','Dis « quel rebondissement » lorsqu’un événement inattendu arrive.','Di «vaya giro de guion» cuando ocurra algo inesperado.'),t('من استخدم عبارة سينمائية؟','Who used a movie-like phrase?','Qui a utilisé une phrase digne d’un film ?','¿Quién usó una frase de película?')],
- ['mission-game',t('اسأل أحدهم عن لعبة يضيفها لسهرة قادمة.','Ask someone which game they would add next time.','Demande quel jeu ajouter à la prochaine soirée.','Pregunta qué juego añadirían la próxima vez.'),t('من خطط لسهرة الألعاب القادمة؟','Who planned the next game night?','Qui a préparé la prochaine soirée jeux ?','¿Quién planeó la próxima noche de juegos?')],
- ['mission-object',t('أطلق لقباً مضحكاً على غرض واستخدمه مرتين.','Give an object a funny nickname and use it twice.','Donne un surnom drôle à un objet et utilise-le deux fois.','Pon un apodo gracioso a un objeto y úsalo dos veces.'),t('من اخترع اللقب؟','Who invented the nickname?','Qui a inventé le surnom ?','¿Quién inventó el apodo?')],
-] as const;
-
-const memoryRows=[
- ['memory-night',t('سماء الليل','Night sky','Ciel nocturne','Cielo nocturno'),{ar:['نجمة','قمر','مفتاح','تاج'],en:['Star','Moon','Key','Crown'],fr:['Étoile','Lune','Clé','Couronne'],es:['Estrella','Luna','Llave','Corona']}],
- ['memory-library',t('المكتبة الهادئة','Quiet library','Bibliothèque calme','Biblioteca tranquila'),{ar:['كتاب','ورقة','جرس','فانوس','صدفة'],en:['Book','Leaf','Bell','Lantern','Shell'],fr:['Livre','Feuille','Cloche','Lanterne','Coquillage'],es:['Libro','Hoja','Campana','Linterna','Concha']}],
- ['memory-rain',t('يوم ممطر','Rainy day','Jour de pluie','Día lluvioso'),{ar:['تفاحة','مظلة','طبل','نجمة','تفاحة','طبل'],en:['Apple','Umbrella','Drum','Star','Apple','Drum'],fr:['Pomme','Parapluie','Tambour','Étoile','Pomme','Tambour'],es:['Manzana','Paraguas','Tambor','Estrella','Manzana','Tambor']}],
- ['memory-observatory',t('المرصد','Observatory','Observatoire','Observatorio'),{ar:['تلسكوب','قمر','نجمة','مذنب','مفتاح'],en:['Telescope','Moon','Star','Comet','Key'],fr:['Télescope','Lune','Étoile','Comète','Clé'],es:['Telescopio','Luna','Estrella','Cometa','Llave']}],
- ['memory-garden',t('الحديقة الملكية','Royal garden','Jardin royal','Jardín real'),{ar:['نافورة','بجعة','عملة','وردة','تاج','بجعة'],en:['Fountain','Swan','Coin','Rose','Crown','Swan'],fr:['Fontaine','Cygne','Pièce','Rose','Couronne','Cygne'],es:['Fuente','Cisne','Moneda','Rosa','Corona','Cisne']}],
- ['memory-workshop',t('ورشة المخترع','Inventor’s workshop','Atelier de l’inventeur','Taller del inventor'),{ar:['صاروخ','مغناطيس','كوب','ترس','ريشة','جرس'],en:['Rocket','Magnet','Cup','Gear','Feather','Bell'],fr:['Fusée','Aimant','Tasse','Engrenage','Plume','Cloche'],es:['Cohete','Imán','Taza','Engranaje','Pluma','Campana']}],
- ['memory-winter',t('صباح شتوي','Winter morning','Matin d’hiver','Mañana de invierno'),{ar:['دراجة','ندفة ثلج','فراشة','فانوس','صدفة','وردة'],en:['Bicycle','Snowflake','Butterfly','Lantern','Shell','Rose'],fr:['Vélo','Flocon','Papillon','Lanterne','Coquillage','Rose'],es:['Bicicleta','Copo de nieve','Mariposa','Linterna','Concha','Rosa']}],
- ['memory-explorer',t('حقيبة المستكشف','Explorer’s bag','Sac de l’explorateur','Bolsa del explorador'),{ar:['بوصلة','خبز','نجمة','مفتاح','بوصلة','جرس','صدفة'],en:['Compass','Bread','Star','Key','Compass','Bell','Shell'],fr:['Boussole','Pain','Étoile','Clé','Boussole','Cloche','Coquillage'],es:['Brújula','Pan','Estrella','Llave','Brújula','Campana','Concha']}],
-] as const;
-
-const cases:readonly ContentItem<ContentCard>[]=[
- card('case-clock',t('ساعة المتحف المفقودة','The Missing Museum Clock','L’horloge disparue','El reloj desaparecido'),t('اختفت ساعة نحاسية من غرفة مغلقة. لا توجد نافذة مكسورة، ومفتاح الواجهة الأصلي هو الذي استُخدم.','A brass clock vanished from a locked room. No window was broken, and the original display key was used.','Une horloge en laiton a disparu d’une salle fermée. Aucune fenêtre n’est cassée et la clé originale a servi.','Un reloj de latón desapareció de una sala cerrada. No hay ventanas rotas y se usó la llave original.'),{
-  clues:[
-   t('وُجد أثر طلاء أزرق قرب الواجهة.','A trace of blue paint was found beside the display.','Une trace de peinture bleue a été trouvée près de la vitrine.','Se encontró pintura azul junto a la vitrina.'),
-   t('كانت على كم الرسامة بقعة من الطلاء نفسه.','The artist had the same paint on her sleeve.','L’artiste avait la même peinture sur sa manche.','La artista tenía la misma pintura en la manga.'),
-   t('كانت ترسم قرب الساعة قبل انقطاع الكهرباء.','She was sketching next to the clock before the power cut.','Elle dessinait près de l’horloge avant la panne.','Dibujaba junto al reloj antes del apagón.'),
-  ],
-  suspects:[
-   {id:'artist',name:t('نورا الرسامة','Nora the artist','Nora l’artiste','Nora la artista'),detail:t('كانت ترسم بجانب الواجهة.','She was sketching by the display.','Elle dessinait près de la vitrine.','Dibujaba junto a la vitrina.')},
-   {id:'guard',name:t('ميلو الحارس','Milo the guard','Milo le gardien','Milo el guardia'),detail:t('كان يتفقد الممر.','He was checking the corridor.','Il surveillait le couloir.','Vigilaba el pasillo.')},
-   {id:'curator',name:t('إلياس أمين المتحف','Elias the curator','Elias le conservateur','Elias el conservador'),detail:t('كان يعرف مكان المفتاح.','He knew where the key was.','Il savait où se trouvait la clé.','Sabía dónde estaba la llave.')},
-  ],
-  culpritId:'artist',
-  solution:t('سقطت الساعة في صندوق أدوات نورا أثناء الرسم. أثر الطلاء يربطها بالمكان، لكن الحادثة لم تكن مقصودة.','The clock slipped into Nora’s art case while she was sketching. The paint links her to the scene, but it was accidental.','L’horloge est tombée dans la boîte de Nora pendant qu’elle dessinait. La peinture la relie à la scène, mais c’était accidentel.','El reloj cayó en la caja de Nora mientras dibujaba. La pintura la relaciona con el lugar, pero fue accidental.'),
- }),
- card('case-greenhouse',t('خلط الصوبة الزراعية','The Greenhouse Mix-Up','Le mélange des serres','El lío del invernadero'),t('وُضعت بذور نادرة في الصينية الخطأ قبل معرض المدرسة.','Rare seeds were placed in the wrong tray before a school exhibition.','Des graines rares ont été placées dans le mauvais bac avant une exposition scolaire.','Unas semillas raras aparecieron en la bandeja equivocada antes de una exposición escolar.'),{
-  clues:[
-   t('بطاقتا صينيتين تبدلتا مكانهما.','Two tray labels were switched.','Deux étiquettes de bacs ont été échangées.','Se intercambiaron dos etiquetas.'),
-   t('وُجد تراب مكان الصبّار على إحدى البطاقات.','Cactus soil was found on one label.','De la terre de cactus se trouvait sur une étiquette.','Había tierra de cactus en una etiqueta.'),
-   t('شخص واحد فقط نقل الصواني في ذلك الصباح.','Only one person moved the trays that morning.','Une seule personne a déplacé les bacs ce matin-là.','Solo una persona movió las bandejas esa mañana.'),
-  ],
-  suspects:[
-   {id:'omar',name:t('عمر المساعد','Omar the helper','Omar l’aide','Omar el ayudante'),detail:t('طبع بطاقات جديدة ونقل الصواني.','He printed new labels and moved the trays.','Il a imprimé de nouvelles étiquettes et déplacé les bacs.','Imprimió etiquetas nuevas y movió las bandejas.')},
-   {id:'lena',name:t('لينا البستانية','Lena the gardener','Lena la jardinière','Lena la jardinera'),detail:t('سقت النباتات أولاً.','She watered the plants first.','Elle a arrosé les plantes en premier.','Regó las plantas primero.')},
-   {id:'ivy',name:t('آيفي المصورة','Ivy the photographer','Ivy la photographe','Ivy la fotógrafa'),detail:t('صورت الصواني فقط.','She only photographed the trays.','Elle a seulement photographié les bacs.','Solo fotografió las bandejas.')},
-  ],
-  culpritId:'omar',
-  solution:t('وضع عمر البطاقات البديلة بترتيب خاطئ أثناء نقل الصواني.','Omar placed the replacement labels in the wrong order while moving the trays.','Omar a placé les nouvelles étiquettes dans le mauvais ordre en déplaçant les bacs.','Omar colocó las etiquetas nuevas en el orden equivocado al mover las bandejas.'),
- }),
-];
-
 function fromRows(rows:readonly (readonly string[])[], kind:'word'|'identity'|'charade'|'draw', language:Language):readonly ContentItem<ContentCard>[] {
   return rows.map(([id,ar,en,fr,es,...extra])=>{
     const title=t(ar??'',en??'',fr??'',es??'');
@@ -244,6 +187,46 @@ function letterItems(language:Language):readonly ContentItem<ContentCard>[] {
  })));
 }
 
+const mostLikelyRows:readonly (readonly [string,Localized])[]=[
+ ['ml-late',t('من الأغلب أن يتأخر عن الموعد؟','Who is most likely to arrive late?','Qui risque le plus d’arriver en retard ?','¿Quién tiene más probabilidades de llegar tarde?')],
+ ['ml-laugh',t('من يضحك أولاً في موقف جدي؟','Who is most likely to laugh in a serious moment?','Qui risque de rire dans un moment sérieux ?','¿Quién se reiría en un momento serio?')],
+ ['ml-travel',t('من قد يسافر فجأة دون تخطيط؟','Who is most likely to take a spontaneous trip?','Qui partirait en voyage sur un coup de tête ?','¿Quién haría un viaje espontáneo?')],
+ ['ml-chef',t('من سيصبح طباخ المجموعة؟','Who is most likely to become the group chef?','Qui deviendrait le chef du groupe ?','¿Quién sería el cocinero del grupo?')],
+ ['ml-famous',t('من قد يصبح مشهوراً؟','Who is most likely to become famous?','Qui pourrait devenir célèbre ?','¿Quién podría hacerse famoso?')],
+ ['ml-lost',t('من سيضيع حتى مع استخدام الخريطة؟','Who is most likely to get lost with a map?','Qui risque de se perdre même avec une carte ?','¿Quién se perdería incluso con un mapa?')],
+ ['ml-plan',t('من ينظم أفضل سهرة؟','Who is most likely to plan the best game night?','Qui organiserait la meilleure soirée ?','¿Quién organizaría la mejor noche de juegos?')],
+ ['ml-sing',t('من يبدأ بالغناء دون أن يطلب منه أحد؟','Who is most likely to start singing unprompted?','Qui se mettrait à chanter sans qu’on le demande ?','¿Quién empezaría a cantar sin que nadie se lo pida?')],
+ ['ml-memory',t('من يتذكر التفاصيل الصغيرة دائماً؟','Who is most likely to remember tiny details?','Qui se souvient toujours des petits détails ?','¿Quién recuerda siempre los pequeños detalles?')],
+ ['ml-adventure',t('من يجرب نشاطاً جديداً أولاً؟','Who is most likely to try a new activity first?','Qui essaierait une nouvelle activité en premier ?','¿Quién probaría primero una actividad nueva?')],
+ ['ml-phone',t('من يرد على الرسائل بأسرع وقت؟','Who is most likely to reply to messages fastest?','Qui répond le plus vite aux messages ?','¿Quién responde más rápido a los mensajes?')],
+ ['ml-shopping',t('من يشتري شيئاً لمجرد أنه أعجبه؟','Who is most likely to buy something just because they like it?','Qui achèterait quelque chose sur un coup de cœur ?','¿Quién compraría algo solo porque le gustó?')],
+ ['ml-dance',t('من يرقص أولاً عندما تبدأ الموسيقى؟','Who is most likely to dance first when music starts?','Qui danserait en premier quand la musique commence ?','¿Quién sería el primero en bailar cuando suena música?')],
+ ['ml-invent',t('من يخترع أغرب فكرة؟','Who is most likely to come up with the strangest idea?','Qui aurait l’idée la plus étrange ?','¿Quién tendría la idea más extraña?')],
+ ['ml-calm',t('من يحافظ على هدوئه في كل الظروف؟','Who is most likely to stay calm in every situation?','Qui garderait son calme en toute circonstance ?','¿Quién mantendría la calma en cualquier situación?')],
+ ['ml-photo',t('من يلتقط أكبر عدد من الصور؟','Who is most likely to take the most photos?','Qui prendrait le plus de photos ?','¿Quién tomaría más fotos?')],
+ ['ml-surprise',t('من يخطط لمفاجأة للجميع؟','Who is most likely to plan a surprise for everyone?','Qui préparerait une surprise pour tout le monde ?','¿Quién prepararía una sorpresa para todos?')],
+ ['ml-book',t('من يقرأ كتاباً كاملاً في يوم واحد؟','Who is most likely to finish a book in one day?','Qui finirait un livre en une journée ?','¿Quién terminaría un libro en un día?')],
+ ['ml-game',t('من يأخذ الألعاب على محمل الجد؟','Who is most likely to take games very seriously?','Qui prend les jeux très au sérieux ?','¿Quién se toma los juegos demasiado en serio?')],
+ ['ml-story',t('من يحكي أطول قصة؟','Who is most likely to tell the longest story?','Qui raconterait l’histoire la plus longue ?','¿Quién contaría la historia más larga?')],
+];
+const mostLikelyItems:readonly ContentItem<ContentCard>[]=mostLikelyRows.map(([id,prompt])=>({
+ id,familyId:id,value:{title:t('مين الأغلب؟','Most Likely To','Qui est le plus susceptible ?','¿Quién es más probable?'),prompt},
+}));
+
+const chainSeeds:Record<Language,readonly string[]>={
+ ar:['قمر','وردة','مفتاح','بحر','كتاب','تفاحة','مدرسة','نجمة','باب','نهر','حديقة','سيارة','مطر','شمس','قلم','موسيقى'],
+ en:['Apple','River','Tiger','Garden','Night','House','Eagle','Earth','Honey','Yellow','Window','Ocean','Notebook','Kite','Elephant','Tree'],
+ fr:['Avion','Nuage','Étoile','École','Orange','Éléphant','Table','Livre','Eau','Arbre','Église','Image','Enfant','Train','Neige','Oiseau'],
+ es:['Avión','Nube','Estrella','Escuela','Amigo','Oso','Oliva','Árbol','Libro','Ola','Anillo','Isla','Avión','Naranja','Agua','Uva'],
+};
+const wordChainItems:readonly ContentItem<ContentCard>[]=chainSeeds.ar.map((_,index)=>({
+ id:`chain-seed-${index}`,familyId:`chain-seed-${index}`,
+ value:{
+  title:{ar:chainSeeds.ar[index]!,en:chainSeeds.en[index]!,fr:chainSeeds.fr[index]!,es:chainSeeds.es[index]!},
+  prompt:t('ابدأوا بهذه الكلمة، ثم اكتبوا كلمة تبدأ بآخر حرف من الكلمة السابقة.','Start with this word. Each next word must begin with the previous word’s last letter.','Commencez par ce mot. Chaque mot suivant doit commencer par la dernière lettre du précédent.','Empezad con esta palabra. Cada palabra debe comenzar con la última letra de la anterior.'),
+ },
+}));
+
 export function getContentBank(gameId:GameId,language:Language):readonly ContentItem<ContentCard>[] {
   switch(gameId) {
     case 'mafia': return [];
@@ -251,16 +234,14 @@ export function getContentBank(gameId:GameId,language:Language):readonly Content
     case 'who': return identityItems;
     case 'word': return wordItems;
     case 'charades': return charadeItems;
+    case 'most-likely': return mostLikelyItems;
+    case 'word-chain': return wordChainItems;
     case 'draw': return drawItems;
-    case 'case': return cases;
-    case 'mission': return missionItems;
-    case 'memory': return memoryItems;
-    case 'letter': return letterItems(language);
   }
 }
 
 export const CONTENT_COUNTS:Readonly<Record<GameId,number>> = {
  mafia:0,outside:outside.length,who:identityItems.length,word:wordItems.length,
- charades:charadeItems.length,draw:drawItems.length,case:cases.length,
- mission:missionItems.length,memory:memoryItems.length,letter:12*26,
+ charades:charadeItems.length,'most-likely':mostLikelyItems.length,
+ 'word-chain':wordChainItems.length,draw:drawItems.length,
 };

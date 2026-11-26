@@ -24,5 +24,7 @@ export function normalizeOutsideGuess(value:string,language:string):string {
 
 export function isOutsideGuessCorrect(guess:string,answer:string,language:string):boolean {
   const normalizedAnswer=normalizeOutsideGuess(answer,language);
-  return normalizedAnswer.length>0&&normalizeOutsideGuess(guess,language)===normalizedAnswer;
+  const normalizedGuess=normalizeOutsideGuess(guess,language);
+  const comparable=(value:string)=>language==='ar'?value.replace(/ة/g,'ه'):value;
+  return normalizedAnswer.length>0&&comparable(normalizedGuess)===comparable(normalizedAnswer);
 }

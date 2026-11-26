@@ -198,7 +198,7 @@ async function main() {
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (one million per category): ' + JSON.stringify(counts));
+  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (ten thousand per category): ' + JSON.stringify(counts));
 }
 
 main().catch(error => {

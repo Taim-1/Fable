@@ -2,7 +2,7 @@ export type Language = 'ar' | 'en' | 'fr' | 'es';
 export type Direction = 'rtl' | 'ltr';
 export type GameId =
   | 'mafia' | 'outside' | 'who' | 'word'
-  | 'charades' | 'draw' | 'case' | 'mission' | 'memory' | 'letter';
+  | 'charades' | 'most-likely' | 'word-chain' | 'draw';
 
 export type ThemeId =
   | 'aurora' | 'midnight' | 'royal' | 'ocean' | 'crimson'
@@ -34,21 +34,6 @@ export interface GameDefinition {
 export interface ContentCard {
   readonly title: Localized;
   readonly prompt: Localized;
-  readonly answer?: Localized;
-  readonly category?: Localized;
-  readonly clues?: readonly Localized[];
-  readonly suspects?: readonly Suspect[];
-  readonly culpritId?: string;
-  readonly solution?: Localized;
-  readonly sequence?: Readonly<Record<Language, readonly string[]>>;
-  readonly letter?: Readonly<Record<Language, string>>;
-  readonly missionReveal?: Localized;
-}
-
-export interface Suspect {
-  readonly id: string;
-  readonly name: Localized;
-  readonly detail: Localized;
 }
 
 export interface ContentItem<T> {

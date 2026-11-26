@@ -100,3 +100,11 @@
 .tournament-player-copy{display:grid;min-width:0;gap:3px}
 .tournament-player-copy strong{overflow:hidden;color:#E7E0D5;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .tournament-player-copy small{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+
+.tournament-result-list{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tournament-result-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tournament-result-list>div strong{color:var(--app-gold);font-variant-numeric:tabular-nums}
+.score-rules{margin-top:10px;border-top:1px solid rgba(230,212,184,.1);padding-top:10px}
+.score-rules summary{color:var(--app-gold);font-size:11px;font-weight:700;cursor:pointer;list-style:none}
+.score-rules summary::-webkit-details-marker{display:none}
+.score-rules ul{display:grid;gap:6px;margin:10px 0 0;padding-inline-start:17px;color:var(--muted);font-size:10px;line-height:1.55}

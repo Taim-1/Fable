@@ -79,6 +79,7 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
+ const drawEffectKey=useRef<string|null>(null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
@@ -95,7 +96,13 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   }catch{setError(copy.noRepeat);setPhase('result');}
  },[pool,categoryBank,game.id,copy.noRepeat]);
 
- useEffect(()=>{if(game.id==='outside'&&!selectedCategory)return;void drawNext();},[drawNext,game.id,selectedCategory]);
+ useEffect(()=>{
+  if(game.id==='outside'&&!selectedCategory){drawEffectKey.current=null;return;}
+  const key=`${game.id}:${selectedCategory??'all'}:${language}`;
+  if(drawEffectKey.current===key)return;
+  drawEffectKey.current=key;
+  void drawNext();
+ },[drawNext,game.id,selectedCategory,language]);
  useEffect(()=>{
   if(!timerActive||timer<=0)return;
   const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);

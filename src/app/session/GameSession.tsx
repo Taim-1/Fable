@@ -167,7 +167,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   }else if(game.id==='most-likely'){
    const tally=tallyMostLikelyVotes(next,players.length);
    const winner=tally.winners.length===1?players[tally.winners[0]!] : undefined;
-   setScore(tally.votesForWinner);
+   setScore(winner?tally.votesForWinner:0);
    if(winner)onAward(winner.name,Math.max(1,tally.votesForWinner),'most-likely');
    setResult(winner?(language==='ar'?'الأغلب هو '+winner.name:language==='fr'?winner.name+' est le plus choisi':language==='es'?winner.name+' recibió más votos':winner.name+' got the most votes'):copy.tie);
    setPhase('result');

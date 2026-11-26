@@ -156,7 +156,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
-   if(privatePassCount>=players.length-2){setPhase('who-question');return;}
+   if(hasCompletedIdentityHandoff(privatePassCount,players.length)){setPhase('who-question');return;}
    setPrivatePassCount(count=>count+1);
    setPlayerIndex(index=>(index+1)%players.length);
    setPhase('handoff');return;

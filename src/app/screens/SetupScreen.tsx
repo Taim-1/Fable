@@ -1,4 +1,5 @@
 import type { GameDefinition, Language, Player } from '@/domain/types';
+import { playerScoreKey } from '@/core/tournament';
 import type { MessageKey } from '@/i18n/messages';
 import { GameArt } from '@/app/components/GameArt';
 
@@ -15,7 +16,7 @@ interface Props {
   readonly invalid:boolean;
 }
 export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,onBack,onStart,invalid}:Props):JSX.Element {
-  const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>player.name.trim().toLocaleLowerCase(language))).size===players.length;
+  const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>playerScoreKey(player.name))).size===players.length;
   return (
     <section className="setup-screen">
       <button className="back-button" onClick={onBack}><span>‹</span>{copy.back}</button>

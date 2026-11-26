@@ -69,5 +69,6 @@ export function awardTournamentPoints(state: TournamentState, playerName: string
 }
 
 export function rankTournament(state: TournamentState): readonly PlayerTournamentScore[] {
-  return Object.values(state.scores).sort((a, b) => b.total - a.total || a.playerName.localeCompare(b.playerName));
+  const entries = state.participants.map(name => state.scores[playerScoreKey(name)] ?? { playerName: name, total: 0, byGame: {} });
+  return entries.sort((a, b) => b.total - a.total || a.playerName.localeCompare(b.playerName));
 }

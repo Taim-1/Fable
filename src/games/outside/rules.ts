@@ -1,6 +1,9 @@
-export function selectOutsider(playerCount:number,random:()=>number=Math.random):number {
+export function selectOutsider(playerCount:number,random:()=>number=Math.random,previousIndex:number|null=null):number {
   if(!Number.isInteger(playerCount)||playerCount<3)throw new RangeError('Outside the Story requires at least three players.');
-  return Math.floor(Math.max(0,Math.min(.999999999,random()))*playerCount);
+  const eligible=Array.from({length:playerCount},(_,index)=>index).filter(index=>index!==previousIndex);
+  const sample=random();
+  const safeSample=Number.isFinite(sample)?Math.max(0,Math.min(.999999999,sample)):0;
+  return eligible[Math.floor(safeSample*eligible.length)]??0;
 }
 
 export function resolveOutsiderVote(votes:readonly number[],outsiderIndex:number):{caught:boolean;tie:boolean;counts:readonly number[]} {

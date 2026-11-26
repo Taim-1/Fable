@@ -64,8 +64,10 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
  const [cycle,setCycle]=useState(pool.cycle);
  const [remaining,setRemaining]=useState(pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useState(0);
- const [outsiderIndex]=useState(()=>game.id==='outside'?selectOutsider(players.length):0);
- const [identityIndex]=useState(()=>selectIdentityPlayer(players.length));
+ const [outsiderIndex,setOutsiderIndex]=useState(0);
+ const [identityIndex,setIdentityIndex]=useState(0);
+ const lastOutsiderIndex=useRef<number|null>(null);
+ const lastIdentityIndex=useRef<number|null>(null);
  const [votes,setVotes]=useState<readonly number[]>([]);
  const [voteIndex,setVoteIndex]=useState(0);
  const [voteChoice,setVoteChoice]=useState<number|null>(null);
@@ -95,12 +97,14 @@ function StandardGameSession({game,players,language,onExit}:Props):JSX.Element {
   try{
    const drawn=await pool.draw(categoryBank);
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
+   if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
+   if(game.id==='who'){const next=selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
    setScore(0);setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length]);
 
  useEffect(()=>{
   if(game.id==='outside'&&!selectedCategory){drawEffectKey.current=null;return;}

@@ -8,6 +8,10 @@ describe('Who Am I? rules',()=>{
     expect(selectIdentityPlayer(4,()=>-1)).toBe(0);
     expect(selectIdentityPlayer(4,()=>2)).toBe(3);
   });
+  it('avoids selecting the same identity player in consecutive rounds',()=>{
+    expect(selectIdentityPlayer(4,()=>0,0)).toBe(1);
+    expect(selectIdentityPlayer(4,()=>0.999999,0)).toBe(3);
+  });
   it('rejects invalid player counts',()=>{
     expect(()=>selectIdentityPlayer(1)).toThrow(RangeError);
     expect(()=>selectIdentityPlayer(2.5)).toThrow(RangeError);

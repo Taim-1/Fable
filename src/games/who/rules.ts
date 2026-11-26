@@ -1,8 +1,9 @@
-export function selectIdentityPlayer(playerCount:number,random:()=>number=Math.random):number {
+export function selectIdentityPlayer(playerCount:number,random:()=>number=Math.random,previousIndex:number|null=null):number {
   if(!Number.isInteger(playerCount)||playerCount<2)throw new RangeError('Who Am I? requires at least two players.');
+  const eligible=Array.from({length:playerCount},(_,index)=>index).filter(index=>index!==previousIndex);
   const sample=random();
   const safeSample=Number.isFinite(sample)?Math.max(0,Math.min(.999999999,sample)):0;
-  return Math.floor(safeSample*playerCount);
+  return eligible[Math.floor(safeSample*eligible.length)]??0;
 }
 
 export function normalizeIdentity(value:string,language:string):string {

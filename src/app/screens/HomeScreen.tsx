@@ -36,8 +36,6 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <section className="hero-panel" style={{'--hero-glow':theme.glow} as React.CSSProperties}>
         <div className="hero-cosmos"/>
-        <div className="hero-stars hero-stars--one"/>
-        <div className="hero-stars hero-stars--two"/>
         <div className="hero-brand">
           <Brand compact/>
           <h1>FABLE</h1>
@@ -48,7 +46,6 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
           <b/>
           <span><i className="feature-mark feature-mark--games"/>8 {language==='ar'?'ألعاب':language==='fr'?'JEUX':language==='es'?'JUEGOS':'GAMES'}</span>
         </div>
-        <div className="hero-castle-line"/>
         <span className="hero-caption">THE FABLE COLLECTION</span>
       </section>
 

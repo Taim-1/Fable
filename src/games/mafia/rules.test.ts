@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assignMafiaRoles, determineMafiaWinner, resolveNight, shuffle, tallyVotes } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
 
-const players: Player[] = Array.from({ length: 12 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
+const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
 
 describe('Mafia rules', () => {
   it('assigns a complete, unique role set for every supported player count', () => {

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
+import type { PlayerTournamentScore } from '@/core/tournament';
 import type { ThemeDefinition } from '@/domain/themes';
 import { Brand } from '@/app/components/Brand';
 import { GameArt } from '@/app/components/GameArt';
@@ -14,9 +15,11 @@ interface Props {
   readonly onQuery:(value:string)=>void;
   readonly onSelect:(game:GameDefinition)=>void;
   readonly onPage:(page:'home'|'themes'|'settings')=>void;
+  readonly tournament:readonly PlayerTournamentScore[];
+  readonly onResetTournament:()=>void;
 }
 
-export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onPage}:Props):JSX.Element {
+export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onPage,tournament,onResetTournament}:Props):JSX.Element {
   const rtl=language==='ar';
   const filtered=games.filter(game=>
     [game.name[language],game.tagline[language],game.description[language]]
@@ -49,6 +52,19 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
         <span className="hero-caption">THE FABLE COLLECTION</span>
       </section>
 
+      {tournament.length > 0 && <section className="tournament-panel">
+        <div className="section-heading tournament-heading">
+          <div><span className="eyebrow">{language === 'ar' ? 'ترتيب ليلة اللعب' : 'GAME NIGHT STANDINGS'}</span><h2>{language === 'ar' ? 'النتائج المجمّعة' : 'Cumulative scores'}</h2></div>
+          <button className="text-button" onClick={onResetTournament}>{language === 'ar' ? 'تصفير' : 'Reset'}</button>
+        </div>
+        <div className="tournament-ranking">
+          {tournament.map((player,index) => <div className="tournament-row" key={player.playerName}>
+            <span className="tournament-rank">{String(index + 1).padStart(2,'0')}</span>
+            <strong>{player.playerName}</strong><b>{player.total}</b>
+          </div>)}
+        </div>
+        <p className="tournament-note">{language === 'ar' ? 'النقاط محفوظة وبتكمل معكم حتى لو غيّرتوا اللعبة.' : 'Scores are saved and carry over when you switch games.'}</p>
+      </section>}
       <div className="section-heading">
         <div><span className="eyebrow">A WORLD OF STORIES</span><h2>{copy.games}</h2><p>{copy.subtitle}</p></div>
         <span className="games-count"><strong>8</strong><small>/ 8</small></span>

@@ -4,6 +4,7 @@ import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, writeStorage } from '@/core/storage';
+import { normalizePreferences } from '@/core/preferences';
 import { playUiSound } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
@@ -16,7 +17,7 @@ const defaultPreferences:Preferences={language:'ar',theme:'aurora',sound:true,re
 const makePlayer=(index:number):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name:''});
 
 export function App():JSX.Element {
- const [preferences,setPreferences]=useState<Preferences>(()=>readStorage('preferences',defaultPreferences));
+ const [preferences,setPreferences]=useState<Preferences>(()=>normalizePreferences(readStorage<unknown>('preferences',defaultPreferences),defaultPreferences));
  const [page,setPage]=useState<Page>('home');
  const [query,setQuery]=useState('');
  const [selected,setSelected]=useState<GameDefinition|null>(null);

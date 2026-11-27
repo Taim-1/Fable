@@ -10,7 +10,7 @@ import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament
 import { normalizePreferences } from '@/core/preferences';
 import { normalizePlayerNames } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
-import { playUiSound } from '@/core/sound';
+import { playUiSound, resolveUiSoundCue } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -127,7 +127,7 @@ export function App():JSX.Element {
  },[session,selected,page]);
 
  return (
-  <main onClick={event=>{const target=event.target;if(target instanceof Element&&target.closest("button"))playUiSound(preferences.sound);}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme}>
+  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme}>
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session

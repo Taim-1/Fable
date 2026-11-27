@@ -41,7 +41,8 @@ async function fingerprint(fileList, pathList) {
 const shellRevision = await fingerprint(shellFiles, shellPaths);
 const contentRevision = await fingerprint(contentFiles, contentPaths);
 
-const worker = `const CACHE_NAME = 'fable-shell-${revision}';
+const worker = `const CACHE_NAME = 'fable-shell-${shellRevision}';
+const CONTENT_CACHE_NAME = 'fable-content-${contentRevision}';
 const PRECACHE_URLS = ${JSON.stringify(precache, null, 2)};
 
 self.addEventListener('install', event => {

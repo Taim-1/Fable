@@ -128,6 +128,11 @@ const modeCopy: Record<Language, {
   dayScript: string;
   voteScript: string;
   silencerFallback: string;
+  killTargetLabel: string;
+  silencedLabel: string;
+  protectedLabel: string;
+  investigationLabel: string;
+  voteLogLabel: string;
   invalidRoles: string;
 }> = {
   ar: {
@@ -148,6 +153,11 @@ const modeCopy: Record<Language, {
     dayScript: 'أعلن انتهاء الليل، اقرأ نتيجة الليل واسم من تم تسكيته، ثم اطلب من الجميع فتح أعينهم وابدأوا النقاش.',
     voteScript: 'مرّ على كل لاعب حيّ وسجّل صوتاً واحداً منه لشخص آخر. اللاعب المسكّت يصوّت بصمت ولا يتكلم.',
     silencerFallback: 'بقيت مافيا التسكيت وحدها: اختيارها نفسه للقتل والتسكيت.',
+    killTargetLabel: 'هدف القتل',
+    silencedLabel: 'المسكّتون',
+    protectedLabel: 'اختيارات الحماية',
+    investigationLabel: 'التحقيقات',
+    voteLogLabel: 'أصوات النهار',
     invalidRoles: 'توزيع الأدوار غير صالح لهذا العدد من اللاعبين. خفّضوا بعض الأدوار أو أضيفوا لاعبين.',
   },
   en: {
@@ -168,6 +178,11 @@ const modeCopy: Record<Language, {
     dayScript: 'Announce that night is over, read the night result and any silenced player, then ask everyone to open their eyes and begin discussion.',
     voteScript: 'Ask every living player for one vote against another player. A silenced player may vote silently but must not speak.',
     silencerFallback: 'The Silencer Mafia is the last Mafia role alive: its single choice both silences and targets the victim.',
+    killTargetLabel: 'Night kill target',
+    silencedLabel: 'Silenced players',
+    protectedLabel: 'Doctor protection choices',
+    investigationLabel: 'Investigations',
+    voteLogLabel: 'Day votes',
     invalidRoles: 'This role distribution does not fit the player count. Lower some role counts or add players.',
   },
   fr: {
@@ -188,6 +203,11 @@ const modeCopy: Record<Language, {
     dayScript: 'Annoncez la fin de la nuit, lisez son résultat et le nom de la personne réduite au silence, puis demandez à tous d’ouvrir les yeux.',
     voteScript: 'Demandez à chaque joueur vivant de voter une fois pour une autre personne. Une personne réduite au silence peut voter sans parler.',
     silencerFallback: 'Le Mafieux silencieux est le dernier rôle de la Mafia en vie : son choix réduit au silence et désigne aussi la victime.',
+    killTargetLabel: 'Cible du meurtre',
+    silencedLabel: 'Joueurs réduits au silence',
+    protectedLabel: 'Protections du Médecin',
+    investigationLabel: 'Enquêtes',
+    voteLogLabel: 'Votes du jour',
     invalidRoles: 'Cette répartition ne convient pas au nombre de joueurs. Réduisez certains rôles ou ajoutez des joueurs.',
   },
   es: {
@@ -208,6 +228,11 @@ const modeCopy: Record<Language, {
     dayScript: 'Anuncia el final de la noche, lee el resultado y quién ha sido silenciado, y pide a todos que abran los ojos.',
     voteScript: 'Pide a cada jugador vivo un voto para otra persona. Quien esté silenciado puede votar sin hablar.',
     silencerFallback: 'La Mafia Silenciadora es el último rol mafioso vivo: su elección silencia y también señala a la víctima.',
+    killTargetLabel: 'Objetivo del asesinato',
+    silencedLabel: 'Jugadores silenciados',
+    protectedLabel: 'Protecciones del Médico',
+    investigationLabel: 'Investigaciones',
+    voteLogLabel: 'Votos del día',
     invalidRoles: 'Esta distribución no encaja con el número de jugadores. Reduce algunos roles o añade jugadores.',
   },
 };
@@ -238,6 +263,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [doctorIndex, setDoctorIndex] = useState(0);
   const [detectiveTarget, setDetectiveTarget] = useState('');
   const [detectiveIndex, setDetectiveIndex] = useState(0);
+  const [investigationLog, setInvestigationLog] = useState<readonly { detectiveId: string; targetId: string }[]>([]);
   const [dayResult, setDayResult] = useState('');
   const [winner, setWinner] = useState<'mafia' | 'town' | null>(null);
   const [voterIndex, setVoterIndex] = useState(0);
@@ -338,6 +364,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setDoctorIndex(0);
     setDetectiveTarget('');
     setDetectiveIndex(0);
+    setInvestigationLog([]);
     setDayResult('');
     setWinner(null);
     setVoterIndex(0);
@@ -446,6 +473,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const closeInvestigation = () => {
+    if (currentDetectiveId && detectiveTarget) setInvestigationLog(current => [...current, { detectiveId: currentDetectiveId, targetId: detectiveTarget }]);
     if (detectiveIndex < detectives.length - 1) {
       setDetectiveIndex(index => index + 1);
       setDetectiveTarget('');
@@ -464,6 +492,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setDoctorIndex(0);
     setDetectiveTarget('');
     setDetectiveIndex(0);
+    setInvestigationLog([]);
     if (nightKillerId) setPhase(phaseForAction('mafia-handoff', 'mafia-action'));
     else startSilencers([]);
   };
@@ -524,6 +553,13 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
         <p>{setupCopy.moderatorBody}</p>
         <div className="moderator-console-script">{moderatorPrompt(language, phase, setupCopy.moderatorBody)}</div>
         <div className="moderator-console-stats"><span>{setupCopy.alive}: {activePlayers.length}</span><span>{copy.mafia}: {livingMafiaIds.length}</span><span>{copy.out}: {players.length - activePlayers.length}</span></div>
+        <div className="moderator-action-log">
+          {mafiaTarget && <div><strong>{setupCopy.killTargetLabel}</strong><span>{actionPlayerName(mafiaTarget)}</span></div>}
+          {silencedTargets.length > 0 && <div><strong>{setupCopy.silencedLabel}</strong><span>{silencedTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
+          {doctorTargets.length > 0 && <div><strong>{setupCopy.protectedLabel}</strong><span>{doctorTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
+          {(investigationLog.length > 0 || (detectiveTarget && currentDetectiveId)) && <div><strong>{setupCopy.investigationLabel}</strong><span>{[...investigationLog, ...(detectiveTarget && currentDetectiveId ? [{ detectiveId: currentDetectiveId, targetId: detectiveTarget }] : [])].map(item => actionPlayerName(item.detectiveId) + ' → ' + actionPlayerName(item.targetId) + ' (' + roleText[language][roleFor(item.targetId)] + ')').join(' · ')}</span></div>}
+          {votes.length > 0 && <div><strong>{setupCopy.voteLogLabel}</strong><span>{votes.map((targetId, index) => (players.find(player => player.id === alive[index])?.name ?? '') + ' → ' + actionPlayerName(targetId)).join(' · ')}</span></div>}
+        </div>
         <div className="moderator-roster">{players.map(player => <div className={!alive.includes(player.id) ? 'moderator-player is-out' : 'moderator-player'} key={player.id}>
           <span><strong>{player.name}</strong><small>{roleText[language][roleFor(player.id)]}</small></span>
           <em>{alive.includes(player.id) ? setupCopy.alive : setupCopy.eliminated}</em>

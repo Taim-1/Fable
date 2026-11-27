@@ -27,7 +27,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 ## Game rules and endless replay
 
 - Every game has an in-app rulebook localized into Arabic, English, French, and Spanish. Its stated player flow and scoring must match the game engine.
-- Mafia uses private role hand-offs, a private vote from each living Mafia member, a Doctor protection action, a Detective investigation, a town vote, and repeating night/day phases until a win condition is reached.
+- Mafia uses private role hand-offs: the Boss chooses the night kill while alive, a regular Mafia member takes over after the Boss is eliminated, and the Silencer Mafia (when assigned) silences one player for the following day. The Doctor protects, the Detective investigates, and the Town votes.
 - Outside the Story uses one shared secret word per round, one outsider, one vote per player (no self-vote), a tie-safe result, and a final guess when the outsider is caught.
 - Prompt pools across games use per-game history; Outside the Story additionally keeps independent history for each of its ten categories. A new shuffled cycle begins when the current pack is exhausted.
 - Word Chain checks one-word submissions, starting-letter rules, and duplicates. The group remains responsible for confirming that a submitted word is a real word; the app does not claim to run a full offline dictionary.

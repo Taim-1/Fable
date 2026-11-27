@@ -1,4 +1,5 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
@@ -6,20 +7,21 @@ const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
-const PAGE_SIZE = 250; // QLever-first v2 collection window; bounded by a category-local cursor.
+const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root.
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 4;
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',
   'https://query.wikidata.org/sparql',
 ];
 
 const categories = [
-  { id: 'food', roots: ['Q2095', 'Q746549', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
+  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
   { id: 'drinks', roots: ['Q2647467', 'Q40050'] },
   { id: 'places', roots: ['Q2221906'] },
   { id: 'animals', roots: ['Q729'] },
   { id: 'professions', roots: ['Q12737077', 'Q28640'] },
   { id: 'tools', roots: ['Q39546'], excludeWeapons: true },
-  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q9053464', 'Q3172759'] },
+  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
   { id: 'sports', roots: ['Q31629', 'Q349'] },
   { id: 'transport', roots: ['Q42889'], excludeWeapons: true },
   { id: 'nature', roots: ['Q271669', 'Q20719696', 'Q6999'] },
@@ -50,8 +52,12 @@ const normalize = (value, language) => {
   return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
 };
 
-function makeQuery(category, root, cursor) {
+export function makeQuery(category, root, cursor = null) {
   if (!isValidWikidataId(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
+  if (cursor !== null && !isValidWikidataId(cursor)) {
+    throw new TypeError('Invalid Wikidata pagination cursor: ' + cursor);
+  }
+
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const weaponFilter = category.excludeWeapons
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
@@ -60,22 +66,42 @@ function makeQuery(category, root, cursor) {
     'SELECT ?item ?en WHERE {',
     '  {',
     '    SELECT DISTINCT ?item ?en WHERE {',
-    '      ?item wdt:P31/wdt:P279* wd:' + root + ' ;',
-    '            wikibase:sitelinks ?sitelinks ;',
+    '      { ?item wdt:P31/wdt:P279* wd:' + root + ' . }',
+    '      UNION',
+    '      { ?item wdt:P279+ wd:' + root + ' . }',
+    '      ?item wikibase:sitelinks ?sitelinks ;',
     '            rdfs:label ?en .',
+    '      FILTER(?item != wd:' + root + ')',
     '      FILTER(?sitelinks >= 1)',
     '      FILTER(LANG(?en) = "en")',
     '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
     '      ' + cursorFilter,
     '      ' + weaponFilter,
     '      FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
+    '      FILTER NOT EXISTS { ?item wdt:P279+ wd:Q154 . }',
     '    }',
     '    ORDER BY STR(?item)',
     '    LIMIT ' + PAGE_SIZE,
     '  }',
     '}',
     'ORDER BY STR(?item)',
-  ].join('\n');
+  ].join('\\n');
+}
+
+export function makeLabelsQuery(qids) {
+  if (!Array.isArray(qids) || qids.some(qid => !isValidWikidataId(qid))) {
+    throw new TypeError('Localized labels require valid Wikidata item IDs.');
+  }
+  const values = [...new Set(qids)].map(qid => 'wd:' + qid).join(' ');
+  if (!values) return '';
+  return [
+    'SELECT ?item ?language ?label WHERE {',
+    '  VALUES ?item { ' + values + ' }',
+    '  ?item rdfs:label ?label .',
+    '  BIND(LANG(?label) AS ?language)',
+    '  FILTER(?language IN ("ar", "fr", "es"))',
+    '}',
+  ].join('\\n');
 }
 
 function makeLabelsQuery(qids) {
@@ -158,12 +184,12 @@ function cleanLabel(value) {
 
 const checkpointDir = new URL('../.cache/', import.meta.url);
 const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
-const categorySignature = JSON.stringify(categories.map(({ id, roots, excludeWeapons }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons) })));
+const categorySignature = JSON.stringify({\n  revision: OUTSIDE_LIBRARY_QUERY_REVISION,\n  categories: categories.map(({ id, roots, excludeWeapons }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons) })),\n});
 
 async function readCheckpoint() {
   try {
     const value = JSON.parse(await readFile(checkpointPath, 'utf8'));
-    if (![2, 3].includes(value?.schema) || value.targetPerCategory !== TARGET_PER_CATEGORY || value.categorySignature !== categorySignature) return null;
+    if (![3, 4].includes(value?.schema) || value.targetPerCategory !== TARGET_PER_CATEGORY || !value.banks || typeof value.banks !== 'object') return null;
     return value;
   } catch {
     return null;
@@ -183,14 +209,18 @@ async function main() {
     Object.fromEntries(languages.map(language => [language, new Set()])),
   ]));
   const validRows = value => Array.isArray(value) && value.every(row =>
-    Array.isArray(row) && row.length === 5 && row.every(label => typeof label === 'string' && label.length > 0),
+    Array.isArray(row) && row.length === 5
+    && typeof row[0] === 'string' && row[0].startsWith('wd-') && isValidWikidataId(row[0].slice(3))
+    && row.slice(1).every(label => typeof label === 'string' && label.trim().length > 0 && label.length <= 128),
   );
   const banks = new Map(categories.map(category => {
     const saved = checkpoint?.banks?.[category.id];
     return [category.id, validRows(saved) ? saved.slice(0, TARGET_PER_CATEGORY) : []];
   }));
   const cursors = new Map(categories.map(category => {
-    const saved = checkpoint?.schema === 3 ? checkpoint.cursors?.[category.id] : null;
+    const saved = checkpoint?.schema === 4 && checkpoint.categorySignature === categorySignature
+      ? checkpoint.cursors?.[category.id]
+      : null;
     const rootIndex = Number.isSafeInteger(saved?.rootIndex)
       ? Math.max(0, Math.min(category.roots.length, saved.rootIndex))
       : 0;
@@ -199,7 +229,8 @@ async function main() {
       : null;
     return [category.id, { rootIndex, lastQid }];
   }));
-  const exhausted = new Set(Array.isArray(checkpoint?.exhausted)
+  const checkpointMatchesCurrentQuery = checkpoint?.schema === 4 && checkpoint.categorySignature === categorySignature;
+  const exhausted = new Set(checkpointMatchesCurrentQuery && Array.isArray(checkpoint.exhausted)
     ? checkpoint.exhausted.filter(id => categories.some(category => category.id === id))
     : []);
   for (const category of categories) {
@@ -216,7 +247,7 @@ async function main() {
 
   async function saveCheckpoint() {
     const snapshot = {
-      schema: 3,
+      schema: 4,
       targetPerCategory: TARGET_PER_CATEGORY,
       categorySignature,
       banks: Object.fromEntries(categories.map(category => [category.id, banks.get(category.id)])),
@@ -359,7 +390,9 @@ async function main() {
   console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (ten thousand per category): ' + JSON.stringify(counts));
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

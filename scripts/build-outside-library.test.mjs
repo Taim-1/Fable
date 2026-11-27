@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './build-outside-library.mjs';
+
+describe('Outside the Story query builder', () => {
+  it('uses the current collection revision', () => {
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(4);
+  });
+
+  it('collects both item instances and useful category subclasses', () => {
+    const query = makeQuery({ excludeWeapons: false }, 'Q40050');
+    expect(query).toContain('?item wdt:P31/wdt:P279* wd:Q40050');
+    expect(query).toContain('?item wdt:P279+ wd:Q40050');
+    expect(query).toContain('FILTER(?item != wd:Q40050)');
+    expect(query).toContain('LIMIT 250');
+  });
+
+  it('keeps pages bounded and resumes after a validated cursor', () => {
+    const query = makeQuery({ excludeWeapons: false }, 'Q11460', 'Q12345');
+    expect(query).toContain('FILTER(STR(?item) > STR(wd:Q12345))');
+    expect(() => makeQuery({ excludeWeapons: false }, 'Q11460', 'not-an-id')).toThrow(TypeError);
+  });
+
+  it('rejects unsafe roots and omits weapon descendants for tool categories', () => {
+    expect(() => makeQuery({}, 'Q0')).toThrow(TypeError);
+    const query = makeQuery({ excludeWeapons: true }, 'Q39546');
+    expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }');
+  });
+
+  it('excludes alcohol descendants from beverage collection', () => {
+    const query = makeQuery({}, 'Q40050');
+    expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }');
+    expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:Q154 . }');
+  });
+
+  it('localizes a unique, validated set of item identifiers', () => {
+    const query = makeLabelsQuery(['Q42', 'Q1', 'Q42']);
+    expect(query).toContain('VALUES ?item { wd:Q42 wd:Q1 }');
+    expect(query).toContain('("ar", "fr", "es")');
+    expect(() => makeLabelsQuery(['invalid'])).toThrow(TypeError);
+  });
+});

@@ -50,7 +50,7 @@ Build the library through a reproducible content-pack pipeline:
 - Report actual validated counts in developer tooling only.
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
-The current builder targets 10,000 entries per category using Wikidata structured data. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
+The current builder targets 10,000 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
 
 ## Current repository status
 

@@ -9,7 +9,7 @@ describe('Wikidata item identifiers', () => {
   });
 
   it('rejects malformed or unsafe identifiers before query construction', () => {
-    for (const value of ['', '2095', 'q2095', 'Q', 'Q2095x', 'Q2095 . } ?s ?p ?o', 2095, null, undefined]) {
+    for (const value of ['', '2095', 'q2095', 'Q', 'Q2095x', 'Q2095 . } ?s ?p ?o', 'Q0', 2095, null, undefined]) {
       expect(isValidWikidataId(value)).toBe(false);
     }
   });

@@ -21,7 +21,7 @@ describe('Outside the Story query builder', () => {
   });
 
   it('rejects unsafe roots and omits weapon descendants for tool categories', () => {
-    expect(() => makeQuery({}, 'Q0')).toThrow(TypeError);
+    expect(() => makeQuery({}, 'Qabc')).toThrow(TypeError);
     const query = makeQuery({ excludeWeapons: true }, 'Q39546');
     expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }');
     expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:Q728 . }');

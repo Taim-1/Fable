@@ -18,6 +18,7 @@ describe('Outside the Story query builder', () => {
     const query = makeQuery({ excludeWeapons: false }, 'Q11460', 'Q12345');
     expect(query).toContain('FILTER(STR(?item) > STR(wd:Q12345))');
     expect(() => makeQuery({ excludeWeapons: false }, 'Q11460', 'not-an-id')).toThrow(TypeError);
+    expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
   });
 
   it('rejects unsafe roots and omits weapon descendants for tool categories', () => {

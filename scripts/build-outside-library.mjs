@@ -57,6 +57,9 @@ export function makeQuery(category, root, cursor = null) {
   if (cursor !== null && !isValidWikidataId(cursor)) {
     throw new TypeError('Invalid Wikidata pagination cursor: ' + cursor);
   }
+  if (category.excludeRoots !== undefined && (!Array.isArray(category.excludeRoots) || category.excludeRoots.some(id => !isValidWikidataId(id)))) {
+    throw new TypeError('Invalid Wikidata exclusion roots for category query.');
+  }
 
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const exclusionFilters = [
@@ -377,6 +380,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed within each category in every supported language.',
       'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated. Uniqueness is checked after fallback in all four languages.',
       'Alcoholic beverage descendants are excluded.',
+      'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
       'Items without at least one Wikimedia sitelink are excluded as a basic quality filter.',
     ],

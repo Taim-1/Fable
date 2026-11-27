@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const TARGET_PER_CATEGORY = 10_000;
@@ -36,9 +36,12 @@ const prompts = {
 
 const sleepMs = ms => sleep(ms);
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
-const normalize = value => value.normalize('NFKC').toLowerCase()
+const normalize = (value, language) => value.normalize('NFKC').toLocaleLowerCase(language)
   .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
   .replace(/\p{M}/gu, '')
+  .replace(/[أإآ]/g, 'ا')
+  .replace(/ى/g, 'ي')
+  .replace(/ة/g, 'ه')
   .replace(/[\s\p{P}\p{S}]+/gu, '');
 
 function makeQuery(category, cursor) {
@@ -131,9 +134,25 @@ function cleanLabel(value) {
   return (value || '').normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
 
+const checkpointDir = new URL('../.cache/', import.meta.url);
+const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
+const categorySignature = JSON.stringify(categories.map(({ id, roots, excludeWeapons }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons) })));
+
+async function readCheckpoint() {
+  try {
+    const value = JSON.parse(await readFile(checkpointPath, 'utf8'));
+    if (value?.schema !== 1 || value.targetPerCategory !== TARGET_PER_CATEGORY || value.categorySignature !== categorySignature) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const outputDir = new URL('../public/content/outside/', import.meta.url);
   await mkdir(outputDir, { recursive: true });
+  await mkdir(checkpointDir, { recursive: true });
+  const checkpoint = await readCheckpoint();
 
   const seenIds = new Map(categories.map(category => [category.id, new Set()]));
   const languages = ['ar', 'en', 'fr', 'es'];
@@ -141,10 +160,44 @@ async function main() {
     category.id,
     Object.fromEntries(languages.map(language => [language, new Set()])),
   ]));
-  const banks = new Map(categories.map(category => [category.id, []]));
-  const cursors = new Map(categories.map(category => [category.id, null]));
-  const exhausted = new Set();
-  let total = 0;
+  const validRows = value => Array.isArray(value) && value.every(row =>
+    Array.isArray(row) && row.length === 5 && row.every(label => typeof label === 'string' && label.length > 0),
+  );
+  const banks = new Map(categories.map(category => {
+    const saved = checkpoint?.banks?.[category.id];
+    return [category.id, validRows(saved) ? saved.slice(0, TARGET_PER_CATEGORY) : []];
+  }));
+  const cursors = new Map(categories.map(category => [
+    category.id,
+    typeof checkpoint?.cursors?.[category.id] === 'string' ? checkpoint.cursors[category.id] : null,
+  ]));
+  const exhausted = new Set(Array.isArray(checkpoint?.exhausted)
+    ? checkpoint.exhausted.filter(id => categories.some(category => category.id === id))
+    : []);
+  for (const category of categories) {
+    const rows = banks.get(category.id);
+    for (const [id, ar, en, fr, es] of rows) {
+      const qid = id.startsWith('wd-') ? id.slice(3) : '';
+      if (/^Q\d+$/u.test(qid)) seenIds.get(category.id).add(qid);
+      const labels = { ar, en, fr, es };
+      for (const language of languages) seenLabels.get(category.id)[language].add(normalize(labels[language], language));
+    }
+    if (rows.length >= TARGET_PER_CATEGORY) exhausted.add(category.id);
+  }
+  let total = categories.reduce((sum, category) => sum + banks.get(category.id).length, 0);
+
+  async function saveCheckpoint() {
+    const snapshot = {
+      schema: 1,
+      targetPerCategory: TARGET_PER_CATEGORY,
+      categorySignature,
+      banks: Object.fromEntries(categories.map(category => [category.id, banks.get(category.id)])),
+      cursors: Object.fromEntries(cursors),
+      exhausted: [...exhausted],
+      savedAt: new Date().toISOString(),
+    };
+    await writeFile(checkpointPath, JSON.stringify(snapshot), 'utf8');
+  }
   let round = 0;
 
   while (total < TARGET_TOTAL && exhausted.size < categories.length) {
@@ -160,6 +213,7 @@ async function main() {
       const bindings = await fetchPage(category, previousCursor);
       if (!bindings.length) {
         exhausted.add(category.id);
+        await saveCheckpoint();
         continue;
       }
 
@@ -189,7 +243,7 @@ async function main() {
           es: cleanLabel(localized.es) || en,
         };
         const normalizedLabels = Object.fromEntries(
-          Object.entries(labels).map(([language, label]) => [language, normalize(label)]),
+          Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),
         );
         const categoryLabels = seenLabels.get(category.id);
         if (Object.entries(normalizedLabels).some(([language, key]) => !key || categoryLabels[language].has(key))) continue;
@@ -207,6 +261,7 @@ async function main() {
       } else {
         cursors.set(category.id, nextCursor);
       }
+      await saveCheckpoint();
       console.log(category.id + ': ' + items.length.toLocaleString('en-US') + ' / ' + TARGET_PER_CATEGORY.toLocaleString('en-US'));
       await sleepMs(350);
     }
@@ -260,6 +315,7 @@ async function main() {
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  await unlink(checkpointPath).catch(() => undefined);
   console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (ten thousand per category): ' + JSON.stringify(counts));
 }
 

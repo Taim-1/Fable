@@ -5,7 +5,7 @@ const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
-const PAGE_SIZE = 250; // Keep result windows bounded while the query subselect limits work before pagination.
+const PAGE_SIZE = 250; // QLever-first v2 collection window; bounded by a category-local cursor.
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',
   'https://query.wikidata.org/sparql',

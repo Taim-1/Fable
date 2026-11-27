@@ -307,7 +307,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
   if(game.id==='outside'){
    const outcome=resolveOutsiderVote(next,outsiderIndex);
-   if(outcome.caught){const correctVotes=next.filter(vote=>vote===outsiderIndex).length;next.forEach((vote,playerIndex)=>{if(vote===outsiderIndex)onAward(players[playerIndex]?.name??'',2,'outside');});setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');}
+   if(outcome.caught){const correctVotes=outcome.counts[outsiderIndex]??0;next.forEach((vote,playerIndex)=>{if(vote===outsiderIndex&&playerIndex!==outsiderIndex)onAward(players[playerIndex]?.name??'',2,'outside');});setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');}
    else{if(!outcome.tie){onAward(players[outsiderIndex]?.name??'',2,'outside');setScore(2);}setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
   }else if(game.id==='most-likely'){
    const tally=tallyMostLikelyVotes(next,players.length);
@@ -387,7 +387,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   const value=answer.trim();
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
-  if(validation==='empty'){setError(copy.enterNames);return;}
+  if(validation==='empty'){setError(copy.enterWord);return;}
   if(validation!=='valid'){
    const message=validation==='duplicate'
     ?(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word')

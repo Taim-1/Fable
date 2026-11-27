@@ -22,7 +22,7 @@ import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 
 type Phase =
-  | 'intro' | 'role-handoff' | 'role-card' | 'night-intro'
+  | 'intro' | 'role-handoff' | 'role-card' | 'moderator-setup' | 'night-intro'
   | 'mafia-handoff' | 'mafia-action'
   | 'silencer-handoff' | 'silencer-action'
   | 'doctor-handoff' | 'doctor-action'
@@ -123,6 +123,7 @@ const modeCopy: Record<Language, {
   roles: Record<RoleCountKey, string>;
   moderatorTitle: string;
   moderatorBody: string;
+  roleSetupScript: string;
   alive: string;
   eliminated: string;
   nightScript: string;
@@ -153,6 +154,7 @@ const modeCopy: Record<Language, {
     roles: { regularMafia: 'مافيا عادية', silencerMafia: 'مافيا التسكيت', doctors: 'المسعفون', detectives: 'المحققون' },
     moderatorTitle: 'لوحة الحكم الخارجي',
     moderatorBody: 'أنت الحكم: اقرأ التعليمات بصوت واضح، اطلب من اللاعبين إغماض أعينهم ليلاً، وسجّل اختيارات الأدوار وأصوات النهار. هذه اللوحة تعرض كل الأدوار والحالة الحالية.',
+    roleSetupScript: 'قبل بدء اللعب، استخدم قائمة الأدوار الظاهرة أمامك وأخبر كل لاعب بدوره على انفراد من دون أن يسمع الآخرون. أبقِ شاشة الحكم معك، ولا تعرضها على اللاعبين. بعد أن يعرف الجميع أدوارهم، أعلن بدء الليل.',
     alive: 'على قيد اللعب',
     eliminated: 'خرج',
     nightScript: 'أعلن بدء الليل واطلب من الجميع إغماض أعينهم، ثم نفّذ أدوار الليل بالتسلسل الظاهر أمامك.',
@@ -183,6 +185,7 @@ const modeCopy: Record<Language, {
     roles: { regularMafia: 'Regular Mafia', silencerMafia: 'Silencer Mafia', doctors: 'Doctors', detectives: 'Detectives' },
     moderatorTitle: 'External moderator console',
     moderatorBody: 'You are the moderator. Read prompts aloud, ask everyone to close their eyes at night, and record role actions and daytime votes. This board shows every role and the current game state.',
+    roleSetupScript: 'Before the first night, use the role list on your board to tell each player their role privately. Keep this moderator screen with you and do not show it to the players. Once everyone knows their role, announce the night.',
     alive: 'Alive',
     eliminated: 'Out',
     nightScript: 'Announce night and ask everyone to close their eyes, then follow the night-role order shown on the board.',
@@ -213,6 +216,7 @@ const modeCopy: Record<Language, {
     roles: { regularMafia: 'Mafieux ordinaires', silencerMafia: 'Mafieux silencieux', doctors: 'Médecins', detectives: 'Détectives' },
     moderatorTitle: 'Console de l’arbitre externe',
     moderatorBody: 'Vous êtes l’arbitre. Lisez les consignes à voix haute, demandez à chacun de fermer les yeux la nuit et enregistrez les actions et les votes. Ce tableau affiche tous les rôles et l’état de la partie.',
+    roleSetupScript: 'Avant la première nuit, utilisez la liste des rôles affichée sur votre console pour communiquer son rôle à chaque joueur en privé. Gardez cet écran avec vous et ne le montrez pas aux joueurs. Lorsque chacun connaît son rôle, annoncez la nuit.',
     alive: 'En jeu',
     eliminated: 'Éliminé',
     nightScript: 'Annoncez la nuit et demandez à tous de fermer les yeux, puis suivez l’ordre des rôles indiqué sur la console.',
@@ -243,6 +247,7 @@ const modeCopy: Record<Language, {
     roles: { regularMafia: 'Mafia normal', silencerMafia: 'Mafia Silenciadora', doctors: 'Médicos', detectives: 'Detectives' },
     moderatorTitle: 'Panel del moderador externo',
     moderatorBody: 'Eres el moderador. Lee las instrucciones en voz alta, pide a todos que cierren los ojos por la noche y registra las acciones y los votos. Este panel muestra todos los roles y el estado actual.',
+    roleSetupScript: 'Antes de la primera noche, usa la lista de roles del panel para comunicar en privado a cada jugador cuál es su rol. Mantén esta pantalla contigo y no la muestres al grupo. Cuando todos conozcan su rol, anuncia el comienzo de la noche.',
     alive: 'En juego',
     eliminated: 'Fuera',
     nightScript: 'Anuncia la noche y pide a todos que cierren los ojos; después sigue el orden de roles que muestra el panel.',
@@ -265,6 +270,7 @@ const modeCopy: Record<Language, {
 
 function moderatorPrompt(language: Language, phase: Phase, fallback: string): string {
   const copy = modeCopy[language];
+  if (phase === 'moderator-setup') return copy.roleSetupScript;
   if (phase === 'night-intro') return copy.nightScript;
   if (phase === 'mafia-handoff' || phase === 'mafia-action') return copy.killScript;
   if (phase === 'silencer-handoff' || phase === 'silencer-action') return copy.silenceScript;
@@ -408,7 +414,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const startRoles = () => {
     setRoleIndex(0);
-    setPhase(moderatorMode === 'pass' ? 'role-handoff' : 'night-intro');
+    setPhase(moderatorMode === 'pass' ? 'role-handoff' : 'moderator-setup');
   };
 
   const revealRole = () => setPhase('role-card');
@@ -571,7 +577,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const nightTargetList = () => activePlayers.filter(player => !isMafiaRole(roleFor(player.id)));
-  const stageLabel = phase === 'night-intro' || phase.startsWith('mafia') || phase.startsWith('silencer') || phase.startsWith('doctor') || phase.startsWith('detective')
+  const stageLabel = phase === 'moderator-setup' ? setupCopy.title : phase === 'night-intro' || phase.startsWith('mafia') || phase.startsWith('silencer') || phase.startsWith('doctor') || phase.startsWith('detective')
     ? copy.night
     : phase.startsWith('vote') || phase === 'day-discussion'
       ? copy.vote
@@ -603,6 +609,15 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
           <em>{alive.includes(player.id) ? setupCopy.alive : setupCopy.eliminated}</em>
         </div>)}</div>
       </aside>}
+
+      {phase === 'moderator-setup' && <div className="session-card moderator-setup-card">
+        <span className="session-emblem">♜</span>
+        <span className="eyebrow">{setupCopy.moderatorTitle}</span>
+        <h2>{setupCopy.title}</h2>
+        <p>{setupCopy.roleSetupScript}</p>
+        <div className="session-note">{({ ar: 'هذه الشاشة خاصة بالحكم فقط.', en: 'This screen is for the moderator only.', fr: 'Cet écran est réservé à l’arbitre.', es: 'Esta pantalla es solo para el moderador.' })[language]}</div>
+        <button className="primary-button" onClick={() => setPhase('night-intro')}>{copy.continue} <span>↗</span></button>
+      </div>}
 
       {phase === 'intro' && <div className="session-card session-intro">
         <span className="session-emblem">✦</span><span className="eyebrow">{copy.players} · {players.length}</span><h2>{game.name[language]}</h2><p>{game.description[language]}</p>

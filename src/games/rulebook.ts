@@ -138,7 +138,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'اجمعوا نقاطاً لفريقكم بشرح كلمات سرية بسرعة ومن دون نطق الكلمة نفسها.',
       steps: [
         'يتناوب اللاعبون على الأدوار بالتبادل بين الفريق الأول والثاني بحسب ترتيب الأسماء.',
-        'في دورك، اطلع على الكلمة واشرحها لزملائك من دون نطقها. أمامكم 45 ثانية لكل دور.',
+        'في دورك، اطلع على الكلمة واشرحها لزملائك من دون نطقها. لديكم حتى 45 ثانية، ويمكن للاعب التخطي قبل انتهاء الوقت.',
         'اضغط «صحيح» عندما يخمّن الفريق الكلمة، أو «تخطّي» للانتقال من دون نقطة. ثم ينتقل الدور إلى اللاعب التالي.',
       ],
       scoring: 'كل كلمة صحيحة تمنح لاعب الدور نقطة شخصية ونقطة لفريقه. التخطي أو انتهاء الوقت لا يمنح نقطة.',
@@ -147,7 +147,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Score for your team by describing secret words quickly without saying the word itself.',
       steps: [
         'Players alternate between Team A and Team B according to the player order.',
-        'On your turn, view the word and describe it to your teammates without saying it. Each turn lasts 45 seconds.',
+        'On your turn, view the word and describe it to your teammates without saying it. Each turn has up to 45 seconds; the active player may skip before time runs out.',
         'Tap Correct when your team guesses the word, or Skip to move on without a point. Then the next player takes a turn.',
       ],
       scoring: 'Each correct word gives the active player one personal point and their team one point. A skip or timeout gives no point.',
@@ -156,7 +156,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Marquez des points pour votre équipe en décrivant rapidement des mots secrets sans les prononcer.',
       steps: [
         'Les joueurs alternent entre l’équipe A et l’équipe B selon l’ordre des joueurs.',
-        'À votre tour, regardez le mot et décrivez-le à votre équipe sans le prononcer. Chaque tour dure 45 secondes.',
+        'À votre tour, regardez le mot et décrivez-le à votre équipe sans le prononcer. Chaque tour dure jusqu’à 45 secondes ; le joueur actif peut passer avant la fin du temps.',
         'Appuyez sur Correct lorsque votre équipe trouve le mot, ou sur Passer pour continuer sans point. Le joueur suivant prend alors son tour.',
       ],
       scoring: 'Chaque mot trouvé rapporte un point personnel au joueur actif et un point à son équipe. Passer ou manquer de temps ne rapporte aucun point.',
@@ -165,7 +165,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Sumad puntos para vuestro equipo describiendo palabras secretas rápidamente sin decirlas.',
       steps: [
         'Los jugadores alternan entre el Equipo A y el Equipo B según el orden de la lista.',
-        'En tu turno, mira la palabra y descríbela a tus compañeros sin pronunciarla. Cada turno dura 45 segundos.',
+        'En tu turno, mira la palabra y descríbela a tus compañeros sin pronunciarla. Cada turno dura hasta 45 segundos; el jugador activo puede saltar antes de que termine el tiempo.',
         'Pulsa Correcto cuando tu equipo adivine la palabra, o Saltar para seguir sin punto. Después juega la siguiente persona.',
       ],
       scoring: 'Cada palabra acertada da un punto personal al jugador activo y un punto a su equipo. Saltar o quedarse sin tiempo no da puntos.',
@@ -176,7 +176,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'اجعلوا المجموعة تخمّن الكلمة من تمثيلك الصامت من دون كلام.',
       steps: [
         'يستلم لاعب واحد الكلمة سراً ويمثلها بالإشارات والحركة فقط، من دون نطق أو إصدار تلميح صوتي.',
-        'لدى اللاعب 60 ثانية كي تصل المجموعة إلى الإجابة. بعد ذلك يحدد اللاعب هل خُمّنت الكلمة أم لا.',
+        'لدى المجموعة حتى 60 ثانية للتخمين، ويمكن للاعب إنهاء الدور قبل ذلك. ثم يحدد اللاعب هل خُمّنت الكلمة أم لا.',
         'ينتقل الدور إلى اللاعب التالي، وتُحفظ سلسلة الإجابات الصحيحة لكل لاعب طوال جلسة التمثيل الصامت الحالية.',
       ],
       scoring: 'الإجابة الصحيحة تمنح 1 نقطة، وترتفع إلى نقطتين ثم 3 كحد أقصى مع استمرار اللاعب في الإجابات الصحيحة. الإجابة الخاطئة تصفّر سلسلته.',
@@ -185,7 +185,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Help the group guess your word using silent acting only.',
       steps: [
         'One player privately receives a word and acts it out using movement and gestures only, with no speech or sound clues.',
-        'The group has 60 seconds to guess. The player then records whether the word was guessed.',
+        'The group has up to 60 seconds to guess; the player may end the turn earlier. The player then records whether the word was guessed.',
         'The turn moves to the next player. Each player’s correct-answer streak is tracked during the current Charades session.',
       ],
       scoring: 'A correct act earns 1 point, rising to 2 and then a maximum of 3 points for a continuing streak. An incorrect result resets that player’s streak.',
@@ -194,7 +194,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Faites deviner votre mot au groupe uniquement par le mime, sans parler.',
       steps: [
         'Un joueur reçoit secrètement un mot et le mime avec des gestes et des mouvements, sans parole ni indice sonore.',
-        'Le groupe dispose de 60 secondes pour deviner. Le joueur indique ensuite si le mot a été trouvé.',
+        'Le groupe dispose de 60 secondes au maximum pour deviner ; le joueur peut terminer le tour plus tôt. Il indique ensuite si le mot a été trouvé.',
         'Le tour passe au joueur suivant. La série de bonnes réponses de chaque joueur est suivie pendant la session de Mimes en cours.',
       ],
       scoring: 'Un mime trouvé rapporte 1 point, puis 2 et jusqu’à 3 points au maximum si la série continue. Une réponse incorrecte remet la série à zéro.',
@@ -203,7 +203,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Ayudad al grupo a adivinar la palabra usando solo mímica y sin hablar.',
       steps: [
         'Un jugador recibe una palabra en secreto y la representa solo con gestos y movimientos, sin hablar ni dar pistas sonoras.',
-        'El grupo tiene 60 segundos para adivinar. Después, el jugador indica si se acertó.',
+        'El grupo tiene hasta 60 segundos para adivinar; el jugador puede terminar antes. Después indica si se acertó.',
         'El turno pasa al siguiente jugador. La racha de aciertos de cada persona se conserva durante toda la sesión.',
       ],
       scoring: 'Un acierto da 1 punto; la racha aumenta la recompensa a 2 y hasta un máximo de 3 puntos. Un fallo reinicia la racha de ese jugador.',
@@ -249,7 +249,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'تبدأ الجولة بكلمة يختارها التطبيق. يكتب كل لاعب كلمة واحدة في دوره.',
         'يجب أن تكون كلمة حقيقية واحدة، وتبدأ بالحرف الأخير من الكلمة السابقة، وألا تكون قد استُخدمت في السلسلة. التطبيق يفحص الحرف والتكرار فقط، والمجموعة تتحقق من صحة الكلمة.',
-        'إذا كانت الكلمة فارغة أو مكررة أو بدأت بحرف خاطئ تنتهي السلسلة. لا يوجد مؤقت لهذه اللعبة.',
+        'إذا ترك اللاعب الإدخال فارغاً يطلب التطبيق منه كتابة كلمة ولا تنتهي السلسلة. أما الكلمة المتعددة أو المكررة أو التي تبدأ بحرف خاطئ فتنهي السلسلة. لا يوجد مؤقت لهذه اللعبة.',
       ],
       scoring: 'يحصل اللاعب على نقطة واحدة عن كل كلمة صحيحة يضيفها إلى السلسلة. الكلمة الابتدائية لا تمنح نقطة.',
     },
@@ -258,7 +258,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'The app provides the starting word. Each player submits one word on their turn.',
         'Each entry must be one real word, begin with the previous word’s last letter, and be new to the chain. The app checks the letter and duplicates; the group confirms that the word is valid.',
-        'An empty, repeated, or wrong-letter answer ends the chain. There is no timer.',
+        'An empty input is rejected and asks the player to enter a word; a multi-word, repeated, or wrong-letter entry ends the chain. There is no timer.',
       ],
       scoring: 'A player earns one point for each valid word they add. The starting word does not score.',
     },
@@ -267,7 +267,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'L’application fournit le mot de départ. Chaque joueur propose un mot à son tour.',
         'Chaque proposition doit être un vrai mot unique, commencer par la dernière lettre du mot précédent et ne pas avoir déjà été utilisée. L’application vérifie la lettre et les doublons ; le groupe confirme la validité du mot.',
-        'Une réponse vide, répétée ou commençant par la mauvaise lettre met fin à la chaîne. Il n’y a pas de chronomètre.',
+        'Une saisie vide est refusée et demande au joueur d’entrer un mot ; une entrée composée de plusieurs mots, répétée ou commençant par la mauvaise lettre met fin à la chaîne. Il n’y a pas de chronomètre.',
       ],
       scoring: 'Un joueur gagne un point pour chaque mot valide ajouté. Le mot de départ ne rapporte aucun point.',
     },
@@ -276,7 +276,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'La aplicación proporciona la palabra inicial. Cada jugador añade una palabra en su turno.',
         'Cada propuesta debe ser una palabra real, empezar por la última letra de la anterior y no haberse usado en la cadena. La aplicación comprueba la letra y los duplicados; el grupo confirma que la palabra es válida.',
-        'Una respuesta vacía, repetida o con una letra inicial incorrecta termina la cadena. No hay temporizador.',
+        'Una entrada vacía se rechaza y pide escribir una palabra; una entrada con varias palabras, repetida o con una letra inicial incorrecta termina la cadena. No hay temporizador.',
       ],
       scoring: 'Cada jugador gana un punto por cada palabra válida que añade. La palabra inicial no da puntos.',
     },

@@ -37,6 +37,53 @@ export function assignMafiaRoles(players: readonly Player[], random: () => numbe
   return players.map((player, index) => ({ playerId: player.id, role: shuffled[index] ?? 'citizen' }));
 }
 
+export interface MafiaTargetVoteResult {
+  readonly targetPlayerId: string | null;
+  readonly tied: boolean;
+  readonly counts: Readonly<Record<string, number>>;
+}
+
+export function resolveMafiaTargetVote(
+  votes: readonly string[],
+  aliveIds: readonly string[],
+  livingMafiaIds: readonly string[],
+): MafiaTargetVoteResult {
+  const alive = new Set(aliveIds);
+  if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+
+  const mafia = new Set(livingMafiaIds);
+  if (mafia.size !== livingMafiaIds.length || livingMafiaIds.some(id => !alive.has(id))) {
+    throw new TypeError('Every living Mafia voter must be a unique living player.');
+  }
+  if (mafia.size === 0) throw new RangeError('At least one living Mafia voter is required.');
+  if (votes.length !== mafia.size) {
+    throw new RangeError('Every living Mafia member must cast exactly one target vote.');
+  }
+
+  const eligible = new Set(aliveIds.filter(id => !mafia.has(id)));
+  if (eligible.size === 0) throw new RangeError('The Mafia cannot choose a target when no non-Mafia players are alive.');
+
+  const counts: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const targetId of votes) {
+    if (!eligible.has(targetId)) {
+      throw new TypeError('Mafia votes must target a living non-Mafia player.');
+    }
+    counts[targetId] = (counts[targetId] ?? 0) + 1;
+  }
+
+  const highest = Math.max(0, ...Object.values(counts));
+  const leaders = Object.entries(counts)
+    .filter(([, count]) => count === highest)
+    .map(([id]) => id);
+  const tied = leaders.length !== 1;
+
+  return {
+    targetPlayerId: tied ? null : leaders[0]!,
+    tied,
+    counts,
+  };
+}
+
 export function resolveNight(
   mafiaTargetId: string | null,
   doctorTargetId: string | null,

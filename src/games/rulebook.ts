@@ -286,7 +286,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'يوصل الرسام الكلمة إلى المجموعة عن طريق الرسم فقط.',
       steps: [
         'يختار التطبيق رساماً عشوائياً، ولا يختار الرسام نفسه في دورين متتاليين ما دام هناك لاعب آخر. ثم يكشف له كلمة سرية لا تظهر لبقية اللاعبين.',
-        'يرسم اللاعب على اللوحة خلال 60 ثانية، ويمكنه استخدام الألوان وأحجام القلم والممحاة والتراجع والإعادة.',
+        'يرسم اللاعب على اللوحة حتى 60 ثانية، ويمكنه إنهاء الرسم قبل انتهاء الوقت، مع استخدام الألوان وأحجام القلم والممحاة والتراجع والإعادة.',
         'بعد انتهاء الرسم، تقرر المجموعة هل تم تخمين الكلمة أم لا.',
       ],
       scoring: 'يحصل الرسام على نقطة واحدة إذا خمّنت المجموعة الكلمة، ولا يحصل على نقاط إذا لم تخمّنها.',
@@ -295,7 +295,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'The artist communicates the secret word to the group through drawing alone.',
       steps: [
         'The app selects an artist at random and avoids choosing the same artist in consecutive turns when another player is available. It privately reveals a word that the other players do not see.',
-        'The artist draws on the canvas for up to 60 seconds, using colors, brush sizes, the eraser, undo, and redo.',
+        'The artist draws on the canvas for up to 60 seconds and may finish early, using colors, brush sizes, the eraser, undo, and redo.',
         'When drawing ends, the group decides whether the word was guessed.',
       ],
       scoring: 'The artist earns one point if the group guesses the word and no points otherwise.',
@@ -304,7 +304,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Le dessinateur fait deviner le mot secret au groupe uniquement grâce au dessin.',
       steps: [
         'L’application choisit un dessinateur au hasard et évite de choisir la même personne deux fois de suite lorsqu’un autre joueur est disponible. Elle lui révèle en privé un mot que les autres ne voient pas.',
-        'Le dessinateur utilise le canevas pendant 60 secondes au maximum, avec les couleurs, les tailles de pinceau, la gomme, l’annulation et le rétablissement.',
+        'Le dessinateur utilise le canevas pendant 60 secondes au maximum et peut terminer plus tôt, avec les couleurs, les tailles de pinceau, la gomme, l’annulation et le rétablissement.',
         'À la fin du dessin, le groupe indique si le mot a été deviné.',
       ],
       scoring: 'Le dessinateur reçoit un point si le groupe trouve le mot, et aucun point dans le cas contraire.',
@@ -313,7 +313,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'El artista comunica la palabra secreta al grupo únicamente mediante un dibujo.',
       steps: [
         'La aplicación elige un artista al azar y evita repetirlo en turnos consecutivos si hay otra persona disponible. Le muestra en privado una palabra que los demás no ven.',
-        'El artista dibuja en el lienzo durante un máximo de 60 segundos y puede usar colores, tamaños de pincel, borrador, deshacer y rehacer.',
+        'El artista dibuja en el lienzo durante un máximo de 60 segundos y puede terminar antes, usando colores, tamaños de pincel, borrador, deshacer y rehacer.',
         'Al terminar, el grupo decide si ha adivinado la palabra.',
       ],
       scoring: 'El artista recibe un punto si el grupo adivina la palabra y ninguno si no la adivina.',

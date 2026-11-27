@@ -5,10 +5,10 @@ const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 250;
 const ENDPOINTS = [
-  'https://query.wikidata.org/sparql',
   'https://query-next.wikidata.org/sparql',
+  'https://query.wikidata.org/sparql',
 ];
 
 const categories = [
@@ -50,26 +50,31 @@ const normalize = (value, language) => {
 };
 
 function makeQuery(category, root, cursor) {
-  if (!/^Q\d+$/u.test(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
+  if (!/^Q\\d+$/u.test(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const weaponFilter = category.excludeWeapons
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
     : '';
   return [
-    'SELECT DISTINCT ?item ?en WHERE {',
-    '  ?item wdt:P31/wdt:P279* wd:' + root + ' ;',
-    '        wikibase:sitelinks ?sitelinks ;',
-    '        rdfs:label ?en .',
-    '  FILTER(?sitelinks >= 1)',
-    '  FILTER(LANG(?en) = "en")',
-    '  FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
-    '  ' + cursorFilter,
-    '  ' + weaponFilter,
-    '  FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
+    'SELECT ?item ?en WHERE {',
+    '  {',
+    '    SELECT DISTINCT ?item ?en WHERE {',
+    '      ?item wdt:P31/wdt:P279* wd:' + root + ' ;',
+    '            wikibase:sitelinks ?sitelinks ;',
+    '            rdfs:label ?en .',
+    '      FILTER(?sitelinks >= 1)',
+    '      FILTER(LANG(?en) = "en")',
+    '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
+    '      ' + cursorFilter,
+    '      ' + weaponFilter,
+    '      FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
+    '    }',
+    '    ORDER BY STR(?item)',
+    '    LIMIT ' + PAGE_SIZE,
+    '  }',
     '}',
     'ORDER BY STR(?item)',
-    'LIMIT ' + PAGE_SIZE,
-  ].join('\n');
+  ].join('\\n');
 }
 
 function makeLabelsQuery(qids) {
@@ -88,7 +93,7 @@ async function requestBindings(query, description) {
   let lastError;
 
   for (const endpoint of ENDPOINTS) {
-    for (let attempt = 0; attempt < 4; attempt += 1) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       let retryAfterMs = null;
       try {
         const url = new URL(endpoint);
@@ -103,7 +108,7 @@ async function requestBindings(query, description) {
             'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
           },
           body,
-          signal: AbortSignal.timeout(50_000),
+          signal: AbortSignal.timeout(55_000),
         });
         if (!response.ok) {
           const error = new Error(endpoint + ' returned HTTP ' + response.status);
@@ -124,8 +129,8 @@ async function requestBindings(query, description) {
         lastError = error;
       }
 
-      if (attempt < 3) {
-        await sleepMs(retryAfterMs ?? Math.min(20_000, 1_500 * (2 ** attempt)));
+      if (attempt < 1) {
+        await sleepMs(retryAfterMs ?? Math.min(12_000, 2_500 * (2 ** attempt)));
       }
     }
   }

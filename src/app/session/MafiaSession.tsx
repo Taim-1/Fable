@@ -512,6 +512,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       setDetectiveTarget('');
       setPhase(phaseForAction('detective-handoff', 'detective-action'));
     } else {
+      setDetectiveTarget('');
       finishNight();
     }
   };

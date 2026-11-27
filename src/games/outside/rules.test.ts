@@ -21,6 +21,11 @@ describe('Outside the Story rules',()=>{
   expect(()=>resolveOutsiderVote([1,0],2)).toThrow(RangeError);
   expect(()=>resolveOutsiderVote([],0)).toThrow(RangeError);
  });
+ it('rejects invalid vote targets while ignoring forbidden self-votes',()=>{
+  expect(()=>resolveOutsiderVote([3,0,1],1)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([1.5,0,1],1)).toThrow(RangeError);
+  expect(resolveOutsiderVote([0,1,2],1)).toMatchObject({tie:true,counts:[0,0,0]});
+ });
  it('normalizes Arabic diacritics and tatweel',()=>{
   expect(normalizeOutsideGuess('مَـدْرَسَة','ar')).toBe('مدرسة');
   expect(isOutsideGuessCorrect('مَـدْرَسَة','مدرسة','ar')).toBe(true);

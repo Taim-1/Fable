@@ -23,20 +23,23 @@ if (!files.some(file => relative(root, file) === 'index.html')) {
 
 // Large Outside the Story packs are fetched and cached per category, not during first launch.
 const relativePaths = files.map(file => relative(root, file).split(sep).join('/'));
+const shellFiles = files.filter((_, index) => !relativePaths[index].startsWith('content/outside/'));
+const contentFiles = files.filter((_, index) => relativePaths[index].startsWith('content/outside/'));
 const shellPaths = relativePaths.filter(path => !path.startsWith('content/outside/'));
+const contentPaths = relativePaths.filter(path => path.startsWith('content/outside/'));
 const precache = [...new Set(['/', ...shellPaths.map(path => '/' + path)])];
 
-// Fingerprint every built file, including lazy packs, so changed content invalidates old caches.
-const fingerprints = await Promise.all(files.map(async (file, index) => {
-  const bytes = await readFile(file);
-  return relativePaths[index] + ':' + createHash('sha256').update(bytes).digest('hex');
-}));
-const revision = createHash('sha256')
-  .update(precache.join('\n'))
-  .update('\n')
-  .update(fingerprints.join('\n'))
-  .digest('hex')
-  .slice(0, 12);
+async function fingerprint(fileList, pathList) {
+  const entries = await Promise.all(fileList.map(async (file, index) => {
+    const bytes = await readFile(file);
+    return pathList[index] + ':' + createHash('sha256').update(bytes).digest('hex');
+  }));
+  return createHash('sha256').update(entries.join('\n')).digest('hex').slice(0, 12);
+}
+
+// Shell updates and content-pack updates have separate cache lifecycles.
+const shellRevision = await fingerprint(shellFiles, shellPaths);
+const contentRevision = await fingerprint(contentFiles, contentPaths);
 
 const worker = `const CACHE_NAME = 'fable-shell-${revision}';
 const PRECACHE_URLS = ${JSON.stringify(precache, null, 2)};
@@ -53,8 +56,10 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('fable-shell-') && key !== CACHE_NAME)
-          .map(key => caches.delete(key))
+        keys.filter(key =>
+          (key.startsWith('fable-shell-') && key !== CACHE_NAME)
+          || (key.startsWith('fable-content-') && key !== CONTENT_CACHE_NAME)
+        ).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -66,6 +71,25 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.startsWith('/content/outside/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CONTENT_CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return new Response('This category pack has not been downloaded yet.', {
+          status: 503,
+          statusText: 'Offline content unavailable'
+        });
+      }
+    })());
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -99,4 +123,4 @@ self.addEventListener('fetch', event => {
 `;
 
 await writeFile(join(root, 'sw.js'), worker, 'utf8');
-console.log(`FABLE offline shell ${revision}: precached ${precache.length} shell files; category packs are cached on first use.`);
+console.log(`FABLE offline shell ${shellRevision}: precached ${precache.length} shell files; content revision ${contentRevision} is cached per category and retained across shell-only updates.`);

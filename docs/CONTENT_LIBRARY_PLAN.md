@@ -1,9 +1,10 @@
 # FABLE — Outside the Story content library plan
 
 ## Confirmed product requirement
-The game must offer ten large, image-led categories. The long-term target is **1,000,000 distinct, usable entries per category**. The interface must not display the library size.
 
-Suggested starting categories:
+The current release target is **10,000 distinct, usable entries per category** across ten image-led categories: **100,000 entries total**. The app must never display the library size as promotional copy.
+
+The ten categories are:
 1. Food
 2. Drinks
 3. Places
@@ -15,35 +16,46 @@ Suggested starting categories:
 9. Transport
 10. Nature
 
-Category names and their visual artwork are presentation metadata. Each entry must be a simple, familiar word or short phrase suitable for a quick social deduction round.
+Category names and artwork are presentation metadata. Every entry must be a familiar, simple word or short phrase suitable for a quick social deduction round and appropriate for the intended audience.
 
 ## Content record
-Each entry should have:
-- Stable unique ID.
+
+Each entry must have:
+- Stable unique ID and source entity ID.
 - Category ID.
 - Arabic display term.
-- Optional localized English, French, and Spanish terms.
-- Familiarity / difficulty rating.
+- English, French, and Spanish display terms where available.
+- Source/provenance metadata.
 - Optional alias set for spelling variants.
-- Review status and source/provenance metadata.
+- A quality/review status for future editorial review.
 
 ## Anti-repeat rules
+
 - Persist used entry IDs per category and device.
 - Never repeat an entry while unused entries remain in that category.
 - Avoid near-duplicate aliases and variants in the same cycle.
 - Shuffle only the currently unused eligible entries.
 - When the entire eligible category pack is exhausted, begin a new cycle and avoid immediately repeating the last entry.
-- Keep the history compact; use a versioned storage schema and support migrations.
+- Keep history compact; use a versioned storage schema and support migrations.
 
 ## Scale and performance
-Do not bundle a million repeated or randomly fabricated strings into the initial app. Build a content-pack pipeline:
-- Import reviewed source datasets in chunks.
+
+Build the library through a reproducible content-pack pipeline:
+- Import source datasets in resumable chunks.
 - Normalize Unicode and Arabic spelling consistently.
-- Deduplicate exact matches and near-duplicates.
-- Validate that each entry belongs to its category and is suitable for the game.
+- Deduplicate stable entity IDs and visible labels within each category.
+- Validate category relevance, language coverage, and age-appropriate suitability.
 - Generate compact indexed packs for offline use.
 - Load only the selected category pack and use pagination/chunking.
-- Report real validated counts in developer tooling only, never as a marketing claim unless verified.
+- Report actual validated counts in developer tooling only.
+- Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
+
+The current builder targets 10,000 entries per category using Wikidata structured data. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
 
 ## Current repository status
-The repository currently contains 198 curated starter entries across the ten categories (18 place entries and 20 entries in each of the other nine categories), localized in Arabic, English, French, and Spanish. This is a starter library, not one million entries per category. The million-entry requirement is a target and must not be represented as completed until real content has been sourced, reviewed, packaged, and tested. Category artwork and the ten-category picker are implemented. Persistent history is scoped independently per category, and tests cover category isolation. The next content phases must expand each bank in reviewed batches, with native-speaker review before claiming production completeness.
+
+The repository contains 198 curated starter entries across the ten categories (18 place entries and 20 entries in each of the other nine categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 10,000-entry packs.
+
+The ten-category picker, category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The GitHub Actions workflow and resumable builder are configured to collect and validate 10,000 entries per category, then run typecheck, tests, and the production build before committing generated offline packs.
+
+Do not claim the 100,000-entry library is complete until all ten generated JSON packs and their manifest exist in the repository, each category has exactly 10,000 distinct validated entries, and the packaged app has passed verification.

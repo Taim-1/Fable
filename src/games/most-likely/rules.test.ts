@@ -11,4 +11,8 @@ describe('Most Likely vote tally',()=>{
   it('ignores invalid player indexes',()=>{
     expect(tallyMostLikelyVotes([0,9,-1],2)).toMatchObject({winners:[0],votesForWinner:1,counts:[1,0]});
   });
+  it('rejects an impossible player count',()=>{
+    expect(()=>tallyMostLikelyVotes([0],1)).toThrow(RangeError);
+    expect(()=>tallyMostLikelyVotes([],0)).toThrow(RangeError);
+  });
 });

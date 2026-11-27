@@ -60,7 +60,10 @@ export function makeQuery(category, root, cursor = null) {
 
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const weaponFilter = category.excludeWeapons
-    ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
+    ? [
+        'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }',
+        'FILTER NOT EXISTS { ?item wdt:P279+ wd:Q728 . }',
+      ].join(' ')
     : '';
   return [
     'SELECT ?item ?en WHERE {',
@@ -104,17 +107,6 @@ export function makeLabelsQuery(qids) {
   ].join('\\n');
 }
 
-function makeLabelsQuery(qids) {
-  const values = qids.map(qid => 'wd:' + qid).join(' ');
-  return [
-    'SELECT ?item ?language ?label WHERE {',
-    '  VALUES ?item { ' + values + ' }',
-    '  ?item rdfs:label ?label .',
-    '  BIND(LANG(?label) AS ?language)',
-    '  FILTER(?language IN ("ar", "fr", "es"))',
-    '}',
-  ].join('\n');
-}
 
 async function requestBindings(query, description) {
   let lastError;

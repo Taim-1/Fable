@@ -3,7 +3,7 @@ import { makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './bu
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(4);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(5);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -27,10 +27,12 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:Q728 . }');
   });
 
-  it('excludes alcohol descendants from beverage collection', () => {
-    const query = makeQuery({}, 'Q40050');
-    expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }');
-    expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:Q154 . }');
+  it('supports category-specific exclusions for clean animal and drink pools', () => {
+    const drinks = makeQuery({ excludeRoots: ['Q154'] }, 'Q40050');
+    expect(drinks).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }');
+    expect(drinks).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:Q154 . }');
+    const animals = makeQuery({ excludeRoots: ['Q5'] }, 'Q729');
+    expect(animals).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }');
   });
 
   it('localizes a unique, validated set of item identifiers', () => {

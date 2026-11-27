@@ -9,7 +9,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - Offline gameplay; no account or server required for local play.
 - One shared device, passed privately between players.
 - Eight selected games only. Additional games are not part of the current release.
-- Persistent content history for every prompt-based game: prompts do not repeat within a cycle. When a pack is exhausted, a new cycle starts automatically, so a finished pack never ends a game night.
+- Persistent content history for every prompt-based game: content families do not repeat within a cycle. When a pack is exhausted, a new cycle starts automatically and avoids the previous family whenever another eligible family exists, so a finished pack never ends a game night.
 - Arabic RTL, English, French, and Spanish.
 - Android-first through Capacitor, with a responsive installable web app.
 - Original game artwork and expressive 3D-inspired details; no emoji used as substitute icons. Black graphite and champagne gold remain the foundation, with restrained violet/plum and warm playful accents—never a dominant purple wash. Avoid palace/castle fantasy backgrounds.

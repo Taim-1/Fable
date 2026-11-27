@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { getContentBank } from '@/data/content';
 import type { GameId, Language } from '@/domain/types';
+import { UniquePool } from '@/core/unique-pool';
+import { OUTSIDE_CATEGORIES } from '@/data/outside-categories';
 
 const games:readonly GameId[]=['mafia','outside','who','word','charades','most-likely','word-chain','draw'];
 const languages:readonly Language[]=['ar','en','fr','es'];
+
+beforeEach(() => localStorage.clear());
 
 describe('localized offline content packs',()=>{
   it('uses unique stable IDs in every game bank',()=>{
@@ -28,4 +32,28 @@ describe('localized offline content packs',()=>{
       expect(new Set(words).size,language).toBe(words.length);
     }
   });
+  it('keeps every approved game playable across repeated content cycles',async()=>{
+    for(const game of games){
+      const bank=getContentBank(game,'ar');
+      const pool=new UniquePool(game);
+      const draws=[];
+      for(let index=0;index<=bank.length;index+=1)draws.push(await pool.draw(bank,()=>0));
+      expect(draws.at(-1)?.cycle,game).toBe(2);
+      expect(draws.at(-1)?.startedNewCycle,game).toBe(true);
+      expect(draws.at(-1)?.item.id,game).not.toBe(draws.at(-2)?.item.id);
+    }
+  });
+
+  it('keeps every Outside the Story category cycling independently',async()=>{
+    for(const category of OUTSIDE_CATEGORIES){
+      const bank=getContentBank('outside','ar').filter(item=>item.value.category===category.id);
+      expect(bank.length,category.id).toBeGreaterThan(1);
+      const pool=new UniquePool('outside',category.id);
+      let final;
+      for(let index=0;index<=bank.length;index+=1)final=await pool.draw(bank,()=>0);
+      expect(final?.cycle,category.id).toBe(2);
+      expect(final?.startedNewCycle,category.id).toBe(true);
+    }
+  });
+
 });

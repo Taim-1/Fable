@@ -13,6 +13,11 @@ on:
       - 'package.json'
       - 'capacitor.config.ts'
       - 'index.html'
+  workflow_run:
+    workflows:
+      - "FABLE content library (100k entries)"
+    types: [completed]
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,6 +28,7 @@ permissions:
 
 jobs:
   android:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +46,9 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+      - name: Validate generated word packs
+        if: github.event_name == 'workflow_run'
+        run: npm run validate:outside-packs
       - name: Generate Android project
         run: |
           npx cap add android

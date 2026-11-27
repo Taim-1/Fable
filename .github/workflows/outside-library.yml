@@ -70,6 +70,11 @@ jobs:
           npm test
           npm run build
 
+      - name: Validate generated offline word packs
+        id: validate-packs
+        if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success' && steps.validate-packs.outcome == 'success'
+        run: npm run validate:outside-packs
+
       - name: Commit verified offline library
         if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success'
         run: |
@@ -84,7 +89,7 @@ jobs:
           fi
 
       - name: Report incomplete collection
-        if: always() && steps.collect.outcome != 'success'
+        if: always() && (steps.collect.outcome != 'success' || steps.validate-packs.outcome != 'success')
         run: |
           echo "::error::The app checks still ran, but the complete 100,000-entry pack was not generated."
           exit 1

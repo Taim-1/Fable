@@ -197,7 +197,7 @@
 .primary-button{box-shadow:0 9px 27px color-mix(in srgb,var(--app-accent) 18%,transparent),0 0 22px color-mix(in srgb,var(--play-accent) 8%,transparent),inset 0 1px rgba(255,255,255,.48)}
 
 /* Rotation is user-led across the whole app. Each screen reflows instead of locking orientation. */
-@media screen and (orientation:landscape) and (min-width:600px){
+@media screen and (orientation:landscape) and (min-width:480px){
  .fable-app{min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  .app-frame{width:min(100%,1120px);padding: max(10px,env(safe-area-inset-top)) clamp(18px,3vw,38px) calc(104px + env(safe-area-inset-bottom))}
  .hero-panel{min-height:clamp(185px,34vh,265px);margin-inline:0;padding:20px 26px;border:1px solid rgba(230,212,184,.16);border-radius:24px;flex-direction:row;align-items:center;justify-content:space-evenly;gap:20px}

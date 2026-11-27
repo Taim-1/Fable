@@ -100,8 +100,8 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'يحاول لاعب واحد معرفة هويته المخفية من خلال إجابات بقية المجموعة.',
       steps: [
         'يحصل جميع اللاعبين ما عدا اللاعب المختار على الهوية نفسها سراً. اللاعب المختار يرى علامة استفهام بدلاً من الإجابة.',
-        'يطرح اللاعب المختار خمسة أسئلة كحد أقصى، ويجب أن تكون إجابة كل سؤال نعم أو لا.',
-        'تجيب المجموعة معاً، ثم يحاول اللاعب تخمين هويته بعد السؤال الخامس أو قبل ذلك إذا أراد التوقف.',
+        'يطرح اللاعب المختار خمسة أسئلة بالضبط، ويجب أن تكون إجابة كل سؤال نعم أو لا.',
+        'تجيب المجموعة معاً عن الأسئلة الخمسة، ثم يحاول اللاعب تخمين هويته بعد إجابة السؤال الخامس.',
       ],
       scoring: 'يحصل اللاعب صاحب الهوية المخفية على 3 نقاط إذا خمّن الإجابة الصحيحة، ولا تُمنح نقاط إذا كانت إجابته خاطئة.',
     },
@@ -109,8 +109,8 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'One player must discover their hidden identity using the rest of the group’s answers.',
       steps: [
         'Everyone except the selected identity player privately sees the same identity. The selected player sees a question mark instead.',
-        'The identity player may ask up to five questions, and each question must be answerable with yes or no.',
-        'The group answers together. The player makes a final guess after the fifth question, or earlier if they choose.',
+        'The identity player asks exactly five questions, each answerable with yes or no.',
+        'The group answers each question together. The player makes a final guess after the fifth answer.',
       ],
       scoring: 'The identity player earns 3 points for a correct guess. An incorrect guess earns no points.',
     },
@@ -118,8 +118,8 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Un joueur doit découvrir son identité secrète grâce aux réponses du reste du groupe.',
       steps: [
         'Tous les joueurs sauf celui dont l’identité est cachée voient secrètement la même identité. Le joueur choisi voit un point d’interrogation.',
-        'Le joueur peut poser jusqu’à cinq questions auxquelles on répond par oui ou non.',
-        'Le groupe répond ensemble. Le joueur fait une dernière proposition après la cinquième question, ou plus tôt s’il le souhaite.',
+        'Le joueur pose exactement cinq questions auxquelles on répond par oui ou non.',
+        'Le groupe répond ensemble à chaque question. Le joueur fait une dernière proposition après la cinquième réponse.',
       ],
       scoring: 'Le joueur à l’identité cachée gagne 3 points s’il devine correctement. Une mauvaise réponse ne rapporte aucun point.',
     },
@@ -177,7 +177,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'يستلم لاعب واحد الكلمة سراً ويمثلها بالإشارات والحركة فقط، من دون نطق أو إصدار تلميح صوتي.',
         'لدى اللاعب 60 ثانية كي تصل المجموعة إلى الإجابة. بعد ذلك يحدد اللاعب هل خُمّنت الكلمة أم لا.',
-        'ينتقل الدور إلى اللاعب التالي، وتُحفظ سلسلة الإجابات الصحيحة لكل لاعب خلال ليلة اللعب.',
+        'ينتقل الدور إلى اللاعب التالي، وتُحفظ سلسلة الإجابات الصحيحة لكل لاعب طوال جلسة التمثيل الصامت الحالية.',
       ],
       scoring: 'الإجابة الصحيحة تمنح 1 نقطة، وترتفع إلى نقطتين ثم 3 كحد أقصى مع استمرار اللاعب في الإجابات الصحيحة. الإجابة الخاطئة تصفّر سلسلته.',
     },
@@ -186,7 +186,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'One player privately receives a word and acts it out using movement and gestures only, with no speech or sound clues.',
         'The group has 60 seconds to guess. The player then records whether the word was guessed.',
-        'The turn moves to the next player. Each player’s correct-answer streak is tracked throughout the game night.',
+        'The turn moves to the next player. Each player’s correct-answer streak is tracked during the current Charades session.',
       ],
       scoring: 'A correct act earns 1 point, rising to 2 and then a maximum of 3 points for a continuing streak. An incorrect result resets that player’s streak.',
     },
@@ -195,7 +195,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'Un joueur reçoit secrètement un mot et le mime avec des gestes et des mouvements, sans parole ni indice sonore.',
         'Le groupe dispose de 60 secondes pour deviner. Le joueur indique ensuite si le mot a été trouvé.',
-        'Le tour passe au joueur suivant. La série de bonnes réponses de chaque joueur est suivie pendant toute la soirée.',
+        'Le tour passe au joueur suivant. La série de bonnes réponses de chaque joueur est suivie pendant la session de Mimes en cours.',
       ],
       scoring: 'Un mime trouvé rapporte 1 point, puis 2 et jusqu’à 3 points au maximum si la série continue. Une réponse incorrecte remet la série à zéro.',
     },

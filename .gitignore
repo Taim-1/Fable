@@ -8,3 +8,4 @@ android/app/build
 .env
 .env.*
 !.env.example
+.cache/

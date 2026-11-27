@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, shuffle, tallyVotes } from '@/games/mafia/rules';
+import { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, resolveTownVote, shuffle, tallyVotes } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
 
 const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
@@ -62,6 +62,20 @@ describe('Mafia rules', () => {
   it('does not select a target when living Mafia votes are tied', () => {
     expect(resolveMafiaTargetVote(['p3', 'p4'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2']))
       .toEqual({ targetPlayerId: null, tied: true, counts: { p3: 1, p4: 1 } });
+  });
+  it('requires each living player to vote once for another living player', () => {
+    expect(resolveTownVote(['p1', 'p2', 'p3'], ['p2', 'p1', 'p2'], ['p1', 'p2', 'p3']))
+      .toEqual({ winner: 'p2', tied: false });
+    expect(() => resolveTownVote(['p1', 'p2'], ['p2', 'p1'], ['p1', 'p2', 'p3']))
+      .toThrow(RangeError);
+    expect(() => resolveTownVote(['p1', 'p1', 'p3'], ['p2', 'p1', 'p2'], ['p1', 'p2', 'p3']))
+      .toThrow(TypeError);
+    expect(() => resolveTownVote(['p1', 'p2', 'p3'], ['p1', 'p1', 'p2'], ['p1', 'p2', 'p3']))
+      .toThrow(TypeError);
+  });
+  it('keeps daytime votes tied when the highest target counts match', () => {
+    expect(resolveTownVote(['p1', 'p2', 'p3', 'p4'], ['p2', 'p1', 'p4', 'p3'], ['p1', 'p2', 'p3', 'p4']))
+      .toEqual({ winner: null, tied: true });
   });
   it('reports a tie instead of randomly eliminating a player', () => {
     expect(tallyVotes(['a', 'b'])).toEqual({ winner: null, tied: true });

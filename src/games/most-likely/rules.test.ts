@@ -15,4 +15,7 @@ describe('Most Likely vote tally',()=>{
     expect(()=>tallyMostLikelyVotes([0],1)).toThrow(RangeError);
     expect(()=>tallyMostLikelyVotes([],0)).toThrow(RangeError);
   });
+  it('rejects more votes than there are players',()=>{
+    expect(()=>tallyMostLikelyVotes([0,1,0],2)).toThrow(RangeError);
+  });
 });

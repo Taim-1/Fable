@@ -324,7 +324,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   const correct=game.id==='outside'
    ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
-  setResult(correct?copy.correct:copy.no);setScore(correct?3:0);
+  setResult(correct?copy.correct:copy.no);setScore(value=>value+(correct?3:0));
   if(correct){const scorer=players[game.id==='outside'?outsiderIndex:identityIndex];if(scorer)onAward(scorer.name,3,game.id);}
   setPhase('result');
  };
@@ -371,7 +371,6 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     setPlayerIndex(value=>value+1);
     setTimer(timedLength);
     setTimerActive(false);
-    setScore(0);
     setPhase('handoff');
    }catch{
     setError(copy.noRepeat);

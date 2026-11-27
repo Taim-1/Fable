@@ -5,14 +5,14 @@
 FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity is a refined dark graphite and champagne-gold experience: elegant metallic details, restrained lighting, large readable controls, and original cinematic artwork for every game.
 
 ## Product principles
-- Portrait-first mobile experience. No landscape-first layouts.
+- Adaptive mobile experience in portrait and landscape. The app follows the device orientation; every screen reflows without discarding the active round.
 - Offline gameplay; no account or server required for local play.
 - One shared device, passed privately between players.
 - Eight selected games only. Additional games are not part of the current release.
 - Persistent content history: prompts should not repeat until the available pack is exhausted.
 - Arabic RTL, English, French, and Spanish.
 - Android-first through Capacitor, with a responsive installable web app.
-- No emoji artwork, no palace/castle fantasy backgrounds, and no dominant purple palette.
+- Original game artwork and expressive 3D-inspired details; no emoji used as substitute icons. Black graphite and champagne gold remain the foundation, with restrained violet/plum and warm playful accents—never a dominant purple wash. Avoid palace/castle fantasy backgrounds.
 
 ## The eight approved games
 1. Mafia — hidden roles, night actions, discussion and elimination.
@@ -25,7 +25,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 8. Draw & Guess — private drawing prompt, touch canvas and group guess.
 
 ## Game-night scores and saved players
-- Scores are session-only and remain available while moving between games and rounds.
+- Scores are session-only and remain available while moving between games and rounds. On a completed game, players can continue with the same score (repeat the current game or choose another) or start a fresh game night that resets the session total.
 - Scores are held in runtime memory, not written to persistent storage; a fresh app launch starts a new score session.
 - Player names are stored locally and remain available between app launches.
 - App preferences and the selected theme are stored locally.
@@ -40,7 +40,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 ## Visual direction
 - Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
 - Ten themes should each create a distinct atmosphere while remaining refined and readable.
-- All app screens and game art are designed for portrait mobile use.
+- All app screens support portrait and landscape layouts. Portrait is the natural starting layout, but the app does not lock rotation; drawing adapts its canvas and tools to either orientation.
 - No emoji in place of artwork or interface icons.
 - No castles, palaces, or crowded fantasy-cosmos scenes.
 

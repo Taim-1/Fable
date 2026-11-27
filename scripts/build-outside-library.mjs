@@ -50,7 +50,7 @@ const normalize = (value, language) => {
 };
 
 function makeQuery(category, root, cursor) {
-  if (!/^Q\\d+$/u.test(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
+  if (!isValidWikidataId(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const weaponFilter = category.excludeWeapons
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
@@ -193,7 +193,7 @@ async function main() {
     const rootIndex = Number.isSafeInteger(saved?.rootIndex)
       ? Math.max(0, Math.min(category.roots.length, saved.rootIndex))
       : 0;
-    const lastQid = typeof saved?.lastQid === 'string' && /^Q\d+$/u.test(saved.lastQid)
+    const lastQid = typeof saved?.lastQid === 'string' && isValidWikidataId(saved.lastQid)
       ? saved.lastQid
       : null;
     return [category.id, { rootIndex, lastQid }];
@@ -205,7 +205,7 @@ async function main() {
     const rows = banks.get(category.id);
     for (const [id, ar, en, fr, es] of rows) {
       const qid = id.startsWith('wd-') ? id.slice(3) : '';
-      if (/^Q\d+$/u.test(qid)) seenIds.get(category.id).add(qid);
+      if (isValidWikidataId(qid)) seenIds.get(category.id).add(qid);
       const labels = { ar, en, fr, es };
       for (const language of languages) seenLabels.get(category.id)[language].add(normalize(labels[language], language));
     }
@@ -252,7 +252,7 @@ async function main() {
         continue;
       }
 
-      const qids = [...new Set(bindings.map(row => qidFromUri(row.item.value)).filter(qid => /^Q\d+$/u.test(qid)))];
+      const qids = [...new Set(bindings.map(row => qidFromUri(row.item.value)).filter(isValidWikidataId))];
       const labelRows = await fetchLabels(qids);
       const localizedById = new Map();
       for (const labelRow of labelRows) {

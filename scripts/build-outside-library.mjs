@@ -9,14 +9,14 @@ const PAGE_SIZE = 300;
 const ENDPOINT = 'https://query-next.wikidata.org/sparql';
 
 const categories = [
-  { id: 'food', roots: ['Q2095'] },
-  { id: 'drinks', roots: ['Q2647467'] },
+  { id: 'food', roots: ['Q2095', 'Q746549', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
+  { id: 'drinks', roots: ['Q2647467', 'Q40050'] },
   { id: 'places', roots: ['Q2221906'] },
   { id: 'animals', roots: ['Q729'] },
-  { id: 'professions', roots: ['Q12737077'] },
+  { id: 'professions', roots: ['Q12737077', 'Q28640'] },
   { id: 'tools', roots: ['Q39546'], excludeWeapons: true },
-  { id: 'clothing', roots: ['Q11460'] },
-  { id: 'sports', roots: ['Q31629'] },
+  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q9053464', 'Q3172759'] },
+  { id: 'sports', roots: ['Q31629', 'Q349'] },
   { id: 'transport', roots: ['Q42889'], excludeWeapons: true },
   { id: 'nature', roots: ['Q271669', 'Q20719696', 'Q6999'] },
 ];
@@ -153,9 +153,11 @@ async function main() {
 
     for (const category of categories) {
       const items = banks.get(category.id);
-      if (exhausted.has(category.id) || items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) continue;
+      if (items.length >= MAX_PER_CATEGORY) exhausted.add(category.id);
+      if (exhausted.has(category.id) || total >= TARGET_TOTAL) continue;
 
-      const bindings = await fetchPage(category, cursors.get(category.id));
+      const previousCursor = cursors.get(category.id);
+      const bindings = await fetchPage(category, previousCursor);
       if (!bindings.length) {
         exhausted.add(category.id);
         continue;
@@ -200,8 +202,11 @@ async function main() {
         if (items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) break;
       }
 
-      cursors.set(category.id, nextCursor);
-      if (bindings.length < PAGE_SIZE) exhausted.add(category.id);
+      if (items.length >= MAX_PER_CATEGORY || bindings.length < PAGE_SIZE || nextCursor === previousCursor) {
+        exhausted.add(category.id);
+      } else {
+        cursors.set(category.id, nextCursor);
+      }
       console.log(category.id + ': ' + items.length.toLocaleString('en-US') + ' / ' + TARGET_PER_CATEGORY.toLocaleString('en-US'));
       await sleepMs(350);
     }

@@ -5,33 +5,49 @@ import { RoundCompletionActions } from './RoundCompletionActions';
 afterEach(cleanup);
 
 describe('RoundCompletionActions', () => {
-  it('offers exactly two clear choices in Arabic and explains score retention', () => {
-    const onNewRound = vi.fn();
-    const onContinue = vi.fn();
+  it('offers two primary paths and lets players continue without losing the score', () => {
+    const onRepeatGame = vi.fn();
+    const onChangeGame = vi.fn();
+    const onRestartNight = vi.fn();
 
-    render(<RoundCompletionActions language="ar" onNewRound={onNewRound} onContinue={onContinue} />);
+    render(
+      <RoundCompletionActions
+        language="ar"
+        onRepeatGame={onRepeatGame}
+        onChangeGame={onChangeGame}
+        onRestartNight={onRestartNight}
+      />,
+    );
 
     expect(screen.getAllByRole('button')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: /جولة جديدة/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /إكمال/ })).toBeTruthy();
     expect(screen.getByText(/سيبقى مجموع نقاطكم محفوظاً/)).toBeTruthy();
-    expect(screen.getByText(/اللعبة نفسها/)).toBeTruthy();
-    expect(screen.getByText(/اختيار لعبة أخرى/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /جولة جديدة/ }));
-    fireEvent.click(screen.getByRole('button', { name: /إكمال/ }));
+    fireEvent.click(screen.getByRole('button', { name: /متابعة بنفس النقاط/ }));
+    expect(screen.getAllByRole('button')).toHaveLength(4);
 
-    expect(onNewRound).toHaveBeenCalledTimes(1);
-    expect(onContinue).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /إعادة اللعبة الحالية/ }));
+    fireEvent.click(screen.getByRole('button', { name: /اختيار لعبة أخرى/ }));
+    fireEvent.click(screen.getByRole('button', { name: /بدء ليلة لعب جديدة/ }));
+
+    expect(onRepeatGame).toHaveBeenCalledTimes(1);
+    expect(onChangeGame).toHaveBeenCalledTimes(1);
+    expect(onRestartNight).toHaveBeenCalledTimes(1);
   });
 
   it.each([
-    ['en', 'New round', 'Continue'],
-    ['fr', 'Nouvelle manche', 'Continuer'],
-    ['es', 'Nueva ronda', 'Continuar'],
-  ] as const)('localizes both completion choices and their guidance for %s', (language, newRound, continueLabel) => {
-    render(<RoundCompletionActions language={language} onNewRound={vi.fn()} onContinue={vi.fn()} />);
-    expect(screen.getByRole('button', { name: new RegExp(newRound) })).toBeTruthy();
+    ['en', 'Continue with score', 'Start a fresh game night'],
+    ['fr', 'Continuer avec le score', 'Recommencer la soirée'],
+    ['es', 'Continuar con la puntuación', 'Empezar una sesión nueva'],
+  ] as const)('localizes the two primary completion choices for %s', (language, continueLabel, freshLabel) => {
+    render(
+      <RoundCompletionActions
+        language={language}
+        onRepeatGame={vi.fn()}
+        onChangeGame={vi.fn()}
+        onRestartNight={vi.fn()}
+      />,
+    );
     expect(screen.getByRole('button', { name: new RegExp(continueLabel) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(freshLabel) })).toBeTruthy();
   });
 });

@@ -87,14 +87,22 @@ export function assignMafiaRoles(
   return players.map((player, index) => ({ playerId: player.id, role: shuffled[index] ?? 'citizen' }));
 }
 
-/** Kill priority: living Boss, then regular Mafia, then Silencer Mafia as the final survivor. */
-export function getNightKillerId(assignments: readonly MafiaAssignment[], aliveIds: readonly string[]): string | null {
+/** Kill priority: living Boss, then a round-rotated regular Mafia member, then a round-rotated Silencer. */
+export function getNightKillerId(
+  assignments: readonly MafiaAssignment[],
+  aliveIds: readonly string[],
+  round = 1,
+): string | null {
+  if (!Number.isSafeInteger(round) || round < 1) {
+    throw new RangeError('Mafia round must be a positive safe integer.');
+  }
   const alive = new Set(aliveIds);
   const boss = assignments.find(item => item.role === 'mafia-boss' && alive.has(item.playerId));
   if (boss) return boss.playerId;
-  const regular = assignments.find(item => item.role === 'mafia' && alive.has(item.playerId));
-  if (regular) return regular.playerId;
-  return assignments.find(item => item.role === 'silencer-mafia' && alive.has(item.playerId))?.playerId ?? null;
+  const regular = assignments.filter(item => item.role === 'mafia' && alive.has(item.playerId));
+  if (regular.length) return regular[(round - 1) % regular.length]!.playerId;
+  const silencers = assignments.filter(item => item.role === 'silencer-mafia' && alive.has(item.playerId));
+  return silencers.length ? silencers[(round - 1) % silencers.length]!.playerId : null;
 }
 
 export function getLivingRoleIds(

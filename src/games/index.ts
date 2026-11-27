@@ -1,4 +1,4 @@
-export { assignMafiaRoles, determineMafiaWinner, resolveNight, tallyVotes } from '@/games/mafia/rules';
+export { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, tallyVotes } from '@/games/mafia/rules';
 export { selectOutsider, resolveOutsiderVote } from '@/games/outside/rules';
 export { normalizeAnswer, isDuplicateAnswer, startsWithChallengeLetter } from '@/games/word/rules';
 export { selectIdentityPlayer, evaluateIdentityGuess } from '@/games/who/rules';

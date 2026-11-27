@@ -7,8 +7,15 @@ export function selectOutsider(playerCount:number,random:()=>number=Math.random,
 }
 
 export function resolveOutsiderVote(votes:readonly number[],outsiderIndex:number):{caught:boolean;tie:boolean;counts:readonly number[]} {
+  if(!Number.isInteger(outsiderIndex)||outsiderIndex<0||outsiderIndex>=votes.length) {
+    throw new RangeError('The outsider index must identify a player in the vote.');
+  }
   const counts=Array.from({length:votes.length},()=>0);
-  for(const vote of votes)if(Number.isInteger(vote)&&vote>=0&&vote<counts.length)counts[vote]=(counts[vote]??0)+1;
+  votes.forEach((vote,voterIndex)=>{
+    if(Number.isInteger(vote)&&vote>=0&&vote<counts.length&&vote!==voterIndex) {
+      counts[vote]=(counts[vote]??0)+1;
+    }
+  });
   const high=Math.max(0,...counts);
   const leaders=counts.flatMap((count,index)=>count===high?[index]:[]);
   const tie=leaders.length!==1;

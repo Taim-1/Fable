@@ -136,6 +136,22 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   drawEffectKey.current=key;
   void drawNext();
  },[drawNext,game.id,selectedCategory,language,outsideReadyCategory]);
+ const timerWasActiveBeforeBackground=useRef(false);
+ useEffect(()=>{
+  const handleVisibilityChange=()=>{
+   if(document.visibilityState==='hidden'){
+    timerWasActiveBeforeBackground.current=timerActive;
+    if(timerActive)setTimerActive(false);
+    return;
+   }
+   if(timerWasActiveBeforeBackground.current){
+    timerWasActiveBeforeBackground.current=false;
+    setTimerActive(true);
+   }
+  };
+  document.addEventListener('visibilitychange',handleVisibilityChange);
+  return ()=>document.removeEventListener('visibilitychange',handleVisibilityChange);
+ },[timerActive]);
  useEffect(()=>{
   if(!timerActive||timer<=0)return;
   const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);

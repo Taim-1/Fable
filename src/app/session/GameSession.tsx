@@ -3,7 +3,7 @@ import type { ContentCard, ContentItem, GameDefinition, Language, Player } from 
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
-import { loadOutsideCategoryBank } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, loadOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages, type MessageKey } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, hasCompletedIdentityHandoff } from '@/games/who/rules';
@@ -63,6 +63,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
  const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideCategoryId|null>(null);
+ const [outsidePackStatus,setOutsidePackStatus]=useState<OutsideCategoryPackStatus>('loading');
  const bank=useMemo(()=>game.id==='outside'?outsideCategoryBank:getContentBank(game.id,language),[game.id,language,outsideCategoryBank]);
  const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
  const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
@@ -114,10 +115,15 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  },[pool,categoryBank,game.id,copy.noRepeat,players.length]);
 
  useEffect(()=>{
-  if(game.id!=='outside'||!selectedCategory){setOutsideReadyCategory(null);return;}
+  if(game.id!=='outside'||!selectedCategory){setOutsideReadyCategory(null);setOutsidePackStatus('loading');return;}
   let active=true;
+  setOutsidePackStatus('loading');
   void loadOutsideCategoryBank(selectedCategory).then(items=>{
-   if(active){setOutsideCategoryBank(items);setOutsideReadyCategory(selectedCategory);}
+   if(active){
+    setOutsideCategoryBank(items);
+    setOutsidePackStatus(getOutsideCategoryPackStatus(selectedCategory));
+    setOutsideReadyCategory(selectedCategory);
+   }
   });
   return ()=>{active=false;};
  },[game.id,selectedCategory]);
@@ -277,6 +283,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     <span className="session-emblem">✦</span><span className="eyebrow">{copy.round} · {cycle}</span>
     <h2>{game.name[language]}</h2><p>{game.description[language]}</p>
     <div className="session-note">{copy.noRepeat}</div>
+    {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:copy.outsidePackStarter}</div>}
     <button className="primary-button" onClick={startRound}>{copy.start} <span>↗</span></button>
    </div>}
 

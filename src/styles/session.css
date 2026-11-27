@@ -89,3 +89,26 @@
 .fable-app.reduced-motion .score-strip{transition:none!important}
 .fable-app.reduced-motion .choice:active,
 .fable-app.reduced-motion .secondary-button:active:not(:disabled){transform:none!important}
+
+
+/* Honest status for the selected Outside the Story category pack. */
+.outside-pack-status{
+ padding:11px 13px;
+ border:1px solid rgba(230,212,184,.14);
+ border-radius:12px;
+ background:rgba(255,255,255,.025);
+ color:#BDB6AA;
+ font-size:10px;
+ line-height:1.55;
+ text-align:center;
+}
+.outside-pack-status--complete{
+ border-color:rgba(201,165,106,.3);
+ color:#E4D2B0;
+ background:rgba(201,165,106,.06);
+}
+.outside-pack-status--starter{
+ border-color:rgba(188,190,192,.2);
+ color:#C2C4C5;
+ background:rgba(188,190,192,.045);
+}

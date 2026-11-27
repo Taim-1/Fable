@@ -10,7 +10,15 @@ interface OutsideDataset {
   readonly items: readonly (readonly [string, string, string, string, string])[];
 }
 
+export const OUTSIDE_TARGET_PER_CATEGORY = 10_000;
+export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
+
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
+const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
+
+export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
+  return packStatus.get(category) ?? 'loading';
+}
 
 function normalizeVisibleLabel(value: string, language: Language): string {
   let normalized = value.normalize('NFKC')
@@ -35,6 +43,7 @@ function isDataset(value: unknown, category: OutsideCategoryId): value is Outsid
   return data.schema === 1
     && data.category === category
     && Number.isSafeInteger(data.count)
+    && data.count === OUTSIDE_TARGET_PER_CATEGORY
     && data.count === data.items?.length
     && typeof data.prompt === 'string'
     && Array.isArray(data.items);
@@ -121,8 +130,13 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   const existing = cache.get(category);
   if (existing) return existing;
 
-  const pending = load(category).catch(() => {
-    // Keep the curated fallback usable offline, but allow a later selection to retry the full pack.
+  packStatus.set(category, 'loading');
+  const pending = load(category).then(items => {
+    packStatus.set(category, 'complete');
+    return items;
+  }).catch(() => {
+    // Keep the curated fallback usable offline, but report that the full validated pack is unavailable.
+    packStatus.set(category, 'starter');
     cache.delete(category);
     return getContentBank('outside', 'ar').filter(item => item.value.category === category);
   });

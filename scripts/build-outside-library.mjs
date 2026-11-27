@@ -204,13 +204,14 @@ async function main() {
     category.id,
     Object.fromEntries(languages.map(language => [language, new Set()])),
   ]));
+  const checkpointMatchesCurrentQuery = checkpoint?.schema === 5 && checkpoint.categorySignature === categorySignature;
   const validRows = value => Array.isArray(value) && value.every(row =>
     Array.isArray(row) && row.length === 5
     && typeof row[0] === 'string' && row[0].startsWith('wd-') && isValidWikidataId(row[0].slice(3))
     && row.slice(1).every(label => typeof label === 'string' && label.trim().length > 0 && label.length <= 128),
   );
   const banks = new Map(categories.map(category => {
-    const saved = checkpoint?.banks?.[category.id];
+    const saved = checkpointMatchesCurrentQuery ? checkpoint?.banks?.[category.id] : null;
     return [category.id, validRows(saved) ? saved.slice(0, TARGET_PER_CATEGORY) : []];
   }));
   const cursors = new Map(categories.map(category => {
@@ -225,7 +226,6 @@ async function main() {
       : null;
     return [category.id, { rootIndex, lastQid }];
   }));
-  const checkpointMatchesCurrentQuery = checkpoint?.schema === 5 && checkpoint.categorySignature === categorySignature;
   const exhausted = new Set(checkpointMatchesCurrentQuery && Array.isArray(checkpoint.exhausted)
     ? checkpoint.exhausted.filter(id => categories.some(category => category.id === id))
     : []);

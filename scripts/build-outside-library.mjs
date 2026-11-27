@@ -38,12 +38,12 @@ const sleepMs = ms => sleep(ms);
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
 const normalize = (value, language) => {
   let normalized = value.normalize('NFKC').toLocaleLowerCase(language)
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, '')
-    .replace(/\\p{M}/gu, '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
+    .replace(/\p{M}/gu, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ى/g, 'ي');
   if (language === 'ar') normalized = normalized.replace(/ة/g, 'ه');
-  return normalized.replace(/[\\s\\p{P}\\p{S}]+/gu, '');
+  return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
 };
 
 function makeQuery(category, cursor) {

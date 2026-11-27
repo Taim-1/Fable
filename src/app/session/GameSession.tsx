@@ -389,9 +389,11 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   const validation=validateNextWord(value,previous,chainWords,language);
   if(validation==='empty'){setError(copy.enterNames);return;}
   if(validation!=='valid'){
-   setResult(validation==='duplicate'
+   const message=validation==='duplicate'
     ?(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word')
-    :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name));
+    :validation==='multiple-words'?copy.singleWord
+    :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name);
+   setResult(message);
    setPhase('chain-result');return;
   }
   const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');onAward(currentPlayer.name,1,'word-chain');

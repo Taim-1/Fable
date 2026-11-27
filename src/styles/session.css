@@ -156,3 +156,30 @@
 @media(min-width:430px){.round-completion-actions{grid-template-columns:1fr 1fr}.round-completion-option{grid-template-columns:30px minmax(0,1fr)!important;min-height:82px!important}.round-completion-option-arrow{display:none}}
 .fable-app.reduced-motion .round-completion-option{transition:none!important}
 .fable-app.reduced-motion .round-completion-option:hover{transform:none!important}
+
+
+/* End-of-game decision: two primary paths, with two score-preserving continuations. */
+.round-completion-actions{grid-template-columns:1fr;gap:10px}
+.round-completion-option--fresh{
+ border-color:rgba(151,129,189,.24)!important;
+ background:linear-gradient(115deg,rgba(130,105,171,.13),rgba(255,255,255,.025))!important;
+}
+.round-completion-option--fresh .round-completion-option-icon{border-color:rgba(151,129,189,.35);color:#C4B2E1}
+.round-completion-option--fresh .round-completion-option-arrow{color:#C4B2E1}
+.round-completion-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:2px}
+.round-completion-choice{
+ display:grid;min-width:0;gap:5px;align-content:center;min-height:66px;padding:11px 12px;
+ border:1px solid rgba(201,165,106,.2);border-radius:13px;
+ background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+ color:var(--ink);text-align:start;cursor:pointer;
+}
+.round-completion-choice:hover{border-color:color-mix(in srgb,var(--app-gold) 56%,var(--play-accent))}
+.round-completion-choice strong{font-size:11px;font-weight:850}
+.round-completion-choice small{color:var(--muted);font-size:9px;line-height:1.45}
+@media(max-width:360px){.round-completion-choices{grid-template-columns:1fr}}
+@media screen and (orientation:landscape) and (max-height:560px){
+ .round-completion{gap:8px;margin-top:6px}
+ .round-completion-option{min-height:55px!important;padding:9px 12px!important}
+ .round-completion-choice{min-height:53px;padding:8px 10px}
+}
+.fable-app.reduced-motion .round-completion-choice{transition:none!important}

@@ -11,8 +11,13 @@ describe('Word Chain rules', () => {
   it('rejects duplicates regardless of letter case', () => {
     expect(validateNextWord('River', 'river', ['river'], 'en')).toBe('duplicate');
   });
-  it('ignores Arabic diacritics when comparing letters', () => {
-    expect(validateNextWord('ةمر', 'مَدْرَسَة', ['مدرسة'], 'ar')).toBe('valid');
+  it('ignores Arabic diacritics and treats final taa marbuta as haa for the next turn', () => {
+    expect(validateNextWord('هلال', 'مَدْرَسَة', ['مدرسة'], 'ar')).toBe('valid');
+    expect(validateNextWord('ةمر', 'مَدْرَسَة', ['مدرسة'], 'ar')).toBe('wrong-letter');
+  });
+  it('rejects multiple words in a single turn', () => {
+    expect(validateNextWord('hello there', 'apple', ['apple'], 'en')).toBe('multiple-words');
+    expect(validateNextWord('  hello   there  ', 'apple', ['apple'], 'en')).toBe('multiple-words');
   });
   it('normalizes common Arabic letter variants for fair word chaining', () => {
     expect(normalizeChainWord('أُولَى', 'ar')).toBe('اولي');

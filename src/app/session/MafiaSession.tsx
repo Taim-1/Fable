@@ -208,7 +208,12 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       ? `${players.find(player => player.id === outcome.eliminatedPlayerId)?.name ?? ''} · ${copy.eliminated} · ${roleText[language][roleFor(outcome.eliminatedPlayerId)]}`
       : targetId && outcome.saved
         ? copy.saved
-        : copy.noConsensus;
+        : ({
+            ar: 'لم يُقتل أحد هذه الليلة.',
+            en: 'No one was killed tonight.',
+            fr: 'Personne n’a été tué cette nuit.',
+            es: 'Nadie fue eliminado esta noche.',
+          }[language]);
     const silenceStillApplies = silencedTarget && nextAlive.includes(silencedTarget);
     const silenceText = silenceStillApplies
       ? ({

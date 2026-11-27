@@ -9,7 +9,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - Offline gameplay; no account or server required for local play.
 - One shared device, passed privately between players.
 - Eight selected games only. Additional games are not part of the current release.
-- Persistent content history: prompts should not repeat until the available pack is exhausted.
+- Persistent content history for every prompt-based game: prompts do not repeat within a cycle. When a pack is exhausted, a new cycle starts automatically, so a finished pack never ends a game night.
 - Arabic RTL, English, French, and Spanish.
 - Android-first through Capacitor, with a responsive installable web app.
 - Original game artwork and expressive 3D-inspired details; no emoji used as substitute icons. Black graphite and champagne gold remain the foundation, with restrained violet/plum and warm playful accents—never a dominant purple wash. Avoid palace/castle fantasy backgrounds.
@@ -23,6 +23,14 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 6. Most Likely To — group prompts and player voting.
 7. Word Chain — each new word starts with the final letter of the previous word.
 8. Draw & Guess — private drawing prompt, touch canvas and group guess.
+
+## Game rules and endless replay
+
+- Every game has an in-app rulebook localized into Arabic, English, French, and Spanish. Its stated player flow and scoring must match the game engine.
+- Mafia uses private role hand-offs, a private vote from each living Mafia member, a Doctor protection action, a Detective investigation, a town vote, and repeating night/day phases until a win condition is reached.
+- Outside the Story uses one shared secret word per round, one outsider, one vote per player (no self-vote), a tie-safe result, and a final guess when the outsider is caught.
+- Prompt pools across games use per-game history; Outside the Story additionally keeps independent history for each of its ten categories. A new shuffled cycle begins when the current pack is exhausted.
+- Word Chain checks one-word submissions, starting-letter rules, and duplicates. The group remains responsible for confirming that a submitted word is a real word; the app does not claim to run a full offline dictionary.
 
 ## Game-night scores and saved players
 - Scores are session-only and remain available while moving between games and rounds. On a completed game, players can continue with the same score (repeat the current game or choose another) or start a fresh game night that resets the session total.

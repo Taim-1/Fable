@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import type { GameDefinition, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
@@ -7,6 +9,7 @@ import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { normalizePlayerNames } from '@/core/player-roster';
+import { resolveNativeBackAction } from '@/core/navigation';
 import { playUiSound } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
@@ -96,6 +99,32 @@ export function App():JSX.Element {
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
+
+ useEffect(()=>{
+  if(!Capacitor.isNativePlatform())return;
+  let active=true;
+  let listener:{remove:()=>Promise<void>}|null=null;
+  void CapacitorApp.addListener('backButton',({canGoBack})=>{
+   const action=resolveNativeBackAction({
+    hasSession:session!==null,
+    hasSelectedGame:selected!==null,
+    page,
+    canGoBack:Boolean(canGoBack),
+   });
+   if(action==='exit-session'){exitSession();return;}
+   if(action==='close-setup'){setSelected(null);return;}
+   if(action==='home'){openPage('home');return;}
+   if(action==='browser-history'){window.history.back();return;}
+   void CapacitorApp.exitApp();
+  }).then(handle=>{
+   if(active)listener=handle;
+   else void handle.remove();
+  }).catch(()=>undefined);
+  return ()=>{
+   active=false;
+   if(listener)void listener.remove();
+  };
+ },[session,selected,page]);
 
  return (
   <main onClick={event=>{const target=event.target;if(target instanceof Element&&target.closest("button"))playUiSound(preferences.sound);}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme}>

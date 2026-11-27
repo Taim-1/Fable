@@ -126,3 +126,44 @@
 .fable-app.reduced-motion .hero-brand h1{animation:none!important}
 .fable-app.reduced-motion .game-card,
 .fable-app.reduced-motion .tournament-row{transition:none!important;will-change:auto}
+
+
+/* A deliberate recovery screen prevents an unrecoverable React error from looking like a blank app. */
+.fable-error-screen{
+ display:grid;
+ min-height:100vh;
+ place-items:center;
+ padding:24px;
+}
+.fable-error-card{
+ display:flex;
+ width:min(100%,420px);
+ flex-direction:column;
+ align-items:center;
+ gap:12px;
+ padding:30px 24px;
+ border:1px solid rgba(230,212,184,.2);
+ border-radius:26px;
+ background:linear-gradient(145deg,rgba(39,42,44,.95),rgba(14,16,18,.98));
+ box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.06);
+ text-align:center;
+}
+.fable-error-card>img{
+ width:72px;
+ height:72px;
+ object-fit:contain;
+ filter:drop-shadow(0 0 18px rgba(201,165,106,.3));
+}
+.fable-error-card h1{
+ margin:4px 0 0;
+ color:#F1E9DC;
+ font-size:21px;
+}
+.fable-error-card p{
+ max-width:32ch;
+ margin:0 0 8px;
+ color:#B8B1A6;
+ font-size:12px;
+ line-height:1.7;
+}
+.fable-error-card .primary-button{width:100%;margin-top:5px}

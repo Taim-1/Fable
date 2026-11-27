@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from '@/app/App';
+import { AppErrorBoundary } from '@/app/components/AppErrorBoundary';
 import '@/styles/tokens.css';
 import '@/styles/global.css';
 import '@/styles/forms.css';
@@ -17,6 +18,8 @@ if (!root) throw new Error('FABLE root element was not found.');
 
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
-    <App />
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
   </React.StrictMode>,
 );

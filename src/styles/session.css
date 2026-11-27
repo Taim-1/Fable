@@ -136,3 +136,23 @@
 .round-score-retention>span{flex:0 0 auto;color:var(--app-gold)}
 @media(max-width:350px){.round-completion-actions{grid-template-columns:1fr}.round-completion-actions>button{min-height:44px}}
 .fable-app.reduced-motion .round-completion-actions>button{transition:none!important}
+
+
+/* Premium two-path round completion: repeat the current game or carry the night forward. */
+.round-completion{gap:13px;margin-top:12px}
+.round-completion-heading{display:grid;gap:5px;text-align:center}
+.round-completion-kicker{color:var(--app-gold);font-size:8px;font-weight:900;letter-spacing:.16em}
+.round-completion-heading p{margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+.round-completion-actions{grid-template-columns:1fr;gap:9px}
+.round-completion-option{position:relative;display:grid!important;grid-template-columns:34px minmax(0,1fr) 18px;align-items:center;gap:11px!important;min-height:68px!important;padding:12px 14px!important;border:1px solid rgba(201,165,106,.2)!important;border-radius:15px!important;text-align:start!important;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.round-completion-option--primary{background:linear-gradient(115deg,rgba(201,165,106,.17),rgba(201,165,106,.055))!important}
+.round-completion-option--secondary{background:linear-gradient(115deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important}
+.round-completion-option:hover{transform:translateY(-1px);border-color:rgba(224,190,135,.55)!important}
+.round-completion-option-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(201,165,106,.26);border-radius:11px;color:var(--app-gold);font-size:18px!important}
+.round-completion-option-copy{display:grid;gap:4px;min-width:0}
+.round-completion-option-copy strong{color:var(--ink);font-size:12px;font-weight:900}
+.round-completion-option-copy small{color:var(--muted);font-size:9px;font-weight:500;line-height:1.5}
+.round-completion-option-arrow{color:var(--app-gold);font-size:13px!important}
+@media(min-width:430px){.round-completion-actions{grid-template-columns:1fr 1fr}.round-completion-option{grid-template-columns:30px minmax(0,1fr)!important;min-height:82px!important}.round-completion-option-arrow{display:none}}
+.fable-app.reduced-motion .round-completion-option{transition:none!important}
+.fable-app.reduced-motion .round-completion-option:hover{transform:none!important}

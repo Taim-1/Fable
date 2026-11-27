@@ -11,21 +11,29 @@ export function RoundCompletionActions({ language, onNewRound, onContinue }: Pro
   const copy = messages[language];
 
   return (
-    <div className="round-completion">
+    <section className="round-completion" aria-label={copy.result}>
+      <div className="round-completion-heading">
+        <span className="round-completion-kicker">FABLE · {copy.result}</span>
+        <p>{copy.scoreCarriesOver}</p>
+      </div>
       <div className="round-completion-actions" role="group" aria-label={copy.result}>
-        <button type="button" className="primary-button" onClick={onNewRound}>
-          <span aria-hidden="true">↻</span>
-          <span>{copy.newRound}</span>
+        <button type="button" className="round-completion-option round-completion-option--primary" onClick={onNewRound}>
+          <span className="round-completion-option-icon" aria-hidden="true">↻</span>
+          <span className="round-completion-option-copy">
+            <strong>{copy.newRound}</strong>
+            <small>{copy.newRoundHint}</small>
+          </span>
+          <span className="round-completion-option-arrow" aria-hidden="true">↗</span>
         </button>
-        <button type="button" className="secondary-button" onClick={onContinue}>
-          <span>{copy.continuePlaying}</span>
-          <span aria-hidden="true">↗</span>
+        <button type="button" className="round-completion-option round-completion-option--secondary" onClick={onContinue}>
+          <span className="round-completion-option-icon" aria-hidden="true">＋</span>
+          <span className="round-completion-option-copy">
+            <strong>{copy.continuePlaying}</strong>
+            <small>{copy.continueHint}</small>
+          </span>
+          <span className="round-completion-option-arrow" aria-hidden="true">↗</span>
         </button>
       </div>
-      <p className="round-score-retention">
-        <span aria-hidden="true">✦</span>
-        {copy.scoreCarriesOver}
-      </p>
-    </div>
+    </section>
   );
 }

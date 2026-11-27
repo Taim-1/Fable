@@ -28,6 +28,19 @@ describe('Outside category merging', () => {
     expect(merged.map(entry => entry.id)).toEqual(['seed-school', 'remote-unique']);
   });
 
+  it('normalizes Arabic hamza and diacritics before accepting a word', () => {
+    const curated = [
+      item('seed-lion', localized('أَسَد', 'Lion', 'Lion', 'León')),
+    ];
+    const remote = [
+      item('remote-lion', localized('اسد', 'A different animal', 'Un autre animal', 'Otro animal')),
+      item('remote-unique', localized('نمر', 'Tiger', 'Tigre', 'Tigre')),
+    ];
+
+    const merged = mergeOutsideCategoryBank(curated, remote);
+    expect(merged.map(entry => entry.id)).toEqual(['seed-lion', 'remote-unique']);
+  });
+
   it('keeps IDs unique and skips labels repeated by earlier remote entries', () => {
     const curated = [item('same-id', localized('بذرة', 'Seed', 'Graine', 'Semilla'))];
     const remote = [

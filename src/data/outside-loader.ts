@@ -68,7 +68,7 @@ export function mergeOutsideCategoryBank(
 }
 
 async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
-  const response = await fetch('/content/outside/' + category + '.json', { cache: 'force-cache' });
+  const response = await fetch('/content/outside/' + category + '.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error('Outside category data is not available yet.');
   const raw: unknown = await response.json();
   if (!isDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');

@@ -274,3 +274,6 @@
 .moderator-action-log>div{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);align-items:start;gap:8px;padding:7px 8px;border:1px solid rgba(214,174,112,.14);border-radius:8px;background:rgba(0,0,0,.13)}
 .moderator-action-log strong{color:var(--app-gold);font-size:8px;line-height:1.5}
 .moderator-action-log span{min-width:0;color:var(--text);font-size:8px;line-height:1.6;overflow-wrap:anywhere}
+
+.moderator-setup-card{border-color:rgba(214,174,112,.34);background:linear-gradient(145deg,rgba(201,165,106,.09),rgba(255,255,255,.025))}
+.moderator-setup-card .session-emblem{color:var(--app-gold);text-shadow:0 0 20px rgba(214,174,112,.35)}

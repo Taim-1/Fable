@@ -419,7 +419,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const chooseSilencerTarget = () => {
     if (!silencerTarget || !currentSilencerId) return;
     const target = resolveMafiaActionTarget(silencerTarget, alive, livingMafiaIds);
-    setSilencedTargets(current => [...current, target]);
+    const nextTargets = [...silencedTargets, target];
+    setSilencedTargets(nextTargets);
     setSilencerTarget('');
     if (silencerIndex < additionalSilencers.length - 1) {
       setSilencerIndex(index => index + 1);

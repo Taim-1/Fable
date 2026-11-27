@@ -45,6 +45,25 @@ describe('UniquePool', () => {
     expect([first.cycle, second.cycle, third.cycle, fourth.cycle]).toEqual([1, 1, 1, 2]);
     expect(fourth.item.familyId).not.toBe(third.item.familyId);
   });
+  it('keeps producing rounds through many complete cycles without exhausting the pool', async () => {
+    const pool = new UniquePool<Demo>('outside', 'food');
+    const results = [];
+    for (let index = 0; index < 120; index += 1) results.push(await pool.draw(items, () => 0));
+
+    expect(results.at(-1)?.cycle).toBe(40);
+    expect(results.filter(result => result.startedNewCycle)).toHaveLength(39);
+    for (let cycle = 1; cycle <= 40; cycle += 1) {
+      const cycleItems = results.filter(result => result.cycle === cycle);
+      expect(cycleItems).toHaveLength(items.length);
+      expect(new Set(cycleItems.map(result => result.item.familyId)).size).toBe(items.length);
+    }
+    for (let index = 1; index < results.length; index += 1) {
+      if (results[index]?.startedNewCycle) {
+        expect(results[index]?.item.familyId).not.toBe(results[index - 1]?.item.familyId);
+      }
+    }
+  });
+
   it('keeps category histories isolated from each other', async () => {
     const food = new UniquePool<Demo>('outside', 'food');
     const drinks = new UniquePool<Demo>('outside', 'drinks');

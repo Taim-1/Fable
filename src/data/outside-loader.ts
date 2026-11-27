@@ -37,7 +37,7 @@ const fallbackPrompts: Record<Language, string> = {
   es: 'Una palabra de esta categoría',
 };
 
-function isDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
+export function isOutsideDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
   if (typeof value !== 'object' || value === null) return false;
   const data = value as Partial<OutsideDataset>;
   return data.schema === 1
@@ -80,7 +80,7 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
   const response = await fetch('/content/outside/' + category + '.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error('Outside category data is not available yet.');
   const raw: unknown = await response.json();
-  if (!isDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
+  if (!isOutsideDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
 
   const seen = new Set<string>();
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];

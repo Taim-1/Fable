@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { mergeOutsideCategoryBank } from '@/data/outside-loader';
+import { isOutsideDataset, mergeOutsideCategoryBank, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -51,5 +51,43 @@ describe('Outside category merging', () => {
 
     const merged = mergeOutsideCategoryBank(curated, remote);
     expect(merged.map(entry => entry.id)).toEqual(['same-id', 'remote-one']);
+  });
+});
+
+
+describe('Outside category pack validation', () => {
+  const fullPack = () => ({
+    schema: 1,
+    category: 'food',
+    count: OUTSIDE_TARGET_PER_CATEGORY,
+    prompt: 'A food word',
+    items: Array.from({ length: OUTSIDE_TARGET_PER_CATEGORY }, (_, index) => [
+      'wd-Q' + (index + 1),
+      'طعام ' + index,
+      'Food ' + index,
+      'Aliment ' + index,
+      'Comida ' + index,
+    ]),
+  });
+
+  it('accepts a complete pack with exactly ten thousand entries', () => {
+    expect(isOutsideDataset(fullPack(), 'food')).toBe(true);
+  });
+
+  it('rejects a pack that has fewer entries even when its own count matches', () => {
+    const incomplete = fullPack();
+    incomplete.items.pop();
+    incomplete.count = incomplete.items.length;
+    expect(isOutsideDataset(incomplete, 'food')).toBe(false);
+  });
+
+  it('rejects a pack whose manifest count does not match the actual list', () => {
+    const malformed = fullPack();
+    malformed.count -= 1;
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects packs assigned to the wrong category', () => {
+    expect(isOutsideDataset(fullPack(), 'animals')).toBe(false);
   });
 });

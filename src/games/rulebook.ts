@@ -127,8 +127,8 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Un jugador debe descubrir su identidad oculta con ayuda de las respuestas del resto del grupo.',
       steps: [
         'Todos menos el jugador elegido ven en secreto la misma identidad. El jugador elegido ve un signo de interrogación.',
-        'El jugador puede hacer hasta cinco preguntas que solo se respondan con sí o no.',
-        'El grupo responde en conjunto. El jugador hace su intento final después de la quinta pregunta, o antes si lo prefiere.',
+        'El jugador hace exactamente cinco preguntas que se responden con sí o no.',
+        'El grupo responde en conjunto a cada pregunta. El jugador hace su intento final después de la quinta respuesta.',
       ],
       scoring: 'El jugador con la identidad oculta gana 3 puntos si acierta. Una respuesta incorrecta no da puntos.',
     },
@@ -204,7 +204,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'Un jugador recibe una palabra en secreto y la representa solo con gestos y movimientos, sin hablar ni dar pistas sonoras.',
         'El grupo tiene hasta 60 segundos para adivinar; el jugador puede terminar antes. Después indica si se acertó.',
-        'El turno pasa al siguiente jugador. La racha de aciertos de cada persona se conserva durante toda la sesión.',
+        'El turno pasa al siguiente jugador. La racha de aciertos de cada persona se conserva durante la sesión actual de Mímica.',
       ],
       scoring: 'Un acierto da 1 punto; la racha aumenta la recompensa a 2 y hasta un máximo de 3 puntos. Un fallo reinicia la racha de ese jugador.',
     },

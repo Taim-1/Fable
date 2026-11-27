@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignMafiaRoles, determineMafiaWinner, resolveNight, shuffle, tallyVotes } from '@/games/mafia/rules';
+import { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, shuffle, tallyVotes } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
 
 const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
@@ -48,6 +48,20 @@ describe('Mafia rules', () => {
       { playerId: 'p4', role: 'doctor' as const },
     ];
     expect(determineMafiaWinner(roles, ['p1', 'p2', 'p3', 'p4'])).toBe('mafia');
+  });
+  it('requires every living Mafia member to vote for a living non-Mafia target', () => {
+    expect(resolveMafiaTargetVote(['p3', 'p3'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2']))
+      .toEqual({ targetPlayerId: 'p3', tied: false, counts: { p3: 2 } });
+    expect(() => resolveMafiaTargetVote(['p3'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2']))
+      .toThrow(RangeError);
+    expect(() => resolveMafiaTargetVote(['p2', 'p3'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2']))
+      .toThrow(TypeError);
+    expect(() => resolveMafiaTargetVote(['p4', 'p4'], ['p1', 'p2', 'p3'], ['p1', 'p2']))
+      .toThrow(TypeError);
+  });
+  it('does not select a target when living Mafia votes are tied', () => {
+    expect(resolveMafiaTargetVote(['p3', 'p4'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2']))
+      .toEqual({ targetPlayerId: null, tied: true, counts: { p3: 1, p4: 1 } });
   });
   it('reports a tie instead of randomly eliminating a player', () => {
     expect(tallyVotes(['a', 'b'])).toEqual({ winner: null, tied: true });

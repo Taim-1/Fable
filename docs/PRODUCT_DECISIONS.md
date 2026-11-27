@@ -41,7 +41,7 @@ Game-specific rules may show interim round results and continue to the next play
 ## Game rules and content lifecycle
 
 - Each of the eight approved games has an in-app rulebook in Arabic, English, French, and Spanish. The rulebook must match the live game flow and scoring.
-- Prompt-based games must never stop because a content pack is exhausted. They begin a new cycle automatically and avoid repeating an item within the current cycle; at a cycle boundary the immediately previous item is avoided whenever at least two eligible items exist.
+- Prompt-based games must never stop because a content pack is exhausted. They begin a new cycle automatically and avoid repeating an item within the current cycle; at a cycle boundary the immediately previous content family is avoided whenever at least two distinct eligible families exist.
 - Outside the Story maintains isolated per-category usage history across app launches. Food, Places, Animals, and the other categories do not consume one another's pools.
 - Mafia's night action is a team vote: each living Mafia member submits one private target vote. A tie means no night target is selected. The Doctor and Detective act if alive, then the Town votes during the day. Night/day repeats until a team wins.
 - Outside the Story uses one word shared by all non-outsiders, one vote per player without self-voting, a tie-safe outsider result, and a final word guess if the outsider is caught.

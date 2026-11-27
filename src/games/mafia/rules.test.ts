@@ -78,6 +78,20 @@ describe('Mafia rules', () => {
     expect(getNightKillerId(roles, ['silencer', 'regular', 'town'])).toBe('regular');
   });
 
+  it('rotates the successor kill choice among multiple living regular Mafia members', () => {
+    const roles: MafiaAssignment[] = [
+      { playerId: 'boss', role: 'mafia-boss' },
+      { playerId: 'regular-1', role: 'mafia' },
+      { playerId: 'regular-2', role: 'mafia' },
+      { playerId: 'silencer', role: 'silencer-mafia' },
+    ];
+    const survivors = ['regular-1', 'regular-2', 'silencer', 'town-1', 'town-2', 'town-3'];
+    expect(getNightKillerId(roles, survivors, 1)).toBe('regular-1');
+    expect(getNightKillerId(roles, survivors, 2)).toBe('regular-2');
+    expect(getNightKillerId(roles, survivors, 3)).toBe('regular-1');
+    expect(() => getNightKillerId(roles, survivors, 0)).toThrow(RangeError);
+  });
+
   it('hands both the kill and silence action to the Silencer after Boss and regular Mafia are out', () => {
     const roles: MafiaAssignment[] = [
       { playerId: 'boss', role: 'mafia-boss' },

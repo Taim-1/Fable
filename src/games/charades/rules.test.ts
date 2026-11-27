@@ -11,4 +11,9 @@ describe('Charades scoring',()=>{
   it('resets the streak after an incorrect answer',()=>{
     expect(scoreCharade(false,4)).toEqual({points:0,nextStreak:0});
   });
+  it('rejects invalid streak values',()=>{
+    expect(()=>scoreCharade(true,-1)).toThrow(RangeError);
+    expect(()=>scoreCharade(true,1.5)).toThrow(RangeError);
+    expect(()=>scoreCharade(true,Number.NaN)).toThrow(RangeError);
+  });
 });

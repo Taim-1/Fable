@@ -648,9 +648,9 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
           ] as const).map(([key, role]) => <div className="mafia-count-row" key={key}>
             <span>{setupCopy.roles[key]}</span>
             <div className="mafia-count-control">
-              <button type="button" onClick={() => changeRoleCount(key, -1)} disabled={roleCounts[key] === 0} aria-label={language === 'ar' ? 'تقليل' : 'Decrease'}>−</button>
+              <button type="button" onClick={() => changeRoleCount(key, -1)} disabled={roleCounts[key] === 0} aria-label={language === 'ar' ? `تقليل ${setupCopy.roles[key]}` : `Decrease ${setupCopy.roles[key]}`}>−</button>
               <strong>{roleCounts[key]}</strong>
-              <button type="button" onClick={() => changeRoleCount(key, 1)} disabled={!roleCountCanChange(key, 1)} aria-label={language === 'ar' ? 'زيادة' : 'Increase'}>＋</button>
+              <button type="button" onClick={() => changeRoleCount(key, 1)} disabled={!roleCountCanChange(key, 1)} aria-label={language === 'ar' ? `زيادة ${setupCopy.roles[key]}` : `Increase ${setupCopy.roles[key]}`}>＋</button>
             </div>
           </div>)}
           <div className="mafia-count-row citizens"><span>{roleText[language].citizen}</span><strong>{citizenCount}</strong></div>

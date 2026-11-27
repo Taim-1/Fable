@@ -428,14 +428,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     }
   };
 
-  const chooseDoctorTarget = () => {
-    if (!doctorTargets || !document.activeElement) return;
-  };
-
-  const submitDoctorTarget = (targetId: string) => {
-    if (!targetId || !currentDoctorId) return;
-    const nextTargets = [...doctorTargets, targetId];
-    setDoctorTargets(nextTargets);
+  const submitDoctorTarget = () => {
+    if (!doctorTargets[doctorIndex] || !currentDoctorId) return;
     if (doctorIndex < doctors.length - 1) {
       setDoctorIndex(index => index + 1);
       setPhase(phaseForAction('doctor-handoff', 'doctor-action'));
@@ -624,7 +618,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
         <span className="eyebrow">{copy.doctor} · {doctorIndex + 1}/{doctors.length}</span><h2>{actionPlayerName(currentDoctorId)}</h2>
         <p>{roleInstructions[language].doctor}</p>
         <div className="choice-list">{activePlayers.map(player => <button key={player.id} className={doctorTargets[doctorIndex] === player.id ? 'choice selected' : 'choice'} onClick={() => setDoctorTargets(current => [...current.slice(0, doctorIndex), player.id])}><span>{player.name}</span><i>{doctorTargets[doctorIndex] === player.id ? '✓' : ''}</i></button>)}</div>
-        <button className="primary-button" disabled={!doctorTargets[doctorIndex]} onClick={() => submitDoctorTarget(doctorTargets[doctorIndex] ?? '')}>{copy.continue}</button>
+        <button className="primary-button" disabled={!doctorTargets[doctorIndex]} onClick={submitDoctorTarget}>{copy.continue}</button>
       </div>}
 
       {phase === 'detective-handoff' && <div className="session-card handoff-card">

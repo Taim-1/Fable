@@ -5,8 +5,11 @@ const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
-const PAGE_SIZE = 300;
-const ENDPOINT = 'https://query-next.wikidata.org/sparql';
+const PAGE_SIZE = 100;
+const ENDPOINTS = [
+  'https://query.wikidata.org/sparql',
+  'https://query-next.wikidata.org/sparql',
+];
 
 const categories = [
   { id: 'food', roots: ['Q2095', 'Q746549', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
@@ -83,45 +86,54 @@ function makeLabelsQuery(qids) {
 }
 
 async function requestBindings(query, description) {
-  const url = new URL(ENDPOINT);
-  url.searchParams.set('timeout', '60s');
-  const body = new URLSearchParams({ query }).toString();
-
   let lastError;
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    let retryAfterMs = null;
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/sparql-results+json',
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
-        },
-        body,
-        signal: AbortSignal.timeout(75_000),
-      });
-      if (!response.ok) {
-        const error = new Error('Wikidata returned HTTP ' + response.status);
-        error.status = response.status;
-        const retryAfter = Number(response.headers.get('retry-after'));
-        if (Number.isFinite(retryAfter) && retryAfter > 0) retryAfterMs = Math.min(30_000, retryAfter * 1_000);
-        if (response.status !== 429 && response.status < 500) throw error;
-        lastError = error;
-      } else {
-        const body = await response.json();
-        if (!Array.isArray(body?.results?.bindings)) throw new Error('Wikidata returned an invalid SPARQL response.');
-        return body.results.bindings;
-      }
-    } catch (error) {
-      if (error?.status && error.status !== 429 && error.status < 500) throw error;
-      lastError = error;
-    }
 
-    if (attempt < 4) await sleepMs(retryAfterMs ?? Math.min(30_000, 2_000 * (2 ** attempt)));
+  for (const endpoint of ENDPOINTS) {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      let retryAfterMs = null;
+      try {
+        const url = new URL(endpoint);
+        url.searchParams.set('timeout', '40s');
+        const body = new URLSearchParams({ query }).toString();
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/sparql-results+json',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
+          },
+          body,
+          signal: AbortSignal.timeout(50_000),
+        });
+        if (!response.ok) {
+          const error = new Error(endpoint + ' returned HTTP ' + response.status);
+          error.status = response.status;
+          const retryAfter = Number(response.headers.get('retry-after'));
+          if (Number.isFinite(retryAfter) && retryAfter > 0) retryAfterMs = Math.min(30_000, retryAfter * 1_000);
+          if (response.status !== 429 && response.status < 500) throw error;
+          lastError = error;
+        } else {
+          const result = await response.json();
+          if (!Array.isArray(result?.results?.bindings)) {
+            throw new Error(endpoint + ' returned an invalid SPARQL response.');
+          }
+          return result.results.bindings;
+        }
+      } catch (error) {
+        if (error?.status && error.status !== 429 && error.status < 500) throw error;
+        lastError = error;
+      }
+
+      if (attempt < 3) {
+        await sleepMs(retryAfterMs ?? Math.min(20_000, 1_500 * (2 ** attempt)));
+      }
+    }
   }
 
-  throw new Error('Wikidata request failed while ' + description + ': ' + String(lastError));
+  throw new Error(
+    'All Wikidata query endpoints failed while ' + description + ': ' + String(lastError),
+  );
 }
 
 async function fetchPage(category, cursor) {

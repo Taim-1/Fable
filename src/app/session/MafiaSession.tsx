@@ -134,6 +134,7 @@ const modeCopy: Record<Language, {
   dayScript: string;
   voteScript: string;
   voteResultScript: string;
+  resultScript: string;
   silencerFallback: string;
   killTargetLabel: string;
   silencedLabel: string;
@@ -165,6 +166,7 @@ const modeCopy: Record<Language, {
     dayScript: 'أعلن انتهاء الليل، اقرأ نتيجة الليل واسم من تم تسكيته، ثم اطلب من الجميع فتح أعينهم وابدأوا النقاش.',
     voteScript: 'مرّ على كل لاعب حيّ وسجّل صوتاً واحداً منه لشخص آخر. اللاعب المسكّت يصوّت بصمت ولا يتكلم.',
     voteResultScript: 'أعلن نتيجة التصويت النهاري: إذا كان هناك لاعب متصدر وحده، اذكر اسمه ودوره؛ وإذا تعادل أعلى عدد من الأصوات، أعلن أن أحداً لم يخرج.',
+    resultScript: 'انتهت الجولة. أعلن الفريق الفائز، ثم راجع الأدوار وحالة كل لاعب والنقاط النهائية.',
     silencerFallback: 'لم يبقَ من المافيا إلا مافيا التسكيت: اختيار صاحب صلاحية القتل فيها يكون للقتل والتسكيت معاً.',
     killTargetLabel: 'هدف القتل',
     silencedLabel: 'المسكّتون',
@@ -196,6 +198,7 @@ const modeCopy: Record<Language, {
     dayScript: 'Announce that night is over, read the night result and any silenced player, then ask everyone to open their eyes and begin discussion.',
     voteScript: 'Ask every living player for one vote against another player. A silenced player may vote silently but must not speak.',
     voteResultScript: 'Announce the daytime vote result: name and reveal the role of a sole top-voted player, or announce that nobody is eliminated in a tie.',
+    resultScript: 'The match is over. Announce the winning team, then review every role, player status, and final score.',
     silencerFallback: 'The Silencer Mafia is the only Mafia type remaining: the current killer’s choice both silences and targets the victim.',
     killTargetLabel: 'Night kill target',
     silencedLabel: 'Silenced players',
@@ -227,6 +230,7 @@ const modeCopy: Record<Language, {
     dayScript: 'Annoncez la fin de la nuit, lisez son résultat et le nom de la personne réduite au silence, puis demandez à tous d’ouvrir les yeux.',
     voteScript: 'Demandez à chaque joueur vivant de voter une fois pour une autre personne. Une personne réduite au silence peut voter sans parler.',
     voteResultScript: 'Annoncez le résultat du vote : révélez le nom et le rôle du seul joueur en tête, ou annoncez qu’une égalité n’élimine personne.',
+    resultScript: 'La partie est terminée. Annoncez l’équipe gagnante, puis vérifiez tous les rôles, l’état des joueurs et le score final.',
     silencerFallback: 'Le Mafieux silencieux est le seul type de Mafia restant : le choix de celui qui prend le relais réduit aussi la cible au silence.',
     killTargetLabel: 'Cible du meurtre',
     silencedLabel: 'Joueurs réduits au silence',
@@ -258,6 +262,7 @@ const modeCopy: Record<Language, {
     dayScript: 'Anuncia el final de la noche, lee el resultado y quién ha sido silenciado, y pide a todos que abran los ojos.',
     voteScript: 'Pide a cada jugador vivo un voto para otra persona. Quien esté silenciado puede votar sin hablar.',
     voteResultScript: 'Anuncia el resultado de la votación: revela el nombre y rol de quien tenga más votos en solitario, o explica que un empate no elimina a nadie.',
+    resultScript: 'La partida ha terminado. Anuncia el equipo ganador y revisa todos los roles, el estado de los jugadores y la puntuación final.',
     silencerFallback: 'La Mafia Silenciadora es el único tipo de Mafia que queda: la elección de quien toma el relevo silencia y también señala a la víctima.',
     killTargetLabel: 'Objetivo del asesinato',
     silencedLabel: 'Jugadores silenciados',
@@ -279,6 +284,7 @@ function moderatorPrompt(language: Language, phase: Phase, fallback: string): st
   if (phase === 'day-report' || phase === 'day-discussion') return copy.dayScript;
   if (phase === 'vote-handoff' || phase === 'vote') return copy.voteScript;
   if (phase === 'vote-result') return copy.voteResultScript;
+  if (phase === 'result') return copy.resultScript;
   return fallback;
 }
 
@@ -592,7 +598,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       </header>
       <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">FABLE STRATEGY</span><h1>{game.name[language]}</h1></div></div>
 
-      {moderatorMode === 'external' && phase !== 'intro' && phase !== 'result' && <aside className="moderator-console">
+      {moderatorMode === 'external' && phase !== 'intro' && <aside className="moderator-console">
         <div className="moderator-console-heading"><span className="eyebrow">{setupCopy.moderatorTitle}</span><span className="moderator-console-stage">{stageLabel} · {round}</span></div>
         <p>{setupCopy.moderatorBody}</p>
         <div className="moderator-console-script">{moderatorPrompt(language, phase, setupCopy.moderatorBody)}</div>

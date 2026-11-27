@@ -22,7 +22,10 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 }
 
 export function assignMafiaRoles(players: readonly Player[], random: () => number = Math.random): readonly MafiaAssignment[] {
-  if (players.length < 4) throw new RangeError('Mafia requires at least four players.');
+  if (players.length < 4 || players.length > 18) throw new RangeError('Mafia requires between four and eighteen players.');
+  if (new Set(players.map(player => player.id)).size !== players.length) {
+    throw new TypeError('Mafia players must have unique IDs.');
+  }
   const mafiaCount = players.length < 7 ? 1 : players.length < 11 ? 2 : 3;
   const roles: MafiaRole[] = [
     ...Array.from({ length: mafiaCount }, () => 'mafia' as const),

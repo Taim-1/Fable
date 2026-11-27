@@ -121,7 +121,7 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament,on
   const outcome=resolveNight(targetId,doctorTarget||null,alive);
   const next=outcome.eliminatedPlayerId?alive.filter(id=>id!==outcome.eliminatedPlayerId):alive;
   const message=outcome.eliminatedPlayerId
-   ? `${players.find(player=>player.id===outcome.eliminatedPlayerId)?.name??''} · ${copy.eliminated}`
+   ? `${players.find(player=>player.id===outcome.eliminatedPlayerId)?.name??''} · ${copy.eliminated} · ${roleText[language][roleFor(outcome.eliminatedPlayerId)]}`
    : targetId&&outcome.saved?copy.saved:copy.noConsensus;
   finishResult(next,message);
  };

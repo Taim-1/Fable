@@ -4,6 +4,7 @@
   "description": "One phone. Eight games. Endless stories.",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#101112",
   "theme_color": "#101112",
   "icons": [

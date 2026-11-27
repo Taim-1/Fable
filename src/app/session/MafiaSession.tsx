@@ -9,6 +9,7 @@ import {
   getNightKillerId,
   isMafiaRole,
   resolveMafiaActionTarget,
+  resolveSilencerTarget,
   resolveNight,
   resolveTownVote,
   validateMafiaRoleCounts,
@@ -477,7 +478,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const chooseSilencerTarget = () => {
     if (!silencerTarget || !currentSilencerId) return;
-    const target = resolveMafiaActionTarget(silencerTarget, alive, livingMafiaIds);
+    const target = resolveSilencerTarget(silencerTarget, silencedTargets, alive, livingMafiaIds);
     const nextTargets = [...silencedTargets, target];
     setSilencedTargets(nextTargets);
     setSilencerTarget('');

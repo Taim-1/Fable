@@ -1,5 +1,6 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { isValidWikidataId } from './wikidata-utils.mjs';
 
 const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
@@ -74,7 +75,7 @@ function makeQuery(category, root, cursor) {
     '  }',
     '}',
     'ORDER BY STR(?item)',
-  ].join('\\n');
+  ].join('\n');
 }
 
 function makeLabelsQuery(qids) {

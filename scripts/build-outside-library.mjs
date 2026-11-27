@@ -49,16 +49,15 @@ const normalize = (value, language) => {
   return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
 };
 
-function makeQuery(category, cursor) {
-  const roots = category.roots.map(id => 'wd:' + id).join(' ');
+function makeQuery(category, root, cursor) {
+  if (!/^Q\d+$/u.test(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const weaponFilter = category.excludeWeapons
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
     : '';
   return [
     'SELECT DISTINCT ?item ?en WHERE {',
-    '  VALUES ?root { ' + roots + ' }',
-    '  ?item wdt:P31/wdt:P279* ?root ;',
+    '  ?item wdt:P31/wdt:P279* wd:' + root + ' ;',
     '        wikibase:sitelinks ?sitelinks ;',
     '        rdfs:label ?en .',
     '  FILTER(?sitelinks >= 1)',
@@ -136,8 +135,11 @@ async function requestBindings(query, description) {
   );
 }
 
-async function fetchPage(category, cursor) {
-  return requestBindings(makeQuery(category, cursor), 'collecting ' + category.id + ' item labels');
+async function fetchPage(category, root, cursor) {
+  return requestBindings(
+    makeQuery(category, root, cursor),
+    'collecting ' + category.id + ' items under root ' + root,
+  );
 }
 
 async function fetchLabels(qids) {
@@ -155,7 +157,7 @@ const categorySignature = JSON.stringify(categories.map(({ id, roots, excludeWea
 async function readCheckpoint() {
   try {
     const value = JSON.parse(await readFile(checkpointPath, 'utf8'));
-    if (value?.schema !== 2 || value.targetPerCategory !== TARGET_PER_CATEGORY || value.categorySignature !== categorySignature) return null;
+    if (![2, 3].includes(value?.schema) || value.targetPerCategory !== TARGET_PER_CATEGORY || value.categorySignature !== categorySignature) return null;
     return value;
   } catch {
     return null;
@@ -181,10 +183,16 @@ async function main() {
     const saved = checkpoint?.banks?.[category.id];
     return [category.id, validRows(saved) ? saved.slice(0, TARGET_PER_CATEGORY) : []];
   }));
-  const cursors = new Map(categories.map(category => [
-    category.id,
-    typeof checkpoint?.cursors?.[category.id] === 'string' ? checkpoint.cursors[category.id] : null,
-  ]));
+  const cursors = new Map(categories.map(category => {
+    const saved = checkpoint?.schema === 3 ? checkpoint.cursors?.[category.id] : null;
+    const rootIndex = Number.isSafeInteger(saved?.rootIndex)
+      ? Math.max(0, Math.min(category.roots.length, saved.rootIndex))
+      : 0;
+    const lastQid = typeof saved?.lastQid === 'string' && /^Q\d+$/u.test(saved.lastQid)
+      ? saved.lastQid
+      : null;
+    return [category.id, { rootIndex, lastQid }];
+  }));
   const exhausted = new Set(Array.isArray(checkpoint?.exhausted)
     ? checkpoint.exhausted.filter(id => categories.some(category => category.id === id))
     : []);
@@ -202,7 +210,7 @@ async function main() {
 
   async function saveCheckpoint() {
     const snapshot = {
-      schema: 2,
+      schema: 3,
       targetPerCategory: TARGET_PER_CATEGORY,
       categorySignature,
       banks: Object.fromEntries(categories.map(category => [category.id, banks.get(category.id)])),
@@ -223,10 +231,18 @@ async function main() {
       if (items.length >= MAX_PER_CATEGORY) exhausted.add(category.id);
       if (exhausted.has(category.id) || total >= TARGET_TOTAL) continue;
 
-      const previousCursor = cursors.get(category.id);
-      const bindings = await fetchPage(category, previousCursor);
-      if (!bindings.length) {
+      const cursorState = cursors.get(category.id);
+      if (cursorState.rootIndex >= category.roots.length) {
         exhausted.add(category.id);
+        await saveCheckpoint();
+        continue;
+      }
+      const root = category.roots[cursorState.rootIndex];
+      const bindings = await fetchPage(category, root, cursorState.lastQid);
+      if (!bindings.length) {
+        const nextRootIndex = cursorState.rootIndex + 1;
+        if (nextRootIndex >= category.roots.length) exhausted.add(category.id);
+        else cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
         await saveCheckpoint();
         continue;
       }
@@ -241,7 +257,7 @@ async function main() {
         localizedById.get(qid)[language] = labelRow.label.value;
       }
 
-      let nextCursor = cursors.get(category.id);
+      let nextCursor = cursorState.lastQid;
       for (const row of bindings) {
         const qid = qidFromUri(row.item.value);
         nextCursor = qid;
@@ -270,10 +286,14 @@ async function main() {
         if (items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) break;
       }
 
-      if (items.length >= MAX_PER_CATEGORY || bindings.length < PAGE_SIZE || nextCursor === previousCursor) {
+      if (items.length >= MAX_PER_CATEGORY) {
         exhausted.add(category.id);
+      } else if (bindings.length < PAGE_SIZE || nextCursor === cursorState.lastQid) {
+        const nextRootIndex = cursorState.rootIndex + 1;
+        if (nextRootIndex >= category.roots.length) exhausted.add(category.id);
+        else cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
       } else {
-        cursors.set(category.id, nextCursor);
+        cursors.set(category.id, { rootIndex: cursorState.rootIndex, lastQid: nextCursor });
       }
       await saveCheckpoint();
       console.log(category.id + ': ' + items.length.toLocaleString('en-US') + ' / ' + TARGET_PER_CATEGORY.toLocaleString('en-US'));

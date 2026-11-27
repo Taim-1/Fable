@@ -10,44 +10,68 @@ permissions:
   contents: write
 
 concurrency:
-  group: fable-content-library-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-library:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Validate library builder syntax
         run: node --check scripts/build-outside-library.mjs
+
       - uses: actions/cache/restore@v4
         with:
           path: .cache/outside-library-progress.json
-          key: fable-outside-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: fable-outside-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            fable-outside-v2-
             fable-outside-v1-
+
       - name: Collect 10,000 unique entries per category
+        id: collect
+        continue-on-error: true
         run: node scripts/build-outside-library.mjs
+
       - name: Save collection checkpoint
         if: always() && hashFiles('.cache/outside-library-progress.json') != ''
         uses: actions/cache/save@v4
         with:
           path: .cache/outside-library-progress.json
-          key: fable-outside-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: fable-outside-v2-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload resumable collection checkpoint
+        if: always() && hashFiles('.cache/outside-library-progress.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: FABLE-outside-library-progress
+          path: .cache/outside-library-progress.json
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Install app dependencies
+        if: always()
         run: npm install --no-audit --no-fund
+
       - name: Verify app and tests
+        id: verify
+        if: always()
         run: |
           npm run typecheck
           npm test
           npm run build
+
       - name: Commit verified offline library
+        if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -58,3 +82,9 @@ jobs:
             git commit -m "Add verified 100k-entry Outside the Story library"
             git push origin HEAD:main
           fi
+
+      - name: Report incomplete collection
+        if: always() && steps.collect.outcome != 'success'
+        run: |
+          echo "::error::The app checks still ran, but the complete 100,000-entry pack was not generated."
+          exit 1

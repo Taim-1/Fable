@@ -14,6 +14,19 @@ on:
       - 'capacitor.config.ts'
       - 'index.html'
       - '.github/workflows/android.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '!src/**/*.test.ts'
+      - 'public/**'
+      - 'assets/**'
+      - 'scripts/generate-offline-cache.mjs'
+      - 'public/content/outside/**'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'index.html'
+      - '.github/workflows/android.yml'
   workflow_run:
     workflows:
       - "FABLE content library (100k entries)"

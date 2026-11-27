@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/build-outside-library.mjs'
+      - 'docs/CONTENT_LIBRARY_PLAN.md'
+      - 'scripts/validate-outside-packs.mjs'
 
 permissions:
   contents: write

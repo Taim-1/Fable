@@ -11,7 +11,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     ar: {
       goal: 'يفوز أهل المدينة عندما يخرج جميع أفراد المافيا. وتفوز المافيا عندما يصبح عدد أفرادها الأحياء مساوياً لبقية الأحياء أو أكبر.',
       steps: [
-        'تُوزّع الأدوار سراً: مافيا واحدة من 4 إلى 6 لاعبين، واثنتان من 7 إلى 10، وثلاث من 11 إلى 18؛ ويوجد مسعف ومحقق واحد.',
+        'تُوزّع الأدوار سراً: مافيا واحدة من 4 إلى 6 لاعبين، واثنتان من 7 إلى 10، وثلاث من 11 إلى 18؛ ويوجد مسعف ومحقق واحد. تظهر لأفراد المافيا أسماء زملائهم على بطاقاتهم الخاصة.',
         'في الليل يصوّت كل فرد مافيا حيّ سراً لاختيار لاعب غير مافيا. الهدف صاحب أكثر الأصوات يُختار؛ وإذا تعادل التصويت فلا يُستهدف أحد.',
         'إذا اختارت المافيا هدفاً، يحاول المسعف حماية لاعب حي واحد ويمكنه حماية نفسه أيضاً. ويختار المحقق لاعباً حياً آخر غير نفسه ليفحص دوره سراً، حتى لو لم تتفق المافيا على هدف.',
         'في النهار يناقش اللاعبون ما حدث، ثم يصوّت كل لاعب حي لشخص آخر. يخرج صاحب أعلى عدد أصوات إذا كان متصدراً وحده؛ والتعادل لا يُخرج أحداً.',
@@ -22,7 +22,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     en: {
       goal: 'The Town wins when every Mafia member is eliminated. The Mafia wins when its living members equal or outnumber all other living players.',
       steps: [
-        'Roles are private: 1 Mafia for 4–6 players, 2 for 7–10, and 3 for 11–18, plus one Doctor and one Detective.',
+        'Roles are private: 1 Mafia for 4–6 players, 2 for 7–10, and 3 for 11–18, plus one Doctor and one Detective. Mafia members see their teammates’ names on their private role cards.',
         'At night, every living Mafia member privately votes for a non-Mafia target. The most-voted target is selected; a tie means no target is chosen.',
         'If the Mafia selects a target, the Doctor chooses one living player to protect and may protect themselves. The Detective privately checks one other living player and sees their role, even if the Mafia vote is tied.',
         'During the day, living players discuss and then each votes for someone else. A sole highest-voted player is eliminated; a tie eliminates nobody.',
@@ -33,7 +33,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     fr: {
       goal: 'La Ville gagne lorsque tous les membres de la Mafia sont éliminés. La Mafia gagne lorsque ses membres encore en vie sont aussi nombreux ou plus nombreux que les autres joueurs vivants.',
       steps: [
-        'Les rôles sont secrets : 1 Mafieux pour 4 à 6 joueurs, 2 pour 7 à 10 et 3 pour 11 à 18, avec un Médecin et un Détective.',
+        'Les rôles sont secrets : 1 Mafieux pour 4 à 6 joueurs, 2 pour 7 à 10 et 3 pour 11 à 18, avec un Médecin et un Détective. Les membres de la Mafia voient les noms de leurs coéquipiers sur leurs cartes privées.',
         'La nuit, chaque Mafieux vivant vote secrètement pour une cible qui ne fait pas partie de la Mafia. La cible ayant le plus de voix est retenue ; en cas d’égalité, aucune cible n’est choisie.',
         'Si la Mafia choisit une cible, le Médecin protège un joueur vivant et peut se protéger lui-même. Le Détective examine secrètement un autre joueur vivant et découvre son rôle, même si le vote de la Mafia est à égalité.',
         'Le jour, les joueurs vivants discutent puis votent chacun pour une autre personne. Seul le joueur ayant le plus de voix est éliminé ; en cas d’égalité, personne ne sort.',
@@ -44,7 +44,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     es: {
       goal: 'La Ciudad gana cuando elimina a todos los miembros de la Mafia. La Mafia gana cuando sus miembros vivos igualan o superan al resto de jugadores vivos.',
       steps: [
-        'Los roles son secretos: 1 mafioso para 4–6 jugadores, 2 para 7–10 y 3 para 11–18, además de un Médico y un Detective.',
+        'Los roles son secretos: 1 mafioso para 4–6 jugadores, 2 para 7–10 y 3 para 11–18, además de un Médico y un Detective. Los miembros de la Mafia ven los nombres de sus compañeros en sus tarjetas privadas.',
         'Por la noche, cada mafioso vivo vota en secreto por un objetivo que no sea de la Mafia. Se elige al más votado; si hay empate, no se elige objetivo.',
         'Si la Mafia elige un objetivo, el Médico protege a un jugador vivo y puede protegerse a sí mismo. El Detective investiga en secreto a otro jugador vivo y descubre su rol, incluso si el voto de la Mafia termina en empate.',
         'Durante el día, los jugadores vivos debaten y luego cada uno vota por otra persona. Se elimina al único jugador con más votos; en caso de empate, nadie sale.',
@@ -285,7 +285,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     ar: {
       goal: 'يوصل الرسام الكلمة إلى المجموعة عن طريق الرسم فقط.',
       steps: [
-        'يختار التطبيق رساماً، ويكشف له كلمة سرية لا تظهر لبقية اللاعبين.',
+        'يختار التطبيق رساماً عشوائياً، ولا يختار الرسام نفسه في دورين متتاليين ما دام هناك لاعب آخر. ثم يكشف له كلمة سرية لا تظهر لبقية اللاعبين.',
         'يرسم اللاعب على اللوحة خلال 60 ثانية، ويمكنه استخدام الألوان وأحجام القلم والممحاة والتراجع والإعادة.',
         'بعد انتهاء الرسم، تقرر المجموعة هل تم تخمين الكلمة أم لا.',
       ],
@@ -294,7 +294,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     en: {
       goal: 'The artist communicates the secret word to the group through drawing alone.',
       steps: [
-        'The app selects an artist and privately reveals a word that the other players do not see.',
+        'The app selects an artist at random and avoids choosing the same artist in consecutive turns when another player is available. It privately reveals a word that the other players do not see.',
         'The artist draws on the canvas for up to 60 seconds, using colors, brush sizes, the eraser, undo, and redo.',
         'When drawing ends, the group decides whether the word was guessed.',
       ],
@@ -303,7 +303,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     fr: {
       goal: 'Le dessinateur fait deviner le mot secret au groupe uniquement grâce au dessin.',
       steps: [
-        'L’application choisit un dessinateur et lui révèle un mot que les autres joueurs ne voient pas.',
+        'L’application choisit un dessinateur au hasard et évite de choisir la même personne deux fois de suite lorsqu’un autre joueur est disponible. Elle lui révèle en privé un mot que les autres ne voient pas.',
         'Le dessinateur utilise le canevas pendant 60 secondes au maximum, avec les couleurs, les tailles de pinceau, la gomme, l’annulation et le rétablissement.',
         'À la fin du dessin, le groupe indique si le mot a été deviné.',
       ],
@@ -312,7 +312,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
     es: {
       goal: 'El artista comunica la palabra secreta al grupo únicamente mediante un dibujo.',
       steps: [
-        'La aplicación elige a un artista y le muestra en privado una palabra que los demás no ven.',
+        'La aplicación elige un artista al azar y evita repetirlo en turnos consecutivos si hay otra persona disponible. Le muestra en privado una palabra que los demás no ven.',
         'El artista dibuja en el lienzo durante un máximo de 60 segundos y puede usar colores, tamaños de pincel, borrador, deshacer y rehacer.',
         'Al terminar, el grupo decide si ha adivinado la palabra.',
       ],

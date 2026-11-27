@@ -13,7 +13,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'تُوزّع الأدوار سراً: مافيا واحدة من 4 إلى 6 لاعبين، واثنتان من 7 إلى 10، وثلاث من 11 إلى 18؛ ويوجد مسعف ومحقق واحد.',
         'في الليل يصوّت كل فرد مافيا حيّ سراً لاختيار لاعب غير مافيا. الهدف صاحب أكثر الأصوات يُختار؛ وإذا تعادل التصويت فلا يُستهدف أحد.',
-        'يختار المسعف لاعباً حياً واحداً لينقذه، ويختار المحقق لاعباً حياً آخر غير نفسه ليفحص دوره سراً.',
+        'إذا اختارت المافيا هدفاً، يحاول المسعف حماية لاعب حي واحد ويمكنه حماية نفسه أيضاً. ويختار المحقق لاعباً حياً آخر غير نفسه ليفحص دوره سراً، حتى لو لم تتفق المافيا على هدف.',
         'في النهار يناقش اللاعبون ما حدث، ثم يصوّت كل لاعب حي لشخص آخر. يخرج صاحب أعلى عدد أصوات إذا كان متصدراً وحده؛ والتعادل لا يُخرج أحداً.',
         'تتكرر دورة الليل والنهار حتى يتحقق شرط فوز أحد الفريقين.',
       ],
@@ -24,7 +24,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'Roles are private: 1 Mafia for 4–6 players, 2 for 7–10, and 3 for 11–18, plus one Doctor and one Detective.',
         'At night, every living Mafia member privately votes for a non-Mafia target. The most-voted target is selected; a tie means no target is chosen.',
-        'The Doctor chooses one living player to protect. The Detective privately checks one other living player and sees their role.',
+        'If the Mafia selects a target, the Doctor chooses one living player to protect and may protect themselves. The Detective privately checks one other living player and sees their role, even if the Mafia vote is tied.',
         'During the day, living players discuss and then each votes for someone else. A sole highest-voted player is eliminated; a tie eliminates nobody.',
         'Night and day repeat until one team meets its win condition.',
       ],
@@ -35,7 +35,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'Les rôles sont secrets : 1 Mafieux pour 4 à 6 joueurs, 2 pour 7 à 10 et 3 pour 11 à 18, avec un Médecin et un Détective.',
         'La nuit, chaque Mafieux vivant vote secrètement pour une cible qui ne fait pas partie de la Mafia. La cible ayant le plus de voix est retenue ; en cas d’égalité, aucune cible n’est choisie.',
-        'Le Médecin protège un joueur vivant. Le Détective examine secrètement un autre joueur vivant et découvre son rôle.',
+        'Si la Mafia choisit une cible, le Médecin protège un joueur vivant et peut se protéger lui-même. Le Détective examine secrètement un autre joueur vivant et découvre son rôle, même si le vote de la Mafia est à égalité.',
         'Le jour, les joueurs vivants discutent puis votent chacun pour une autre personne. Seul le joueur ayant le plus de voix est éliminé ; en cas d’égalité, personne ne sort.',
         'La nuit et le jour se répètent jusqu’à ce qu’une équipe remplisse sa condition de victoire.',
       ],
@@ -46,7 +46,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       steps: [
         'Los roles son secretos: 1 mafioso para 4–6 jugadores, 2 para 7–10 y 3 para 11–18, además de un Médico y un Detective.',
         'Por la noche, cada mafioso vivo vota en secreto por un objetivo que no sea de la Mafia. Se elige al más votado; si hay empate, no se elige objetivo.',
-        'El Médico protege a un jugador vivo. El Detective investiga en secreto a otro jugador vivo y descubre su rol.',
+        'Si la Mafia elige un objetivo, el Médico protege a un jugador vivo y puede protegerse a sí mismo. El Detective investiga en secreto a otro jugador vivo y descubre su rol, incluso si el voto de la Mafia termina en empate.',
         'Durante el día, los jugadores vivos debaten y luego cada uno vota por otra persona. Se elimina al único jugador con más votos; en caso de empate, nadie sale.',
         'La noche y el día se repiten hasta que un equipo cumpla su condición de victoria.',
       ],

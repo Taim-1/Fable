@@ -238,7 +238,22 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
 
  const nextTimedPlayer=async()=>{
   if(playerIndex<players.length-1){
-   setPlayerIndex(value=>value+1);setTimer(timedLength);setTimerActive(false);setPhase('handoff');return;
+   try{
+    const drawn=await pool.draw(categoryBank);
+    setChallenge(drawn.item.value);
+    setCycle(drawn.cycle);
+    setRemaining(drawn.remaining);
+    setPlayerIndex(value=>value+1);
+    setTimer(timedLength);
+    setTimerActive(false);
+    setScore(0);
+    setPhase('handoff');
+   }catch{
+    setError(copy.noRepeat);
+    setResult(copy.noRepeat);
+    setPhase('result');
+   }
+   return;
   }
   await drawNext();
  };

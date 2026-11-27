@@ -105,9 +105,14 @@ describe('Mafia rules', () => {
     expect(getLivingRoleIds(roles, survivors, 'silencer-mafia')).toEqual(['silencer']);
   });
 
-  it('resolves the last Silencer kill and silence against the same player, including when protection saves them', () => {
-    const outcome = resolveNight('town', ['town'], ['silencer', 'town']);
+  it('keeps the last Silencer target silenced even when a Doctor saves them from the kill', () => {
+    const alive = ['silencer', 'town'];
+    const mafia = ['silencer'];
+    const sharedTarget = resolveSilencerTarget('town', [], alive, mafia);
+    const outcome = resolveNight(sharedTarget, ['town'], alive);
+    const silencedForDay = [sharedTarget].filter(id => outcome.eliminatedPlayerId !== id);
     expect(outcome).toEqual({ eliminatedPlayerId: null, saved: true });
+    expect(silencedForDay).toEqual(['town']);
   });
 
   it('rotates the final kill choice among multiple living Silencers and gives every other Silencer a separate silence action', () => {

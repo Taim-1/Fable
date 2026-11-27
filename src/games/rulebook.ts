@@ -248,7 +248,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'حافظوا على سلسلة كلمات صحيحة؛ كل كلمة جديدة تبدأ بآخر حرف من الكلمة السابقة.',
       steps: [
         'تبدأ الجولة بكلمة يختارها التطبيق. يكتب كل لاعب كلمة واحدة في دوره.',
-        'يجب أن تبدأ الكلمة الجديدة بالحرف الأخير من الكلمة السابقة، وألا تكون قد استُخدمت من قبل في السلسلة.',
+        'يجب أن تكون كلمة حقيقية واحدة، وتبدأ بالحرف الأخير من الكلمة السابقة، وألا تكون قد استُخدمت في السلسلة. التطبيق يفحص الحرف والتكرار فقط، والمجموعة تتحقق من صحة الكلمة.',
         'إذا كانت الكلمة فارغة أو مكررة أو بدأت بحرف خاطئ تنتهي السلسلة. لا يوجد مؤقت لهذه اللعبة.',
       ],
       scoring: 'يحصل اللاعب على نقطة واحدة عن كل كلمة صحيحة يضيفها إلى السلسلة. الكلمة الابتدائية لا تمنح نقطة.',
@@ -257,7 +257,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Keep a valid word chain going: each new word must begin with the final letter of the previous word.',
       steps: [
         'The app provides the starting word. Each player submits one word on their turn.',
-        'The new word must begin with the previous word’s last letter and must not already appear in the chain.',
+        'Each entry must be one real word, begin with the previous word’s last letter, and be new to the chain. The app checks the letter and duplicates; the group confirms that the word is valid.',
         'An empty, repeated, or wrong-letter answer ends the chain. There is no timer.',
       ],
       scoring: 'A player earns one point for each valid word they add. The starting word does not score.',
@@ -266,7 +266,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Faites durer une chaîne de mots valide : chaque nouveau mot doit commencer par la dernière lettre du précédent.',
       steps: [
         'L’application fournit le mot de départ. Chaque joueur propose un mot à son tour.',
-        'Le nouveau mot doit commencer par la dernière lettre du mot précédent et ne doit pas avoir déjà été utilisé.',
+        'Chaque proposition doit être un vrai mot unique, commencer par la dernière lettre du mot précédent et ne pas avoir déjà été utilisée. L’application vérifie la lettre et les doublons ; le groupe confirme la validité du mot.',
         'Une réponse vide, répétée ou commençant par la mauvaise lettre met fin à la chaîne. Il n’y a pas de chronomètre.',
       ],
       scoring: 'Un joueur gagne un point pour chaque mot valide ajouté. Le mot de départ ne rapporte aucun point.',
@@ -275,7 +275,7 @@ export const GAME_RULEBOOK: Readonly<Record<GameId, Readonly<Record<Language, Ga
       goal: 'Mantened una cadena válida: cada palabra nueva debe empezar por la última letra de la palabra anterior.',
       steps: [
         'La aplicación proporciona la palabra inicial. Cada jugador añade una palabra en su turno.',
-        'La palabra nueva debe empezar por la última letra de la anterior y no debe haberse usado ya en la cadena.',
+        'Cada propuesta debe ser una palabra real, empezar por la última letra de la anterior y no haberse usado en la cadena. La aplicación comprueba la letra y los duplicados; el grupo confirma que la palabra es válida.',
         'Una respuesta vacía, repetida o con una letra inicial incorrecta termina la cadena. No hay temporizador.',
       ],
       scoring: 'Cada jugador gana un punto por cada palabra válida que añade. La palabra inicial no da puntos.',

@@ -22,8 +22,8 @@ describe('FABLE game rulebook', () => {
     const required: Record<Language, readonly string[]> = {
       ar: ['شيخ المافيا', 'مافيا التسكيت', 'القتل والتسكيت معاً', 'شاشة الحكم'],
       en: ['Mafia Boss', 'Silencer Mafia', 'silenced and selected for the kill', 'external human moderator'],
-      fr: ['Chef de la Mafia', 'Mafieux silencieux', 'réduite au silence et choisie pour le meurtre', 'console'],
-      es: ['Jefe de la Mafia', 'Mafia Silenciadora', 'silenciado y también es elegido para el asesinato', 'panel'],
+      fr: ['Chef de la Mafia', 'Mafieux silencieux', 'réduite au silence et ciblée pour le meurtre', 'console'],
+      es: ['Jefe de la Mafia', 'Mafia Silenciadora', 'silenciada y también es el objetivo del asesinato', 'panel'],
     };
     for (const language of languages) {
       const content = [

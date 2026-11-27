@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
-import { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, tallyVotes, type MafiaAssignment } from '@/games/mafia/rules';
+import { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, resolveTownVote, type MafiaAssignment } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';
 import { GameArt } from '@/app/components/GameArt';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
@@ -130,7 +130,7 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament,on
   if(!voteTarget)return;
   const next=[...votes,voteTarget];setVotes(next);setVoteTarget('');
   if(voterIndex<alive.length-1){setVoterIndex(index=>index+1);setPhase('vote-handoff');return;}
-  const result=tallyVotes(next);
+  const result=resolveTownVote(alive,next,alive);
   const removed=result.winner;
   const nextAlive=removed?alive.filter(id=>id!==removed):alive;
   const text=removed

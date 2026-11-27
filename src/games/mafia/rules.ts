@@ -63,16 +63,16 @@ export function resolveMafiaTargetVote(
   const eligible = new Set(aliveIds.filter(id => !mafia.has(id)));
   if (eligible.size === 0) throw new RangeError('The Mafia cannot choose a target when no non-Mafia players are alive.');
 
-  const counts: Record<string, number> = Object.create(null) as Record<string, number>;
+  const countMap = new Map<string, number>();
   for (const targetId of votes) {
     if (!eligible.has(targetId)) {
       throw new TypeError('Mafia votes must target a living non-Mafia player.');
     }
-    counts[targetId] = (counts[targetId] ?? 0) + 1;
+    countMap.set(targetId, (countMap.get(targetId) ?? 0) + 1);
   }
 
-  const highest = Math.max(0, ...Object.values(counts));
-  const leaders = Object.entries(counts)
+  const highest = Math.max(0, ...countMap.values());
+  const leaders = [...countMap]
     .filter(([, count]) => count === highest)
     .map(([id]) => id);
   const tied = leaders.length !== 1;
@@ -80,7 +80,7 @@ export function resolveMafiaTargetVote(
   return {
     targetPlayerId: tied ? null : leaders[0]!,
     tied,
-    counts,
+    counts: Object.fromEntries(countMap),
   };
 }
 

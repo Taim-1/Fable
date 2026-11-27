@@ -88,7 +88,7 @@ export function makeQuery(category, root, cursor = null) {
     '  }',
     '}',
     'ORDER BY STR(?item)',
-  ].join('\\n');
+  ].join('\n');
 }
 
 export function makeLabelsQuery(qids) {
@@ -104,7 +104,7 @@ export function makeLabelsQuery(qids) {
     '  BIND(LANG(?label) AS ?language)',
     '  FILTER(?language IN ("ar", "fr", "es"))',
     '}',
-  ].join('\\n');
+  ].join('\n');
 }
 
 
@@ -176,7 +176,10 @@ function cleanLabel(value) {
 
 const checkpointDir = new URL('../.cache/', import.meta.url);
 const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
-const categorySignature = JSON.stringify({\n  revision: OUTSIDE_LIBRARY_QUERY_REVISION,\n  categories: categories.map(({ id, roots, excludeWeapons }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons) })),\n});
+const categorySignature = JSON.stringify({
+  revision: OUTSIDE_LIBRARY_QUERY_REVISION,
+  categories: categories.map(({ id, roots, excludeWeapons }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons) })),
+});
 
 async function readCheckpoint() {
   try {

@@ -7,7 +7,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 ## Product principles
 - Adaptive mobile experience in portrait and landscape. The app follows the device orientation; every screen reflows without discarding the active round.
 - Offline gameplay; no account or server required for local play.
-- One shared device, passed privately between players.
+- One shared device with two Mafia moderation options: automatic private phone hand-offs, or an external human moderator console that shows all roles and the live game state.
 - Eight selected games only. Additional games are not part of the current release.
 - Persistent content history for every prompt-based game: content families do not repeat within a cycle. When a pack is exhausted, a new cycle starts automatically and avoids the previous family whenever another eligible family exists, so a finished pack never ends a game night.
 - Arabic RTL, English, French, and Spanish.
@@ -27,7 +27,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 ## Game rules and endless replay
 
 - Every game has an in-app rulebook localized into Arabic, English, French, and Spanish. Its stated player flow and scoring must match the game engine.
-- Mafia uses private role hand-offs: the Boss chooses the night kill while alive, a regular Mafia member takes over after the Boss is eliminated, and the Silencer Mafia (when assigned) silences one player for the following day. The Doctor protects, the Detective investigates, and the Town votes.
+- Mafia supports adjustable counts for regular Mafia, Silencer Mafia, Doctors, and Detectives while keeping one Boss and auto-filling Citizens. Kill priority is Boss → regular Mafia → Silencer Mafia; when the Silencer is the final Mafia role, its selected target is both silenced and marked for the kill. Multiple Doctors, Detectives, and Silencers each receive their own action. The external moderator console reveals every role and phase to the non-playing judge.
 - Outside the Story uses one shared secret word per round, one outsider, one vote per player (no self-vote), a tie-safe result, and a final guess when the outsider is caught.
 - Prompt pools across games use per-game history; Outside the Story additionally keeps independent history for each of its ten categories. A new shuffled cycle begins when the current pack is exhausted.
 - Word Chain checks one-word submissions, starting-letter rules, and duplicates. The group remains responsible for confirming that a submitted word is a real word; the app does not claim to run a full offline dictionary.

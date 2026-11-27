@@ -4,6 +4,7 @@ import type { PlayerTournamentScore } from '@/core/tournament';
 import { assignMafiaRoles, determineMafiaWinner, resolveNight, tallyVotes, type MafiaAssignment } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';
 import { GameArt } from '@/app/components/GameArt';
+import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 
 type Phase =
  | 'intro'|'role-handoff'|'role-card'|'night-intro'|'mafia-handoff'|'mafia-action'
@@ -19,7 +20,8 @@ const roleText:Record<Language,Record<string,string>>={
 };
 export function MafiaSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
  const copy=messages[language];
- const roles=useMemo(()=>assignMafiaRoles(players),[players]);
+ const [matchNumber,setMatchNumber]=useState(0);
+ const roles=useMemo(()=>assignMafiaRoles(players),[players,matchNumber]);
  const [phase,setPhase]=useState<Phase>('intro');
  const [roleIndex,setRoleIndex]=useState(0);
  const [alive,setAlive]=useState<readonly string[]>(players.map(player=>player.id));
@@ -50,6 +52,22 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament}:P
   const outcome=determineMafiaWinner(roles,nextAlive);
   if(outcome){setWinner(outcome);awardMafiaWinner(outcome,nextAlive);setPhase('result');}
   else setPhase('day-report');
+ };
+ const startNewMatch=()=>{
+  tournamentAwarded.current=false;
+  setMatchNumber(value=>value+1);
+  setPhase('intro');
+  setRoleIndex(0);
+  setAlive(players.map(player=>player.id));
+  setMafiaTarget('');
+  setDoctorTarget('');
+  setDetectiveTarget('');
+  setDayResult('');
+  setWinner(null);
+  setVoterIndex(0);
+  setVoteTarget('');
+  setVotes([]);
+  setRound(1);
  };
  const startRoles=()=>{setRoleIndex(0);setPhase('role-handoff');};
  const revealRole=()=>setPhase('role-card');
@@ -144,7 +162,7 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament}:P
    {phase==='vote-handoff'&&<div className="session-card handoff-card"><span className="eyebrow">{copy.vote} · {voterIndex+1}/{alive.length}</span><p>{copy.pass}</p><strong className="handoff-player">{currentVoter?.name}</strong><small>{copy.private}</small><button className="primary-button" onClick={()=>setPhase('vote')}>{copy.continue}</button></div>}
    {phase==='vote'&&<div className="session-card"><span className="eyebrow">{copy.vote} · {voterIndex+1}/{alive.length}</span><h2>{currentVoter?.name}</h2><div className="choice-list">{activePlayers.filter(player=>player.id!==currentVoter?.id).map(player=><button key={player.id} className={voteTarget===player.id?'choice selected':'choice'} onClick={()=>setVoteTarget(player.id)}><span>{player.name}</span><i>{voteTarget===player.id?'✓':''}</i></button>)}</div><button className="primary-button" disabled={!voteTarget} onClick={castVote}>{copy.submit}</button></div>}
 
-   {phase==='result'&&<div className="session-card result-card"><span className="result-spark">✦</span><span className="eyebrow">{copy.result}</span><h2>{winner==='mafia'?copy.mafia:copy.citizen}</h2><p>{winner==='mafia'?(language==='ar'?'سيطرت المافيا على المدينة.':'The Mafia has taken control.'): (language==='ar'?'كشف المواطنون جميع أفراد المافيا.':'The town uncovered every Mafia member.')}</p><div className="result-list">{players.map(player=><div key={player.id}><span>{player.name}</span><strong>{roleText[language][roleFor(player.id)]}</strong></div>)}</div>{tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}<button className="primary-button" onClick={onExit}>{copy.backGames}</button></div>}
+   {phase==='result'&&<div className="session-card result-card"><span className="result-spark">✦</span><span className="eyebrow">{copy.result}</span><h2>{winner==='mafia'?copy.mafia:copy.citizen}</h2><p>{winner==='mafia'?(language==='ar'?'سيطرت المافيا على المدينة.':'The Mafia has taken control.'): (language==='ar'?'كشف المواطنون جميع أفراد المافيا.':'The town uncovered every Mafia member.')}</p><div className="result-list">{players.map(player=><div key={player.id}><span>{player.name}</span><strong>{roleText[language][roleFor(player.id)]}</strong></div>)}</div>{tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}<RoundCompletionActions language={language} onNewRound={startNewMatch} onContinue={onExit}/></div>}
    <footer className="session-footer"><span>{copy.players}: {activePlayers.length}/{players.length}</span><span>{copy.round} {round}</span></footer>
   </section>
  );

@@ -13,6 +13,7 @@ import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideCategoryId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
+import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
 
 type Phase =
@@ -176,6 +177,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const [challenge,setChallenge]=useState<ContentCard|null>(null);
  const [phase,setPhase]=useState<Phase>(game.id==='outside'?'category-select':'loading');
  const [cycle,setCycle]=useState(pool.cycle);
+ const [roundNumber,setRoundNumber]=useState(1);
  const [remaining,setRemaining]=useState(pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useState(0);
  const [outsiderIndex,setOutsiderIndex]=useState(0);
@@ -207,11 +209,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
 
- const drawNext=useCallback(async()=>{
+ const drawNext=useCallback(async(advanceRound=false)=>{
   setPhase('loading');setError('');
   try{
    const drawn=await pool.draw(categoryBank);
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
+   setRoundNumber(value=>advanceRound?value+1:1);
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
@@ -377,7 +380,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    }
    return;
   }
-  await drawNext();
+  await drawNext(true);
  };
 
  const submitChainWord=()=>{
@@ -428,7 +431,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    {phase==='loading'&&<div className="session-card"><span className="loader-orbit"/><p>{copy.loading}</p></div>}
 
    {phase==='intro'&&<div className="session-card session-intro">
-    <span className="session-emblem">✦</span><span className="eyebrow">{copy.round} · {cycle}</span>
+    <span className="session-emblem">✦</span><span className="eyebrow">{copy.round} · {roundNumber}</span>
     <h2>{game.name[language]}</h2><p>{game.description[language]}</p>
     <div className="session-note">{copy.noRepeat}</div>
     {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:copy.outsidePackStarter}</div>}
@@ -509,11 +512,14 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     <div className="button-row"><button className="secondary-button" onClick={()=>submitTimedResult(false)}>{copy.skip}</button><button className="primary-button" onClick={()=>submitTimedResult(true)}>{copy.correct}</button></div>
    </div>}
 
-   {phase==='turn-result'&&<div className="session-card">
-    <span className="eyebrow">{copy.result}</span><h2>{result}</h2><p>{title}</p>
+   {phase==='turn-result'&&<div className="session-card result-card">
+    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber}</span><h2>{result}</h2><p>{title}</p>
     <div className="score-strip"><span>{copy.score}</span><strong>{game.id==='word'?(scores[0]??0)+' : '+(scores[1]??0):score}</strong></div>
     {game.id==='charades'&&<div className="score-strip"><span>{copy.streak}</span><strong>{charadesStreaks[currentPlayer.id]??0}</strong></div>}
-    <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{playerIndex===players.length-1?copy.newRound:copy.next} <span>↗</span></button>
+    {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
+    {playerIndex===players.length-1
+      ? <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+      : <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{copy.next} <span>↗</span></button>}
    </div>}
 
    {phase==='drawing'&&<div className="session-card drawing-card">
@@ -538,24 +544,22 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     {error&&<p className="validation-message">{error}</p>}
     <button className="primary-button" disabled={!answer.trim()} onClick={submitChainWord}>{copy.submit} <span>↗</span></button>
    </div>}
-   {phase==='chain-result'&&<div className="session-card">
-    <span className="eyebrow">{copy.result}</span><h2>{result}</h2>
+   {phase==='chain-result'&&<div className="session-card result-card">
+    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber}</span><h2>{result}</h2>
     <div className="review-list">{chainWords.map((item,index)=><div className="review-row accepted" key={index}><span><strong>{String(index+1).padStart(2,'0')}</strong><small>{item}</small></span></div>)}</div>
     <div className="score-strip"><span>{copy.score}</span><strong>{Math.max(0,chainWords.length-1)}</strong></div>
-    <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
-    <button className="text-button" onClick={onExit}>{copy.backGames}</button>
+    {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
+    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
    </div>}
 
    {phase==='result'&&<div className="session-card result-card">
-    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · FABLE</span><h2>{result||copy.result}</h2>
+    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber} · FABLE</span><h2>{result||copy.result}</h2>
     {game.id==='outside'&&<p>{copy.topic}: {challenge?.title[language]}</p>}
     {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
     {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <button className="primary-button" onClick={()=>void drawNext()}>{copy.newRound} <span>↗</span></button>
-    {game.id==='outside'&&<button className="text-button" onClick={()=>{setSelectedCategory(null);setPhase('category-select');}}>{copy.chooseCategory}</button>}
-    <button className="text-button" onClick={onExit}>{copy.backGames}</button>
+    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
    </div>}
 
    {phase!=='category-select'&&<footer className="session-footer">

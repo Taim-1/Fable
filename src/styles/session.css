@@ -125,3 +125,14 @@
  color:#C2C4C5;
  background:rgba(188,190,192,.045);
 }
+
+
+/* Unified end-of-round choices with explicit score carry-over guidance. */
+.round-completion{display:grid;width:100%;gap:10px;margin-top:8px}
+.round-completion-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.round-completion-actions>button{display:flex;min-width:0;min-height:48px;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:13px;font-size:11px;font-weight:800;line-height:1.25}
+.round-completion-actions>button>span:first-child{font-size:16px}
+.round-score-retention{display:flex;align-items:flex-start;justify-content:center;gap:7px;margin:0;padding:9px 11px;border:1px solid rgba(201,165,106,.16);border-radius:11px;background:rgba(201,165,106,.045);color:#CFC5B5;font-size:9px;line-height:1.55;text-align:center}
+.round-score-retention>span{flex:0 0 auto;color:var(--app-gold)}
+@media(max-width:350px){.round-completion-actions{grid-template-columns:1fr}.round-completion-actions>button{min-height:44px}}
+.fable-app.reduced-motion .round-completion-actions>button{transition:none!important}

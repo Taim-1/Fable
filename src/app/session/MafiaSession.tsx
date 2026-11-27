@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
-import { assignMafiaRoles, determineMafiaWinner, resolveNight, tallyVotes, type MafiaAssignment } from '@/games/mafia/rules';
+import { assignMafiaRoles, determineMafiaWinner, resolveMafiaTargetVote, resolveNight, tallyVotes, type MafiaAssignment } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';
 import { GameArt } from '@/app/components/GameArt';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
@@ -100,8 +100,8 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament,on
    setPhase('mafia-handoff');
    return;
   }
-  const tally=tallyVotes(nextVotes);
-  const selectedTarget=tally.winner;
+  const mafiaTally=resolveMafiaTargetVote(nextVotes,alive,mafiaPlayers.map(player=>player.playerId));
+  const selectedTarget=mafiaTally.targetPlayerId;
   setMafiaTarget(selectedTarget??'');
   if(selectedTarget&&doctor)setPhase('doctor-handoff');
   else if(detective)setPhase('detective-handoff');

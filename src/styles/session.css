@@ -269,3 +269,8 @@
 .moderator-player.is-out{opacity:.48}
 .moderator-player.is-out em{color:#D99898}
 @media(max-width:390px){.moderator-roster{grid-template-columns:1fr}.mafia-mode-picker,.mafia-count-panel,.moderator-console{padding:12px}}
+
+.moderator-action-log{display:grid;gap:5px}
+.moderator-action-log>div{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);align-items:start;gap:8px;padding:7px 8px;border:1px solid rgba(214,174,112,.14);border-radius:8px;background:rgba(0,0,0,.13)}
+.moderator-action-log strong{color:var(--app-gold);font-size:8px;line-height:1.5}
+.moderator-action-log span{min-width:0;color:var(--text);font-size:8px;line-height:1.6;overflow-wrap:anywhere}

@@ -9,6 +9,7 @@ import {
   isMafiaRole,
   resolveMafiaActionTarget,
   resolveNight,
+  resolveSilencerTarget,
   resolveTownVote,
   shuffle,
   tallyVotes,
@@ -107,6 +108,21 @@ describe('Mafia rules', () => {
   it('resolves the last Silencer kill and silence against the same player, including when protection saves them', () => {
     const outcome = resolveNight('town', ['town'], ['silencer', 'town']);
     expect(outcome).toEqual({ eliminatedPlayerId: null, saved: true });
+  });
+
+  it('rotates the final kill choice among multiple living Silencers and gives every other Silencer a separate silence action', () => {
+    const roles: MafiaAssignment[] = [
+      { playerId: 'boss', role: 'mafia-boss' },
+      { playerId: 'regular', role: 'mafia' },
+      { playerId: 'silencer-1', role: 'silencer-mafia' },
+      { playerId: 'silencer-2', role: 'silencer-mafia' },
+    ];
+    const survivors = ['silencer-1', 'silencer-2', 'town-1', 'town-2', 'town-3', 'town-4'];
+    expect(getNightKillerId(roles, survivors, 1)).toBe('silencer-1');
+    expect(getNightKillerId(roles, survivors, 2)).toBe('silencer-2');
+    const mafiaIds = ['silencer-1', 'silencer-2'];
+    expect(resolveSilencerTarget('town-1', ['town-2'], survivors, mafiaIds)).toBe('town-1');
+    expect(() => resolveSilencerTarget('town-2', ['town-2'], survivors, mafiaIds)).toThrow(TypeError);
   });
 
   it('supports multiple protection choices, with any matching Doctor save preventing the kill', () => {

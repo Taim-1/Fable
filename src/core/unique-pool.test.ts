@@ -50,7 +50,7 @@ describe('UniquePool', () => {
     const results = [];
     for (let index = 0; index < 120; index += 1) results.push(await pool.draw(items, () => 0));
 
-    expect(results.at(-1)?.cycle).toBe(40);
+    expect(results[results.length - 1]?.cycle).toBe(40);
     expect(results.filter(result => result.startedNewCycle)).toHaveLength(39);
     for (let cycle = 1; cycle <= 40; cycle += 1) {
       const cycleItems = results.filter(result => result.cycle === cycle);

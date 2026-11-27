@@ -18,4 +18,23 @@ describe('FABLE game rulebook', () => {
       }
     }
   });
+  it('explains the configurable Mafia roles, full succession order, and both moderator modes in every language', () => {
+    const required: Record<Language, readonly string[]> = {
+      ar: ['شيخ المافيا', 'مافيا التسكيت', 'القتل والتسكيت معاً', 'شاشة الحكم'],
+      en: ['Mafia Boss', 'Silencer Mafia', 'silenced and selected for the kill', 'external human moderator'],
+      fr: ['Chef de la Mafia', 'Mafieux silencieux', 'réduite au silence et choisie pour le meurtre', 'console'],
+      es: ['Jefe de la Mafia', 'Mafia Silenciadora', 'silenciado y también es elegido para el asesinato', 'panel'],
+    };
+    for (const language of languages) {
+      const content = [
+        GAME_RULEBOOK.mafia[language].goal,
+        ...GAME_RULEBOOK.mafia[language].steps,
+        GAME_RULEBOOK.mafia[language].scoring,
+      ].join(' ');
+      for (const phrase of required[language]) {
+        expect(content, 'mafia:' + language + ':' + phrase).toContain(phrase);
+      }
+    }
+  });
+
 });

@@ -52,6 +52,13 @@ Build the library through a reproducible content-pack pipeline:
 
 The current builder targets 10,000 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
 
+## App-wide experience decisions
+
+- The full app follows the device orientation: portrait and landscape are both supported, with no portrait-only lock.
+- The app should preserve the current game phase, active drawing, timer state, scores, and player hand-off when the device rotates.
+- The core identity remains graphite black and champagne gold, with restrained violet/plum and warm playful accents in game surfaces and art.
+- End-of-game flow has two primary choices: continue with the current score (then repeat the same game or choose another game), or start a fresh game night and reset the current session scores. Saved player names and preferences are not erased by a fresh night.
+
 ## Current repository status
 
 The repository contains 198 curated starter entries across the ten categories (18 place entries and 20 entries in each of the other nine categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 10,000-entry packs.

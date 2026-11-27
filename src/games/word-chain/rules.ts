@@ -25,7 +25,8 @@ function normalizeChainInitial(value: string, language: Language): string {
 
 function normalizeChainFinal(value: string, language: Language): string {
   const normalized = normalizeChainWord(value, language);
-  return Array.from(normalized).at(-1) ?? '';
+  const letters = Array.from(normalized);
+  return letters[letters.length - 1] ?? '';
 }
 
 export function validateNextWord(

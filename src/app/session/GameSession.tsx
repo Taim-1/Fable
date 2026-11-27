@@ -84,6 +84,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const [privatePassCount,setPrivatePassCount]=useState(0);
  const [score,setScore]=useState(0);
  const [scores,setScores]=useState<readonly number[]>([0,0]);
+ const [charadesStreaks,setCharadesStreaks]=useState<Readonly<Record<string,number>>>({});
  const [timer,setTimer]=useState(game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useState(false);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
@@ -216,7 +217,17 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
 
  const submitTimedResult=(correct:boolean)=>{
   setTimerActive(false);
-  if(correct){const points=game.id==='charades'?scoreCharade(true,0).points:1;setScore(value=>value+points);onAward(currentPlayer.name,points,game.id);}
+  const charadeOutcome=game.id==='charades'
+   ?scoreCharade(correct,charadesStreaks[currentPlayer.id]??0)
+   :null;
+  if(charadeOutcome){
+   setCharadesStreaks(current=>({...current,[currentPlayer.id]:charadeOutcome.nextStreak}));
+  }
+  const points=correct?(charadeOutcome?.points??1):0;
+  if(points>0){
+   setScore(value=>value+points);
+   onAward(currentPlayer.name,points,game.id);
+  }
   if(game.id==='word')setScores(value=>{
    const next:[number,number]=[value[0]??0,value[1]??0];
    next[playerIndex%2]=(next[playerIndex%2]??0)+(correct?1:0);
@@ -364,6 +375,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    {phase==='turn-result'&&<div className="session-card">
     <span className="eyebrow">{copy.result}</span><h2>{result}</h2><p>{title}</p>
     <div className="score-strip"><span>{copy.score}</span><strong>{game.id==='word'?(scores[0]??0)+' : '+(scores[1]??0):score}</strong></div>
+    {game.id==='charades'&&<div className="score-strip"><span>{copy.streak}</span><strong>{charadesStreaks[currentPlayer.id]??0}</strong></div>}
     <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{playerIndex===players.length-1?copy.newRound:copy.next} <span>↗</span></button>
    </div>}
 

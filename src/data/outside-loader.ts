@@ -32,7 +32,12 @@ const fallbackPrompts: Record<Language, string> = {
 function isDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
   if (typeof value !== 'object' || value === null) return false;
   const data = value as Partial<OutsideDataset>;
-  return data.schema === 1 && data.category === category && Array.isArray(data.items);
+  return data.schema === 1
+    && data.category === category
+    && Number.isSafeInteger(data.count)
+    && data.count === data.items?.length
+    && typeof data.prompt === 'string'
+    && Array.isArray(data.items);
 }
 
 export function mergeOutsideCategoryBank(
@@ -69,13 +74,29 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
   if (!isDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
 
   const seen = new Set<string>();
+  const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
+  const seenLabels = new Map<Language, Set<string>>(
+    languages.map(language => [language, new Set<string>()]),
+  );
   const remote: ContentItem<ContentCard>[] = [];
   for (const row of raw.items) {
-    if (!Array.isArray(row) || row.length !== 5 || row.some(value => typeof value !== 'string')) continue;
+    if (!Array.isArray(row) || row.length !== 5 || row.some(value => typeof value !== 'string')) {
+      throw new Error('Outside category data contains a malformed row.');
+    }
     const [id, ar, en, fr, es] = row;
-    if (!id || !ar || !en || !fr || !es || seen.has(id)) continue;
+    if (!id || !ar || !en || !fr || !es || seen.has(id)) {
+      throw new Error('Outside category data contains an empty or duplicate item.');
+    }
+    const labels: Localized = { ar, en, fr, es };
+    const normalized = Object.fromEntries(
+      languages.map(language => [language, normalizeVisibleLabel(labels[language], language)]),
+    ) as Record<Language, string>;
+    if (languages.some(language => !normalized[language] || seenLabels.get(language)!.has(normalized[language]))) {
+      throw new Error('Outside category data contains duplicate visible labels.');
+    }
     seen.add(id);
-    const title: Localized = { ar, en, fr, es };
+    languages.forEach(language => seenLabels.get(language)!.add(normalized[language]));
+    const title: Localized = labels;
     const prompt: Localized = {
       ar: fallbackPrompts.ar,
       en: fallbackPrompts.en,

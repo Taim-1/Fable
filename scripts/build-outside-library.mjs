@@ -36,13 +36,15 @@ const prompts = {
 
 const sleepMs = ms => sleep(ms);
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
-const normalize = (value, language) => value.normalize('NFKC').toLocaleLowerCase(language)
-  .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
-  .replace(/\p{M}/gu, '')
-  .replace(/[أإآ]/g, 'ا')
-  .replace(/ى/g, 'ي')
-  .replace(/ة/g, 'ه')
-  .replace(/[\s\p{P}\p{S}]+/gu, '');
+const normalize = (value, language) => {
+  let normalized = value.normalize('NFKC').toLocaleLowerCase(language)
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, '')
+    .replace(/\\p{M}/gu, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي');
+  if (language === 'ar') normalized = normalized.replace(/ة/g, 'ه');
+  return normalized.replace(/[\\s\\p{P}\\p{S}]+/gu, '');
+};
 
 function makeQuery(category, cursor) {
   const roots = category.roots.map(id => 'wd:' + id).join(' ');
@@ -141,7 +143,7 @@ const categorySignature = JSON.stringify(categories.map(({ id, roots, excludeWea
 async function readCheckpoint() {
   try {
     const value = JSON.parse(await readFile(checkpointPath, 'utf8'));
-    if (value?.schema !== 1 || value.targetPerCategory !== TARGET_PER_CATEGORY || value.categorySignature !== categorySignature) return null;
+    if (value?.schema !== 2 || value.targetPerCategory !== TARGET_PER_CATEGORY || value.categorySignature !== categorySignature) return null;
     return value;
   } catch {
     return null;
@@ -188,7 +190,7 @@ async function main() {
 
   async function saveCheckpoint() {
     const snapshot = {
-      schema: 1,
+      schema: 2,
       targetPerCategory: TARGET_PER_CATEGORY,
       categorySignature,
       banks: Object.fromEntries(categories.map(category => [category.id, banks.get(category.id)])),

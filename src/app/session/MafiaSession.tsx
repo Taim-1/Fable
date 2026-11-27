@@ -162,7 +162,7 @@ const modeCopy: Record<Language, {
     dayScript: 'أعلن انتهاء الليل، اقرأ نتيجة الليل واسم من تم تسكيته، ثم اطلب من الجميع فتح أعينهم وابدأوا النقاش.',
     voteScript: 'مرّ على كل لاعب حيّ وسجّل صوتاً واحداً منه لشخص آخر. اللاعب المسكّت يصوّت بصمت ولا يتكلم.',
     voteResultScript: 'أعلن نتيجة التصويت النهاري: إذا كان هناك لاعب متصدر وحده، اذكر اسمه ودوره؛ وإذا تعادل أعلى عدد من الأصوات، أعلن أن أحداً لم يخرج.',
-    silencerFallback: 'بقيت مافيا التسكيت وحدها: اختيارها نفسه للقتل والتسكيت.',
+    silencerFallback: 'لم يبقَ من المافيا إلا مافيا التسكيت: اختيار صاحب صلاحية القتل فيها يكون للقتل والتسكيت معاً.',
     killTargetLabel: 'هدف القتل',
     silencedLabel: 'المسكّتون',
     protectedLabel: 'اختيارات الحماية',
@@ -192,7 +192,7 @@ const modeCopy: Record<Language, {
     dayScript: 'Announce that night is over, read the night result and any silenced player, then ask everyone to open their eyes and begin discussion.',
     voteScript: 'Ask every living player for one vote against another player. A silenced player may vote silently but must not speak.',
     voteResultScript: 'Announce the daytime vote result: name and reveal the role of a sole top-voted player, or announce that nobody is eliminated in a tie.',
-    silencerFallback: 'The Silencer Mafia is the last Mafia role alive: its single choice both silences and targets the victim.',
+    silencerFallback: 'The Silencer Mafia is the only Mafia type remaining: the current killer’s choice both silences and targets the victim.',
     killTargetLabel: 'Night kill target',
     silencedLabel: 'Silenced players',
     protectedLabel: 'Doctor protection choices',
@@ -222,7 +222,7 @@ const modeCopy: Record<Language, {
     dayScript: 'Annoncez la fin de la nuit, lisez son résultat et le nom de la personne réduite au silence, puis demandez à tous d’ouvrir les yeux.',
     voteScript: 'Demandez à chaque joueur vivant de voter une fois pour une autre personne. Une personne réduite au silence peut voter sans parler.',
     voteResultScript: 'Annoncez le résultat du vote : révélez le nom et le rôle du seul joueur en tête, ou annoncez qu’une égalité n’élimine personne.',
-    silencerFallback: 'Le Mafieux silencieux est le dernier rôle de la Mafia en vie : son choix réduit au silence et désigne aussi la victime.',
+    silencerFallback: 'Le Mafieux silencieux est le seul type de Mafia restant : le choix de celui qui prend le relais réduit aussi la cible au silence.',
     killTargetLabel: 'Cible du meurtre',
     silencedLabel: 'Joueurs réduits au silence',
     protectedLabel: 'Protections du Médecin',
@@ -252,7 +252,7 @@ const modeCopy: Record<Language, {
     dayScript: 'Anuncia el final de la noche, lee el resultado y quién ha sido silenciado, y pide a todos que abran los ojos.',
     voteScript: 'Pide a cada jugador vivo un voto para otra persona. Quien esté silenciado puede votar sin hablar.',
     voteResultScript: 'Anuncia el resultado de la votación: revela el nombre y rol de quien tenga más votos en solitario, o explica que un empate no elimina a nadie.',
-    silencerFallback: 'La Mafia Silenciadora es el último rol mafioso vivo: su elección silencia y también señala a la víctima.',
+    silencerFallback: 'La Mafia Silenciadora es el único tipo de Mafia que queda: la elección de quien toma el relevo silencia y también señala a la víctima.',
     killTargetLabel: 'Objetivo del asesinato',
     silencedLabel: 'Jugadores silenciados',
     protectedLabel: 'Protecciones del Médico',
@@ -525,6 +525,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setDetectiveTarget('');
     setDetectiveIndex(0);
     setInvestigationLog([]);
+    setVotes([]);
+    setVoteVoters([]);
     if (nightKillerId) setPhase(phaseForAction('mafia-handoff', 'mafia-action'));
     else startSilencers([]);
   };

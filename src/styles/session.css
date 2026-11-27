@@ -31,14 +31,14 @@
 .button-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .secondary-button{min-height:49px;border:1px solid rgba(201,165,106,.18);border-radius:14px;background:rgba(255,255,255,.04);color:#D8D1C5;font-size:11px;font-weight:750;cursor:pointer}
 .drawing-card{min-height:500px}.drawing-hint{font-size:9px!important}
-.drawing-area{position:relative;width:100%;padding:7px;border:1px solid rgba(220,199,239,.17);border-radius:16px;background:rgba(16,17,18,.5)}
+.drawing-area{position:relative;width:100%;padding:7px;border:1px solid rgba(230,212,184,.17);border-radius:16px;background:rgba(16,17,18,.5)}
 .drawing-board{display:block;width:100%;aspect-ratio:1.68;touch-action:none;border-radius:10px;background:radial-gradient(circle at 50% 30%,rgba(201,165,106,.05),transparent 65%),#17191B}
 .drawing-area .text-button{position:absolute;top:12px;right:12px}
 .text-button{display:inline-flex;min-height:32px;align-items:center;justify-content:center;padding:5px 10px;border:0;background:transparent;color:#C9BDAA;font-size:10px;font-weight:700;cursor:pointer}
 .review-list{display:grid;gap:7px;max-height:245px;overflow:auto}
-.review-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid rgba(229,208,246,.13);border-radius:12px;background:rgba(255,255,255,.03);text-align:start;cursor:pointer}
+.review-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid rgba(230,212,184,.13);border-radius:12px;background:rgba(255,255,255,.03);text-align:start;cursor:pointer}
 .review-row span{display:grid;gap:4px}.review-row strong{font-size:10px}.review-row small{color:#CFC5B6;font-size:10px}.review-row i{color:#D2B68D;font-size:8px;font-style:normal}
-.review-row.accepted{border-color:rgba(129,209,169,.38);background:rgba(87,173,135,.08)}
+.review-row.accepted{border-color:rgba(129,209,169,.38);background:rgba(87,143,113,.08)}
 .score-strip{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);color:#B5ADA1;font-size:10px}
 .score-strip strong{color:#F0D6AA;font-family:Georgia,serif;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
 .result-card{min-height:350px}.result-spark{align-self:center;color:var(--app-gold);font-size:34px;text-shadow:0 0 22px rgba(235,193,133,.55)}

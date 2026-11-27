@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260"><path d="M160 28L248 79V181L160 232L72 181V79Z" fill="#152B47" stroke="#9ACDFF" stroke-width="4"/><path d="M160 53L225 90V169L160 207L95 169V90Z" fill="#234B6D" stroke="#E0C69D" stroke-width="2"/><path d="M160 83Q126 83 126 114Q126 137 151 143V157H170V129Q184 122 184 108Q184 83 160 83Z" fill="#F4D8A7"/><circle cx="160" cy="179" r="8" fill="#F4D8A7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+<defs>
+ <linearGradient id="tile" x1="150" y1="70" x2="490" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#3B3E40"/><stop offset="1" stop-color="#141719"/></linearGradient>
+ <linearGradient id="gold" x1="140" y1="80" x2="490" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0D2"/><stop offset=".45" stop-color="#D9B982"/><stop offset="1" stop-color="#9B774A"/></linearGradient>
+ <linearGradient id="silver" x1="170" y1="80" x2="460" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#F2F4F4"/><stop offset="1" stop-color="#899198"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#D0B17B" stop-opacity=".28"/><stop offset="1" stop-color="#D0B17B" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="320" cy="218" rx="256" ry="182" fill="url(#halo)"/>
+<path d="M320 55 477 145v130l-157 90-157-90V145L320 55Z" fill="#101315" stroke="#BDA477" stroke-opacity=".52" stroke-width="3"/>
+<g transform="rotate(-11 218 222)">
+ <rect x="132" y="142" width="172" height="172" rx="25" fill="url(#tile)" stroke="url(#gold)" stroke-width="4"/>
+ <path d="M149 159h138" stroke="#F1E3C8" stroke-opacity=".35" stroke-width="2"/>
+ <text x="218" y="265" text-anchor="middle" fill="#F2E6CF" font-family="Georgia,serif" font-size="98">?</text>
+</g>
+<g transform="rotate(8 420 203)">
+ <rect x="335" y="118" width="170" height="170" rx="25" fill="url(#tile)" stroke="url(#silver)" stroke-width="4"/>
+ <path d="M352 135h136" stroke="#F1F4F4" stroke-opacity=".32" stroke-width="2"/>
+ <path d="M387 214h66m-55-23h44m-55 46h55" stroke="#D4B989" stroke-width="7" stroke-linecap="round"/>
+</g>
+<path d="m300 326 20 18 20-18" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="320" cy="74" r="6" fill="#E8D6B5"/>
+</svg>

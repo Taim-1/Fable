@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260"><rect x="58" y="35" width="205" height="168" rx="18" fill="#153A3D" stroke="#A9DCCF" stroke-width="4"/><path d="M88 154Q116 91 147 137T208 94T242 130" fill="none" stroke="#F1D39E" stroke-width="7" stroke-linecap="round"/><path d="M76 227L242 61" stroke="#E4B87A" stroke-width="12" stroke-linecap="round"/><path d="M232 72L250 54L265 69L247 87Z" fill="#F4DFB9"/><circle cx="99" cy="81" r="9" fill="#BA9AE5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+<defs>
+ <linearGradient id="board" x1="110" y1="55" x2="490" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#373B3D"/><stop offset="1" stop-color="#15191B"/></linearGradient>
+ <linearGradient id="gold" x1="140" y1="60" x2="500" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0D0"/><stop offset=".45" stop-color="#D5B47F"/><stop offset="1" stop-color="#947044"/></linearGradient>
+ <linearGradient id="silver" x1="235" y1="75" x2="445" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#F0F2F2"/><stop offset="1" stop-color="#899198"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#D0B17A" stop-opacity=".25"/><stop offset="1" stop-color="#D0B17A" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="320" cy="215" rx="258" ry="185" fill="url(#halo)"/>
+<g transform="rotate(-7 300 210)">
+ <rect x="120" y="74" width="360" height="270" rx="24" fill="url(#board)" stroke="url(#gold)" stroke-width="4"/>
+ <rect x="140" y="94" width="320" height="230" rx="14" stroke="#E4D4B8" stroke-opacity=".26" stroke-width="2"/>
+ <path d="M180 263c27-54 55-54 82-5s45 35 75-24 53-69 84-17" stroke="#D9BE91" stroke-width="8" stroke-linecap="round"/>
+ <path d="m176 225 42-49 42 49" stroke="#AEB7BC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="384" cy="159" r="17" stroke="#D9BE91" stroke-width="5"/>
+ <path d="M167 294h270" stroke="#AEB7BC" stroke-opacity=".4" stroke-width="3"/>
+</g>
+<g transform="rotate(31 500 170)">
+ <path d="M492 60h26v232l-13 31-13-31V60Z" fill="url(#silver)" stroke="#F0E3CA" stroke-width="2"/>
+ <path d="M492 60h26v37h-26V60Z" fill="#282D30"/>
+ <path d="m492 292 13 31 13-31" fill="#C5A675"/>
+ <path d="M492 82h26" stroke="#FFF5E2" stroke-opacity=".7" stroke-width="3"/>
+</g>
+<path d="M105 365h430" stroke="#D4B57F" stroke-opacity=".35" stroke-width="2"/>
+</svg>

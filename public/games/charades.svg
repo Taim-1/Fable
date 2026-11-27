@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260"><path d="M42 210V75H278V210" fill="#27132C" stroke="#E8BBA0" stroke-width="4"/><path d="M42 76Q80 46 118 76Q160 47 202 76Q240 46 278 76V102H42Z" fill="#B65C87"/><path d="M115 122Q160 92 205 122L192 186H128Z" fill="#E4A87D"/><path d="M141 142Q160 121 179 142L171 170H149Z" fill="#21162C"/><path d="M98 197Q160 163 222 197" fill="none" stroke="#F0D5B3" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+<defs>
+ <linearGradient id="gold" x1="145" y1="62" x2="470" y2="354" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0D0"/><stop offset=".42" stop-color="#D6B681"/><stop offset="1" stop-color="#987343"/></linearGradient>
+ <linearGradient id="silver" x1="220" y1="80" x2="450" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#F0F2F2"/><stop offset="1" stop-color="#899198"/></linearGradient>
+ <radialGradient id="spot"><stop stop-color="#D2B17A" stop-opacity=".26"/><stop offset="1" stop-color="#D2B17A" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="320" cy="212" rx="250" ry="180" fill="url(#spot)"/>
+<path d="M118 74h404v270H118V74Z" fill="#131619" stroke="#BEA273" stroke-opacity=".7" stroke-width="3"/>
+<path d="M118 74h404v54H118V74Z" fill="#25292B" stroke="#D2B47F" stroke-width="2"/>
+<path d="M160 75v268m320-268v268" stroke="#D5B987" stroke-opacity=".48" stroke-width="3"/>
+<path d="M206 185c0-49 37-84 83-84 49 0 82 35 82 83 0 52-34 95-82 95-46 0-83-42-83-94Z" fill="#282D30" stroke="url(#gold)" stroke-width="4"/>
+<path d="M267 160c10-12 28-12 39 0m-45 38c10 9 23 14 38 14 15 0 28-5 38-14" stroke="#E8D8BC" stroke-width="5" stroke-linecap="round"/>
+<path d="M335 203c0-44 32-76 72-76 43 0 73 32 73 75 0 47-31 86-73 86-40 0-72-38-72-85Z" fill="#24292C" stroke="url(#silver)" stroke-width="4"/>
+<path d="M382 181c8-9 22-9 30 0m-34 33c8-7 18-10 29-10 12 0 22 3 30 10" stroke="#DCE0E1" stroke-width="5" stroke-linecap="round"/>
+<path d="M176 344h288" stroke="#D7B982" stroke-opacity=".5" stroke-width="3"/>
+<path d="M145 58h350" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+<circle cx="320" cy="57" r="7" fill="#F1DFBD"/>
+</svg>

@@ -39,9 +39,9 @@ describe('localized offline content packs',()=>{
       const pool=new UniquePool(game);
       const draws=[];
       for(let index=0;index<=bank.length;index+=1)draws.push(await pool.draw(bank,()=>0));
-      expect(draws.at(-1)?.cycle,game).toBe(2);
-      expect(draws.at(-1)?.startedNewCycle,game).toBe(true);
-      expect(draws.at(-1)?.item.id,game).not.toBe(draws.at(-2)?.item.id);
+      expect(draws[draws.length-1]?.cycle,game).toBe(2);
+      expect(draws[draws.length-1]?.startedNewCycle,game).toBe(true);
+      expect(draws[draws.length-1]?.item.id,game).not.toBe(draws[draws.length-2]?.item.id);
     }
   });
 

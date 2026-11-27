@@ -583,7 +583,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const nightTargetList = () => activePlayers.filter(player => !isMafiaRole(roleFor(player.id)));
-  const stageLabel = phase === 'moderator-setup' ? setupCopy.title : phase === 'night-intro' || phase.startsWith('mafia') || phase.startsWith('silencer') || phase.startsWith('doctor') || phase.startsWith('detective')
+  const stageLabel = phase === 'moderator-setup' ? setupCopy.title : phase === 'result' ? copy.result : phase === 'night-intro' || phase.startsWith('mafia') || phase.startsWith('silencer') || phase.startsWith('doctor') || phase.startsWith('detective')
     ? copy.night
     : phase.startsWith('vote') || phase === 'day-discussion'
       ? copy.vote

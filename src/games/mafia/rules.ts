@@ -103,6 +103,44 @@ export function determineMafiaWinner(assignments: readonly MafiaAssignment[], al
   return null;
 }
 
+export function resolveTownVote(
+  voterIds: readonly string[],
+  targetIds: readonly string[],
+  aliveIds: readonly string[],
+): { winner: string | null; tied: boolean } {
+  const alive = new Set(aliveIds);
+  if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+  if (voterIds.length !== alive.size || targetIds.length !== voterIds.length) {
+    throw new RangeError('Every living player must cast exactly one daytime vote.');
+  }
+
+  const voters = new Set(voterIds);
+  if (voters.size !== voterIds.length || voterIds.some(id => !alive.has(id))) {
+    throw new TypeError('Every daytime voter must be a unique living player.');
+  }
+  if (aliveIds.some(id => !voters.has(id))) {
+    throw new TypeError('Every living player must submit a daytime vote.');
+  }
+
+  const counts = new Map<string, number>();
+  voterIds.forEach((voterId, index) => {
+    const targetId = targetIds[index]!;
+    if (!alive.has(targetId) || targetId === voterId) {
+      throw new TypeError('A daytime vote must target another living player.');
+    }
+    counts.set(targetId, (counts.get(targetId) ?? 0) + 1);
+  });
+
+  const highest = Math.max(0, ...counts.values());
+  const leaders = [...counts]
+    .filter(([, count]) => count === highest)
+    .map(([id]) => id);
+  return {
+    winner: leaders.length === 1 ? leaders[0]! : null,
+    tied: leaders.length > 1,
+  };
+}
+
 export function tallyVotes(votes: readonly string[]): { winner: string | null; tied: boolean } {
   if (!votes.length) return { winner: null, tied: false };
   const counts = new Map<string, number>();

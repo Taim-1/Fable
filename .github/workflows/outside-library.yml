@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate library builder syntax
+        run: node --check scripts/build-outside-library.mjs
       - uses: actions/cache/restore@v4
         with:
           path: .cache/outside-library-progress.json

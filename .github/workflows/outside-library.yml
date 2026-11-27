@@ -5,14 +5,13 @@ on:
     branches: [main]
     paths:
       - 'scripts/build-outside-library.mjs'
-      - '.github/workflows/outside-library.yml'
 
 permissions:
   contents: write
 
 concurrency:
   group: fable-outside-content-qlever-v2-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-library:

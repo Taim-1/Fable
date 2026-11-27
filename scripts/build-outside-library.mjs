@@ -48,7 +48,7 @@ const normalize = (value, language) => {
 
 function makeQuery(category, cursor) {
   const roots = category.roots.map(id => 'wd:' + id).join(' ');
-  const cursorFilter = cursor ? 'FILTER(?item > wd:' + cursor + ')' : '';
+  const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const weaponFilter = category.excludeWeapons
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q728 . }'
     : '';
@@ -65,7 +65,7 @@ function makeQuery(category, cursor) {
     '  ' + weaponFilter,
     '  FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
     '}',
-    'ORDER BY ?item',
+    'ORDER BY STR(?item)',
     'LIMIT ' + PAGE_SIZE,
   ].join('\n');
 }

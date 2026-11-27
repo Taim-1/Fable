@@ -135,6 +135,20 @@ export function resolveMafiaActionTarget(
   return targetId;
 }
 
+/** A Silencer must target a living non-Mafia player not already silenced this night. */
+export function resolveSilencerTarget(
+  targetId: string,
+  alreadySilencedIds: readonly string[],
+  aliveIds: readonly string[],
+  livingMafiaIds: readonly string[],
+): string {
+  const target = resolveMafiaActionTarget(targetId, aliveIds, livingMafiaIds);
+  if (new Set(alreadySilencedIds).has(target)) {
+    throw new TypeError('Each Silencer must choose a different target.');
+  }
+  return target;
+}
+
 export function resolveNight(
   mafiaTargetId: string | null,
   doctorTargetIds: string | null | readonly string[],

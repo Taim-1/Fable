@@ -72,11 +72,11 @@ jobs:
 
       - name: Validate generated offline word packs
         id: validate-packs
-        if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success' && steps.validate-packs.outcome == 'success'
+        if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success'
         run: npm run validate:outside-packs
 
       - name: Commit verified offline library
-        if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success'
+        if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success' && steps.validate-packs.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   assignMafiaRoles,
+  defaultMafiaRoleCounts,
   determineMafiaWinner,
+  getLivingRoleIds,
   getLivingSilencerId,
   getNightKillerId,
   isMafiaRole,
@@ -10,6 +12,7 @@ import {
   resolveTownVote,
   shuffle,
   tallyVotes,
+  validateMafiaRoleCounts,
 } from '@/games/mafia/rules';
 import type { MafiaAssignment } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
@@ -17,9 +20,10 @@ import type { Player } from '@/domain/types';
 const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
 
 describe('Mafia rules', () => {
-  it('assigns the Boss first, adds a regular Mafia member from seven players, and adds the Silencer from eleven', () => {
+  it('keeps the original default role distribution for every supported player count', () => {
     for (let count = 4; count <= 18; count += 1) {
-      const assignments = assignMafiaRoles(players.slice(0, count), () => 0);
+      const defaults = defaultMafiaRoleCounts(count);
+      const assignments = assignMafiaRoles(players.slice(0, count), () => 0, defaults);
       expect(assignments).toHaveLength(count);
       expect(new Set(assignments.map(item => item.playerId)).size).toBe(count);
       expect(assignments.filter(item => item.role === 'mafia-boss')).toHaveLength(1);
@@ -28,12 +32,31 @@ describe('Mafia rules', () => {
       expect(assignments.filter(item => isMafiaRole(item.role))).toHaveLength(count < 7 ? 1 : count < 11 ? 2 : 3);
       expect(assignments.filter(item => item.role === 'doctor')).toHaveLength(1);
       expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
+      expect(assignments.filter(item => item.role === 'citizen').length).toBeGreaterThanOrEqual(1);
     }
   });
 
-  it('rejects unsupported player counts and duplicate player IDs', () => {
-    expect(() => assignMafiaRoles(players.slice(0, 3))).toThrow(RangeError);
-    expect(() => assignMafiaRoles([...players, { id: 'p19', name: 'Player 19' }])).toThrow(RangeError);
+  it('supports custom counts for every configurable role and fills remaining seats with Citizens', () => {
+    const counts = { regularMafia: 2, silencerMafia: 1, doctors: 2, detectives: 1 };
+    validateMafiaRoleCounts(12, counts);
+    const assignments = assignMafiaRoles(players.slice(0, 12), () => 0, counts);
+    expect(assignments.filter(item => item.role === 'mafia-boss')).toHaveLength(1);
+    expect(assignments.filter(item => item.role === 'mafia')).toHaveLength(2);
+    expect(assignments.filter(item => item.role === 'silencer-mafia')).toHaveLength(1);
+    expect(assignments.filter(item => item.role === 'doctor')).toHaveLength(2);
+    expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
+    expect(assignments.filter(item => item.role === 'citizen')).toHaveLength(5);
+  });
+
+  it('rejects invalid custom distributions, over-allocation, and a Mafia majority at game start', () => {
+    expect(() => validateMafiaRoleCounts(4, { regularMafia: 1, silencerMafia: 1, doctors: 1, detectives: 1 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: 2, silencerMafia: 0, doctors: 3, detectives: 2 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: -1, silencerMafia: 0, doctors: 1, detectives: 1 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: 0.5, silencerMafia: 0, doctors: 1, detectives: 1 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: 4, silencerMafia: 0, doctors: 0, detectives: 0 })).toThrow(RangeError);
+  });
+
+  it('rejects duplicate player IDs', () => {
     expect(() => assignMafiaRoles([{ id: 'same', name: 'One' }, { id: 'same', name: 'Two' }, ...players.slice(2, 4)])).toThrow(TypeError);
   });
 
@@ -55,29 +78,34 @@ describe('Mafia rules', () => {
     expect(getNightKillerId(roles, ['silencer', 'regular', 'town'])).toBe('regular');
   });
 
-  it('does not turn the Silencer into the killer when no regular Mafia member remains', () => {
+  it('hands both the kill and silence action to the Silencer after Boss and regular Mafia are out', () => {
     const roles: MafiaAssignment[] = [
       { playerId: 'boss', role: 'mafia-boss' },
       { playerId: 'silencer', role: 'silencer-mafia' },
       { playerId: 'regular', role: 'mafia' },
     ];
-    expect(getNightKillerId(roles, ['silencer', 'town'])).toBeNull();
-    expect(getLivingSilencerId(roles, ['silencer', 'town'])).toBe('silencer');
+    const survivors = ['silencer', 'town'];
+    expect(getNightKillerId(roles, survivors)).toBe('silencer');
+    expect(getLivingSilencerId(roles, survivors)).toBe('silencer');
+    expect(getLivingRoleIds(roles, survivors, 'silencer-mafia')).toEqual(['silencer']);
+  });
+
+  it('resolves the last Silencer kill and silence against the same player, including when protection saves them', () => {
+    const outcome = resolveNight('town', ['town'], ['silencer', 'town']);
+    expect(outcome).toEqual({ eliminatedPlayerId: null, saved: true });
+  });
+
+  it('supports multiple protection choices, with any matching Doctor save preventing the kill', () => {
+    expect(resolveNight('p3', ['p1', 'p3'], ['p1', 'p2', 'p3', 'p4']))
+      .toEqual({ eliminatedPlayerId: null, saved: true });
+    expect(resolveNight('p3', ['p1', 'p2'], ['p1', 'p2', 'p3', 'p4']))
+      .toEqual({ eliminatedPlayerId: 'p3', saved: false });
   });
 
   it('validates one target for a Mafia action and rejects teammates or eliminated players', () => {
     expect(resolveMafiaActionTarget('town', ['boss', 'mafia', 'town'], ['boss', 'mafia'])).toBe('town');
     expect(() => resolveMafiaActionTarget('mafia', ['boss', 'mafia', 'town'], ['boss', 'mafia'])).toThrow(TypeError);
     expect(() => resolveMafiaActionTarget('gone', ['boss', 'mafia', 'town'], ['boss', 'mafia'])).toThrow(TypeError);
-  });
-
-  it('protects a chosen night target when the Doctor selects the same player', () => {
-    expect(resolveNight('p2', 'p2', players.map(item => item.id))).toEqual({ eliminatedPlayerId: null, saved: true });
-  });
-
-  it('eliminates a living target when they are not saved and ignores eliminated targets', () => {
-    expect(resolveNight('p2', null, ['p1', 'p2'])).toEqual({ eliminatedPlayerId: 'p2', saved: false });
-    expect(resolveNight('p9', 'p9', ['p1', 'p2'])).toEqual({ eliminatedPlayerId: null, saved: false });
   });
 
   it('counts every Mafia role toward the faction win condition', () => {

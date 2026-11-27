@@ -27,7 +27,7 @@ interface Props {
  readonly onExit:()=>void;
  readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void;
  readonly tournament:readonly PlayerTournamentScore[];
- readonly onResetTournament:()=>void;
+ readonly onRestartNight:()=>void;
 }
 
 function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {
@@ -165,7 +165,7 @@ export function GameSession(props:Props):JSX.Element {
  return <StandardGameSession {...props}/>;
 }
 
-function StandardGameSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
+function StandardGameSession({game,players,language,onExit,onAward,tournament,onRestartNight}:Props):JSX.Element {
  const copy=messages[language];
  const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
@@ -517,7 +517,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     {game.id==='charades'&&<div className="score-strip"><span>{copy.streak}</span><strong>{charadesStreaks[currentPlayer.id]??0}</strong></div>}
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
     {playerIndex===players.length-1
-      ? <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+      ? <RoundCompletionActions language={language} onRepeatGame={()=>void drawNext(true)} onChangeGame={onExit} onRestartNight={onRestartNight}/>
       : <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{copy.next} <span>↗</span></button>}
    </div>}
 
@@ -548,7 +548,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     <div className="review-list">{chainWords.map((item,index)=><div className="review-row accepted" key={index}><span><strong>{String(index+1).padStart(2,'0')}</strong><small>{item}</small></span></div>)}</div>
     <div className="score-strip"><span>{copy.score}</span><strong>{Math.max(0,chainWords.length-1)}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+    <RoundCompletionActions language={language} onRepeatGame={()=>void drawNext(true)} onChangeGame={onExit} onRestartNight={onRestartNight}/>
    </div>}
 
    {phase==='result'&&<div className="session-card result-card">
@@ -558,7 +558,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+    <RoundCompletionActions language={language} onRepeatGame={()=>void drawNext(true)} onChangeGame={onExit} onRestartNight={onRestartNight}/>
    </div>}
 
    {phase!=='category-select'&&<footer className="session-footer">

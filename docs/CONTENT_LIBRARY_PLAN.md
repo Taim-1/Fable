@@ -35,7 +35,7 @@ Each entry must have:
 - Never repeat an entry while unused entries remain in that category.
 - Avoid near-duplicate aliases and variants in the same cycle.
 - Shuffle only the currently unused eligible entries.
-- When the entire eligible category pack is exhausted, begin a new cycle and avoid immediately repeating the last entry.
+- When the entire eligible category pack is exhausted, begin a new cycle automatically and avoid immediately repeating the last entry. Content exhaustion must never end or block a game session; the pool is recycled in a fresh cycle.
 - Keep history compact; use a versioned storage schema and support migrations.
 
 ## Scale and performance
@@ -51,6 +51,13 @@ Build the library through a reproducible content-pack pipeline:
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
 The current builder targets 10,000 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
+
+## Game rules and replay
+
+- Every approved game has a localized in-app rulebook in Arabic, English, French, and Spanish. Rule text must describe the actual implemented player flow, time limits, vote restrictions, and scoring.
+- Every prompt-based game uses the same cycle-based anti-repeat engine. Repeated play continues after a finite pack is exhausted; the new cycle avoids an immediate repeat where the pack contains more than one eligible entry.
+- Outside the Story maintains a separate persistent history for each category so playing Food does not consume the Places pool.
+- The 10,000-entry target per Outside category is the planned content size, not a claim that these packs are already committed. The curated fallback remains playable and also cycles; it is much smaller than the target.
 
 ## App-wide experience decisions
 

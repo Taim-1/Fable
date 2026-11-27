@@ -50,8 +50,9 @@ describe('localized offline content packs',()=>{
       const bank=getContentBank('outside','ar').filter(item=>item.value.category===category.id);
       expect(bank.length,category.id).toBeGreaterThan(1);
       const pool=new UniquePool('outside',category.id);
-      let final;
-      for(let index=0;index<=bank.length;index+=1)final=await pool.draw(bank,()=>0);
+      const draws=[];
+      for(let index=0;index<=bank.length;index+=1)draws.push(await pool.draw(bank,()=>0));
+      const final=draws[draws.length-1];
       expect(final?.cycle,category.id).toBe(2);
       expect(final?.startedNewCycle,category.id).toBe(true);
     }

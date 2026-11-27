@@ -6,6 +6,43 @@ export interface MafiaNightResult {
   readonly eliminatedPlayerId: string | null;
   readonly saved: boolean;
 }
+export interface MafiaRoleCounts {
+  readonly regularMafia: number;
+  readonly silencerMafia: number;
+  readonly doctors: number;
+  readonly detectives: number;
+}
+
+export function defaultMafiaRoleCounts(playerCount: number): MafiaRoleCounts {
+  return {
+    regularMafia: playerCount >= 7 ? 1 : 0,
+    silencerMafia: playerCount >= 11 ? 1 : 0,
+    doctors: 1,
+    detectives: 1,
+  };
+}
+
+export function validateMafiaRoleCounts(playerCount: number, counts: MafiaRoleCounts): void {
+  if (!Number.isInteger(playerCount) || playerCount < 4 || playerCount > 18) {
+    throw new RangeError('Mafia requires between four and eighteen players.');
+  }
+  const values = [counts.regularMafia, counts.silencerMafia, counts.doctors, counts.detectives];
+  if (values.some(value => !Number.isSafeInteger(value) || value < 0)) {
+    throw new RangeError('Mafia role counts must be non-negative safe integers.');
+  }
+  const mafiaCount = 1 + counts.regularMafia + counts.silencerMafia;
+  const townCount = playerCount - mafiaCount;
+  const assignedCount = mafiaCount + counts.doctors + counts.detectives;
+  if (assignedCount > playerCount) {
+    throw new RangeError('Configured roles exceed the available player count.');
+  }
+  if (mafiaCount >= townCount) {
+    throw new RangeError('The Mafia team must start smaller than the Town team.');
+  }
+  if (townCount - counts.doctors - counts.detectives < 1) {
+    throw new RangeError('At least one Citizen must remain in the role distribution.');
+  }
+}
 
 export function isMafiaRole(role: MafiaRole): boolean {
   return role === 'mafia-boss' || role === 'silencer-mafia' || role === 'mafia';
@@ -25,38 +62,52 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
   return result;
 }
 
-export function assignMafiaRoles(players: readonly Player[], random: () => number = Math.random): readonly MafiaAssignment[] {
-  if (players.length < 4 || players.length > 18) throw new RangeError('Mafia requires between four and eighteen players.');
+export function assignMafiaRoles(
+  players: readonly Player[],
+  random: () => number = Math.random,
+  counts: MafiaRoleCounts = defaultMafiaRoleCounts(players.length),
+): readonly MafiaAssignment[] {
   if (new Set(players.map(player => player.id)).size !== players.length) {
     throw new TypeError('Mafia players must have unique IDs.');
   }
+  validateMafiaRoleCounts(players.length, counts);
 
-  const mafiaCount = players.length < 7 ? 1 : players.length < 11 ? 2 : 3;
-  const mafiaRoles: MafiaRole[] = ['mafia-boss'];
-  if (mafiaCount >= 2) mafiaRoles.push('mafia');
-  if (mafiaCount >= 3) mafiaRoles.push('silencer-mafia');
-
+  const mafiaRoles: MafiaRole[] = [
+    'mafia-boss',
+    ...Array.from({ length: counts.regularMafia }, () => 'mafia' as const),
+    ...Array.from({ length: counts.silencerMafia }, () => 'silencer-mafia' as const),
+  ];
   const roles: MafiaRole[] = [
     ...mafiaRoles,
-    'doctor',
-    'detective',
-    ...Array.from({ length: players.length - mafiaRoles.length - 2 }, () => 'citizen' as const),
+    ...Array.from({ length: counts.doctors }, () => 'doctor' as const),
+    ...Array.from({ length: counts.detectives }, () => 'detective' as const),
+    ...Array.from({ length: players.length - mafiaRoles.length - counts.doctors - counts.detectives }, () => 'citizen' as const),
   ];
   const shuffled = shuffle(roles, random);
   return players.map((player, index) => ({ playerId: player.id, role: shuffled[index] ?? 'citizen' }));
 }
 
-/** The Boss is the only killer while alive. A regular Mafia member takes over after the Boss is eliminated. */
+/** Kill priority: living Boss, then regular Mafia, then Silencer Mafia as the final survivor. */
 export function getNightKillerId(assignments: readonly MafiaAssignment[], aliveIds: readonly string[]): string | null {
   const alive = new Set(aliveIds);
   const boss = assignments.find(item => item.role === 'mafia-boss' && alive.has(item.playerId));
   if (boss) return boss.playerId;
-  return assignments.find(item => item.role === 'mafia' && alive.has(item.playerId))?.playerId ?? null;
+  const regular = assignments.find(item => item.role === 'mafia' && alive.has(item.playerId));
+  if (regular) return regular.playerId;
+  return assignments.find(item => item.role === 'silencer-mafia' && alive.has(item.playerId))?.playerId ?? null;
+}
+
+export function getLivingRoleIds(
+  assignments: readonly MafiaAssignment[],
+  aliveIds: readonly string[],
+  role: MafiaRole,
+): readonly string[] {
+  const alive = new Set(aliveIds);
+  return assignments.filter(item => item.role === role && alive.has(item.playerId)).map(item => item.playerId);
 }
 
 export function getLivingSilencerId(assignments: readonly MafiaAssignment[], aliveIds: readonly string[]): string | null {
-  const alive = new Set(aliveIds);
-  return assignments.find(item => item.role === 'silencer-mafia' && alive.has(item.playerId))?.playerId ?? null;
+  return getLivingRoleIds(assignments, aliveIds, 'silencer-mafia')[0] ?? null;
 }
 
 /** Validates a single Mafia ability target. Mafia members cannot target one another. */
@@ -78,11 +129,16 @@ export function resolveMafiaActionTarget(
 
 export function resolveNight(
   mafiaTargetId: string | null,
-  doctorTargetId: string | null,
+  doctorTargetIds: string | null | readonly string[],
   aliveIds: readonly string[],
 ): MafiaNightResult {
   const validTarget = mafiaTargetId !== null && aliveIds.includes(mafiaTargetId) ? mafiaTargetId : null;
-  const saved = validTarget !== null && validTarget === doctorTargetId;
+  const protectedTargets = Array.isArray(doctorTargetIds)
+    ? doctorTargetIds
+    : doctorTargetIds === null
+      ? []
+      : [doctorTargetIds as string];
+  const saved = validTarget !== null && protectedTargets.includes(validTarget);
   return { eliminatedPlayerId: saved ? null : validTarget, saved };
 }
 

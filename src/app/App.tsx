@@ -98,6 +98,11 @@ export function App():JSX.Element {
   setSelected(null);setPage('home');
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
+ const restartGameNight=()=>{
+  if(!window.confirm(copy.restartNightConfirm))return;
+  setTournament(EMPTY_TOURNAMENT);
+  exitSession();
+ };
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
 
  useEffect(()=>{
@@ -131,7 +136,7 @@ export function App():JSX.Element {
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session
-      ? <GameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
+      ? <GameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onRestartNight={restartGameNight}/>
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'

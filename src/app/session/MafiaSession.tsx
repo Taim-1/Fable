@@ -269,6 +269,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [voterIndex, setVoterIndex] = useState(0);
   const [voteTarget, setVoteTarget] = useState('');
   const [votes, setVotes] = useState<readonly string[]>([]);
+  const [voteVoters, setVoteVoters] = useState<readonly string[]>([]);
   const [round, setRound] = useState(1);
   const tournamentAwarded = useRef(false);
 
@@ -370,6 +371,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setVoterIndex(0);
     setVoteTarget('');
     setVotes([]);
+    setVoteVoters([]);
     setRound(1);
   };
 
@@ -499,6 +501,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const startVote = () => {
     setVotes([]);
+    setVoteVoters([]);
     setVoterIndex(0);
     setVoteTarget('');
     setPhase(phaseForAction('vote-handoff', 'vote'));
@@ -508,6 +511,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     if (!voteTarget) return;
     const next = [...votes, voteTarget];
     setVotes(next);
+    setVoteVoters(current => [...current, alive[voterIndex] ?? '']);
     setVoteTarget('');
     if (voterIndex < alive.length - 1) {
       setVoterIndex(index => index + 1);
@@ -558,7 +562,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
           {silencedTargets.length > 0 && <div><strong>{setupCopy.silencedLabel}</strong><span>{silencedTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
           {doctorTargets.length > 0 && <div><strong>{setupCopy.protectedLabel}</strong><span>{doctorTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
           {(investigationLog.length > 0 || (detectiveTarget && currentDetectiveId)) && <div><strong>{setupCopy.investigationLabel}</strong><span>{[...investigationLog, ...(detectiveTarget && currentDetectiveId ? [{ detectiveId: currentDetectiveId, targetId: detectiveTarget }] : [])].map(item => actionPlayerName(item.detectiveId) + ' → ' + actionPlayerName(item.targetId) + ' (' + roleText[language][roleFor(item.targetId)] + ')').join(' · ')}</span></div>}
-          {votes.length > 0 && <div><strong>{setupCopy.voteLogLabel}</strong><span>{votes.map((targetId, index) => (players.find(player => player.id === alive[index])?.name ?? '') + ' → ' + actionPlayerName(targetId)).join(' · ')}</span></div>}
+          {votes.length > 0 && <div><strong>{setupCopy.voteLogLabel}</strong><span>{votes.map((targetId, index) => (players.find(player => player.id === voteVoters[index])?.name ?? '') + ' → ' + actionPlayerName(targetId)).join(' · ')}</span></div>}
         </div>
         <div className="moderator-roster">{players.map(player => <div className={!alive.includes(player.id) ? 'moderator-player is-out' : 'moderator-player'} key={player.id}>
           <span><strong>{player.name}</strong><small>{roleText[language][roleFor(player.id)]}</small></span>

@@ -12,9 +12,10 @@ export function resolveOutsiderVote(votes:readonly number[],outsiderIndex:number
   }
   const counts=Array.from({length:votes.length},()=>0);
   votes.forEach((vote,voterIndex)=>{
-    if(Number.isInteger(vote)&&vote>=0&&vote<counts.length&&vote!==voterIndex) {
-      counts[vote]=(counts[vote]??0)+1;
+    if(!Number.isInteger(vote)||vote<0||vote>=counts.length) {
+      throw new RangeError('Every outsider vote must target a player in the round.');
     }
+    if(vote!==voterIndex)counts[vote]=(counts[vote]??0)+1;
   });
   const high=Math.max(0,...counts);
   const leaders=counts.flatMap((count,index)=>count===high?[index]:[]);

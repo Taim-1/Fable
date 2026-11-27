@@ -614,7 +614,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
         <span className="session-emblem">♜</span>
         <span className="eyebrow">{setupCopy.moderatorTitle}</span>
         <h2>{setupCopy.title}</h2>
-        <p>{setupCopy.roleSetupScript}</p>
+        <p>{({ ar: 'راجع قائمة اللاعبين وأدوارهم في لوحة الحكم، ثم ابدأ الليل بعد إبلاغ كل لاعب بدوره على انفراد.', en: 'Review the player roster and roles on your console, then begin the night after telling each player their role privately.', fr: 'Vérifiez les rôles sur la console, puis commencez la nuit après avoir communiqué chaque rôle en privé.', es: 'Revisa los roles en el panel y empieza la noche después de comunicar cada rol en privado.' })[language]}</p>
         <div className="session-note">{({ ar: 'هذه الشاشة خاصة بالحكم فقط.', en: 'This screen is for the moderator only.', fr: 'Cet écran est réservé à l’arbitre.', es: 'Esta pantalla es solo para el moderador.' })[language]}</div>
         <button className="primary-button" onClick={() => setPhase('night-intro')}>{copy.continue} <span>↗</span></button>
       </div>}

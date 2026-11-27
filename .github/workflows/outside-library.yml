@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/build-outside-library.mjs'
+      - '.github/workflows/outside-library.yml'
 
 permissions:
   contents: write
@@ -85,6 +86,8 @@ jobs:
             echo "No generated library changes to commit."
           else
             git commit -m "Add verified 100k-entry Outside the Story library"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
 

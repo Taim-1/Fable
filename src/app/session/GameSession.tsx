@@ -4,7 +4,7 @@ import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
 import { getOutsideCategoryPackStatus, loadOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
-import { messages, type MessageKey } from '@/i18n/messages';
+import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, hasCompletedIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
@@ -29,7 +29,6 @@ interface Props {
  readonly onResetTournament:()=>void;
 }
 
-const text=(language:Language,key:MessageKey):string=>messages[language][key];
 function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {
  const ref=useRef<HTMLCanvasElement|null>(null);
  const drawing=useRef(false);

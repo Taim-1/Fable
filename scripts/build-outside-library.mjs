@@ -7,7 +7,7 @@ const TARGET_PER_CATEGORY = 10_000;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
-const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root.
+const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
 export const OUTSIDE_LIBRARY_QUERY_REVISION = 4;
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',

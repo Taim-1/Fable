@@ -13,6 +13,7 @@ import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideCategoryId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
+import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
 
@@ -161,7 +162,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
 }
 
 export function GameSession(props:Props):JSX.Element {
- if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament}/>
+ if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament} onRestartNight={props.onRestartNight}/>
  return <StandardGameSession {...props}/>;
 }
 
@@ -434,6 +435,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     <h2>{game.name[language]}</h2><p>{game.description[language]}</p>
     <div className="session-note">{copy.noRepeat}</div>
     {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:copy.outsidePackStarter}</div>}
+    <GameRulesPanel gameId={game.id} language={language}/>
     <button className="primary-button" onClick={startRound}>{copy.start} <span>↗</span></button>
    </div>}
 
@@ -490,7 +492,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    {phase==='vote'&&<div className="session-card">
     <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}</p>
     <div className="choice-list">{players.map((person,index)=>(
-     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={voteIndex===index} onClick={()=>setVoteChoice(index)}>
+     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={game.id==='outside'&&voteIndex===index} onClick={()=>setVoteChoice(index)}>
       <span>{person.name}</span><i>{voteChoice===index?'✓':''}</i>
      </button>
     ))}</div>

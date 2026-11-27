@@ -64,6 +64,17 @@ describe('UniquePool', () => {
     }
   });
 
+  it('continues cycling even when a valid pack contains only one item', async () => {
+    const pool = new UniquePool<Demo>('who');
+    const onlyItem = [items[0]!];
+    const results = [];
+    for (let index = 0; index < 12; index += 1) results.push(await pool.draw(onlyItem, () => 0));
+
+    expect(results[results.length - 1]?.cycle).toBe(12);
+    expect(results.every(result => result.item.id === 'one')).toBe(true);
+    expect(results.slice(1).every(result => result.startedNewCycle)).toBe(true);
+  });
+
   it('keeps category histories isolated from each other', async () => {
     const food = new UniquePool<Demo>('outside', 'food');
     const drinks = new UniquePool<Demo>('outside', 'drinks');

@@ -231,3 +231,41 @@
  .game-rules-content ol{gap:4px}
 }
 .fable-app.reduced-motion .game-rules-panel *{transition:none!important}
+
+
+.mafia-mode-picker,.mafia-count-panel,.moderator-console{display:grid;gap:11px;margin:16px 0;padding:15px;border:1px solid rgba(201,165,106,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018))}
+.mafia-mode-picker h3,.mafia-count-heading h3{margin:0;color:var(--app-gold);font-size:12px;font-weight:750;letter-spacing:.02em}
+.mafia-mode-card{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);color:var(--text);text-align:start;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.mafia-mode-card.selected{border-color:rgba(214,174,112,.72);background:rgba(214,174,112,.09);box-shadow:inset 0 0 0 1px rgba(214,174,112,.12)}
+.mafia-mode-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(214,174,112,.25);border-radius:11px;color:var(--app-gold);font-size:21px}
+.mafia-mode-card strong,.mafia-mode-card small{display:block}
+.mafia-mode-card strong{font-size:10px;line-height:1.5}
+.mafia-mode-card small{margin-top:3px;color:var(--muted);font-size:9px;line-height:1.6}
+.mafia-mode-card>i{color:var(--app-gold);font-style:normal;font-weight:800}
+.mafia-count-panel{gap:8px}
+.mafia-count-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.mafia-count-heading>span{color:var(--muted);font-size:9px}
+.mafia-count-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:5px 7px;border-bottom:1px solid rgba(255,255,255,.055);color:var(--text);font-size:10px}
+.mafia-count-row.fixed strong,.mafia-count-row.citizens strong{min-width:26px;text-align:center;color:var(--app-gold)}
+.mafia-count-row.citizens{color:var(--muted)}
+.mafia-count-control{display:flex;align-items:center;gap:10px}
+.mafia-count-control strong{min-width:20px;text-align:center;color:var(--app-gold);font-variant-numeric:tabular-nums}
+.mafia-count-control button{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.045);color:var(--text);font-size:16px;cursor:pointer}
+.mafia-count-control button:disabled{opacity:.3;cursor:not-allowed}
+.mafia-count-panel>p{margin:3px 0 0;color:var(--muted);font-size:9px;line-height:1.6}
+.moderator-console{gap:10px;margin:14px 0;padding:14px;border-color:rgba(214,174,112,.34);background:linear-gradient(150deg,rgba(201,165,106,.11),rgba(72,59,43,.13) 45%,rgba(255,255,255,.025));box-shadow:0 12px 35px rgba(0,0,0,.14)}
+.moderator-console-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.moderator-console-stage{padding:5px 8px;border:1px solid rgba(214,174,112,.25);border-radius:99px;color:var(--app-gold);font-size:9px}
+.moderator-console>p{margin:0;color:var(--muted);font-size:9px;line-height:1.65}
+.moderator-console-script{padding:10px 11px;border-inline-start:2px solid var(--app-gold);border-radius:8px;background:rgba(0,0,0,.16);color:var(--text);font-size:10px;line-height:1.7}
+.moderator-console-stats{display:flex;flex-wrap:wrap;gap:6px}
+.moderator-console-stats span{padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:8px}
+.moderator-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.moderator-player{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:8px 9px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(0,0,0,.16)}
+.moderator-player>span{display:grid;min-width:0;gap:3px}
+.moderator-player strong{overflow:hidden;color:var(--text);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.moderator-player small{color:var(--app-gold);font-size:8px}
+.moderator-player em{flex:0 0 auto;color:#9BCDB0;font-size:7px;font-style:normal}
+.moderator-player.is-out{opacity:.48}
+.moderator-player.is-out em{color:#D99898}
+@media(max-width:390px){.moderator-roster{grid-template-columns:1fr}.mafia-mode-picker,.mafia-count-panel,.moderator-console{padding:12px}}

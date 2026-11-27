@@ -11,14 +11,14 @@ type Phase =
  | 'doctor-handoff'|'doctor-action'|'detective-handoff'|'detective-action'|'detective-result'
  | 'day-report'|'day-discussion'|'vote-handoff'|'vote'|'result';
 
-interface Props { readonly game:GameDefinition; readonly players:readonly Player[]; readonly language:Language; readonly onExit:()=>void; readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void; readonly tournament:readonly PlayerTournamentScore[] }
+interface Props { readonly game:GameDefinition; readonly players:readonly Player[]; readonly language:Language; readonly onExit:()=>void; readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void; readonly tournament:readonly PlayerTournamentScore[]; readonly onRestartNight:()=>void }
 const roleText:Record<Language,Record<string,string>>={
  ar:{mafia:'مافيا',citizen:'مواطن',doctor:'مسعف',detective:'محقق'},
  en:{mafia:'Mafia',citizen:'Citizen',doctor:'Doctor',detective:'Detective'},
  fr:{mafia:'Mafia',citizen:'Citoyen',doctor:'Médecin',detective:'Détective'},
  es:{mafia:'Mafia',citizen:'Ciudadano',doctor:'Médico',detective:'Detective'},
 };
-export function MafiaSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
+export function MafiaSession({game,players,language,onExit,onAward,tournament,onRestartNight}:Props):JSX.Element {
  const copy=messages[language];
  const [matchNumber,setMatchNumber]=useState(0);
  const roles=useMemo(()=>assignMafiaRoles(players),[players,matchNumber]);
@@ -162,7 +162,7 @@ export function MafiaSession({game,players,language,onExit,onAward,tournament}:P
    {phase==='vote-handoff'&&<div className="session-card handoff-card"><span className="eyebrow">{copy.vote} · {voterIndex+1}/{alive.length}</span><p>{copy.pass}</p><strong className="handoff-player">{currentVoter?.name}</strong><small>{copy.private}</small><button className="primary-button" onClick={()=>setPhase('vote')}>{copy.continue}</button></div>}
    {phase==='vote'&&<div className="session-card"><span className="eyebrow">{copy.vote} · {voterIndex+1}/{alive.length}</span><h2>{currentVoter?.name}</h2><div className="choice-list">{activePlayers.filter(player=>player.id!==currentVoter?.id).map(player=><button key={player.id} className={voteTarget===player.id?'choice selected':'choice'} onClick={()=>setVoteTarget(player.id)}><span>{player.name}</span><i>{voteTarget===player.id?'✓':''}</i></button>)}</div><button className="primary-button" disabled={!voteTarget} onClick={castVote}>{copy.submit}</button></div>}
 
-   {phase==='result'&&<div className="session-card result-card"><span className="result-spark">✦</span><span className="eyebrow">{copy.result}</span><h2>{winner==='mafia'?copy.mafia:copy.citizen}</h2><p>{winner==='mafia'?(language==='ar'?'سيطرت المافيا على المدينة.':'The Mafia has taken control.'): (language==='ar'?'كشف المواطنون جميع أفراد المافيا.':'The town uncovered every Mafia member.')}</p><div className="result-list">{players.map(player=><div key={player.id}><span>{player.name}</span><strong>{roleText[language][roleFor(player.id)]}</strong></div>)}</div>{tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}<RoundCompletionActions language={language} onNewRound={startNewMatch} onContinue={onExit}/></div>}
+   {phase==='result'&&<div className="session-card result-card"><span className="result-spark">✦</span><span className="eyebrow">{copy.result}</span><h2>{winner==='mafia'?copy.mafia:copy.citizen}</h2><p>{winner==='mafia'?(language==='ar'?'سيطرت المافيا على المدينة.':'The Mafia has taken control.'): (language==='ar'?'كشف المواطنون جميع أفراد المافيا.':'The town uncovered every Mafia member.')}</p><div className="result-list">{players.map(player=><div key={player.id}><span>{player.name}</span><strong>{roleText[language][roleFor(player.id)]}</strong></div>)}</div>{tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}<RoundCompletionActions language={language} onRepeatGame={startNewMatch} onChangeGame={onExit} onRestartNight={onRestartNight}/></div>}
    <footer className="session-footer"><span>{copy.players}: {activePlayers.length}/{players.length}</span><span>{copy.round} {round}</span></footer>
   </section>
  );

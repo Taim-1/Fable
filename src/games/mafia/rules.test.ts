@@ -18,6 +18,10 @@ describe('Mafia rules', () => {
   it('rejects a player count below the game minimum', () => {
     expect(() => assignMafiaRoles(players.slice(0, 3))).toThrow(RangeError);
   });
+  it('rejects counts above the supported maximum and duplicate player IDs', () => {
+    expect(() => assignMafiaRoles([...players, { id: 'p19', name: 'Player 19' }])).toThrow(RangeError);
+    expect(() => assignMafiaRoles([{ id: 'same', name: 'One' }, { id: 'same', name: 'Two' }, ...players.slice(2, 4)])).toThrow(TypeError);
+  });
   it('prevents a night elimination when the doctor saves the target', () => {
     expect(resolveNight('p2', 'p2', players.map(item => item.id))).toEqual({ eliminatedPlayerId: null, saved: true });
   });

@@ -62,7 +62,7 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
       && typeof row[0] === 'string'
       && /^wd-Q[1-9]\d*$/.test(row[0])
       && row.slice(1).every(label =>
-        typeof label === 'string' && label.trim().length >= 2 && label.length <= 128,
+        typeof label === 'string' && label.trim().length >= 2 && label.length <= 64,
       ),
     );
 }

@@ -29,6 +29,11 @@ describe('Outside the Story query builder', () => {
     }
   });
 
+  it('deduplicates global and category-specific exclusion roots', () => {
+    const query = makeQuery({ excludeRoots: ['Q5'] }, 'Q729');
+    expect(query.match(/wd:Q5 \. \}/g)).toHaveLength(2);
+  });
+
   it('rejects unsafe roots and omits weapon descendants for tool categories', () => {
     expect(() => makeQuery({}, 'Qabc')).toThrow(TypeError);
     const query = makeQuery({ excludeWeapons: true }, 'Q39546');

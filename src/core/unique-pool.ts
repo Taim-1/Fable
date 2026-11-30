@@ -62,7 +62,7 @@ export class UniquePool<T> {
       .filter(item => typeof item.id === 'string' && item.id.trim().length > 0)
       .map(item => [item.id, item])).values()];
     if (!unique.length) throw new RangeError('No content is available for this game and language.');
-    this.totalCount = unique.length;
+    this.totalCount = new Set(unique.map(family)).size;
 
     const usedIds = new Set(this.state.usedIds);
     const usedFamilies = new Set(this.state.usedFamilies);
@@ -111,26 +111,31 @@ export class UniquePool<T> {
       const selected = this.available[randomIndex(this.available.length, random)]!;
       this.removeAvailable(selected);
       this.commit(selected);
-      return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.totalCount, startedNewCycle: true };
+      return { item: selected, cycle: this.state.cycle, remaining: this.familyMembers.size, total: this.totalCount, startedNewCycle: true };
     }
 
     const selected = this.available[randomIndex(this.available.length, random)]!;
     this.removeAvailable(selected);
     this.commit(selected);
-    return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.total(source), startedNewCycle: false };
+    return { item: selected, cycle: this.state.cycle, remaining: this.familyMembers.size, total: this.totalCount, startedNewCycle: false };
   }
 
   private commit(selected: ContentItem<T>): void {
-    const usedIds = [...this.state.usedIds, selected.id];
-    const usedFamilies = [...this.state.usedFamilies, family(selected)];
-    this.state = { schema: 1, cycle: this.state.cycle, usedIds, usedFamilies, lastFamily: family(selected) };
+    const selectedFamily = family(selected);
+    // When the item ID is its own family key, usedFamilies already blocks that ID.
+    // Avoid persisting the same identifier twice for large offline content packs.
+    const usedIds = selectedFamily === selected.id
+      ? this.state.usedIds
+      : [...this.state.usedIds, selected.id];
+    const usedFamilies = [...this.state.usedFamilies, selectedFamily];
+    this.state = { schema: 1, cycle: this.state.cycle, usedIds, usedFamilies, lastFamily: selectedFamily };
     writeStorage(this.storageKey, this.state);
   }
 
   get cycle(): number { return this.state.cycle; }
 
   remaining(items: readonly ContentItem<T>[]): number {
-    if (this.source === items) return this.available.length;
+    if (this.source === items) return this.familyMembers.size;
     const used = new Set(this.state.usedIds);
     const families = new Set(this.state.usedFamilies);
     return new Set(items

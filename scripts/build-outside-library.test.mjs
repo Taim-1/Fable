@@ -132,6 +132,14 @@ describe('checkpoint recovery guards', () => {
     ])).toBe(false);
   });
 
+  it('rejects empty, punctuation-only, and out-of-range localized labels', () => {
+    for (const invalidLabel of ['', 'a', '!!!', 'A'.repeat(65)]) {
+      expect(isValidCheckpointBank([
+        ['wd-Q44', 'تفاحة', invalidLabel, 'Pomme', 'Manzana'],
+      ])).toBe(false);
+    }
+  });
+
   it('restarts from the beginning when a saved cursor is malformed', () => {
     expect(restoreCheckpointCursor({ rootIndex: 99, lastQid: 'Q42' }, 3))
       .toEqual({ rootIndex: 0, lastQid: null });

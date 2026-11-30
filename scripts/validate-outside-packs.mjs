@@ -2,18 +2,16 @@ import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
-const TARGET_PER_CATEGORY = 10_000;
+const TARGET_PER_CATEGORY = 12_500;
 const CATEGORIES = [
   'food',
   'drinks',
   'places',
   'animals',
-  'professions',
   'tools',
   'clothing',
   'sports',
   'transport',
-  'nature',
 ];
 const LANGUAGES = ['ar', 'en', 'fr', 'es'];
 

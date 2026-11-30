@@ -64,7 +64,7 @@ async function validateCategory(category, manifest, globalIds, globalLabels) {
     const rowLabels = { ar, en, fr, es };
     for (const language of LANGUAGES) {
       const value = rowLabels[language];
-      if (typeof value !== 'string' || !value.trim() || value.length > 128) {
+      if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) {
         throw new Error(category + ': invalid ' + language + ' label at index ' + index + '.');
       }
       const normalized = normalizeLabel(value, language);
@@ -87,10 +87,17 @@ async function validateCategory(category, manifest, globalIds, globalLabels) {
 async function main() {
   const manifest = await readJson('manifest.json');
   if (manifest.schema !== 1 ||
+      manifest.source !== 'Wikidata structured data (CC0)' ||
       manifest.targetPerCategory !== TARGET_PER_CATEGORY ||
       manifest.targetTotal !== TARGET_PER_CATEGORY * CATEGORIES.length ||
-      manifest.total !== TARGET_PER_CATEGORY * CATEGORIES.length) {
-    throw new Error('Outside library manifest does not declare the exact 100,000-entry target.');
+      manifest.total !== TARGET_PER_CATEGORY * CATEGORIES.length ||
+      JSON.stringify(manifest.languages) !== JSON.stringify(LANGUAGES)) {
+    throw new Error('Outside library manifest does not declare the exact 100,000-entry target, source, and four supported languages.');
+  }
+  if (!manifest.counts || typeof manifest.counts !== 'object' ||
+      CATEGORIES.some(category => manifest.counts[category] !== TARGET_PER_CATEGORY) ||
+      Object.keys(manifest.counts).length !== CATEGORIES.length) {
+    throw new Error('Outside library manifest must declare exactly 12,500 entries for each of the eight categories.');
   }
   if (manifest.uniqueWithinEachCategory !== true || manifest.uniqueAcrossAllCategories !== true || manifest.categoryOverlapAllowed !== false) {
     throw new Error('Outside library manifest does not assert global source and label uniqueness.');

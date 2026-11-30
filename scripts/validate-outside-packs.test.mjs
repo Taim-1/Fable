@@ -3,6 +3,7 @@ import { validateManifest } from './validate-outside-packs.mjs';
 
 const validManifest = () => ({
   schema: 1,
+  generatedAt: '2026-11-30T00:00:00.000Z',
   source: 'Wikidata structured data (CC0)',
   targetPerCategory: 12_500,
   targetTotal: 100_000,
@@ -26,6 +27,18 @@ const validManifest = () => ({
 describe('Outside library manifest validation', () => {
   it('accepts the exact eight-category, four-language, 100k manifest', () => {
     expect(() => validateManifest(validManifest())).not.toThrow();
+  });
+
+  it('rejects missing or non-canonical generation timestamps', () => {
+    const missing = validManifest();
+    delete missing.generatedAt;
+    expect(() => validateManifest(missing)).toThrow(/generation timestamp/);
+    const invalid = validManifest();
+    invalid.generatedAt = 'not-a-date';
+    expect(() => validateManifest(invalid)).toThrow(/generation timestamp/);
+    const nonCanonical = validManifest();
+    nonCanonical.generatedAt = '2026-11-30T00:00:00Z';
+    expect(() => validateManifest(nonCanonical)).toThrow(/generation timestamp/);
   });
 
   it('rejects a missing supported language', () => {

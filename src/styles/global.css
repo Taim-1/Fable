@@ -170,12 +170,12 @@
 
 
 /* Landscape is a first-class layout, not a rotated portrait canvas. */
-@media (orientation:landscape) and (min-width:700px){
+@media (orientation:landscape) and (min-width:600px){
  .app-frame{width:min(100%,1120px);padding:14px 30px calc(78px + env(safe-area-inset-bottom))}
  .hero-panel{min-height:230px;margin:0 -30px 18px;padding:20px 30px 18px}
  .hero-brand .brand-lockup img{width:66px;height:66px}
  .hero-brand h1{font-size:29px}
- .game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
  .game-card{min-height:188px}
  .game-art{height:94px}
  .game-art img{width:116px;height:92px}
@@ -185,4 +185,8 @@
  .session-card{width:min(100%,900px);margin-inline:auto}
  .drawing-board{aspect-ratio:2.15}
  .bottom-nav{right:50%;bottom:calc(env(safe-area-inset-bottom) + 7px);left:auto;width:min(90%,420px);min-height:54px;transform:translateX(50%)}
+}
+
+@media (orientation:landscape) and (min-width:900px){
+ .game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 }

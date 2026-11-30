@@ -1,6 +1,6 @@
 import type { ContentCard, ContentItem, Language, Localized } from '@/domain/types';
 import { getContentBank } from '@/data/content';
-import type { OutsideCategoryId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 
 interface OutsideDataset {
   readonly schema: 1;
@@ -10,7 +10,7 @@ interface OutsideDataset {
   readonly items: readonly (readonly [string, string, string, string, string])[];
 }
 
-export const OUTSIDE_TARGET_PER_CATEGORY = 10_000;
+export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
@@ -18,6 +18,14 @@ const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
   return packStatus.get(category) ?? 'loading';
+}
+
+export function getOutsideSelectionPackStatus(selection: OutsideSelectionId): OutsideCategoryPackStatus {
+  if (selection !== 'all') return getOutsideCategoryPackStatus(selection);
+  const statuses = OUTSIDE_CATEGORIES.map(category => getOutsideCategoryPackStatus(category.id));
+  if (statuses.every(status => status === 'complete')) return 'complete';
+  if (statuses.some(status => status === 'loading')) return 'loading';
+  return 'starter';
 }
 
 function normalizeVisibleLabel(value: string, language: Language): string {
@@ -142,4 +150,11 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   });
   cache.set(category, pending);
   return pending;
+}
+
+
+export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
+  if (selection !== 'all') return loadOutsideCategoryBank(selection);
+  const packs = await Promise.all(OUTSIDE_CATEGORIES.map(category => loadOutsideCategoryBank(category.id)));
+  return mergeOutsideCategoryBank([], packs.flat());
 }

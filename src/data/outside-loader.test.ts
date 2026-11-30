@@ -111,4 +111,16 @@ describe('Outside category pack validation', () => {
   it('rejects packs assigned to the wrong category', () => {
     expect(isOutsideDataset(fullPack(), 'animals')).toBe(false);
   });
+
+  it('rejects invalid Wikidata IDs before exposing the pack to the game', () => {
+    const malformed = fullPack();
+    malformed.items[0][0] = 'not-a-source-id';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects missing or implausibly short localized labels', () => {
+    const malformed = fullPack();
+    malformed.items[0][3] = '';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
 });

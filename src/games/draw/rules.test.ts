@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreDrawing, selectDrawingPlayer } from './rules';
+import { appendDrawingHistory, DRAWING_HISTORY_LIMIT, scoreDrawing, selectDrawingPlayer } from './rules';
 
 describe('Draw & Guess scoring',()=>{
   it('awards one point when the drawing is guessed',()=>{
@@ -21,7 +21,6 @@ describe('Draw & Guess scoring',()=>{
 
 describe('drawing history memory bound', () => {
   it('keeps only the newest eight full-canvas snapshots', async () => {
-    const { appendDrawingHistory, DRAWING_HISTORY_LIMIT } = await import('./rules');
     const history: number[] = [];
     for (let snapshot = 1; snapshot <= 12; snapshot += 1) {
       appendDrawingHistory(history, snapshot);

@@ -14,6 +14,9 @@ describe('Most Likely vote tally',()=>{
     expect(tallyMostLikelyVotes([0],1.5)).toEqual({counts:[],votesForWinner:0,winners:[]});
     expect(tallyMostLikelyVotes([0],Number.MAX_SAFE_INTEGER+1)).toEqual({counts:[],votesForWinner:0,winners:[]});
   });
+  it('rejects roster sizes above the supported game maximum',()=>{
+    expect(tallyMostLikelyVotes([0],19)).toEqual({counts:[],votesForWinner:0,winners:[]});
+  });
   it('ignores invalid player indexes',()=>{
     expect(tallyMostLikelyVotes([0,9,-1],2)).toMatchObject({winners:[0],votesForWinner:1,counts:[1,0]});
   });

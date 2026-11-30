@@ -3,7 +3,7 @@ import { isGloballyUniqueEntry, makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUER
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(7);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(8);
   });
 
   it('collects both item instances and useful category subclasses', () => {

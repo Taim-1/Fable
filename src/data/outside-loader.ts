@@ -72,10 +72,13 @@ function createOutsideBankAccumulator(curated: readonly ContentItem<ContentCard>
   const seenLabels = new Map<Language, Set<string>>(
     languages.map(language => [language, new Set<string>()]),
   );
-  const merged = new Map<string, ContentItem<ContentCard>>();
+  const merged: ContentItem<ContentCard>[] = [];
+  const seenIds = new Set<string>();
 
   for (const item of curated) {
-    merged.set(item.id, item);
+    if (seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    merged.push(item);
     for (const language of languages) {
       seenLabels.get(language)!.add(normalizeVisibleLabel(item.value.title[language], language));
     }
@@ -84,15 +87,16 @@ function createOutsideBankAccumulator(curated: readonly ContentItem<ContentCard>
   return {
     add(items: Iterable<ContentItem<ContentCard>>) {
       for (const item of items) {
-        if (merged.has(item.id)) continue;
+        if (seenIds.has(item.id)) continue;
         const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
         if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
         languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
-        merged.set(item.id, item);
+        seenIds.add(item.id);
+        merged.push(item);
       }
     },
     finish(): readonly ContentItem<ContentCard>[] {
-      return [...merged.values()];
+      return merged;
     },
   };
 }

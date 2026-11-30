@@ -3,7 +3,7 @@ import { isGloballyUniqueEntry, makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUER
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(8);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(9);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -19,6 +19,14 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('FILTER(STR(?item) > STR(wd:Q12345))');
     expect(() => makeQuery({ excludeWeapons: false }, 'Q11460', 'not-an-id')).toThrow(TypeError);
     expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
+  });
+
+  it('excludes human and Wikimedia meta entities from every category query', () => {
+    const query = makeQuery({ excludeWeapons: false }, 'Q40050');
+    for (const id of ['Q5', 'Q4167410', 'Q4167836', 'Q13406463']) {
+      expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:' + id + ' . }');
+      expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:' + id + ' . }');
+    }
   });
 
   it('rejects unsafe roots and omits weapon descendants for tool categories', () => {

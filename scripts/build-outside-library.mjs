@@ -8,7 +8,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 8;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 9;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -70,6 +70,11 @@ export function makeQuery(category, root, cursor = null) {
 
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const exclusionFilters = [
+    // Exclude non-playable/meta Wikidata entities from every category.
+    'Q5',          // human
+    'Q4167410',    // Wikimedia disambiguation page
+    'Q4167836',    // Wikimedia category
+    'Q13406463',   // Wikimedia list article
     ...(category.excludeWeapons ? ['Q728'] : []),
     ...(category.excludeRoots ?? []),
   ].flatMap(excludedRoot => [

@@ -172,4 +172,10 @@ describe('Outside category pack validation', () => {
     malformed.items[0][3] = '';
     expect(isOutsideDataset(malformed, 'food')).toBe(false);
   });
+
+  it('rejects localized labels longer than the generator and validator limit', () => {
+    const malformed = fullPack();
+    malformed.items[0][2] = 'A'.repeat(65);
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
 });

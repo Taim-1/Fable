@@ -43,6 +43,7 @@ export class UniquePool<T> {
   private source: readonly ContentItem<T>[] | null = null;
   private available: ContentItem<T>[] = [];
   private positions = new Map<string, number>();
+  private familyMembers = new Map<string, Set<string>>();
   private totalCount = 0;
 
   constructor(gameId: GameId, scope?: string) {
@@ -71,20 +72,32 @@ export class UniquePool<T> {
       && family(item) !== excludeFamily,
     );
     this.positions = new Map(this.available.map((item, index) => [item.id, index]));
+    this.familyMembers = new Map();
+    for (const item of this.available) {
+      const key = family(item);
+      const members = this.familyMembers.get(key) ?? new Set<string>();
+      members.add(item.id);
+      this.familyMembers.set(key, members);
+    }
     this.source = source;
   }
 
   private removeAvailable(item: ContentItem<T>): void {
-    const index = this.positions.get(item.id);
-    if (index === undefined) return;
-    const lastIndex = this.available.length - 1;
-    const last = this.available[lastIndex]!;
-    if (index !== lastIndex) {
-      this.available[index] = last;
-      this.positions.set(last.id, index);
+    const memberIds = this.familyMembers.get(family(item));
+    if (!memberIds) return;
+    for (const id of memberIds) {
+      const index = this.positions.get(id);
+      if (index === undefined) continue;
+      const lastIndex = this.available.length - 1;
+      const last = this.available[lastIndex]!;
+      if (index !== lastIndex) {
+        this.available[index] = last;
+        this.positions.set(last.id, index);
+      }
+      this.available.pop();
+      this.positions.delete(id);
     }
-    this.available.pop();
-    this.positions.delete(item.id);
+    this.familyMembers.delete(family(item));
   }
 
   private drawNow(source: readonly ContentItem<T>[], random: () => number): PoolResult<T> {
@@ -130,6 +143,7 @@ export class UniquePool<T> {
     this.source = null;
     this.available = [];
     this.positions.clear();
+    this.familyMembers.clear();
     this.totalCount = 0;
     writeStorage(this.storageKey, this.state);
   }

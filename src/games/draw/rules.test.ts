@@ -20,7 +20,7 @@ describe('Draw & Guess scoring',()=>{
 
 
 describe('drawing history memory bound', () => {
-  it('keeps only the newest eight full-canvas snapshots', async () => {
+  it('keeps only the newest eight full-canvas snapshots', () => {
     const history: number[] = [];
     for (let snapshot = 1; snapshot <= 12; snapshot += 1) {
       appendDrawingHistory(history, snapshot);

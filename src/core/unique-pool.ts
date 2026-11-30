@@ -43,6 +43,7 @@ export class UniquePool<T> {
   private source: readonly ContentItem<T>[] | null = null;
   private available: ContentItem<T>[] = [];
   private positions = new Map<string, number>();
+  private totalCount = 0;
 
   constructor(gameId: GameId, scope?: string) {
     this.storageKey = scope ? 'history.' + gameId + '.' + scope : 'history.' + gameId;
@@ -60,6 +61,7 @@ export class UniquePool<T> {
       .filter(item => typeof item.id === 'string' && item.id.trim().length > 0)
       .map(item => [item.id, item])).values()];
     if (!unique.length) throw new RangeError('No content is available for this game and language.');
+    this.totalCount = unique.length;
 
     const usedIds = new Set(this.state.usedIds);
     const usedFamilies = new Set(this.state.usedFamilies);
@@ -96,17 +98,13 @@ export class UniquePool<T> {
       const selected = this.available[randomIndex(this.available.length, random)]!;
       this.removeAvailable(selected);
       this.commit(selected);
-      return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.total(source), startedNewCycle: true };
+      return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.totalCount, startedNewCycle: true };
     }
 
     const selected = this.available[randomIndex(this.available.length, random)]!;
     this.removeAvailable(selected);
     this.commit(selected);
     return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.total(source), startedNewCycle: false };
-  }
-
-  private total(source: readonly ContentItem<T>[]): number {
-    return new Set(source.filter(item => typeof item.id === 'string' && item.id.trim()).map(item => item.id)).size;
   }
 
   private commit(selected: ContentItem<T>): void {
@@ -132,6 +130,7 @@ export class UniquePool<T> {
     this.source = null;
     this.available = [];
     this.positions.clear();
+    this.totalCount = 0;
     writeStorage(this.storageKey, this.state);
   }
 }

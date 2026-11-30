@@ -33,6 +33,12 @@ async function readJson(path) {
 }
 
 export function validateManifest(manifest) {
+  if (!manifest || typeof manifest !== 'object'
+    || typeof manifest.generatedAt !== 'string'
+    || !Number.isFinite(Date.parse(manifest.generatedAt))
+    || new Date(manifest.generatedAt).toISOString() !== manifest.generatedAt) {
+    throw new Error('Outside library manifest must include a valid canonical generation timestamp.');
+  }
   if (manifest.schema !== 1 ||
       manifest.source !== 'Wikidata structured data (CC0)' ||
       manifest.targetPerCategory !== TARGET_PER_CATEGORY ||
@@ -55,6 +61,9 @@ async function validateCategory(category, manifest, globalIds, globalLabels) {
   const data = await readJson(category + '.json');
   if (data.schema !== 1 || data.category !== category) {
     throw new Error(category + ': unsupported schema or mismatched category ID.');
+  }
+  if (data.source !== manifest.source || data.generatedAt !== manifest.generatedAt) {
+    throw new Error(category + ': source or generation timestamp does not match the manifest; mixed or incomplete output detected.');
   }
   if (data.count !== TARGET_PER_CATEGORY || !Array.isArray(data.items) || data.items.length !== TARGET_PER_CATEGORY) {
     throw new Error(category + ': expected exactly ' + TARGET_PER_CATEGORY + ' entries; found ' + (data.items?.length ?? 0) + '.');

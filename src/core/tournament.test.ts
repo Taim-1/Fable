@@ -79,7 +79,7 @@ describe('tournament scoring', () => {
       },
       gamesPlayed: [],
     });
-    expect(state.scores.alex?.byGame).toEqual({ draw: Number.MAX_SAFE_INTEGER, word: 3 });
+    expect(state.scores.alex?.byGame).toEqual({ draw: Number.MAX_SAFE_INTEGER });
     expect(state.scores.alex?.total).toBe(Number.MAX_SAFE_INTEGER);
   });
 

@@ -59,7 +59,7 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
 
 export function mergeOutsideCategoryBank(
   curated: readonly ContentItem<ContentCard>[],
-  remote: readonly ContentItem<ContentCard>[],
+  remote: Iterable<ContentItem<ContentCard>>,
 ): readonly ContentItem<ContentCard>[] {
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
   const seenLabels = new Map<Language, Set<string>>(
@@ -153,8 +153,17 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
 }
 
 
+function* iterateOutsidePacks(
+  packs: readonly (readonly ContentItem<ContentCard>[])[],
+): IterableIterator<ContentItem<ContentCard>> {
+  for (const pack of packs) {
+    yield* pack;
+  }
+}
+
 export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
   if (selection !== 'all') return loadOutsideCategoryBank(selection);
   const packs = await Promise.all(OUTSIDE_CATEGORIES.map(category => loadOutsideCategoryBank(category.id)));
-  return mergeOutsideCategoryBank([], packs.flat());
+  // Stream references into the merge index; avoid allocating an additional 100k-entry flattened array.
+  return mergeOutsideCategoryBank([], iterateOutsidePacks(packs));
 }

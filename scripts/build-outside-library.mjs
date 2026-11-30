@@ -8,7 +8,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 6;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 7;
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',
   'https://query.wikidata.org/sparql',
@@ -178,6 +178,7 @@ const checkpointDir = new URL('../.cache/', import.meta.url);
 const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
 const categorySignature = JSON.stringify({
   revision: OUTSIDE_LIBRARY_QUERY_REVISION,
+  globalUniqueness: true,
   categories: categories.map(({ id, roots, excludeWeapons, excludeRoots }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons), excludeRoots: excludeRoots ?? [] })),
 });
 
@@ -199,6 +200,8 @@ async function main() {
 
   const seenIds = new Map(categories.map(category => [category.id, new Set()]));
   const languages = ['ar', 'en', 'fr', 'es'];
+  const globalSeenIds = new Set();
+  const globalSeenLabels = Object.fromEntries(languages.map(language => [language, new Set()]));
   const seenLabels = new Map(categories.map(category => [
     category.id,
     Object.fromEntries(languages.map(language => [language, new Set()])),
@@ -230,12 +233,22 @@ async function main() {
     : []);
   for (const category of categories) {
     const rows = banks.get(category.id);
+    const retainedRows = [];
     for (const [id, ar, en, fr, es] of rows) {
       const qid = id.startsWith('wd-') ? id.slice(3) : '';
-      if (isValidWikidataId(qid)) seenIds.get(category.id).add(qid);
       const labels = { ar, en, fr, es };
-      for (const language of languages) seenLabels.get(category.id)[language].add(normalize(labels[language], language));
+      const normalized = Object.fromEntries(languages.map(language => [language, normalize(labels[language], language)]));
+      if (!isValidWikidataId(qid) || globalSeenIds.has(qid)
+        || languages.some(language => !normalized[language] || globalSeenLabels[language].has(normalized[language]))) continue;
+      globalSeenIds.add(qid);
+      for (const language of languages) {
+        globalSeenLabels[language].add(normalized[language]);
+        seenLabels.get(category.id)[language].add(normalized[language]);
+      }
+      seenIds.get(category.id).add(qid);
+      retainedRows.push([id, ar, en, fr, es]);
     }
+    banks.set(category.id, retainedRows);
     if (rows.length >= TARGET_PER_CATEGORY) exhausted.add(category.id);
   }
   let total = categories.reduce((sum, category) => sum + banks.get(category.id).length, 0);
@@ -293,7 +306,7 @@ async function main() {
       for (const row of bindings) {
         const qid = qidFromUri(row.item.value);
         nextCursor = qid;
-        if (seenIds.get(category.id).has(qid)) continue;
+        if (seenIds.get(category.id).has(qid) || globalSeenIds.has(qid)) continue;
 
         const en = cleanLabel(row.en && row.en.value);
         if (!en || en.length < 2 || en.length > 64) continue;
@@ -310,10 +323,14 @@ async function main() {
           Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),
         );
         const categoryLabels = seenLabels.get(category.id);
-        if (Object.entries(normalizedLabels).some(([language, key]) => !key || categoryLabels[language].has(key))) continue;
+        if (Object.entries(normalizedLabels).some(([language, key]) => !key || categoryLabels[language].has(key) || globalSeenLabels[language].has(key))) continue;
 
         seenIds.get(category.id).add(qid);
-        for (const [language, key] of Object.entries(normalizedLabels)) categoryLabels[language].add(key);
+        globalSeenIds.add(qid);
+        for (const [language, key] of Object.entries(normalizedLabels)) {
+          categoryLabels[language].add(key);
+          globalSeenLabels[language].add(key);
+        }
         items.push(['wd-' + qid, labels.ar, labels.en, labels.fr, labels.es]);
         total += 1;
         addedThisRound += 1;
@@ -373,7 +390,8 @@ async function main() {
     counts,
     languages: ['ar', 'en', 'fr', 'es'],
     uniqueWithinEachCategory: true,
-    categoryOverlapAllowed: true,
+    uniqueAcrossAllCategories: true,
+    categoryOverlapAllowed: false,
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed within each category in every supported language.',
       'Every entry must have distinct, non-empty source labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of silently falling back to English.',
@@ -385,7 +403,7 @@ async function main() {
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   await unlink(checkpointPath).catch(() => undefined);
-  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (ten thousand per category): ' + JSON.stringify(counts));
+  console.log('Wrote ' + total.toLocaleString('en-US') + ' globally unique entries (twelve thousand five hundred per category): ' + JSON.stringify(counts));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

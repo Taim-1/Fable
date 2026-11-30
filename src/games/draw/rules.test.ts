@@ -13,6 +13,10 @@ describe('Draw & Guess scoring',()=>{
     expect(selectDrawingPlayer(4,0,()=>0)).toBe(1);
     expect(selectDrawingPlayer(4,0,()=>0.999999)).toBe(3);
   });
+  it('rejects roster sizes outside the supported range',()=>{
+    expect(()=>selectDrawingPlayer(19,null)).toThrow(RangeError);
+    expect(()=>selectDrawingPlayer(Number.MAX_SAFE_INTEGER+1,null)).toThrow(RangeError);
+  });
   it('rejects an empty player list',()=>{
     expect(()=>selectDrawingPlayer(0,null)).toThrow(RangeError);
   });

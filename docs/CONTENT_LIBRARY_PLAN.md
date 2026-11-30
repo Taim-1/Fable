@@ -2,7 +2,7 @@
 
 ## Confirmed product requirement
 
-The current release target is **12,500 distinct, usable entries per category** across eight image-led categories: **100,000 concepts per language**. Each concept carries Arabic, English, French, and Spanish labels, for **400,000 localized labels overall**. The app must never display the library size as promotional copy.
+The current release target is **12,500 globally distinct, usable concepts per category** across eight image-led categories: **100,000 concepts total**. Each concept carries Arabic, English, French, and Spanish labels. The app must never display the library size as promotional copy.
 
 The eight categories are:
 1. Food

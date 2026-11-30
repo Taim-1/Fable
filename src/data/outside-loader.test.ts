@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { isOutsideDataset, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, isOutsideDataset, loadOutsideCategoryBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -124,6 +124,39 @@ describe('Outside category merging', () => {
   });
 });
 
+
+
+describe('full category pack loading', () => {
+  it('uses the validated remote pack as the exact canonical category bank', async () => {
+    const dataset = {
+      schema: 1,
+      category: 'food',
+      count: OUTSIDE_TARGET_PER_CATEGORY,
+      prompt: 'A food word',
+      items: Array.from({ length: OUTSIDE_TARGET_PER_CATEGORY }, (_, index) => [
+        'wd-Q' + (index + 1),
+        'طعام ' + index,
+        'Food ' + index,
+        'Aliment ' + index,
+        'Comida ' + index,
+      ]),
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+
+    try {
+      const bank = await loadOutsideCategoryBank('food');
+      expect(bank).toHaveLength(OUTSIDE_TARGET_PER_CATEGORY);
+      expect(bank[0]?.id).toBe('wd-Q1');
+      expect(bank[bank.length - 1]?.id).toBe('wd-Q12500');
+      expect(getOutsideCategoryPackStatus('food')).toBe('complete');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
 
 describe('Outside category pack validation', () => {
   const fullPack = () => ({

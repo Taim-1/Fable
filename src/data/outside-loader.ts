@@ -15,17 +15,18 @@ export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
 const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
+let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
+
+export function isOutsideAllBankComplete(count: number): boolean {
+  return Number.isSafeInteger(count) && count === OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+}
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
   return packStatus.get(category) ?? 'loading';
 }
 
 export function getOutsideSelectionPackStatus(selection: OutsideSelectionId): OutsideCategoryPackStatus {
-  if (selection !== 'all') return getOutsideCategoryPackStatus(selection);
-  const statuses = OUTSIDE_CATEGORIES.map(category => getOutsideCategoryPackStatus(category.id));
-  if (statuses.every(status => status === 'complete')) return 'complete';
-  if (statuses.some(status => status === 'loading')) return 'loading';
-  return 'starter';
+  return selection === 'all' ? allSelectionStatus : getOutsideCategoryPackStatus(selection);
 }
 
 function normalizeVisibleLabel(value: string, language: Language): string {
@@ -205,5 +206,14 @@ async function* iterateOutsidePacks(): AsyncIterableIterator<Iterable<ContentIte
 
 export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
   if (selection !== 'all') return loadOutsideCategoryBank(selection);
-  return mergeOutsideCategoryPacks([], iterateOutsidePacks());
+
+  allSelectionStatus = 'loading';
+  const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks());
+  const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
+    getOutsideCategoryPackStatus(category.id) === 'complete',
+  );
+  allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(merged.length)
+    ? 'complete'
+    : 'starter';
+  return merged;
 }

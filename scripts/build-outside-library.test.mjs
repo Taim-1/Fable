@@ -3,7 +3,7 @@ import { makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './bu
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(5);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(7);
   });
 
   it('collects both item instances and useful category subclasses', () => {

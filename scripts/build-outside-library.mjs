@@ -1,4 +1,4 @@
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isValidWikidataId } from './wikidata-utils.mjs';
@@ -187,6 +187,15 @@ function cleanLabel(value) {
 
 const checkpointDir = new URL('../.cache/', import.meta.url);
 const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
+const checkpointTempPath = new URL('../.cache/outside-library-progress.json.tmp', import.meta.url);
+
+let stopRequested = false;
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    stopRequested = true;
+    console.warn('Received ' + signal + '; will stop after the current page and preserve the checkpoint.');
+  });
+}
 const categorySignature = JSON.stringify({
   revision: OUTSIDE_LIBRARY_QUERY_REVISION,
   globalUniqueness: true,
@@ -273,11 +282,18 @@ async function main() {
       exhausted: [...exhausted],
       savedAt: new Date().toISOString(),
     };
-    await writeFile(checkpointPath, JSON.stringify(snapshot), 'utf8');
+    // Write to a sibling temporary file and atomically replace the checkpoint.
+    // A runner interruption cannot leave a half-written JSON checkpoint behind.
+    await writeFile(checkpointTempPath, JSON.stringify(snapshot), 'utf8');
+    await rename(checkpointTempPath, checkpointPath);
   }
   let round = 0;
 
   while (total < TARGET_TOTAL && exhausted.size < categories.length) {
+    if (stopRequested) {
+      await saveCheckpoint();
+      throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
+    }
     round += 1;
     let addedThisRound = 0;
 
@@ -290,6 +306,7 @@ async function main() {
       if (cursorState.rootIndex >= category.roots.length) {
         exhausted.add(category.id);
         await saveCheckpoint();
+        if (stopRequested) throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
         continue;
       }
       const root = category.roots[cursorState.rootIndex];
@@ -299,6 +316,7 @@ async function main() {
         if (nextRootIndex >= category.roots.length) exhausted.add(category.id);
         else cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
         await saveCheckpoint();
+        if (stopRequested) throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
         continue;
       }
 
@@ -358,6 +376,7 @@ async function main() {
         cursors.set(category.id, { rootIndex: cursorState.rootIndex, lastQid: nextCursor });
       }
       await saveCheckpoint();
+      if (stopRequested) throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
       console.log(category.id + ': ' + items.length.toLocaleString('en-US') + ' / ' + TARGET_PER_CATEGORY.toLocaleString('en-US'));
       await sleepMs(350);
     }

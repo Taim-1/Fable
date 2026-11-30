@@ -216,6 +216,22 @@ describe('Outside category pack validation', () => {
     expect(isOutsideDataset(malformed, 'food')).toBe(false);
   });
 
+  it('rejects punctuation-only localized labels after normalization', () => {
+    const malformed = fullPack();
+    malformed.items[0][2] = '!!!';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects duplicate source IDs and accent-insensitive labels', () => {
+    const duplicateId = fullPack();
+    duplicateId.items[1][0] = duplicateId.items[0][0];
+    expect(isOutsideDataset(duplicateId, 'food')).toBe(false);
+
+    const duplicateLabel = fullPack();
+    duplicateLabel.items[1][3] = duplicateLabel.items[0][3].toUpperCase();
+    expect(isOutsideDataset(duplicateLabel, 'food')).toBe(false);
+  });
+
   it('rejects localized labels longer than the generator and validator limit', () => {
     const malformed = fullPack();
     malformed.items[0][2] = 'A'.repeat(65);

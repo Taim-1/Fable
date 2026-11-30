@@ -70,6 +70,19 @@ describe('tournament scoring', () => {
     expect(rankTournament(state).map(player => player.total)).toEqual([5, 1]);
   });
 
+  it('ignores unsafe persisted points and prevents overflow while merging duplicate names', () => {
+    const state = normalizeTournament({
+      version: 1,
+      scores: {
+        first: { playerName: 'Alex', byGame: { draw: Number.MAX_SAFE_INTEGER, word: 1, charades: 1e100 } },
+        second: { playerName: 'alex', byGame: { draw: 1, word: 2 } },
+      },
+      gamesPlayed: [],
+    });
+    expect(state.scores.alex?.byGame).toEqual({ draw: Number.MAX_SAFE_INTEGER, word: 3 });
+    expect(state.scores.alex?.total).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('rejects non-integer and unsafe score awards', () => {
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', 1.5)).toBe(EMPTY_TOURNAMENT);
     expect(awardTournamentPoints(EMPTY_TOURNAMENT, 'Alex', 'draw', Number.MAX_SAFE_INTEGER + 1)).toBe(EMPTY_TOURNAMENT);

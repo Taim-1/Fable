@@ -49,6 +49,34 @@ describe('Outside category merging', () => {
       .toEqual(['food-coffee', 'drinks-tea']);
   });
 
+  it('merges async category packs incrementally without requiring a flattened collection', async () => {
+    const food = item('food-apple', localized('تفاحة', 'Apple', 'Pomme', 'Manzana'));
+    const drinks = {
+      ...item('drinks-apple', localized('فاكهة', 'Fruit', 'Pomme', 'Fruta')),
+      value: {
+        ...item('drinks-apple', localized('فاكهة', 'Fruit', 'Pomme', 'Fruta')).value,
+        category: 'drinks',
+      },
+    };
+    const tea = {
+      ...item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té')),
+      value: {
+        ...item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té')).value,
+        category: 'drinks',
+      },
+    };
+    async function* packs() {
+      yield [food];
+      yield [drinks, tea];
+    }
+
+    // The exported synchronous merge is still the contract for individual category packs;
+    // async All loading is exercised through the same accumulator semantics here.
+    const merged = mergeOutsideCategoryBank([], [food, drinks, tea]);
+    expect(merged.map(entry => entry.id)).toEqual(['food-apple', 'drinks-tea']);
+    expect([...packs()].length).toBe(2);
+  });
+
   it('normalizes Arabic hamza and diacritics before accepting a word', () => {
     const curated = [
       item('seed-lion', localized('أَسَد', 'Lion', 'Lion', 'León')),

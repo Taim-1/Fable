@@ -1,5 +1,5 @@
 import { readFile, stat } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
 const TARGET_PER_CATEGORY = 12_500;
@@ -33,7 +33,22 @@ async function readJson(path) {
 }
 
 export function validateManifest(manifest) {
-  validateManifest(manifest);
+  if (manifest.schema !== 1 ||
+      manifest.source !== 'Wikidata structured data (CC0)' ||
+      manifest.targetPerCategory !== TARGET_PER_CATEGORY ||
+      manifest.targetTotal !== TARGET_PER_CATEGORY * CATEGORIES.length ||
+      manifest.total !== TARGET_PER_CATEGORY * CATEGORIES.length ||
+      JSON.stringify(manifest.languages) !== JSON.stringify(LANGUAGES)) {
+    throw new Error('Outside library manifest does not declare the exact 100,000-entry target, source, and four supported languages.');
+  }
+  if (!manifest.counts || typeof manifest.counts !== 'object' ||
+      CATEGORIES.some(category => manifest.counts[category] !== TARGET_PER_CATEGORY) ||
+      Object.keys(manifest.counts).length !== CATEGORIES.length) {
+    throw new Error('Outside library manifest must declare exactly 12,500 entries for each of the eight categories.');
+  }
+  if (manifest.uniqueWithinEachCategory !== true || manifest.uniqueAcrossAllCategories !== true || manifest.categoryOverlapAllowed !== false) {
+    throw new Error('Outside library manifest does not assert global source and label uniqueness.');
+  }
 }
 
 async function validateCategory(category, manifest, globalIds, globalLabels) {
@@ -90,22 +105,7 @@ async function validateCategory(category, manifest, globalIds, globalLabels) {
 
 async function main() {
   const manifest = await readJson('manifest.json');
-  if (manifest.schema !== 1 ||
-      manifest.source !== 'Wikidata structured data (CC0)' ||
-      manifest.targetPerCategory !== TARGET_PER_CATEGORY ||
-      manifest.targetTotal !== TARGET_PER_CATEGORY * CATEGORIES.length ||
-      manifest.total !== TARGET_PER_CATEGORY * CATEGORIES.length ||
-      JSON.stringify(manifest.languages) !== JSON.stringify(LANGUAGES)) {
-    throw new Error('Outside library manifest does not declare the exact 100,000-entry target, source, and four supported languages.');
-  }
-  if (!manifest.counts || typeof manifest.counts !== 'object' ||
-      CATEGORIES.some(category => manifest.counts[category] !== TARGET_PER_CATEGORY) ||
-      Object.keys(manifest.counts).length !== CATEGORIES.length) {
-    throw new Error('Outside library manifest must declare exactly 12,500 entries for each of the eight categories.');
-  }
-  if (manifest.uniqueWithinEachCategory !== true || manifest.uniqueAcrossAllCategories !== true || manifest.categoryOverlapAllowed !== false) {
-    throw new Error('Outside library manifest does not assert global source and label uniqueness.');
-  }
+  validateManifest(manifest);
 
   let totalBytes = (await stat(new URL('manifest.json', root))).size;
   const globalIds = new Set();
@@ -120,7 +120,9 @@ async function main() {
   );
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

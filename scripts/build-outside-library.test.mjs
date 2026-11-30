@@ -86,4 +86,17 @@ describe('global content uniqueness', () => {
     const seen = index();
     expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', '', 'plátano'), seen.ids, seen.labels)).toBe(false);
   });
+
+  it.each([
+    ['ar', '!!!'],
+    ['en', '---'],
+    ['fr', '…'],
+    ['es', '___'],
+  ])('rejects punctuation-only normalized %s labels', (language, invalidLabel) => {
+    const seen = index();
+    const candidate = labels('موز', 'banana', 'banane', 'plátano');
+    candidate[language] = invalidLabel;
+    expect(isGloballyUniqueEntry('Q2', candidate, seen.ids, seen.labels)).toBe(false);
+  });
+
 });

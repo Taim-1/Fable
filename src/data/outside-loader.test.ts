@@ -28,6 +28,21 @@ describe('Outside category merging', () => {
     expect(merged.map(entry => entry.id)).toEqual(['seed-school', 'remote-unique']);
   });
 
+  it('deduplicates the All selection across category boundaries in every language', () => {
+    const food = item('food-coffee', localized('قهوة', 'Coffee', 'Café', 'Café'));
+    const drinks = {
+      ...item('drinks-coffee', localized('مشروب', 'Beverage', 'Café', 'Bebida')),
+      value: {
+        ...item('drinks-coffee', localized('مشروب', 'Beverage', 'Café', 'Bebida')).value,
+        category: 'drinks',
+      },
+    };
+    const tea = item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té'));
+
+    expect(mergeOutsideCategoryBank([], [food, drinks, tea]).map(entry => entry.id))
+      .toEqual(['food-coffee', 'drinks-tea']);
+  });
+
   it('normalizes Arabic hamza and diacritics before accepting a word', () => {
     const curated = [
       item('seed-lion', localized('أَسَد', 'Lion', 'Lion', 'León')),

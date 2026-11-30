@@ -8,6 +8,12 @@ describe('Most Likely vote tally',()=>{
   it('returns all tied winners',()=>{
     expect(tallyMostLikelyVotes([0,1,0,1],2)).toMatchObject({winners:[0,1],votesForWinner:2});
   });
+  it('returns an empty tally for invalid player counts',()=>{
+    expect(tallyMostLikelyVotes([0],0)).toEqual({counts:[],votesForWinner:0,winners:[]});
+    expect(tallyMostLikelyVotes([0],-1)).toEqual({counts:[],votesForWinner:0,winners:[]});
+    expect(tallyMostLikelyVotes([0],1.5)).toEqual({counts:[],votesForWinner:0,winners:[]});
+    expect(tallyMostLikelyVotes([0],Number.MAX_SAFE_INTEGER+1)).toEqual({counts:[],votesForWinner:0,winners:[]});
+  });
   it('ignores invalid player indexes',()=>{
     expect(tallyMostLikelyVotes([0,9,-1],2)).toMatchObject({winners:[0],votesForWinner:1,counts:[1,0]});
   });

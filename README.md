@@ -5,14 +5,14 @@
 FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity is a refined dark graphite and champagne-gold experience: elegant metallic details, restrained lighting, large readable controls, and original cinematic artwork for every game.
 
 ## Product principles
-- Portrait-first mobile experience. No landscape-first layouts.
+- Portrait and landscape are first-class layouts; settings offer Portrait, Landscape, or Follow device.
 - Offline gameplay; no account or server required for local play.
 - One shared device, passed privately between players.
 - Eight selected games only. Additional games are not part of the current release.
 - Persistent content history: prompts should not repeat until the available pack is exhausted.
 - Arabic RTL, English, French, and Spanish.
 - Android-first through Capacitor, with a responsive installable web app.
-- No emoji artwork, no palace/castle fantasy backgrounds, and no dominant purple palette.
+- No emoji artwork, no palace/castle fantasy backgrounds, no dominant purple palette, and no selectable themes.
 
 ## The eight approved games
 1. Mafia — hidden roles, night actions, discussion and elimination.
@@ -28,19 +28,19 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - Scores are session-only and remain available while moving between games and rounds.
 - Scores are held in runtime memory, not written to persistent storage; a fresh app launch starts a new score session.
 - Player names are stored locally and remain available between app launches.
-- App preferences and the selected theme are stored locally.
+- Language, orientation, sound and motion preferences are stored locally. FABLE keeps one fixed black-and-gold visual identity, with no theme picker.
 
 ## Outside the Story content target
 - Eight visual categories: food, drinks, places, animals, tools, clothing, sports, and transport, plus an All option that combines the eight packs.
-- Initial release target: 12,500 distinct entries per category (100,000 total). The generator must validate every category before publishing a pack.
+- Initial release target: 12,500 distinct concepts per category (100,000 concepts total); every concept must include Arabic, English, French, and Spanish labels. The generator must validate every category before publishing a pack.
 - Words must be familiar, simple, age-appropriate, and useful in a party game.
 - The app must persist usage history and avoid repeats until the available category pack is exhausted.
-- **Important:** the curated seed list is intentionally small until the generated pack passes the per-category target and quality checks. Never claim a 10,000-entry pack is included before the JSON files are generated, validated, packaged, and tested. Never pad the library with meaningless combinations or duplicate entries.
+- **Important:** the curated seed list is intentionally small until the generated pack passes the per-category target and quality checks. Never claim a 12,500-entry pack is included before the JSON files are generated, validated, packaged, and tested. Never pad the library with meaningless combinations or duplicate entries.
 
 ## Visual direction
 - Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
-- Ten themes should each create a distinct atmosphere while remaining refined and readable.
-- All app screens and game art are designed for portrait mobile use.
+- One fixed premium identity: Obsidian / Graphite black, Champagne Gold and subtle Silver; no selectable themes.
+- Every screen has a deliberate responsive layout for both portrait and landscape.
 - No emoji in place of artwork or interface icons.
 - No castles, palaces, or crowded fantasy-cosmos scenes.
 

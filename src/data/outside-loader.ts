@@ -106,7 +106,7 @@ export function mergeOutsideCategoryBank(
   return accumulator.finish();
 }
 
-async function mergeOutsideCategoryPacks(
+export async function mergeOutsideCategoryPacks(
   curated: readonly ContentItem<ContentCard>[],
   packs: AsyncIterable<Iterable<ContentItem<ContentCard>>>,
 ): Promise<readonly ContentItem<ContentCard>[]> {

@@ -67,31 +67,52 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
     );
 }
 
-export function mergeOutsideCategoryBank(
-  curated: readonly ContentItem<ContentCard>[],
-  remote: Iterable<ContentItem<ContentCard>>,
-): readonly ContentItem<ContentCard>[] {
+function createOutsideBankAccumulator(curated: readonly ContentItem<ContentCard>[]) {
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
   const seenLabels = new Map<Language, Set<string>>(
     languages.map(language => [language, new Set<string>()]),
   );
+  const merged = new Map<string, ContentItem<ContentCard>>();
 
   for (const item of curated) {
+    merged.set(item.id, item);
     for (const language of languages) {
       seenLabels.get(language)!.add(normalizeVisibleLabel(item.value.title[language], language));
     }
   }
 
-  const merged = new Map<string, ContentItem<ContentCard>>();
-  for (const item of curated) merged.set(item.id, item);
-  for (const item of remote) {
-    if (merged.has(item.id)) continue;
-    const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
-    if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
-    languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
-    merged.set(item.id, item);
-  }
-  return [...merged.values()];
+  return {
+    add(items: Iterable<ContentItem<ContentCard>>) {
+      for (const item of items) {
+        if (merged.has(item.id)) continue;
+        const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
+        if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
+        languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
+        merged.set(item.id, item);
+      }
+    },
+    finish(): readonly ContentItem<ContentCard>[] {
+      return [...merged.values()];
+    },
+  };
+}
+
+export function mergeOutsideCategoryBank(
+  curated: readonly ContentItem<ContentCard>[],
+  remote: Iterable<ContentItem<ContentCard>>,
+): readonly ContentItem<ContentCard>[] {
+  const accumulator = createOutsideBankAccumulator(curated);
+  accumulator.add(remote);
+  return accumulator.finish();
+}
+
+async function mergeOutsideCategoryPacks(
+  curated: readonly ContentItem<ContentCard>[],
+  packs: AsyncIterable<Iterable<ContentItem<ContentCard>>>,
+): Promise<readonly ContentItem<ContentCard>[]> {
+  const accumulator = createOutsideBankAccumulator(curated);
+  for await (const pack of packs) accumulator.add(pack);
+  return accumulator.finish();
 }
 
 async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
@@ -163,17 +184,20 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
 }
 
 
-function* iterateOutsidePacks(
-  packs: readonly (readonly ContentItem<ContentCard>[])[],
-): IterableIterator<ContentItem<ContentCard>> {
-  for (const pack of packs) {
-    yield* pack;
+async function* iterateOutsidePacks(): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
+  for (const category of OUTSIDE_CATEGORIES) {
+    try {
+      // Load one category at a time so eight 12.5k packs are never retained together.
+      yield await loadOutsideCategoryBank(category.id);
+    } finally {
+      // The service worker keeps downloaded packs offline; release the in-memory promise cache
+      // after the All bank has consumed this category.
+      cache.delete(category.id);
+    }
   }
 }
 
 export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
   if (selection !== 'all') return loadOutsideCategoryBank(selection);
-  const packs = await Promise.all(OUTSIDE_CATEGORIES.map(category => loadOutsideCategoryBank(category.id)));
-  // Stream references into the merge index; avoid allocating an additional 100k-entry flattened array.
-  return mergeOutsideCategoryBank([], iterateOutsidePacks(packs));
+  return mergeOutsideCategoryPacks([], iterateOutsidePacks());
 }

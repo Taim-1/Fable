@@ -15,7 +15,7 @@ interface Props {
   readonly query:string;
   readonly onQuery:(value:string)=>void;
   readonly onSelect:(game:GameDefinition)=>void;
-  readonly onPage:(page:'home'|'themes'|'settings')=>void;
+  readonly onPage:(page:'home'|'settings')=>void;
   readonly tournament:readonly PlayerTournamentScore[];
   readonly onResetTournament:()=>void;
   readonly reducedMotion:boolean;

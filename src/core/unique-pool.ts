@@ -58,9 +58,12 @@ export class UniquePool<T> {
   }
 
   private prepare(source: readonly ContentItem<T>[], excludeFamily: string | null = null): void {
-    const unique = [...new Map(source
-      .filter(item => typeof item.id === 'string' && item.id.trim().length > 0)
-      .map(item => [item.id, item])).values()];
+    const uniqueById = new Map<string, ContentItem<T>>();
+    for (const item of source) {
+      if (typeof item.id !== 'string' || item.id.trim().length === 0 || uniqueById.has(item.id)) continue;
+      uniqueById.set(item.id, item);
+    }
+    const unique = [...uniqueById.values()];
     if (!unique.length) throw new RangeError('No content is available for this game and language.');
     this.totalCount = new Set(unique.map(family)).size;
 

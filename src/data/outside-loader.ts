@@ -54,7 +54,17 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
     && data.count === OUTSIDE_TARGET_PER_CATEGORY
     && data.count === data.items?.length
     && typeof data.prompt === 'string'
-    && Array.isArray(data.items);
+    && data.prompt.trim().length > 0
+    && Array.isArray(data.items)
+    && data.items.every(row =>
+      Array.isArray(row)
+      && row.length === 5
+      && typeof row[0] === 'string'
+      && /^wd-Q[1-9]\\d*$/.test(row[0])
+      && row.slice(1).every(label =>
+        typeof label === 'string' && label.trim().length >= 2 && label.length <= 128,
+      ),
+    );
 }
 
 export function mergeOutsideCategoryBank(

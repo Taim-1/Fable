@@ -3,14 +3,14 @@ import { OUTSIDE_CATEGORIES, OUTSIDE_EXTRA_ITEMS } from '@/data/outside-categori
 import { getContentBank } from '@/data/content';
 
 describe('Outside the Story category library',()=>{
- it('provides the ten agreed categories exactly once',()=>{
+ it('provides the eight agreed categories exactly once',()=>{
   expect(OUTSIDE_CATEGORIES.map(item=>item.id)).toEqual([
-   'food','drinks','places','animals','professions','tools','clothing','sports','transport','nature',
+   'food','drinks','places','animals','tools','clothing','sports','transport',
   ]);
  });
- it('assigns every available topic to exactly one of the ten categories',()=>{
+ it('assigns every available topic to exactly one of the eight categories',()=>{
   const bank=getContentBank('outside','ar');
-  expect(bank.length).toBe(198);
+  expect(bank.length).toBe(158);
   for(const category of OUTSIDE_CATEGORIES){
    const entries=bank.filter(item=>item.value.category===category.id);
    expect(entries.length).toBeGreaterThanOrEqual(18);

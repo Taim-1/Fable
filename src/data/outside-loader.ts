@@ -166,8 +166,10 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     throw new Error('Outside category data count does not match its manifest.');
   }
 
-  const curated = getContentBank('outside', 'ar').filter(item => item.value.category === category);
-  return mergeOutsideCategoryBank(curated, remote);
+  // A validated full pack is the canonical 12,500-entry category.
+  // Curated starter rows are only a fallback when a full pack cannot be loaded;
+  // merging them here could silently push the bank above target or shrink it on label collisions.
+  return remote;
 }
 export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
   const existing = cache.get(category);

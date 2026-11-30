@@ -3,12 +3,12 @@ import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
-const TARGET_PER_CATEGORY = 10_000;
-const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
+const TARGET_PER_CATEGORY = 12_500;
+const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 5;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 6;
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',
   'https://query.wikidata.org/sparql',
@@ -19,12 +19,10 @@ const categories = [
   { id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224'], excludeRoots: ['Q154'] },
   { id: 'places', roots: ['Q2221906'] },
   { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5'] },
-  { id: 'professions', roots: ['Q12737077', 'Q28640'] },
   { id: 'tools', roots: ['Q39546'], excludeWeapons: true },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
   { id: 'sports', roots: ['Q31629', 'Q349'] },
   { id: 'transport', roots: ['Q42889'], excludeWeapons: true },
-  { id: 'nature', roots: ['Q271669', 'Q20719696', 'Q6999'] },
 ];
 
 const prompts = {
@@ -32,12 +30,10 @@ const prompts = {
   drinks: 'مشروب غير كحولي',
   places: 'مكان معروف أو موقع جغرافي',
   animals: 'حيوان أو نوع حيواني',
-  professions: 'مهنة أو اختصاص عمل',
   tools: 'أداة أو غرض للاستعمال اليومي',
   clothing: 'قطعة ملابس أو إكسسوار',
   sports: 'رياضة أو نشاط رياضي',
   transport: 'وسيلة نقل',
-  nature: 'عنصر أو معلم من الطبيعة',
 };
 
 const sleepMs = ms => sleep(ms);

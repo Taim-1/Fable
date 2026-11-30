@@ -39,7 +39,13 @@ describe('Outside category merging', () => {
     };
     const tea = item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té'));
 
-    expect(mergeOutsideCategoryBank([], [food, drinks, tea]).map(entry => entry.id))
+    function* categoryPacks() {
+      yield food;
+      yield drinks;
+      yield tea;
+    }
+
+    expect(mergeOutsideCategoryBank([], categoryPacks()).map(entry => entry.id))
       .toEqual(['food-coffee', 'drinks-tea']);
   });
 

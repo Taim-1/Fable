@@ -1,5 +1,5 @@
 export function selectIdentityPlayer(playerCount:number,random:()=>number=Math.random,previousIndex:number|null=null):number {
-  if(!Number.isInteger(playerCount)||playerCount<2)throw new RangeError('Who Am I? requires at least two players.');
+  if(!Number.isSafeInteger(playerCount)||playerCount<2||playerCount>18)throw new RangeError('Who Am I? requires between two and eighteen players.');
   const eligible=Array.from({length:playerCount},(_,index)=>index).filter(index=>index!==previousIndex);
   const sample=random();
   const safeSample=Number.isFinite(sample)?Math.max(0,Math.min(.999999999,sample)):0;

@@ -29,3 +29,27 @@ export function hasCompletedIdentityHandoff(completedHandoffs: number, playerCou
   }
   return completedHandoffs >= playerCount - 1;
 }
+
+
+export interface IdentityHandoffProgress {
+  readonly completedHandoffs: number;
+  readonly complete: boolean;
+}
+
+/** Counts the reveal that just finished and reports when all non-subject players have seen the identity. */
+export function advanceIdentityHandoff(
+  completedHandoffs: number,
+  playerCount: number,
+): IdentityHandoffProgress {
+  if (!Number.isInteger(playerCount) || playerCount < 2
+    || !Number.isInteger(completedHandoffs)
+    || completedHandoffs < 0
+    || completedHandoffs >= playerCount - 1) {
+    throw new RangeError('Identity handoff progress is outside the valid range.');
+  }
+  const nextCount = completedHandoffs + 1;
+  return {
+    completedHandoffs: nextCount,
+    complete: hasCompletedIdentityHandoff(nextCount, playerCount),
+  };
+}

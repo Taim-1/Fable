@@ -191,6 +191,39 @@ function cleanLabel(value) {
   return (value || '').normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
 
+
+export function isValidCheckpointBank(value) {
+  if (!Array.isArray(value) || value.length > TARGET_PER_CATEGORY) return false;
+
+  const seenIds = new Set();
+  const seenLabels = Object.fromEntries(
+    LIBRARY_LANGUAGES.map(language => [language, new Set()]),
+  );
+
+  return value.every(row => {
+    if (!Array.isArray(row) || row.length !== 5 || typeof row[0] !== 'string'
+      || !row[0].startsWith('wd-') || !isValidWikidataId(row[0].slice(3))
+      || row.slice(1).some(label => typeof label !== 'string' || label.trim().length < 2 || label.length > 64)) {
+      return false;
+    }
+
+    const qid = row[0].slice(3);
+    if (seenIds.has(qid)) return false;
+
+    const normalized = Object.fromEntries(
+      LIBRARY_LANGUAGES.map((language, index) => [language, normalize(row[index + 1], language)]),
+    );
+    if (LIBRARY_LANGUAGES.some(language =>
+      !normalized[language] || seenLabels[language].has(normalized[language]))) {
+      return false;
+    }
+
+    seenIds.add(qid);
+    for (const language of LIBRARY_LANGUAGES) seenLabels[language].add(normalized[language]);
+    return true;
+  });
+}
+
 const checkpointDir = new URL('../.cache/', import.meta.url);
 const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
 const checkpointTempPath = new URL('../.cache/outside-library-progress.json.tmp', import.meta.url);
@@ -233,19 +266,16 @@ async function main() {
     Object.fromEntries(languages.map(language => [language, new Set()])),
   ]));
   const checkpointMatchesCurrentQuery = checkpoint?.schema === 5 && checkpoint.categorySignature === categorySignature;
-  const validRows = value => Array.isArray(value) && value.every(row =>
-    Array.isArray(row) && row.length === 5
-    && typeof row[0] === 'string' && row[0].startsWith('wd-') && isValidWikidataId(row[0].slice(3))
-    && row.slice(1).every(label => typeof label === 'string' && label.trim().length >= 2 && label.length <= 64),
-  );
-  const banks = new Map(categories.map(category => {
-    const saved = checkpointMatchesCurrentQuery ? checkpoint?.banks?.[category.id] : null;
-    return [category.id, validRows(saved) ? saved.slice(0, TARGET_PER_CATEGORY) : []];
-  }));
+  const validCheckpointBanks = new Map(categories.map(category => [
+    category.id,
+    checkpointMatchesCurrentQuery && isValidCheckpointBank(checkpoint?.banks?.[category.id]),
+  ]));
+  const banks = new Map(categories.map(category => [
+    category.id,
+    validCheckpointBanks.get(category.id) ? checkpoint.banks[category.id].slice() : [],
+  ]));
   const cursors = new Map(categories.map(category => {
-    const saved = checkpoint?.schema === 5 && checkpoint.categorySignature === categorySignature
-      ? checkpoint.cursors?.[category.id]
-      : null;
+    const saved = validCheckpointBanks.get(category.id) ? checkpoint.cursors?.[category.id] : null;
     const rootIndex = Number.isSafeInteger(saved?.rootIndex)
       ? Math.max(0, Math.min(category.roots.length, saved.rootIndex))
       : 0;
@@ -255,25 +285,42 @@ async function main() {
     return [category.id, { rootIndex, lastQid }];
   }));
   const exhausted = new Set(checkpointMatchesCurrentQuery && Array.isArray(checkpoint.exhausted)
-    ? checkpoint.exhausted.filter(id => categories.some(category => category.id === id))
+    ? checkpoint.exhausted.filter(id =>
+      categories.some(category => category.id === id) && validCheckpointBanks.get(id))
     : []);
   for (const category of categories) {
     const rows = banks.get(category.id);
-    const retainedRows = [];
-    for (const [id, ar, en, fr, es] of rows) {
-      const qid = id.startsWith('wd-') ? id.slice(3) : '';
-      const labels = { ar, en, fr, es };
-      const normalized = Object.fromEntries(languages.map(language => [language, normalize(labels[language], language)]));
-      if (!isGloballyUniqueEntry(qid, normalized, globalSeenIds, globalSeenLabels)) continue;
-      globalSeenIds.add(qid);
+    const normalizedRows = rows.map(([id, ar, en, fr, es]) => ({
+      id: id.slice(3),
+      labels: { ar, en, fr, es },
+    }));
+    const conflictsWithEarlierCategory = normalizedRows.some(({ id, labels }) => {
+      const normalized = Object.fromEntries(
+        languages.map(language => [language, normalize(labels[language], language)]),
+      );
+      return !isGloballyUniqueEntry(id, normalized, globalSeenIds, globalSeenLabels);
+    });
+
+    // A corrupted or conflicting bank must restart from its first query page.
+    // Keeping its old cursor would permanently skip candidates that were never saved.
+    if (!isValidCheckpointBank(rows) || conflictsWithEarlierCategory) {
+      banks.set(category.id, []);
+      cursors.set(category.id, { rootIndex: 0, lastQid: null });
+      exhausted.delete(category.id);
+      continue;
+    }
+
+    for (const { id, labels } of normalizedRows) {
+      const normalized = Object.fromEntries(
+        languages.map(language => [language, normalize(labels[language], language)]),
+      );
+      globalSeenIds.add(id);
+      seenIds.get(category.id).add(id);
       for (const language of languages) {
         globalSeenLabels[language].add(normalized[language]);
         seenLabels.get(category.id)[language].add(normalized[language]);
       }
-      seenIds.get(category.id).add(qid);
-      retainedRows.push([id, ar, en, fr, es]);
     }
-    banks.set(category.id, retainedRows);
     if (rows.length >= TARGET_PER_CATEGORY) exhausted.add(category.id);
   }
   let total = categories.reduce((sum, category) => sum + banks.get(category.id).length, 0);

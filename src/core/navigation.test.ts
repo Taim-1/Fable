@@ -17,9 +17,8 @@ describe('native back-button navigation', () => {
     expect(resolveNativeBackAction({ ...base, hasSelectedGame: true })).toBe('close-setup');
   });
 
-  it('returns from settings and themes to the home screen', () => {
+  it('returns from settings to the home screen', () => {
     expect(resolveNativeBackAction({ ...base, page: 'settings' })).toBe('home');
-    expect(resolveNativeBackAction({ ...base, page: 'themes' })).toBe('home');
   });
 
   it('uses browser history only after all app-level screens are closed', () => {

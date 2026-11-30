@@ -69,7 +69,7 @@ export function makeQuery(category, root, cursor = null) {
   }
 
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
-  const exclusionFilters = [
+  const exclusionRoots = new Set([
     // Exclude non-playable/meta Wikidata entities from every category.
     'Q5',          // human
     'Q4167410',    // Wikimedia disambiguation page
@@ -77,7 +77,8 @@ export function makeQuery(category, root, cursor = null) {
     'Q13406463',   // Wikimedia list article
     ...(category.excludeWeapons ? ['Q728'] : []),
     ...(category.excludeRoots ?? []),
-  ].flatMap(excludedRoot => [
+  ]);
+  const exclusionFilters = [...exclusionRoots].flatMap(excludedRoot => [
     'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:' + excludedRoot + ' . }',
     'FILTER NOT EXISTS { ?item wdt:P279+ wd:' + excludedRoot + ' . }',
   ]).join(' ');

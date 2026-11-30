@@ -49,23 +49,38 @@ const fallbackPrompts: Record<Language, string> = {
 export function isOutsideDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
   if (typeof value !== 'object' || value === null) return false;
   const data = value as Partial<OutsideDataset>;
-  return data.schema === 1
-    && data.category === category
-    && Number.isSafeInteger(data.count)
-    && data.count === OUTSIDE_TARGET_PER_CATEGORY
-    && data.count === data.items?.length
-    && typeof data.prompt === 'string'
-    && data.prompt.trim().length > 0
-    && Array.isArray(data.items)
-    && data.items.every(row =>
-      Array.isArray(row)
-      && row.length === 5
-      && typeof row[0] === 'string'
-      && /^wd-Q[1-9]\d*$/.test(row[0])
-      && row.slice(1).every(label =>
-        typeof label === 'string' && label.trim().length >= 2 && label.length <= 64,
-      ),
-    );
+  if (data.schema !== 1
+    || data.category !== category
+    || !Number.isSafeInteger(data.count)
+    || data.count !== OUTSIDE_TARGET_PER_CATEGORY
+    || data.count !== data.items?.length
+    || typeof data.prompt !== 'string'
+    || !data.prompt.trim()
+    || !Array.isArray(data.items)) return false;
+
+  // Validate uniqueness and visible labels at the boundary, before the loader
+  // constructs any game-facing objects from untrusted JSON.
+  const seenIds = new Set<string>();
+  const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
+  const seenLabels = new Map<Language, Set<string>>(
+    languages.map(language => [language, new Set<string>()]),
+  );
+  for (const row of data.items) {
+    if (!Array.isArray(row) || row.length !== 5) return false;
+    const [id, ar, en, fr, es] = row;
+    if (typeof id !== 'string' || !/^wd-Q[1-9]\d*$/.test(id) || seenIds.has(id)) return false;
+    const labels: Localized = { ar, en, fr, es };
+    for (const language of languages) {
+      const label = labels[language];
+      if (typeof label !== 'string' || label.trim().length < 2 || label.length > 64) return false;
+      const normalized = normalizeVisibleLabel(label, language);
+      const languageLabels = seenLabels.get(language)!;
+      if (!normalized || languageLabels.has(normalized)) return false;
+      languageLabels.add(normalized);
+    }
+    seenIds.add(id);
+  }
+  return true;
 }
 
 function createOutsideBankAccumulator(curated: readonly ContentItem<ContentCard>[]) {

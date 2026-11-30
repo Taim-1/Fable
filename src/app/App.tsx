@@ -17,7 +17,7 @@ import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
 import { GameSession } from '@/app/session/GameSession';
 
-type Page='home'|'themes'|'settings';
+type Page='home'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
 const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'auto',sound:true,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});

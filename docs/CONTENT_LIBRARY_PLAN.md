@@ -2,19 +2,19 @@
 
 ## Confirmed product requirement
 
-The current release target is **10,000 distinct, usable entries per category** across ten image-led categories: **100,000 entries total**. The app must never display the library size as promotional copy.
+The current release target is **12,500 distinct, usable entries per category** across eight image-led categories: **100,000 entries total**. The app must never display the library size as promotional copy.
 
 The ten categories are:
 1. Food
 2. Drinks
 3. Places
 4. Animals
-5. Professions
-6. Tools
-7. Clothing
-8. Sports
-9. Transport
-10. Nature
+5. Tools
+6. Clothing
+7. Sports
+8. Transport
+
+The ninth picker option is **All**, a virtual selection that combines the eight packs and deduplicates entries across categories; it is not a separate content pack.
 
 Category names and artwork are presentation metadata. Every entry must be a familiar, simple word or short phrase suitable for a quick social deduction round and appropriate for the intended audience.
 
@@ -50,12 +50,12 @@ Build the library through a reproducible content-pack pipeline:
 - Report actual validated counts in developer tooling only.
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
-The current builder targets 10,000 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
+The current builder targets 12,500 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
 
 ## Current repository status
 
-The repository contains 198 curated starter entries across the ten categories (18 place entries and 20 entries in each of the other nine categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 10,000-entry packs.
+The repository contains 158 curated starter entries across the eight categories (18 place entries and 20 entries in each of the other seven categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 10,000-entry packs.
 
-The ten-category picker, category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The GitHub Actions workflow and resumable builder are configured to collect and validate 10,000 entries per category, then run typecheck, tests, and the production build before committing generated offline packs.
+The nine-option picker (eight categories plus All), category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The GitHub Actions workflow and resumable builder are configured to collect and validate 10,000 entries per category, then run typecheck, tests, and the production build before committing generated offline packs.
 
 Do not claim the 100,000-entry library is complete until all ten generated JSON packs and their manifest exist in the repository, each category has exactly 10,000 distinct validated entries, and the packaged app has passed verification.

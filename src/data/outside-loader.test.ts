@@ -70,7 +70,7 @@ describe('Outside category pack validation', () => {
     ]),
   });
 
-  it('accepts a complete pack with exactly ten thousand entries', () => {
+  it('accepts a complete pack with exactly twelve thousand five hundred entries', () => {
     expect(isOutsideDataset(fullPack(), 'food')).toBe(true);
   });
 

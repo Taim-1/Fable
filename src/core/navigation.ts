@@ -1,4 +1,4 @@
-export type AppPage = 'home' | 'themes' | 'settings';
+export type AppPage = 'home' | 'settings';
 
 export interface NativeBackSnapshot {
   readonly hasSession: boolean;

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, isOutsideDataset, loadOutsideCategoryBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -125,6 +125,16 @@ describe('Outside category merging', () => {
 });
 
 
+
+
+describe('All selection completion threshold', () => {
+  it('requires exactly one hundred thousand globally unique concepts', () => {
+    expect(isOutsideAllBankComplete(100_000)).toBe(true);
+    expect(isOutsideAllBankComplete(99_999)).toBe(false);
+    expect(isOutsideAllBankComplete(100_001)).toBe(false);
+    expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
+  });
+});
 
 describe('full category pack loading', () => {
   it('uses the validated remote pack as the exact canonical category bank', async () => {

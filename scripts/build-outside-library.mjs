@@ -298,6 +298,10 @@ async function main() {
     let addedThisRound = 0;
 
     for (const category of categories) {
+      if (stopRequested) {
+        await saveCheckpoint();
+        throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
+      }
       const items = banks.get(category.id);
       if (items.length >= MAX_PER_CATEGORY) exhausted.add(category.id);
       if (exhausted.has(category.id) || total >= TARGET_TOTAL) continue;

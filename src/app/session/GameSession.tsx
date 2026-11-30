@@ -6,7 +6,7 @@ import { getContentBank } from '@/data/content';
 import { getOutsideSelectionPackStatus, loadOutsideSelectionBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
-import { selectIdentityPlayer, evaluateIdentityGuess, hasCompletedIdentityHandoff } from '@/games/who/rules';
+import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
 import { scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
@@ -287,8 +287,9 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
-   if(hasCompletedIdentityHandoff(privatePassCount,players.length)){setPhase('who-question');return;}
-   setPrivatePassCount(count=>count+1);
+   const progress=advanceIdentityHandoff(privatePassCount,players.length);
+   setPrivatePassCount(progress.completedHandoffs);
+   if(progress.complete){setPhase('who-question');return;}
    setPlayerIndex(index=>(index+1)%players.length);
    setPhase('handoff');return;
   }

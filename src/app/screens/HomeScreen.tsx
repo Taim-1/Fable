@@ -118,7 +118,6 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <nav className="bottom-nav" aria-label="Main navigation">
         <button className="active" onClick={()=>onPage('home')}><span className="nav-symbol nav-home"/><small>{copy.home}</small></button>
-        <button onClick={()=>onPage('themes')}><span className="nav-symbol nav-theme"/><small>{copy.themes}</small></button>
         <button onClick={()=>onPage('settings')}><span className="nav-symbol nav-settings"/><small>{copy.settings}</small></button>
       </nav>
     </motion.section>

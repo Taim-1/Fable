@@ -32,7 +32,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 
 ## Outside the Story content target
 - Eight visual categories: food, drinks, places, animals, tools, clothing, sports, and transport, plus an All option that combines the eight packs.
-- Initial release target: 12,500 distinct concepts per category (100,000 concepts per language); every concept must include Arabic, English, French, and Spanish labels, for 400,000 localized labels overall. The generator must validate every category before publishing a pack.
+- Initial release target: 12,500 globally distinct concepts per category (100,000 concepts total); every concept must include Arabic, English, French, and Spanish labels. The generator must validate every category before publishing a pack.
 - Words must be familiar, simple, age-appropriate, and useful in a party game.
 - The app must persist usage history and avoid repeats until the available category pack is exhausted.
 - **Important:** the curated seed list is intentionally small until the generated pack passes the per-category target and quality checks. Never claim a 12,500-entry pack is included before the JSON files are generated, validated, packaged, and tested. Never pad the library with meaningless combinations or duplicate entries.

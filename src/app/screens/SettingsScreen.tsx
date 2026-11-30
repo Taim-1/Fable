@@ -8,6 +8,10 @@ interface Props {
   readonly onBack: () => void;
 }
 
+const experienceLabels: Record<Language, string> = {
+  ar: 'تجربتك', en: 'YOUR EXPERIENCE', fr: 'VOTRE EXPÉRIENCE', es: 'TU EXPERIENCIA',
+};
+
 const orientationNames: Record<OrientationMode, Record<Language, string>> = {
   portrait: { ar: 'عمودي دائماً', en: 'Always portrait', fr: 'Toujours portrait', es: 'Siempre vertical' },
   landscape: { ar: 'أفقي دائماً', en: 'Always landscape', fr: 'Toujours paysage', es: 'Siempre horizontal' },
@@ -20,7 +24,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
     <section className="settings-screen">
       <button className="back-button" onClick={onBack}><span>‹</span>{copy.back}</button>
       <div className="settings-heading">
-        <span className="eyebrow">FABLE · YOUR EXPERIENCE</span>
+        <span className="eyebrow">FABLE · {experienceLabels[language]}</span>
         <h1>{copy.settingsTitle}</h1>
         <p>{copy.offlineInfo}</p>
       </div>

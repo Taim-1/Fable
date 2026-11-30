@@ -9,6 +9,17 @@ const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
 export const OUTSIDE_LIBRARY_QUERY_REVISION = 7;
+
+const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
+
+export function isGloballyUniqueEntry(qid, normalizedLabels, seenIds, seenLabels) {
+  return isValidWikidataId(qid)
+    && !seenIds.has(qid)
+    && LIBRARY_LANGUAGES.every(language => {
+      const label = normalizedLabels[language];
+      return typeof label === 'string' && label.length > 0 && !seenLabels[language].has(label);
+    });
+}
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',
   'https://query.wikidata.org/sparql',
@@ -238,8 +249,7 @@ async function main() {
       const qid = id.startsWith('wd-') ? id.slice(3) : '';
       const labels = { ar, en, fr, es };
       const normalized = Object.fromEntries(languages.map(language => [language, normalize(labels[language], language)]));
-      if (!isValidWikidataId(qid) || globalSeenIds.has(qid)
-        || languages.some(language => !normalized[language] || globalSeenLabels[language].has(normalized[language]))) continue;
+      if (!isGloballyUniqueEntry(qid, normalized, globalSeenIds, globalSeenLabels)) continue;
       globalSeenIds.add(qid);
       for (const language of languages) {
         globalSeenLabels[language].add(normalized[language]);
@@ -323,7 +333,8 @@ async function main() {
           Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),
         );
         const categoryLabels = seenLabels.get(category.id);
-        if (Object.entries(normalizedLabels).some(([language, key]) => !key || categoryLabels[language].has(key) || globalSeenLabels[language].has(key))) continue;
+        if (!isGloballyUniqueEntry(qid, normalizedLabels, globalSeenIds, globalSeenLabels)
+          || Object.entries(normalizedLabels).some(([language, key]) => categoryLabels[language].has(key))) continue;
 
         seenIds.get(category.id).add(qid);
         globalSeenIds.add(qid);

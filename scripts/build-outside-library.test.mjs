@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isValidCheckpointBank, makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor } from './build-outside-library.mjs';
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
@@ -104,4 +104,47 @@ describe('global content uniqueness', () => {
     expect(isGloballyUniqueEntry('Q2', candidate, seen.ids, seen.labels)).toBe(false);
   });
 
+});
+
+
+describe('checkpoint recovery guards', () => {
+  const validRow = ['wd-Q42', 'تفاحة', 'Apple', 'Pomme', 'Manzana'];
+
+  it('accepts empty and structurally valid saved category banks', () => {
+    expect(isValidCheckpointBank([])).toBe(true);
+    expect(isValidCheckpointBank([validRow])).toBe(true);
+  });
+
+  it('rejects malformed or repeated IDs in saved category banks', () => {
+    expect(isValidCheckpointBank([['wd-invalid', 'تفاحة', 'Apple', 'Pomme', 'Manzana']])).toBe(false);
+    expect(isValidCheckpointBank([validRow, validRow])).toBe(false);
+  });
+
+  it.each([
+    ['ar', ['تفاحة', 'Apple', 'Pomme', 'Manzana']],
+    ['en', ['موز', 'Apple', 'Banane', 'Plátano']],
+    ['fr', ['موز', 'Banana', 'Pomme', 'Plátano']],
+    ['es', ['موز', 'Banana', 'Banane', 'Manzana']],
+  ])('rejects normalized duplicate %s labels in a saved category bank', (_language, labels) => {
+    expect(isValidCheckpointBank([
+      validRow,
+      ['wd-Q43', ...labels],
+    ])).toBe(false);
+  });
+
+  it('restarts from the beginning when a saved cursor is malformed', () => {
+    expect(restoreCheckpointCursor({ rootIndex: 99, lastQid: 'Q42' }, 3))
+      .toEqual({ rootIndex: 0, lastQid: null });
+    expect(restoreCheckpointCursor({ rootIndex: 1, lastQid: 'invalid' }, 3))
+      .toEqual({ rootIndex: 0, lastQid: null });
+    expect(restoreCheckpointCursor({ rootIndex: 3, lastQid: 'Q42' }, 3))
+      .toEqual({ rootIndex: 0, lastQid: null });
+  });
+
+  it('preserves a valid cursor and a completed-root cursor', () => {
+    expect(restoreCheckpointCursor({ rootIndex: 1, lastQid: 'Q42' }, 3))
+      .toEqual({ rootIndex: 1, lastQid: 'Q42' });
+    expect(restoreCheckpointCursor({ rootIndex: 3, lastQid: null }, 3))
+      .toEqual({ rootIndex: 3, lastQid: null });
+  });
 });

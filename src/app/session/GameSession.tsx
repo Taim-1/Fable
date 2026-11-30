@@ -3,7 +3,7 @@ import type { ContentCard, ContentItem, GameDefinition, Language, Player } from 
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
 import { getContentBank } from '@/data/content';
-import { getOutsideCategoryPackStatus, loadOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
+import { getOutsideSelectionPackStatus, loadOutsideSelectionBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, hasCompletedIdentityHandoff } from '@/games/who/rules';
@@ -11,7 +11,7 @@ import { scoreCharade } from '@/games/charades/rules';
 import { scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
-import { OUTSIDE_CATEGORIES, type OutsideCategoryId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
@@ -167,12 +167,12 @@ export function GameSession(props:Props):JSX.Element {
 
 function StandardGameSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
  const copy=messages[language];
- const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
+ const [selectedCategory,setSelectedCategory]=useState<OutsideSelectionId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
  const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideCategoryId|null>(null);
  const [outsidePackStatus,setOutsidePackStatus]=useState<OutsideCategoryPackStatus>('loading');
  const bank=useMemo(()=>game.id==='outside'?outsideCategoryBank:getContentBank(game.id,language),[game.id,language,outsideCategoryBank]);
- const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
+ const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory&&selectedCategory!=='all'?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
  const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
  const [challenge,setChallenge]=useState<ContentCard|null>(null);
  const [phase,setPhase]=useState<Phase>(game.id==='outside'?'category-select':'loading');
@@ -228,10 +228,10 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   if(game.id!=='outside'||!selectedCategory){setOutsideReadyCategory(null);setOutsidePackStatus('loading');return;}
   let active=true;
   setOutsidePackStatus('loading');
-  void loadOutsideCategoryBank(selectedCategory).then(items=>{
+  void loadOutsideSelectionBank(selectedCategory).then(items=>{
    if(active){
     setOutsideCategoryBank(items);
-    setOutsidePackStatus(getOutsideCategoryPackStatus(selectedCategory));
+    setOutsidePackStatus(getOutsideSelectionPackStatus(selectedCategory));
     setOutsideReadyCategory(selectedCategory);
    }
   });
@@ -414,17 +414,19 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    </header>
 
    <div className="session-title-row">
-    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]:'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
+    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
    </div>
 
    {phase==='category-select'&&<div className="session-card category-select-card">
-    <span className="eyebrow">{copy.category} · 10</span><h2>{copy.chooseCategory}</h2>
+    <span className="eyebrow">{copy.category} · 9</span><h2>{copy.chooseCategory}</h2>
     <p>{game.description[language]}</p>
     <div className="outside-category-grid">{OUTSIDE_CATEGORIES.map(category=>(
      <button type="button" key={category.id} className="outside-category-card" onClick={()=>{setSelectedCategory(category.id);setPhase('loading');}}>
       <img src={category.image} alt="" loading="lazy"/><span><strong>{category.title[language]}</strong><small>{category.description[language]}</small></span><i aria-hidden="true">↗</i>
      </button>
-    ))}</div>
+    ))}<button type="button" className="outside-category-card outside-category-card--all" onClick={()=>{setSelectedCategory('all');setPhase('loading');}}>
+      <img src="/categories/all.svg" alt="" loading="lazy"/><span><strong>{copy.allCategories}</strong><small>{copy.allCategoriesDescription}</small></span><i aria-hidden="true">↗</i>
+    </button></div>
    </div>}
 
    {phase==='loading'&&<div className="session-card"><span className="loader-orbit"/><p>{copy.loading}</p></div>}

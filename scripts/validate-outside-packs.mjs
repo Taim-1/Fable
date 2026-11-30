@@ -2,18 +2,16 @@ import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
-const TARGET_PER_CATEGORY = 10_000;
+const TARGET_PER_CATEGORY = 12_500;
 const CATEGORIES = [
   'food',
   'drinks',
   'places',
   'animals',
-  'professions',
   'tools',
   'clothing',
   'sports',
   'transport',
-  'nature',
 ];
 const LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -34,7 +32,7 @@ async function readJson(path) {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
-async function validateCategory(category, manifest) {
+async function validateCategory(category, manifest, globalIds, globalLabels) {
   const data = await readJson(category + '.json');
   if (data.schema !== 1 || data.category !== category) {
     throw new Error(category + ': unsupported schema or mismatched category ID.');
@@ -59,7 +57,9 @@ async function validateCategory(category, manifest) {
       throw new Error(category + ': invalid source item ID at index ' + index + '.');
     }
     if (ids.has(id)) throw new Error(category + ': duplicate source item ID ' + id + '.');
+    if (globalIds.has(id)) throw new Error(category + ': source item appears in more than one category: ' + id + '.');
     ids.add(id);
+    globalIds.add(id);
 
     const rowLabels = { ar, en, fr, es };
     for (const language of LANGUAGES) {
@@ -68,10 +68,11 @@ async function validateCategory(category, manifest) {
         throw new Error(category + ': invalid ' + language + ' label at index ' + index + '.');
       }
       const normalized = normalizeLabel(value, language);
-      if (!normalized || labels[language].has(normalized)) {
+      if (!normalized || labels[language].has(normalized) || globalLabels[language].has(normalized)) {
         throw new Error(category + ': duplicate normalized ' + language + ' label at index ' + index + '.');
       }
       labels[language].add(normalized);
+      globalLabels[language].add(normalized);
     }
   }
 
@@ -91,13 +92,15 @@ async function main() {
       manifest.total !== TARGET_PER_CATEGORY * CATEGORIES.length) {
     throw new Error('Outside library manifest does not declare the exact 100,000-entry target.');
   }
-  if (manifest.uniqueWithinEachCategory !== true) {
-    throw new Error('Outside library manifest does not assert per-category uniqueness.');
+  if (manifest.uniqueWithinEachCategory !== true || manifest.uniqueAcrossAllCategories !== true || manifest.categoryOverlapAllowed !== false) {
+    throw new Error('Outside library manifest does not assert global source and label uniqueness.');
   }
 
   let totalBytes = (await stat(new URL('manifest.json', root))).size;
+  const globalIds = new Set();
+  const globalLabels = Object.fromEntries(LANGUAGES.map(language => [language, new Set()]));
   for (const category of CATEGORIES) {
-    totalBytes += await validateCategory(category, manifest);
+    totalBytes += await validateCategory(category, manifest, globalIds, globalLabels);
   }
   console.log(
     'Validated ' + (TARGET_PER_CATEGORY * CATEGORIES.length).toLocaleString('en-US') +

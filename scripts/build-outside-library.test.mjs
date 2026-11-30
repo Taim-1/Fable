@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './build-outside-library.mjs';
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(5);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(7);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -41,5 +41,41 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('VALUES ?item { wd:Q42 wd:Q1 }');
     expect(query).toContain('("ar", "fr", "es")');
     expect(() => makeLabelsQuery(['invalid'])).toThrow(TypeError);
+  });
+});
+
+
+describe('global content uniqueness', () => {
+  const labels = (ar, en, fr, es) => ({ ar, en, fr, es });
+  const index = () => ({
+    ids: new Set(['Q1']),
+    labels: {
+      ar: new Set(['تفاحة']),
+      en: new Set(['apple']),
+      fr: new Set(['pomme']),
+      es: new Set(['manzana']),
+    },
+  });
+
+  it('accepts a new source concept with four distinct localized labels', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(true);
+  });
+
+  it('rejects source IDs already assigned to another category', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q1', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it.each(['ar', 'en', 'fr', 'es'])('rejects a repeated %s label across categories', language => {
+    const seen = index();
+    const candidate = labels('موز', 'banana', 'banane', 'plátano');
+    candidate[language] = seen.labels[language].values().next().value;
+    expect(isGloballyUniqueEntry('Q2', candidate, seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects incomplete translations instead of silently accepting a partial entry', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', '', 'plátano'), seen.ids, seen.labels)).toBe(false);
   });
 });

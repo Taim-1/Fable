@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
 import type { GameDefinition, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
@@ -16,9 +17,9 @@ import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
 import { GameSession } from '@/app/session/GameSession';
 
-type Page='home'|'themes'|'settings';
+type Page='home'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
-const defaultPreferences:Preferences={language:'ar',theme:'aurora',sound:true,reducedMotion:false};
+const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'auto',sound:true,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
  const stored=readStorage<unknown>('player-names',null);
@@ -46,6 +47,7 @@ export function App():JSX.Element {
   document.documentElement.lang=preferences.language;
   document.documentElement.dir=preferences.language==='ar'?'rtl':'ltr';
   document.documentElement.style.colorScheme='dark';
+  document.documentElement.dataset.orientation=preferences.orientation;
   document.documentElement.style.setProperty('--app-bg',theme.background);
   document.documentElement.style.setProperty('--app-surface',theme.surface);
   document.documentElement.style.setProperty('--app-accent',theme.accent);
@@ -53,6 +55,13 @@ export function App():JSX.Element {
   document.documentElement.style.setProperty('--app-glow',theme.glow);
   writeStorage('preferences',preferences);
  },[preferences,theme]);
+
+ useEffect(()=>{
+  const operation=preferences.orientation==='auto'
+   ? ScreenOrientation.unlock()
+   : ScreenOrientation.lock({orientation:preferences.orientation});
+  void operation.catch(()=>undefined);
+ },[preferences.orientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
@@ -127,7 +136,7 @@ export function App():JSX.Element {
  },[session,selected,page]);
 
  return (
-  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme}>
+  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={preferences.orientation}>
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session
@@ -136,7 +145,7 @@ export function App():JSX.Element {
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
           ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
-          : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')} onOpenThemes={()=>setPage('themes')} page={page}/>
+          : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
    </div>
   </main>

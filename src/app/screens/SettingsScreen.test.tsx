@@ -41,6 +41,23 @@ describe('SettingsScreen orientation', () => {
     expect(onChange).toHaveBeenCalledWith({ orientation: 'landscape' });
   });
 
+  it.each([
+    ['ar', 'تجربتك'],
+    ['en', 'YOUR EXPERIENCE'],
+    ['fr', 'VOTRE EXPÉRIENCE'],
+    ['es', 'TU EXPERIENCIA'],
+  ] as const)('localizes the settings heading in %s', (language, label) => {
+    render(
+      <SettingsScreen
+        preferences={preferences(language)}
+        copy={messages[language]}
+        onChange={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('FABLE · ' + label)).toBeTruthy();
+  });
+
   it('updates the app language using the four supported language choices', () => {
     const onChange = vi.fn();
     render(

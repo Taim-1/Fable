@@ -24,8 +24,8 @@ function normalizeState(value: unknown): PoolState {
   const candidate = value as Record<string, unknown>;
   if (candidate.schema !== 1) return fresh();
   const cycle = Number.isSafeInteger(candidate.cycle) && (candidate.cycle as number) > 0 ? candidate.cycle as number : 1;
-  const usedIds = Array.isArray(candidate.usedIds) ? candidate.usedIds.filter((item): item is string => typeof item === 'string' && item.length > 0) : [];
-  const usedFamilies = Array.isArray(candidate.usedFamilies) ? candidate.usedFamilies.filter((item): item is string => typeof item === 'string' && item.length > 0) : [];
+  const usedIds = Array.isArray(candidate.usedIds) ? [...new Set(candidate.usedIds.filter((item): item is string => typeof item === 'string' && item.length > 0))] : [];
+  const usedFamilies = Array.isArray(candidate.usedFamilies) ? [...new Set(candidate.usedFamilies.filter((item): item is string => typeof item === 'string' && item.length > 0))] : [];
   const lastFamily = typeof candidate.lastFamily === 'string' && candidate.lastFamily.length > 0 ? candidate.lastFamily : null;
   return { schema: 1, cycle, usedIds, usedFamilies, lastFamily };
 }
@@ -40,6 +40,11 @@ export class UniquePool<T> {
   private state: PoolState;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly storageKey: string;
+  private source: readonly ContentItem<T>[] | null = null;
+  private available: ContentItem<T>[] = [];
+  private positions = new Map<string, number>();
+  private familyMembers = new Map<string, Set<string>>();
+  private totalCount = 0;
 
   constructor(gameId: GameId, scope?: string) {
     this.storageKey = scope ? 'history.' + gameId + '.' + scope : 'history.' + gameId;
@@ -52,46 +57,94 @@ export class UniquePool<T> {
     return task;
   }
 
-  private drawNow(source: readonly ContentItem<T>[], random: () => number): PoolResult<T> {
-    const items = [...new Map(source
+  private prepare(source: readonly ContentItem<T>[], excludeFamily: string | null = null): void {
+    const unique = [...new Map(source
       .filter(item => typeof item.id === 'string' && item.id.trim().length > 0)
       .map(item => [item.id, item])).values()];
-    if (!items.length) throw new RangeError('No content is available for this game and language.');
+    if (!unique.length) throw new RangeError('No content is available for this game and language.');
+    this.totalCount = unique.length;
 
-    const used = new Set(this.state.usedIds);
-    const families = new Set(this.state.usedFamilies);
-    let available = items.filter(item => !used.has(item.id) && !families.has(family(item)));
-    let startedNewCycle = false;
-    if (!available.length) {
-      startedNewCycle = true;
+    const usedIds = new Set(this.state.usedIds);
+    const usedFamilies = new Set(this.state.usedFamilies);
+    this.available = unique.filter(item =>
+      !usedIds.has(item.id)
+      && !usedFamilies.has(family(item))
+      && family(item) !== excludeFamily,
+    );
+    this.positions = new Map(this.available.map((item, index) => [item.id, index]));
+    this.familyMembers = new Map();
+    for (const item of this.available) {
+      const key = family(item);
+      const members = this.familyMembers.get(key) ?? new Set<string>();
+      members.add(item.id);
+      this.familyMembers.set(key, members);
+    }
+    this.source = source;
+  }
+
+  private removeAvailable(item: ContentItem<T>): void {
+    const memberIds = this.familyMembers.get(family(item));
+    if (!memberIds) return;
+    for (const id of memberIds) {
+      const index = this.positions.get(id);
+      if (index === undefined) continue;
+      const lastIndex = this.available.length - 1;
+      const last = this.available[lastIndex]!;
+      if (index !== lastIndex) {
+        this.available[index] = last;
+        this.positions.set(last.id, index);
+      }
+      this.available.pop();
+      this.positions.delete(id);
+    }
+    this.familyMembers.delete(family(item));
+  }
+
+  private drawNow(source: readonly ContentItem<T>[], random: () => number): PoolResult<T> {
+    if (this.source !== source) this.prepare(source);
+    if (!this.available.length) {
       const previous = this.state.lastFamily;
       this.state = fresh(this.state.cycle + 1);
-      available = items.filter(item => family(item) !== previous);
-      if (!available.length) available = items;
+      this.prepare(source, previous);
+      if (!this.available.length) this.prepare(source);
+      if (!this.available.length) throw new RangeError('No content is available for this game and language.');
+      const selected = this.available[randomIndex(this.available.length, random)]!;
+      this.removeAvailable(selected);
+      this.commit(selected);
+      return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.totalCount, startedNewCycle: true };
     }
 
-    const selected = available[randomIndex(available.length, random)]!;
+    const selected = this.available[randomIndex(this.available.length, random)]!;
+    this.removeAvailable(selected);
+    this.commit(selected);
+    return { item: selected, cycle: this.state.cycle, remaining: this.available.length, total: this.total(source), startedNewCycle: false };
+  }
+
+  private commit(selected: ContentItem<T>): void {
     const usedIds = [...this.state.usedIds, selected.id];
     const usedFamilies = [...this.state.usedFamilies, family(selected)];
     this.state = { schema: 1, cycle: this.state.cycle, usedIds, usedFamilies, lastFamily: family(selected) };
     writeStorage(this.storageKey, this.state);
-
-    const usedSet = new Set(usedFamilies);
-    const usedIdSet = new Set(usedIds);
-    const remaining = items.filter(item => !usedIdSet.has(item.id) && !usedSet.has(family(item))).length;
-    return { item: selected, cycle: this.state.cycle, remaining, total: items.length, startedNewCycle };
   }
 
   get cycle(): number { return this.state.cycle; }
 
   remaining(items: readonly ContentItem<T>[]): number {
+    if (this.source === items) return this.available.length;
     const used = new Set(this.state.usedIds);
     const families = new Set(this.state.usedFamilies);
-    return items.filter(item => !used.has(item.id) && !families.has(family(item))).length;
+    return new Set(items
+      .filter(item => !used.has(item.id) && !families.has(family(item)))
+      .map(item => family(item))).size;
   }
 
   reset(): void {
     this.state = fresh(this.state.cycle + 1);
+    this.source = null;
+    this.available = [];
+    this.positions.clear();
+    this.familyMembers.clear();
+    this.totalCount = 0;
     writeStorage(this.storageKey, this.state);
   }
 }

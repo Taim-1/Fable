@@ -28,6 +28,27 @@ describe('Outside category merging', () => {
     expect(merged.map(entry => entry.id)).toEqual(['seed-school', 'remote-unique']);
   });
 
+  it('deduplicates the All selection across category boundaries in every language', () => {
+    const food = item('food-coffee', localized('قهوة', 'Coffee', 'Café', 'Café'));
+    const drinks = {
+      ...item('drinks-coffee', localized('مشروب', 'Beverage', 'Café', 'Bebida')),
+      value: {
+        ...item('drinks-coffee', localized('مشروب', 'Beverage', 'Café', 'Bebida')).value,
+        category: 'drinks',
+      },
+    };
+    const tea = item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té'));
+
+    function* categoryPacks() {
+      yield food;
+      yield drinks;
+      yield tea;
+    }
+
+    expect(mergeOutsideCategoryBank([], categoryPacks()).map(entry => entry.id))
+      .toEqual(['food-coffee', 'drinks-tea']);
+  });
+
   it('normalizes Arabic hamza and diacritics before accepting a word', () => {
     const curated = [
       item('seed-lion', localized('أَسَد', 'Lion', 'Lion', 'León')),
@@ -70,7 +91,7 @@ describe('Outside category pack validation', () => {
     ]),
   });
 
-  it('accepts a complete pack with exactly ten thousand entries', () => {
+  it('accepts a complete pack with exactly twelve thousand five hundred entries', () => {
     expect(isOutsideDataset(fullPack(), 'food')).toBe(true);
   });
 
@@ -89,5 +110,17 @@ describe('Outside category pack validation', () => {
 
   it('rejects packs assigned to the wrong category', () => {
     expect(isOutsideDataset(fullPack(), 'animals')).toBe(false);
+  });
+
+  it('rejects invalid Wikidata IDs before exposing the pack to the game', () => {
+    const malformed = fullPack();
+    malformed.items[0][0] = 'not-a-source-id';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects missing or implausibly short localized labels', () => {
+    const malformed = fullPack();
+    malformed.items[0][3] = '';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
   });
 });

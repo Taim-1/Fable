@@ -3,12 +3,23 @@ import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
-const TARGET_PER_CATEGORY = 10_000;
-const TARGET_TOTAL = TARGET_PER_CATEGORY * 10;
+const TARGET_PER_CATEGORY = 12_500;
+const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 5;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 7;
+
+const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
+
+export function isGloballyUniqueEntry(qid, normalizedLabels, seenIds, seenLabels) {
+  return isValidWikidataId(qid)
+    && !seenIds.has(qid)
+    && LIBRARY_LANGUAGES.every(language => {
+      const label = normalizedLabels[language];
+      return typeof label === 'string' && label.length > 0 && !seenLabels[language].has(label);
+    });
+}
 const ENDPOINTS = [
   'https://query-next.wikidata.org/sparql',
   'https://query.wikidata.org/sparql',
@@ -19,12 +30,10 @@ const categories = [
   { id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224'], excludeRoots: ['Q154'] },
   { id: 'places', roots: ['Q2221906'] },
   { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5'] },
-  { id: 'professions', roots: ['Q12737077', 'Q28640'] },
   { id: 'tools', roots: ['Q39546'], excludeWeapons: true },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
   { id: 'sports', roots: ['Q31629', 'Q349'] },
   { id: 'transport', roots: ['Q42889'], excludeWeapons: true },
-  { id: 'nature', roots: ['Q271669', 'Q20719696', 'Q6999'] },
 ];
 
 const prompts = {
@@ -32,12 +41,10 @@ const prompts = {
   drinks: 'مشروب غير كحولي',
   places: 'مكان معروف أو موقع جغرافي',
   animals: 'حيوان أو نوع حيواني',
-  professions: 'مهنة أو اختصاص عمل',
   tools: 'أداة أو غرض للاستعمال اليومي',
   clothing: 'قطعة ملابس أو إكسسوار',
   sports: 'رياضة أو نشاط رياضي',
   transport: 'وسيلة نقل',
-  nature: 'عنصر أو معلم من الطبيعة',
 };
 
 const sleepMs = ms => sleep(ms);
@@ -182,6 +189,7 @@ const checkpointDir = new URL('../.cache/', import.meta.url);
 const checkpointPath = new URL('../.cache/outside-library-progress.json', import.meta.url);
 const categorySignature = JSON.stringify({
   revision: OUTSIDE_LIBRARY_QUERY_REVISION,
+  globalUniqueness: true,
   categories: categories.map(({ id, roots, excludeWeapons, excludeRoots }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons), excludeRoots: excludeRoots ?? [] })),
 });
 
@@ -203,6 +211,8 @@ async function main() {
 
   const seenIds = new Map(categories.map(category => [category.id, new Set()]));
   const languages = ['ar', 'en', 'fr', 'es'];
+  const globalSeenIds = new Set();
+  const globalSeenLabels = Object.fromEntries(languages.map(language => [language, new Set()]));
   const seenLabels = new Map(categories.map(category => [
     category.id,
     Object.fromEntries(languages.map(language => [language, new Set()])),
@@ -234,12 +244,21 @@ async function main() {
     : []);
   for (const category of categories) {
     const rows = banks.get(category.id);
+    const retainedRows = [];
     for (const [id, ar, en, fr, es] of rows) {
       const qid = id.startsWith('wd-') ? id.slice(3) : '';
-      if (isValidWikidataId(qid)) seenIds.get(category.id).add(qid);
       const labels = { ar, en, fr, es };
-      for (const language of languages) seenLabels.get(category.id)[language].add(normalize(labels[language], language));
+      const normalized = Object.fromEntries(languages.map(language => [language, normalize(labels[language], language)]));
+      if (!isGloballyUniqueEntry(qid, normalized, globalSeenIds, globalSeenLabels)) continue;
+      globalSeenIds.add(qid);
+      for (const language of languages) {
+        globalSeenLabels[language].add(normalized[language]);
+        seenLabels.get(category.id)[language].add(normalized[language]);
+      }
+      seenIds.get(category.id).add(qid);
+      retainedRows.push([id, ar, en, fr, es]);
     }
+    banks.set(category.id, retainedRows);
     if (rows.length >= TARGET_PER_CATEGORY) exhausted.add(category.id);
   }
   let total = categories.reduce((sum, category) => sum + banks.get(category.id).length, 0);
@@ -297,25 +316,32 @@ async function main() {
       for (const row of bindings) {
         const qid = qidFromUri(row.item.value);
         nextCursor = qid;
-        if (seenIds.get(category.id).has(qid)) continue;
+        if (seenIds.get(category.id).has(qid) || globalSeenIds.has(qid)) continue;
 
         const en = cleanLabel(row.en && row.en.value);
         if (!en || en.length < 2 || en.length > 64) continue;
         const localized = localizedById.get(qid) ?? {};
         const labels = {
-          ar: cleanLabel(localized.ar) || en,
+          ar: cleanLabel(localized.ar),
           en,
-          fr: cleanLabel(localized.fr) || en,
-          es: cleanLabel(localized.es) || en,
+          fr: cleanLabel(localized.fr),
+          es: cleanLabel(localized.es),
         };
+        // Require genuine labels in all four languages; never disguise English fallback as localization.
+        if (Object.values(labels).some(label => !label || label.length < 2 || label.length > 64)) continue;
         const normalizedLabels = Object.fromEntries(
           Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),
         );
         const categoryLabels = seenLabels.get(category.id);
-        if (Object.entries(normalizedLabels).some(([language, key]) => !key || categoryLabels[language].has(key))) continue;
+        if (!isGloballyUniqueEntry(qid, normalizedLabels, globalSeenIds, globalSeenLabels)
+          || Object.entries(normalizedLabels).some(([language, key]) => categoryLabels[language].has(key))) continue;
 
         seenIds.get(category.id).add(qid);
-        for (const [language, key] of Object.entries(normalizedLabels)) categoryLabels[language].add(key);
+        globalSeenIds.add(qid);
+        for (const [language, key] of Object.entries(normalizedLabels)) {
+          categoryLabels[language].add(key);
+          globalSeenLabels[language].add(key);
+        }
         items.push(['wd-' + qid, labels.ar, labels.en, labels.fr, labels.es]);
         total += 1;
         addedThisRound += 1;
@@ -375,10 +401,11 @@ async function main() {
     counts,
     languages: ['ar', 'en', 'fr', 'es'],
     uniqueWithinEachCategory: true,
-    categoryOverlapAllowed: true,
+    uniqueAcrossAllCategories: true,
+    categoryOverlapAllowed: false,
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed within each category in every supported language.',
-      'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated. Uniqueness is checked after fallback in all four languages.',
+      'Every entry must have distinct, non-empty source labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of silently falling back to English.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
@@ -387,7 +414,7 @@ async function main() {
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   await unlink(checkpointPath).catch(() => undefined);
-  console.log('Wrote ' + total.toLocaleString('en-US') + ' unique entries (ten thousand per category): ' + JSON.stringify(counts));
+  console.log('Wrote ' + total.toLocaleString('en-US') + ' globally unique entries (twelve thousand five hundred per category): ' + JSON.stringify(counts));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

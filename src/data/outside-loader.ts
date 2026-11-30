@@ -1,6 +1,6 @@
 import type { ContentCard, ContentItem, Language, Localized } from '@/domain/types';
 import { getContentBank } from '@/data/content';
-import type { OutsideCategoryId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 
 interface OutsideDataset {
   readonly schema: 1;
@@ -10,7 +10,7 @@ interface OutsideDataset {
   readonly items: readonly (readonly [string, string, string, string, string])[];
 }
 
-export const OUTSIDE_TARGET_PER_CATEGORY = 10_000;
+export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
@@ -18,6 +18,14 @@ const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
   return packStatus.get(category) ?? 'loading';
+}
+
+export function getOutsideSelectionPackStatus(selection: OutsideSelectionId): OutsideCategoryPackStatus {
+  if (selection !== 'all') return getOutsideCategoryPackStatus(selection);
+  const statuses = OUTSIDE_CATEGORIES.map(category => getOutsideCategoryPackStatus(category.id));
+  if (statuses.every(status => status === 'complete')) return 'complete';
+  if (statuses.some(status => status === 'loading')) return 'loading';
+  return 'starter';
 }
 
 function normalizeVisibleLabel(value: string, language: Language): string {
@@ -46,12 +54,22 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
     && data.count === OUTSIDE_TARGET_PER_CATEGORY
     && data.count === data.items?.length
     && typeof data.prompt === 'string'
-    && Array.isArray(data.items);
+    && data.prompt.trim().length > 0
+    && Array.isArray(data.items)
+    && data.items.every(row =>
+      Array.isArray(row)
+      && row.length === 5
+      && typeof row[0] === 'string'
+      && /^wd-Q[1-9]\d*$/.test(row[0])
+      && row.slice(1).every(label =>
+        typeof label === 'string' && label.trim().length >= 2 && label.length <= 128,
+      ),
+    );
 }
 
 export function mergeOutsideCategoryBank(
   curated: readonly ContentItem<ContentCard>[],
-  remote: readonly ContentItem<ContentCard>[],
+  remote: Iterable<ContentItem<ContentCard>>,
 ): readonly ContentItem<ContentCard>[] {
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
   const seenLabels = new Map<Language, Set<string>>(
@@ -142,4 +160,20 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   });
   cache.set(category, pending);
   return pending;
+}
+
+
+function* iterateOutsidePacks(
+  packs: readonly (readonly ContentItem<ContentCard>[])[],
+): IterableIterator<ContentItem<ContentCard>> {
+  for (const pack of packs) {
+    yield* pack;
+  }
+}
+
+export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
+  if (selection !== 'all') return loadOutsideCategoryBank(selection);
+  const packs = await Promise.all(OUTSIDE_CATEGORIES.map(category => loadOutsideCategoryBank(category.id)));
+  // Stream references into the merge index; avoid allocating an additional 100k-entry flattened array.
+  return mergeOutsideCategoryBank([], iterateOutsidePacks(packs));
 }

@@ -299,11 +299,13 @@ async function main() {
         if (!en || en.length < 2 || en.length > 64) continue;
         const localized = localizedById.get(qid) ?? {};
         const labels = {
-          ar: cleanLabel(localized.ar) || en,
+          ar: cleanLabel(localized.ar),
           en,
-          fr: cleanLabel(localized.fr) || en,
-          es: cleanLabel(localized.es) || en,
+          fr: cleanLabel(localized.fr),
+          es: cleanLabel(localized.es),
         };
+        // Require genuine labels in all four languages; never disguise English fallback as localization.
+        if (Object.values(labels).some(label => !label || label.length < 2 || label.length > 64)) continue;
         const normalizedLabels = Object.fromEntries(
           Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),
         );
@@ -374,7 +376,7 @@ async function main() {
     categoryOverlapAllowed: true,
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed within each category in every supported language.',
-      'English labels are required; missing Arabic, French, or Spanish labels fall back to English and are not machine-translated. Uniqueness is checked after fallback in all four languages.',
+      'Every entry must have distinct, non-empty source labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of silently falling back to English.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',

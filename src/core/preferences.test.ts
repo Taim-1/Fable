@@ -49,3 +49,15 @@ describe('normalizePreferences', () => {
     });
   });
 });
+
+
+describe('orientation preference migration', () => {
+  it.each(['portrait', 'landscape', 'auto'] as const)('accepts %s orientation', orientation => {
+    expect(normalizePreferences({ ...fallback, orientation }, fallback).orientation).toBe(orientation);
+  });
+
+  it('falls back safely for invalid or missing orientation values', () => {
+    expect(normalizePreferences({ ...fallback, orientation: 'sideways' }, fallback).orientation).toBe('auto');
+    expect(normalizePreferences({ language: 'ar' }, fallback).orientation).toBe('auto');
+  });
+});

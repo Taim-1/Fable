@@ -192,6 +192,19 @@ function cleanLabel(value) {
 }
 
 
+export function restoreCheckpointCursor(value, rootCount) {
+  const validRootCount = Number.isSafeInteger(rootCount) && rootCount > 0;
+  const validRootIndex = validRootCount && Number.isSafeInteger(value?.rootIndex)
+    && value.rootIndex >= 0 && value.rootIndex <= rootCount;
+  const validLastQid = value?.lastQid === null
+    || (typeof value?.lastQid === 'string' && isValidWikidataId(value.lastQid));
+
+  if (!validRootIndex || !validLastQid || (value.rootIndex === rootCount && value.lastQid !== null)) {
+    return { rootIndex: 0, lastQid: null };
+  }
+  return { rootIndex: value.rootIndex, lastQid: value.lastQid };
+}
+
 export function isValidCheckpointBank(value) {
   if (!Array.isArray(value) || value.length > TARGET_PER_CATEGORY) return false;
 
@@ -276,18 +289,19 @@ async function main() {
   ]));
   const cursors = new Map(categories.map(category => {
     const saved = validCheckpointBanks.get(category.id) ? checkpoint.cursors?.[category.id] : null;
-    const rootIndex = Number.isSafeInteger(saved?.rootIndex)
-      ? Math.max(0, Math.min(category.roots.length, saved.rootIndex))
-      : 0;
-    const lastQid = typeof saved?.lastQid === 'string' && isValidWikidataId(saved.lastQid)
-      ? saved.lastQid
-      : null;
-    return [category.id, { rootIndex, lastQid }];
+    return [category.id, restoreCheckpointCursor(saved, category.roots.length)];
   }));
   const exhausted = new Set(checkpointMatchesCurrentQuery && Array.isArray(checkpoint.exhausted)
     ? checkpoint.exhausted.filter(id =>
       categories.some(category => category.id === id) && validCheckpointBanks.get(id))
     : []);
+  for (const category of categories) {
+    if (exhausted.has(category.id)
+      && banks.get(category.id).length < TARGET_PER_CATEGORY
+      && cursors.get(category.id).rootIndex < category.roots.length) {
+      exhausted.delete(category.id);
+    }
+  }
   for (const category of categories) {
     const rows = banks.get(category.id);
     const normalizedRows = rows.map(([id, ar, en, fr, es]) => ({

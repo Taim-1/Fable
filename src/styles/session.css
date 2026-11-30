@@ -156,3 +156,7 @@
 @media(min-width:430px){.round-completion-actions{grid-template-columns:1fr 1fr}.round-completion-option{grid-template-columns:30px minmax(0,1fr)!important;min-height:82px!important}.round-completion-option-arrow{display:none}}
 .fable-app.reduced-motion .round-completion-option{transition:none!important}
 .fable-app.reduced-motion .round-completion-option:hover{transform:none!important}
+
+.outside-category-card--all{grid-column:1/-1;min-height:78px;border-color:rgba(201,165,106,.42);background:linear-gradient(110deg,rgba(201,165,106,.13),rgba(255,255,255,.025) 68%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.18)}
+.outside-category-card--all img{width:46px;height:46px;flex-basis:46px}
+.outside-category-card--all strong{color:#F1D9B3}

@@ -8,7 +8,7 @@ import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
-import { scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
+import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
@@ -57,8 +57,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
   return {x:Math.max(0,Math.min(event.currentTarget.width,x)),y:Math.max(0,Math.min(event.currentTarget.height,y))};
  };
  const remember=(ctx:CanvasRenderingContext2D)=>{
-  history.current.push(ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height));
-  if(history.current.length>24)history.current.shift();
+  appendDrawingHistory(history.current,ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height));
   future.current=[];
   setCanUndo(history.current.length>0);
   setCanRedo(false);
@@ -124,7 +123,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
   const ctx=canvas?.getContext('2d');
   const nextState=future.current.pop();
   if(!canvas||!ctx||!nextState)return;
-  history.current.push(ctx.getImageData(0,0,canvas.width,canvas.height));
+  appendDrawingHistory(history.current,ctx.getImageData(0,0,canvas.width,canvas.height));
   ctx.putImageData(nextState,0,0);
   setCanUndo(history.current.length>0);
   setCanRedo(future.current.length>0);

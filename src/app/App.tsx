@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
-import type { GameDefinition, Player, Preferences } from '@/domain/types';
+import type { GameDefinition, OrientationMode, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
 import { THEMES } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
@@ -27,6 +27,16 @@ function loadSavedPlayerNames():string[] {
  const legacy=readStorage<unknown>('tournament',null);
  const legacyRoster=legacy&&typeof legacy==='object'&&!Array.isArray(legacy)?(legacy as {roster?:unknown}).roster:null;
  return normalizePlayerNames(legacyRoster);
+}
+
+/** Serialize native orientation requests so rapid preference changes cannot finish out of order. */
+let orientationQueue:Promise<void>=Promise.resolve();
+function scheduleOrientation(mode:OrientationMode):Promise<void> {
+ orientationQueue=orientationQueue.catch(()=>undefined).then(async()=>{
+  if(mode==='auto')await ScreenOrientation.unlock();
+  else await ScreenOrientation.lock({orientation:mode});
+ });
+ return orientationQueue;
 }
 
 export function App():JSX.Element {
@@ -57,10 +67,8 @@ export function App():JSX.Element {
  },[preferences,theme]);
 
  useEffect(()=>{
-  const operation=preferences.orientation==='auto'
-   ? ScreenOrientation.unlock()
-   : ScreenOrientation.lock({orientation:preferences.orientation});
-  void operation.catch(()=>undefined);
+  if(!Capacitor.isNativePlatform())return;
+  void scheduleOrientation(preferences.orientation).catch(()=>undefined);
  },[preferences.orientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);

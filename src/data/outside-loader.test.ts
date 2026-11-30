@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { isOutsideDataset, mergeOutsideCategoryBank, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
+import { isOutsideDataset, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -49,7 +49,7 @@ describe('Outside category merging', () => {
       .toEqual(['food-coffee', 'drinks-tea']);
   });
 
-  it('merges async category packs incrementally without requiring a flattened collection', async () => {
+  it('merges async category packs incrementally and deduplicates across categories', async () => {
     const food = item('food-apple', localized('تفاحة', 'Apple', 'Pomme', 'Manzana'));
     const drinks = {
       ...item('drinks-apple', localized('فاكهة', 'Fruit', 'Pomme', 'Fruta')),
@@ -70,11 +70,8 @@ describe('Outside category merging', () => {
       yield [drinks, tea];
     }
 
-    // The exported synchronous merge is still the contract for individual category packs;
-    // async All loading is exercised through the same accumulator semantics here.
-    const merged = mergeOutsideCategoryBank([], [food, drinks, tea]);
+    const merged = await mergeOutsideCategoryPacks([], packs());
     expect(merged.map(entry => entry.id)).toEqual(['food-apple', 'drinks-tea']);
-    expect([...packs()].length).toBe(2);
   });
 
   it('normalizes Arabic hamza and diacritics before accepting a word', () => {

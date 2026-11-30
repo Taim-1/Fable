@@ -85,6 +85,19 @@ describe('Outside category merging', () => {
     expect(merged.map(entry => entry.id)).toEqual(['food-apple', 'drinks-tea']);
   });
 
+  it('normalizes Latin accents before accepting localized labels', () => {
+    const curated = [
+      item('seed-school', localized('مدرسة', 'School', 'École', 'Escuela')),
+    ];
+    const remote = [
+      item('remote-school', localized('مكان', 'Place', 'ECOLE', 'Otro lugar')),
+      item('remote-unique', localized('مكتبة', 'Library', 'Bibliothèque', 'Biblioteca')),
+    ];
+
+    const merged = mergeOutsideCategoryBank(curated, remote);
+    expect(merged.map(entry => entry.id)).toEqual(['seed-school', 'remote-unique']);
+  });
+
   it('normalizes Arabic hamza and diacritics before accepting a word', () => {
     const curated = [
       item('seed-lion', localized('أَسَد', 'Lion', 'Lion', 'León')),

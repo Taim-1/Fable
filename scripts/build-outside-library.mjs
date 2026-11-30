@@ -8,7 +8,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 7;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 8;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -230,7 +230,7 @@ async function main() {
   const validRows = value => Array.isArray(value) && value.every(row =>
     Array.isArray(row) && row.length === 5
     && typeof row[0] === 'string' && row[0].startsWith('wd-') && isValidWikidataId(row[0].slice(3))
-    && row.slice(1).every(label => typeof label === 'string' && label.trim().length > 0 && label.length <= 128),
+    && row.slice(1).every(label => typeof label === 'string' && label.trim().length >= 2 && label.length <= 64),
   );
   const banks = new Map(categories.map(category => {
     const saved = checkpointMatchesCurrentQuery ? checkpoint?.banks?.[category.id] : null;

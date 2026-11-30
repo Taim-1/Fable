@@ -4,7 +4,7 @@
 
 The current release target is **12,500 distinct, usable entries per category** across eight image-led categories: **100,000 entries total**. The app must never display the library size as promotional copy.
 
-The ten categories are:
+The eight categories are:
 1. Food
 2. Drinks
 3. Places
@@ -23,8 +23,7 @@ Category names and artwork are presentation metadata. Every entry must be a fami
 Each entry must have:
 - Stable unique ID and source entity ID.
 - Category ID.
-- Arabic display term.
-- English, French, and Spanish display terms where available.
+- Arabic, English, French, and Spanish display terms; all four are required for an entry to be included.
 - Source/provenance metadata.
 - Optional alias set for spelling variants.
 - A quality/review status for future editorial review.
@@ -50,12 +49,12 @@ Build the library through a reproducible content-pack pipeline:
 - Report actual validated counts in developer tooling only.
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
-The current builder targets 12,500 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, French, or Spanish labels must not silently be treated as professionally translated content merely because an English fallback exists.
+The current builder targets 12,500 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, English, French, or Spanish labels must exclude the entry; English fallback and fabricated translations are not accepted.
 
 ## Current repository status
 
-The repository contains 158 curated starter entries across the eight categories (18 place entries and 20 entries in each of the other seven categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 10,000-entry packs.
+The repository contains 158 curated starter entries across the eight categories (18 place entries and 20 entries in each of the other seven categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 12,500-entry packs.
 
-The nine-option picker (eight categories plus All), category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The GitHub Actions workflow and resumable builder are configured to collect and validate 10,000 entries per category, then run typecheck, tests, and the production build before committing generated offline packs.
+The nine-option picker (eight categories plus All), category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The GitHub Actions workflow and resumable builder are configured to collect and validate 12,500 fully localized entries per category, then run typecheck, tests, and the production build before committing generated offline packs.
 
-Do not claim the 100,000-entry library is complete until all ten generated JSON packs and their manifest exist in the repository, each category has exactly 10,000 distinct validated entries, and the packaged app has passed verification.
+Do not claim the 100,000-entry library is complete until all eight generated JSON packs and their manifest exist in the repository, each category has exactly 12,500 distinct validated entries, and the packaged app has passed verification.

@@ -494,7 +494,7 @@ async function main() {
     uniqueAcrossAllCategories: true,
     categoryOverlapAllowed: false,
     notes: [
-      'Every row has a stable Wikidata item identifier; duplicate visible labels are removed within each category in every supported language.',
+      'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct, non-empty source labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of silently falling back to English.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',

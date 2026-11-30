@@ -502,7 +502,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    {phase==='guess'&&<div className="session-card">
     <span className="eyebrow">{copy.outsider}</span><h2>{players[outsiderIndex]?.name}</h2><p>{copy.topic}</p>
     <input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>
-    <button className="primary-button" onClick={submitGuess}>{copy.submit} <span>↗</span></button>
+    <button className="primary-button" disabled={!guess.trim()} onClick={submitGuess}>{copy.submit} <span>↗</span></button>
    </div>}
 
    {phase==='timed'&&<div className="session-card timed-card">

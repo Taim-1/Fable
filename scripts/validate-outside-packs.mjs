@@ -32,6 +32,10 @@ async function readJson(path) {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
+export function validateManifest(manifest) {
+  validateManifest(manifest);
+}
+
 async function validateCategory(category, manifest, globalIds, globalLabels) {
   const data = await readJson(category + '.json');
   if (data.schema !== 1 || data.category !== category) {

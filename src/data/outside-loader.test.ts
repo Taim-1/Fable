@@ -14,6 +14,17 @@ const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
 });
 
 describe('Outside category merging', () => {
+  it('keeps curated item IDs unique without allowing a repeated ID to replace its first labels', () => {
+    const curated = [
+      item('seed-shared', localized('تفاحة', 'Apple', 'Pomme', 'Manzana')),
+      item('seed-shared', localized('موز', 'Banana', 'Banane', 'Plátano')),
+    ];
+
+    const merged = mergeOutsideCategoryBank(curated, []);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]?.value.title).toEqual(localized('تفاحة', 'Apple', 'Pomme', 'Manzana'));
+  });
+
   it('does not add remote entries that repeat curated labels in any language', () => {
     const curated = [
       item('seed-school', localized('مدرسة', 'School', 'École', 'Escuela')),

@@ -83,6 +83,8 @@ export function App():JSX.Element {
  };
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));
  const chooseGame=(game:GameDefinition)=>{
+  // Warm the session chunk while players enter their names, before the first round begins.
+  void import('@/app/session/GameSession').catch(()=>undefined);
   const returningPlayers=savedNames.slice(0,game.maxPlayers);
   const playerCount=Math.max(game.minPlayers,returningPlayers.length);
   setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>makePlayer(index,returningPlayers[index]??'')));

@@ -33,7 +33,7 @@ describe('Wikidata query endpoint resilience', () => {
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(13);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(14);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -41,7 +41,7 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('?item wdt:P31/wdt:P279* wd:Q40050');
     expect(query).toContain('?item wdt:P279+ wd:Q40050');
     expect(query).toContain('FILTER(?item != wd:Q40050)');
-    expect(query).toContain('FILTER(?sitelinks >= 20)');
+    expect(query).toContain('FILTER(?sitelinks >= 50)');
     expect(query).toContain('SELECT DISTINCT ?item ?en ?sitelinks');
     expect(query).toContain('SELECT ?item ?en ?sitelinks ?description WHERE {');
     expect(query).toContain('LIMIT 250');
@@ -50,9 +50,9 @@ describe('Outside the Story query builder', () => {
 
   it('filters for globally familiar concepts before localization', () => {
     const query = makeQuery({ excludeWeapons: false }, 'Q2095');
-    expect(query).toContain('FILTER(?sitelinks >= 20)');
-    expect(isSuitableLibraryConcept('food', 'Apple', 'A widely cultivated fruit', 20)).toBe(true);
-    expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 19)).toBe(false);
+    expect(query).toContain('FILTER(?sitelinks >= 50)');
+    expect(isSuitableLibraryConcept('food', 'Apple', 'A widely cultivated fruit', 50)).toBe(true);
+    expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 49)).toBe(false);
   });
 
   it('keeps pages bounded and resumes after a validated cursor', () => {
@@ -67,16 +67,16 @@ describe('Outside the Story query builder', () => {
     expect(general).not.toContain('VALUES ?excludedRoot');
     expect(general).not.toContain('FILTER NOT EXISTS');
     expect(general).not.toContain('wd:Q728');
-    expect(general).toContain('FILTER(?sitelinks >= 20)');
+    expect(general).toContain('FILTER(?sitelinks >= 50)');
   });
 
   it('rejects disallowed concepts with canonical English labels and descriptions', () => {
-    expect(isSuitableLibraryConcept('animals', 'Buginese people', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('animals', 'Human', 'human being', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('drinks', 'Beer', 'alcoholic beverage', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('tools', 'Flageolet', 'musical instrument', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle', 'military vehicle', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('food', 'Apple', 'Common fruit', 20)).toBe(true);
+    expect(isSuitableLibraryConcept('animals', 'Buginese people', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Human', 'human being', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Beer', 'alcoholic beverage', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Flageolet', 'musical instrument', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle', 'military vehicle', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Apple', 'Common fruit', 50)).toBe(true);
   });
 
   it('rejects the supplied low-recognition regional food example', () => {
@@ -230,27 +230,27 @@ describe('checkpoint recovery guards', () => {
 
 describe('category quality filters and checkpoint migration', () => {
   it('rejects human-group labels from the animal bank while keeping animal concepts', () => {
-    expect(isSuitableLibraryConcept('animals', 'Buginese people', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal', 20)).toBe(true);
+    expect(isSuitableLibraryConcept('animals', 'Buginese people', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal', 50)).toBe(true);
   });
 
   it('rejects musical-instrument and official-seal labels from tools', () => {
-    expect(isSuitableLibraryConcept('tools', 'Flageolet', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('tools', 'Buffo bass', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('tools', 'Hammer', '', 20)).toBe(true);
+    expect(isSuitableLibraryConcept('tools', 'Flageolet', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Buffo bass', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer', '', 50)).toBe(true);
   });
 
   it('rejects military and weapon-related vehicle labels from transport', () => {
-    expect(isSuitableLibraryConcept('transport', 'F-16 Fighting Falcon', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('transport', 'Bicycle', '', 20)).toBe(true);
+    expect(isSuitableLibraryConcept('transport', 'F-16 Fighting Falcon', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bicycle', '', 50)).toBe(true);
   });
 
   it('keeps drink and sport banks free of alcohol and hazardous sport concepts', () => {
-    expect(isSuitableLibraryConcept('drinks', 'Alcoholic beverage', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('drinks', 'Orange juice', '', 20)).toBe(true);
-    expect(isSuitableLibraryConcept('sports', 'Target shooting', '', 20)).toBe(false);
-    expect(isSuitableLibraryConcept('sports', 'Tennis', '', 20)).toBe(true);
+    expect(isSuitableLibraryConcept('drinks', 'Alcoholic beverage', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Orange juice', '', 50)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Target shooting', '', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Tennis', '', 50)).toBe(true);
   });
 
   it('rejects unsafe labels in already saved checkpoints for the relevant category', () => {

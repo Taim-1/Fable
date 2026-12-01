@@ -28,6 +28,13 @@ jobs:
         with:
           node-version: 20
 
+      - name: Refresh collection source from the current branch tip
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git fetch origin "$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
+
       - name: Validate library builder syntax
         run: node --check scripts/build-outside-library.mjs
 

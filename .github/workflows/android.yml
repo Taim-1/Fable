@@ -51,11 +51,12 @@ jobs:
       - name: Validate generated word packs
         if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
         run: npm run validate:outside-packs
-      - name: Generate Android project
+      - name: Generate and synchronize Android project
         run: |
-          npx cap add android
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
           npx cap sync android
-          npx @capacitor/assets generate --android --iconBackgroundColor '#101112' --iconBackgroundColorDark '#101112' --splashBackgroundColor '#101112' --splashBackgroundColorDark '#101112'
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Inspect APK output

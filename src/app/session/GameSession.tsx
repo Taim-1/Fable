@@ -28,7 +28,7 @@ interface Props {
  readonly onExit:()=>void;
  readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void;
  readonly tournament:readonly PlayerTournamentScore[];
- readonly onResetTournament:()=>void;
+ readonly onResetTournament:()=>boolean;
 }
 
 function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {
@@ -161,7 +161,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
 }
 
 export function GameSession(props:Props):JSX.Element {
- if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament}/>
+ if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament} onResetTournament={props.onResetTournament}/>
  return <StandardGameSession {...props}/>;
 }
 
@@ -532,7 +532,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     {game.id==='charades'&&<div className="score-strip"><span>{copy.streak}</span><strong>{charadesStreaks[currentPlayer.id]??0}</strong></div>}
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
     {playerIndex===players.length-1
-      ? <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+      ? <RoundCompletionActions
+     language={language}
+     onRepeatGame={()=>void drawNext(true)}
+     onChangeGame={onExit}
+     onRestartNight={()=>{if(onResetTournament())onExit();}}
+    />
       : <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{copy.next} <span>↗</span></button>}
    </div>}
 

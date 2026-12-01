@@ -42,6 +42,7 @@ jobs:
 
       - name: Collect 12,500 localized entries per category (100,000 concepts total)
         id: collect
+        timeout-minutes: 330
         continue-on-error: true
         run: node scripts/build-outside-library.mjs
 

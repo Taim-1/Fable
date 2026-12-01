@@ -12,11 +12,12 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('?item wdt:P279+ wd:Q40050');
     expect(query).toContain('FILTER(?item != wd:Q40050)');
     expect(query).toContain('LIMIT 250');
+    expect(query.match(/ORDER BY \\?item/g)).toHaveLength(2);
   });
 
   it('keeps pages bounded and resumes after a validated cursor', () => {
     const query = makeQuery({ excludeWeapons: false }, 'Q11460', 'Q12345');
-    expect(query).toContain('FILTER(?item > wd:Q12345)');
+    expect(query).toContain('FILTER(STR(?item) > "http://www.wikidata.org/entity/Q12345")');
     expect(() => makeQuery({ excludeWeapons: false }, 'Q11460', 'not-an-id')).toThrow(TypeError);
     expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
   });

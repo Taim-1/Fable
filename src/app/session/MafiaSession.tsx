@@ -645,7 +645,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setPhase(phaseForAction('vote-handoff', 'vote'));
   };
 
-  const completeDayVote = (voters: readonly string[], targets: readonly string[], weights: readonly number[]) => {
+  const completeDayVote = (voters: readonly string[], targets: readonly string[], weights: readonly number[], revealedLeaderName: string | null = null) => {
     const result = resolveTownVote(voters, targets, alive, townVoterIds, weights);
     const removed = result.winner;
     const nextAlive = removed ? alive.filter(id => id !== removed) : alive;
@@ -659,7 +659,10 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       : removed
         ? `${actionPlayerName(removed)} · ${copy.eliminated} · ${roleText[language][roleFor(removed)]}`
         : copy.tie;
-    setDayResult(text);
+    const publicReveal = revealedLeaderName
+      ? ({ ar: `${revealedLeaderName} كشف هويته، وصوته بثلاثة أصوات.`, en: `${revealedLeaderName} revealed their identity; their vote counts as three.`, fr: `${revealedLeaderName} a révélé son identité ; son vote compte triple.`, es: `${revealedLeaderName} reveló su identidad; su voto cuenta por tres.` })[language]
+      : '';
+    setDayResult([publicReveal, text].filter(Boolean).join(' · '));
     setAlive(nextAlive);
     const outcome = determineMafiaWinner(roles, nextAlive);
     if (outcome) {
@@ -713,7 +716,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setGoodLeaderRevealed(true);
     setPendingVote(null);
     setPendingLeaderId(null);
-    completeDayVote(pendingVote.voters, pendingVote.targets, weights);
+    completeDayVote(pendingVote.voters, pendingVote.targets, weights, actionPlayerName(pendingLeaderId));
   };
 
   const keepLeaderSecret = () => {
@@ -724,7 +727,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const nightTargetList = () => activePlayers.filter(player => !isMafiaRole(roleFor(player.id)));
-  const stageLabel = phase === 'moderator-setup' ? setupCopy.title : phase === 'result' ? copy.result : phase === 'night-intro' || phase.startsWith('mafia') || phase.startsWith('silencer') || phase.startsWith('doctor') || phase.startsWith('detective')
+  const stageLabel = phase === 'moderator-setup' ? setupCopy.title : phase === 'result' ? copy.result : phase === 'night-intro' || phase.startsWith('mafia') || phase.startsWith('silencer') || phase.startsWith('sniper') || phase.startsWith('doctor') || phase.startsWith('detective')
     ? copy.night
     : phase.startsWith('vote') || phase === 'day-discussion'
       ? copy.vote
@@ -789,7 +792,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
             ['detectives', 'detective'],
             ['snipers', 'sniper'],
             ['goodLeaders', 'good-leader'],
-          ] as const).map(([key, role]) => <div className="mafia-count-row" key={key}>
+          ] as const).map(([key]) => <div className="mafia-count-row" key={key}>
             <span>{setupCopy.roles[key]}</span>
             <div className="mafia-count-control">
               <button type="button" onClick={() => changeRoleCount(key, -1)} disabled={roleCounts[key] === 0} aria-label={language === 'ar' ? `تقليل ${setupCopy.roles[key]}` : `Decrease ${setupCopy.roles[key]}`}>−</button>

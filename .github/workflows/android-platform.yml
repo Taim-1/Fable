@@ -56,10 +56,10 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Build Android debug variant for verification
+      - name: Build Android debug and release variants for verification
         run: |
           cd android
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleDebug assembleRelease
 
       - name: Commit the verified native project
         env:

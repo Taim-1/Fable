@@ -39,6 +39,8 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 
 ![FABLE premium app cover](public/brand/fable-app-poster.svg)
 
+![FABLE eight-game app feature graphic](public/brand/fable-feature-graphic.svg)
+
 ## Visual direction
 - Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
 - One fixed premium identity: Obsidian / Graphite black, Champagne Gold and subtle Silver; no selectable themes.

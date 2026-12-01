@@ -41,7 +41,7 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('?item wdt:P31/wdt:P279* wd:Q40050');
     expect(query).toContain('?item wdt:P279+ wd:Q40050');
     expect(query).toContain('FILTER(?item != wd:Q40050)');
-    expect(query).toContain('FILTER(?sitelinks >= 8)');
+    expect(query).toContain('FILTER(?sitelinks >= 20)');
     expect(query).toContain('SELECT DISTINCT ?item ?en ?sitelinks');
     expect(query).toContain('SELECT ?item ?en ?sitelinks ?description WHERE {');
     expect(query).toContain('LIMIT 250');
@@ -50,9 +50,9 @@ describe('Outside the Story query builder', () => {
 
   it('filters for globally familiar concepts before localization', () => {
     const query = makeQuery({ excludeWeapons: false }, 'Q2095');
-    expect(query).toContain('FILTER(?sitelinks >= 8)');
-    expect(isSuitableLibraryConcept('food', 'Apple', 'A widely cultivated fruit', 8)).toBe(true);
-    expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 7)).toBe(false);
+    expect(query).toContain('FILTER(?sitelinks >= 20)');
+    expect(isSuitableLibraryConcept('food', 'Apple', 'A widely cultivated fruit', 20)).toBe(true);
+    expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 19)).toBe(false);
   });
 
   it('keeps pages bounded and resumes after a validated cursor', () => {
@@ -67,7 +67,7 @@ describe('Outside the Story query builder', () => {
     expect(general).not.toContain('VALUES ?excludedRoot');
     expect(general).not.toContain('FILTER NOT EXISTS');
     expect(general).not.toContain('wd:Q728');
-    expect(general).toContain('FILTER(?sitelinks >= 8)');
+    expect(general).toContain('FILTER(?sitelinks >= 20)');
   });
 
   it('rejects disallowed concepts with canonical English labels and descriptions', () => {

@@ -53,7 +53,24 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - `npm run build`
 
 ## Android
-`npx cap add android` (once), then `npm run android:sync`. Open the Android project with `npm run android:open`.
+The native Capacitor Android project is included in `android/`.
+
+**Build requirements:** Node.js 20+, JDK 17, and Android SDK 34.
+
+```bash
+npm install
+npm run android:sync
+npm run android:open
+```
+
+To verify a local debug build:
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+GitHub Actions also creates/synchronizes the native project and runs `assembleDebug` on pushes to the feature branch. Generated Gradle/build output and machine-local SDK paths are ignored; the native source project is tracked.
 
 ## Structure
 - `src/app`: screens and presentation components

@@ -135,6 +135,18 @@ export function mergeOutsideCategoryBank(
   return accumulator.finish();
 }
 
+/** Returns the small bundled starter bank for one category or all eight categories. */
+export function getOutsideStarterBank(
+  selection: OutsideSelectionId,
+  language: Language,
+): readonly ContentItem<ContentCard>[] {
+  const bundled = getContentBank('outside', language);
+  const selected = selection === 'all'
+    ? bundled
+    : bundled.filter(item => item.value.category === selection);
+  return selection === 'all' ? mergeOutsideCategoryBank([], selected) : selected;
+}
+
 export async function mergeOutsideCategoryPacks(
   curated: readonly ContentItem<ContentCard>[],
   packs: AsyncIterable<Iterable<ContentItem<ContentCard>>>,
@@ -253,14 +265,7 @@ export async function loadOutsideSelectionBank(selection: OutsideSelectionId): P
     return merged;
   } catch {
     // All must never strand the player on an endless loading screen.
-    // Rebuild a small, validated-category-only starter pool from bundled data.
     allSelectionStatus = 'starter';
-    async function* starterPacks(): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
-      const bundled = getContentBank('outside', 'ar');
-      for (const category of OUTSIDE_CATEGORIES) {
-        yield bundled.filter(item => item.value.category === category.id);
-      }
-    }
-    return mergeOutsideCategoryPacks([], starterPacks());
+    return getOutsideStarterBank('all', 'ar');
   }
 }

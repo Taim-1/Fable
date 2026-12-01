@@ -21,23 +21,23 @@ async function collect(directory) {
   return files;
 }
 
-export function validateOfflineContentIndex(manifest, datasets) {
-  const expectedTotal = OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+export function validateOfflineContentIndex(manifest, datasets, targetPerCategory = OUTSIDE_TARGET_PER_CATEGORY) {
+  const expectedTotal = targetPerCategory * OUTSIDE_CATEGORIES.length;
   if (!manifest || manifest.schema !== 1
     || manifest.total !== expectedTotal
     || manifest.targetTotal !== expectedTotal
-    || manifest.targetPerCategory !== OUTSIDE_TARGET_PER_CATEGORY
+    || manifest.targetPerCategory !== targetPerCategory
     || !manifest.counts
-    || OUTSIDE_CATEGORIES.some(category => manifest.counts[category] !== OUTSIDE_TARGET_PER_CATEGORY)) {
+    || OUTSIDE_CATEGORIES.some(category => manifest.counts[category] !== targetPerCategory)) {
     throw new Error('Offline release blocked: the manifest does not declare 100,000 complete entries.');
   }
 
   for (const category of OUTSIDE_CATEGORIES) {
     const data = datasets.get(category);
     if (!data || data.schema !== 1 || data.category !== category
-      || data.count !== OUTSIDE_TARGET_PER_CATEGORY
+      || data.count !== targetPerCategory
       || !Array.isArray(data.items)
-      || data.items.length !== OUTSIDE_TARGET_PER_CATEGORY
+      || data.items.length !== targetPerCategory
       || data.generatedAt !== manifest.generatedAt
       || data.source !== manifest.source) {
       throw new Error('Offline release blocked: the ' + category + ' pack is missing, incomplete, or from a different generation.');

@@ -91,7 +91,7 @@ const roleText: Record<Language, Record<MafiaRole, string>> = {
 const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
   ar: {
     'mafia-boss': 'أنت صاحب قرار القتل الوحيد ما دمت حياً. اختر لاعباً من خارج المافيا كل ليلة.',
-    'silencer-mafia': 'اختر لاعباً من خارج المافيا ليسكت خلال النهار التالي. إذا لم يبقَ شيخ المافيا ولا أي مافيا عادية، يختار التطبيق واحداً من أعضاء التسكيت بالتناوب ليتولى القتل أيضاً؛ يكون اختياره للقتل والتسكيت معاً، أما بقية أعضاء التسكيت فيختار كل منهم لاعباً مختلفاً للتسكيت فقط.',
+    'silencer-mafia': 'بعد اختيار القتل، اختر لاعباً حياً واحداً ليُمنع من الكلام في النهار التالي. يمكنك اختيار أي لاعب حي، بما في ذلك عضو من المافيا أو نفسك. وإذا تولت مافيا التسكيت صلاحية القتل، يبقى اختيار القتل منفصلاً عن اختيار التسكيت.',
     mafia: 'لا تختار القتل ما دام شيخ المافيا حياً. إذا خرج الشيخ من اللعبة، يختار التطبيق عضواً من المافيا العادية بالتناوب ليتولى القتل في تلك الليلة. وإذا خرجت المافيا العادية كلها، تنتقل الصلاحية إلى مافيا التسكيت.',
     citizen: 'راقبوا الأحداث واستخدموا النقاش والتصويت لكشف أفراد المافيا.',
     doctor: 'اختر لاعباً حياً لحمايته من القتل الليلي، ويمكنك حماية نفسك.',
@@ -101,7 +101,7 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
   },
   en: {
     'mafia-boss': 'You are the only night killer while alive. Choose one non-Mafia player each night.',
-    'silencer-mafia': 'Choose a non-Mafia player who cannot speak during the next day. If the Boss and all regular Mafia members are out, the app rotates kill duty among living Silencers. The Silencer on kill duty chooses one target for both the kill and silence; every other living Silencer chooses a different player to silence.',
+    'silencer-mafia': 'After the night kill is selected, choose one living player who cannot speak during the next day. The target may be any living player, including a Mafia member or yourself. When Silencer Mafia takes over kill duty, its kill choice remains separate from its silence choice.',
     mafia: 'Do not choose a kill while the Boss is alive. Once the Boss is out, the app rotates the kill choice among living regular Mafia members each night. If they are all eliminated, the Silencer Mafia takes over.',
     citizen: 'Watch what happens and use discussion and voting to uncover the Mafia.',
     doctor: 'Choose one living player to protect from the night kill. You may protect yourself.',
@@ -111,7 +111,7 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
   },
   fr: {
     'mafia-boss': 'Tu es le seul à choisir la victime tant que tu es en vie. Choisis chaque nuit une personne hors de la Mafia.',
-    'silencer-mafia': 'Choisis une personne hors de la Mafia qui ne pourra pas parler le jour suivant. Si le Chef et tous les Mafieux ordinaires sont éliminés, l’application fait tourner le rôle du tueur entre les Mafieux silencieux vivants. Celui qui est désigné choisit une cible à la fois réduite au silence et visée par le meurtre ; les autres choisissent chacune une personne différente à réduire au silence.',
+    'silencer-mafia': 'Après le choix du meurtre, choisis une personne vivante qui ne pourra pas parler le lendemain. La cible peut être mafieuse ou être le Mafieux silencieux lui-même. Si la Mafia silencieuse reprend le meurtre, le choix de la victime reste séparé du choix de la personne réduite au silence.',
     mafia: 'Ne choisis aucune victime tant que le Chef de la Mafia est vivant. Après son élimination, l’application fait tourner le choix du meurtre entre les Mafieux ordinaires encore en vie. S’ils sont tous éliminés, le Mafieux silencieux prend le relais.',
     citizen: 'Observez les événements et utilisez la discussion et le vote pour démasquer la Mafia.',
     doctor: 'Choisis une personne vivante à protéger du meurtre nocturne. Tu peux te protéger toi-même.',
@@ -121,7 +121,7 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
   },
   es: {
     'mafia-boss': 'Eres quien elige a la víctima mientras sigas vivo. Cada noche elige a una persona que no sea de la Mafia.',
-    'silencer-mafia': 'Elige a una persona ajena a la Mafia que no podrá hablar durante el día siguiente. Si el Jefe y toda la Mafia normal quedan eliminados, la aplicación alterna el turno de asesinato entre los miembros vivos de la Mafia Silenciadora. Quien tenga ese turno elige a una persona para silenciar y eliminar; los demás eligen a personas distintas para silenciarlas.',
+    'silencer-mafia': 'Después de elegir el asesinato, elige a una persona viva que no podrá hablar al día siguiente. El objetivo puede ser alguien de la Mafia o el propio Silenciador. Cuando la Mafia Silenciadora asume el asesinato, la elección de la víctima es independiente de la elección de a quién silenciar.',
     mafia: 'No elijas a quién eliminar mientras el Jefe siga vivo. Cuando quede eliminado, la aplicación alterna la elección del asesinato entre los miembros vivos de la Mafia normal. Si todos quedan eliminados, la Mafia Silenciadora toma el relevo.',
     citizen: 'Observad lo ocurrido y usad el debate y la votación para descubrir a la Mafia.',
     doctor: 'Elige a una persona viva para protegerla del asesinato nocturno. Puedes protegerte a ti mismo.',

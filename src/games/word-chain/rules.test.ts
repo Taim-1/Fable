@@ -26,5 +26,6 @@ describe('Word Chain rules', () => {
   });
   it('rejects empty input', () => {
     expect(validateNextWord('  ', 'apple', ['apple'], 'en')).toBe('empty');
+    expect(validateNextWord('!!!', 'apple', ['apple'], 'en')).toBe('empty');
   });
 });

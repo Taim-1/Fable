@@ -20,7 +20,7 @@ export function validateNextWord(
 ): ChainValidation {
   const trimmed = candidate.trim();
   if (!trimmed) return 'empty';
-  if (/\\s/u.test(trimmed)) return 'multiple-words';
+  if (/\s/u.test(trimmed)) return 'multiple-words';
   const next = normalizeChainWord(trimmed, language);
   const prior = Array.from(normalizeChainWord(previous, language));
   if (!prior.length || Array.from(next)[0] !== prior[prior.length - 1]) return 'wrong-letter';

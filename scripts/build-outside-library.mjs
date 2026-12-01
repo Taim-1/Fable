@@ -167,7 +167,7 @@ export function makeQuery(category, root, cursor = null) {
   // using canonical English labels/descriptions before localization.
   const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
   return [
-    'SELECT ?item ?en ?description WHERE {',
+    'SELECT ?item ?en ?sitelinks ?description WHERE {',
     '  {',
     '    SELECT DISTINCT ?item ?en ?sitelinks WHERE {',
     '      { ?item wdt:P31/wdt:P279* wd:' + root + ' . }',

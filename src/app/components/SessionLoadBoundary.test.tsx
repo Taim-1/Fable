@@ -12,7 +12,7 @@ describe('SessionLoadBoundary', () => {
   it('renders game content when no loading error occurs', () => {
     render(
       <SessionLoadBoundary
-        title="Preparing your game…"
+        title="Game unavailable"
         message="This game could not be loaded."
         backLabel="Back to games"
         onExit={vi.fn()}
@@ -27,7 +27,7 @@ describe('SessionLoadBoundary', () => {
     const onExit = vi.fn();
     render(
       <SessionLoadBoundary
-        title="Preparing your game…"
+        title="Game unavailable"
         message="This game could not be loaded. Return to the games and try again."
         backLabel="Back to games"
         onExit={onExit}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -61,34 +61,33 @@ describe('Outside the Story query builder', () => {
     expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
   });
 
-  it('keeps shared query exclusions narrow and applies people exclusions only to animals', () => {
+  it('keeps the paginated source query free of expensive recursive anti-joins', () => {
     const general = makeQuery({ excludeWeapons: false }, 'Q40050');
-    expect(general).toContain('VALUES ?excludedRoot { wd:Q728 wd:Q4167410 wd:Q4167836 wd:Q13406463 wd:Q154 }');
-    expect(general).toContain('?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot .');
-    expect(general).not.toContain('wd:Q5');
-    const animals = makeQuery({ excludeRoots: ['Q5', 'Q41710'] }, 'Q729');
-    expect(animals).toContain('wd:Q5');
-    expect(animals).toContain('wd:Q41710');
-    expect(general.match(/FILTER NOT EXISTS/g)).toHaveLength(1);
+    expect(general).not.toContain('VALUES ?excludedRoot');
+    expect(general).not.toContain('FILTER NOT EXISTS');
+    expect(general).not.toContain('wd:Q728');
+    expect(general).toContain('FILTER(?sitelinks >= 8)');
   });
 
-  it('deduplicates global and category-specific exclusion roots', () => {
-    const query = makeQuery({ excludeRoots: ['Q5'] }, 'Q729');
-    expect(query.match(/wd:Q5/g)).toHaveLength(1);
+  it('rejects disallowed concepts with canonical English labels and descriptions', () => {
+    expect(isSuitableLibraryConcept('animals', 'Buginese people', '', 20)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Human', 'human being', 20)).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Beer', 'alcoholic beverage', 20)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Flageolet', 'musical instrument', 20)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle', 'military vehicle', 20)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Apple', 'Common fruit', 20)).toBe(true);
   });
 
-  it('rejects unsafe roots and omits weapon descendants for tool categories', () => {
+  it('rejects the supplied low-recognition regional food example', () => {
+    expect(isSuitableLocalizedLabel('food', 'ar', 'معصوب')).toBe(false);
+    expect(isSuitableLocalizedLabel('food', 'en', 'Masoub')).toBe(true);
+    expect(isSuitableLocalizedLabel('food', 'ar', 'تفاح')).toBe(true);
+  });
+
+  it('validates root IDs and cursor IDs before making requests', () => {
     expect(() => makeQuery({}, 'Qabc')).toThrow(TypeError);
-    const query = makeQuery({ excludeWeapons: true }, 'Q39546');
-    expect(query).toContain('wd:Q728');
-    expect(query).toContain('?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot .');
-  });
-
-  it('supports category-specific exclusions for clean animal and drink pools', () => {
-    const drinks = makeQuery({ excludeRoots: ['Q154'] }, 'Q40050');
-    expect(drinks).toContain('wd:Q154');
-    const animals = makeQuery({ excludeRoots: ['Q5'] }, 'Q729');
-    expect(animals).toContain('wd:Q5');
+    expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
+    expect(() => makeQuery({}, 'Q11460', 'not-an-id')).toThrow(TypeError);
   });
 
   it('localizes a unique, validated set of item identifiers', () => {

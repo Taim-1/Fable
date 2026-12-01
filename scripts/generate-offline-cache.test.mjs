@@ -2,28 +2,33 @@ import { describe, expect, it } from 'vitest';
 import { OUTSIDE_CATEGORIES } from './validate-outside-packs.mjs';
 import { createServiceWorker, validateOfflineContentIndex } from './generate-offline-cache.mjs';
 
-function fixture(targetPerCategory = 2) {
+function fixture(targetPerCategory = 2, overrides = {}) {
   const generatedAt = '2026-12-01T12:00:00.000Z';
   const source = 'Wikidata structured data (CC0)';
+  const counts = Object.fromEntries(OUTSIDE_CATEGORIES.map(category => [
+    category,
+    overrides[category] ?? targetPerCategory,
+  ]));
   const manifest = {
     schema: 1,
     source,
     generatedAt,
     targetPerCategory,
+    minimumPerCategory: 1,
     targetTotal: targetPerCategory * OUTSIDE_CATEGORIES.length,
-    total: targetPerCategory * OUTSIDE_CATEGORIES.length,
-    counts: Object.fromEntries(OUTSIDE_CATEGORIES.map(category => [category, targetPerCategory])),
+    total: Object.values(counts).reduce((sum, count) => sum + count, 0),
+    counts,
   };
   const datasets = new Map(OUTSIDE_CATEGORIES.map(category => [
     category,
     {
       schema: 1,
       category,
-      count: targetPerCategory,
+      count: counts[category],
       source,
       generatedAt,
-      items: Array.from({ length: targetPerCategory }, (_, index) => [
-        'wd-Q' + (1000 + OUTSIDE_CATEGORIES.indexOf(category) * 10 + index),
+      items: Array.from({ length: counts[category] }, (_, index) => [
+        'wd-Q' + (1000 + OUTSIDE_CATEGORIES.indexOf(category) * 100 + index),
         'عنصر ' + category + ' ' + index,
         'Item ' + category + ' ' + index,
         'Objet ' + category + ' ' + index,
@@ -35,9 +40,9 @@ function fixture(targetPerCategory = 2) {
 }
 
 describe('FABLE fully offline release guard', () => {
-  it('accepts a complete exact-count manifest and all eight category packs', () => {
-    const { manifest, datasets } = fixture();
-    expect(validateOfflineContentIndex(manifest, datasets, 2)).toBe(16);
+  it('accepts complete packs with variable per-category counts', () => {
+    const { manifest, datasets } = fixture(2, { food: 2, drinks: 1, places: 2 });
+    expect(validateOfflineContentIndex(manifest, datasets, 2)).toBe(15);
   });
 
   it('rejects a missing category rather than shipping a partial offline dictionary', () => {
@@ -47,12 +52,19 @@ describe('FABLE fully offline release guard', () => {
       .toThrow('transport pack is missing');
   });
 
-  it('rejects a pack that is smaller than the declared category target', () => {
+  it('rejects a pack that is smaller than the count declared in its manifest', () => {
     const { manifest, datasets } = fixture();
     const food = datasets.get('food');
     datasets.set('food', { ...food, items: food.items.slice(0, 1) });
     expect(() => validateOfflineContentIndex(manifest, datasets, 2))
       .toThrow('food pack is missing, incomplete');
+  });
+
+  it('rejects a manifest whose declared total does not equal category counts', () => {
+    const { manifest, datasets } = fixture();
+    manifest.total += 1;
+    expect(() => validateOfflineContentIndex(manifest, datasets, 2))
+      .toThrow('manifest does not declare');
   });
 
   it('rejects mixed-generation packs', () => {

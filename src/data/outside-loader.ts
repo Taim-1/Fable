@@ -145,9 +145,19 @@ export async function mergeOutsideCategoryPacks(
 }
 
 async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
-  const response = await fetch('/content/outside/' + category + '.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error('Outside category data is not available yet.');
-  const raw: unknown = await response.json();
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 30_000);
+  let raw: unknown;
+  try {
+    const response = await fetch('/content/outside/' + category + '.json', {
+      cache: 'no-cache',
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error('Outside category data is not available yet.');
+    raw = await response.json();
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+  }
   if (!isOutsideDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
 
   const seen = new Set<string>();

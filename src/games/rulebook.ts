@@ -7,6 +7,60 @@ export interface GameRuleText {
 }
 
 export const GAME_RULEBOOK: Readonly<Partial<Record<GameId, Readonly<Record<Language, GameRuleText>>>>> = {
+  mafia: {
+    ar: {
+      goal: 'يفوز أهل المدينة عند خروج جميع أفراد المافيا، وتفوز المافيا عندما يصبح عدد أفرادها الأحياء مساوياً لبقية الأحياء أو أكبر.',
+      steps: [
+        'اختاروا طريقة الحكم: يمرّر التطبيق الهاتف ليشاهد كل لاعب دوره سراً، أو يدير شخص خارجي الجولة من لوحة تعرض له الأدوار وحالة اللاعبين والتعليمات. شيخ المافيا دور ثابت واحد؛ ويمكن تعديل أعداد المافيا العادية ومافيا التسكيت والمسعفين والمحققين والقنّاصين والقادة الجيدين، ويملأ المواطنون المقاعد المتبقية.',
+        'ابدؤوا الليل بعد توزيع الأدوار سراً. أولوية القتل هي شيخ المافيا ما دام حياً، ثم عضو مافيا عادية بالتناوب بين الأحياء إذا خرج الشيخ، ثم عضو من مافيا التسكيت بالتناوب إذا خرج الشيخ وجميع المافيا العادية.',
+        'إذا كانت مافيا التسكيت هي آخر نوع من المافيا وصارت صاحبة القتل، فإن اختيارها يكون هدف القتل والتسكيت معاً. أما كل عضو تسكيت آخر فيختار لاعباً مختلفاً من خارج المافيا ليمنعه من الكلام في النهار التالي.',
+        'يختار كل قنّاص حي طلقة واحدة في كل ليلة. إذا أصاب لاعباً من المافيا يُقصى الهدف وحده؛ وإذا أصاب لاعباً من المدينة يُقصى القنّاص والهدف معاً. يمكن لحماية المسعف أن تمنع إصابة الهدف.',
+        'يختار كل مسعف حياً لاعباً واحداً لحمايته، ويمكنه حماية نفسه. إذا حمى أي مسعف هدف القتل أو طلقة القنّاص نجا ذلك الهدف. ويستطيع كل محقق حي فحص لاعب آخر حياً ومعرفة دوره سراً.',
+        'في النهار يصوّت فريق المدينة فقط: المواطنون والمسعفون والمحققون والقنّاصون والقادة الجيدون. يصوّت كل لاعب مؤهل مرة واحدة لشخص آخر، ويمكنه اختيار عدم إقصاء أحد. اللاعب المسكّت لا يتكلم لكنه يستطيع التصويت، ولا يجوز التصويت للنفس. إذا تعادل أعلى الأصوات أو فاز خيار عدم الإقصاء فلا يخرج أحد.',
+        'إذا تلقى القائد الجيد تصويتاً ضده، يمكنه كشف هويته؛ عند كشفها يصبح صوته بثلاثة أصوات في نتيجة التصويت الحالية والجولات التالية. تتكرر دورة الليل والنهار حتى يتحقق شرط فوز أحد الفريقين.',
+      ],
+      scoring: 'يحصل كل لاعب حي من الفريق الفائز على 3 نقاط. اللاعبون الذين خرجوا لا يحصلون على نقاط الفوز.',
+    },
+    en: {
+      goal: 'The Town wins when every Mafia member is eliminated. The Mafia wins when its living members equal or outnumber the other living players.',
+      steps: [
+        'Choose a moderator style: the app can pass the phone so each player privately sees their role, or an external moderator can use a board showing every role, status, and instruction. There is exactly one fixed Mafia Boss. You can configure regular Mafia, Silencer Mafia, Doctors, Detectives, Snipers, and Good Leaders; Citizens fill the remaining seats.',
+        'After roles are privately distributed, begin the night. Kill priority is the living Boss, then a rotating living regular Mafia member if the Boss is out, then a rotating living Silencer if both the Boss and every regular Mafia member are out.',
+        'When Silencer Mafia is the last Mafia type and takes over the kill, its chosen target is both killed and silenced. Every other living Silencer chooses a different non-Mafia player who cannot speak during the following day.',
+        'Each living Sniper may fire one shot per night. If the target is Mafia, only the target is eliminated; if the target belongs to the Town, both the Sniper and target are eliminated. Doctor protection can prevent the target from being hit.',
+        'Each living Doctor protects one player and may protect themselves. Any Doctor protecting the Mafia kill target or a Sniper target saves that target. Each living Detective may secretly inspect another living player and see their role.',
+        'Only the Town team votes during the day: Citizens, Doctors, Detectives, Snipers, and Good Leaders. Each eligible player casts one vote for another player or chooses no elimination. A silenced player may still vote but cannot speak; self-voting is not allowed. A top-vote tie or a winning no-elimination choice removes nobody.',
+        'If the Good Leader receives a vote against them, they may reveal their identity. Once revealed, their vote counts as three votes for the current result and all later rounds. Night and day repeat until one team meets its win condition.',
+      ],
+      scoring: 'Each surviving member of the winning team earns 3 points. Eliminated players do not receive the win bonus.',
+    },
+    fr: {
+      goal: 'La Ville gagne lorsque tous les membres de la Mafia sont éliminés. La Mafia gagne lorsque ses membres vivants sont aussi nombreux ou plus nombreux que les autres joueurs vivants.',
+      steps: [
+        'Choisissez le mode arbitre : l’application fait passer le téléphone pour révéler chaque rôle en privé, ou une personne extérieure utilise un panneau affichant les rôles, les états et les consignes. Il y a exactement un Chef de la Mafia fixe. Vous pouvez régler les Mafieux ordinaires, les Mafieux silencieux, les Médecins, les Détectives, les Tireurs d’élite et les Bons leaders ; les Citoyens occupent les places restantes.',
+        'Après la distribution secrète des rôles, commencez la nuit. La priorité du meurtre est le Chef vivant, puis un Mafieux ordinaire choisi à tour de rôle si le Chef est éliminé, puis un Mafieux silencieux choisi à tour de rôle si le Chef et tous les Mafieux ordinaires sont éliminés.',
+        'Lorsque la Mafia silencieuse est le dernier type de Mafia et prend le relais du meurtre, sa cible est à la fois visée par le meurtre et réduite au silence. Chaque autre Mafieux silencieux vivant choisit une personne différente hors de la Mafia qui ne pourra pas parler le jour suivant.',
+        'Chaque Tireur d’élite vivant peut tirer une fois par nuit. Si la cible appartient à la Mafia, elle seule est éliminée ; si elle appartient à la Ville, le Tireur et la cible sont éliminés ensemble. La protection d’un Médecin peut empêcher que la cible soit touchée.',
+        'Chaque Médecin vivant protège une personne et peut se protéger lui-même. Toute protection visant la cible du meurtre mafieux ou du tir du Tireur la sauve. Chaque Détective vivant peut examiner secrètement une autre personne vivante et découvrir son rôle.',
+        'Seule l’équipe de la Ville vote le jour : Citoyens, Médecins, Détectives, Tireurs d’élite et Bons leaders. Chaque joueur éligible vote une fois pour une autre personne ou choisit de n’éliminer personne. Une personne réduite au silence peut voter sans parler ; il est interdit de voter pour soi-même. Une égalité en tête ou une majorité pour l’absence d’élimination ne fait sortir personne.',
+        'Si le Bon leader reçoit un vote contre lui, il peut révéler son identité. Une fois révélé, son vote compte triple pour le résultat actuel et les manches suivantes. La nuit et le jour se répètent jusqu’à la victoire d’une équipe.',
+      ],
+      scoring: 'Chaque survivant de l’équipe gagnante reçoit 3 points. Les joueurs éliminés ne reçoivent pas ce bonus.',
+    },
+    es: {
+      goal: 'La Ciudad gana cuando elimina a todos los miembros de la Mafia. La Mafia gana cuando sus miembros vivos igualan o superan al resto de jugadores vivos.',
+      steps: [
+        'Elegid el modo de moderación: la aplicación pasa el teléfono para mostrar cada rol en privado, o una persona externa usa un panel con todos los roles, estados e instrucciones. Siempre hay un único Jefe de la Mafia fijo. Se pueden configurar la Mafia normal, la Mafia Silenciadora, los Médicos, los Detectives, los Francotiradores y los Buenos líderes; los Ciudadanos ocupan los puestos restantes.',
+        'Después de repartir los roles en secreto, comienza la noche. La prioridad del asesinato es el Jefe si sigue vivo; después un miembro de la Mafia normal, por turnos, si el Jefe ha salido; y finalmente un miembro de la Mafia Silenciadora, también por turnos, si el Jefe y toda la Mafia normal han salido.',
+        'Cuando la Mafia Silenciadora es el último tipo mafioso y toma el relevo del asesinato, su objetivo queda silenciado y también es el objetivo del asesinato. Cada otro integrante vivo de la Mafia Silenciadora elige a una persona distinta ajena a la Mafia que no podrá hablar durante el día siguiente.',
+        'Cada Francotirador vivo puede disparar una vez por noche. Si el objetivo pertenece a la Mafia, solo queda eliminado el objetivo; si pertenece a la Ciudad, quedan eliminados tanto el Francotirador como el objetivo. La protección de un Médico puede impedir que el objetivo sea alcanzado.',
+        'Cada Médico vivo protege a una persona y puede protegerse a sí mismo. Cualquier Médico que proteja al objetivo del asesinato mafioso o del disparo del Francotirador lo salva. Cada Detective vivo puede investigar en secreto a otra persona viva y conocer su rol.',
+        'Solo vota el equipo de la Ciudad durante el día: Ciudadanos, Médicos, Detectives, Francotiradores y Buenos líderes. Cada jugador habilitado emite un voto por otra persona o elige no eliminar a nadie. Una persona silenciada puede votar, pero no hablar; no está permitido votarse a uno mismo. Un empate en cabeza o una opción de no eliminación que gane evita cualquier expulsión.',
+        'Si el Buen líder recibe un voto en su contra, puede revelar su identidad. Una vez revelada, su voto cuenta como tres votos para el resultado actual y las rondas siguientes. La noche y el día se repiten hasta que un equipo cumpla su condición de victoria.',
+      ],
+      scoring: 'Cada integrante superviviente del equipo ganador recibe 3 puntos. Los eliminados no reciben esta bonificación.',
+    },
+  },
   outside: {
     ar: {
       goal: 'اكتشفوا اللاعب الوحيد الذي لم تصله الكلمة، بينما يحاول هو فهم الموضوع من تلميحات المجموعة.',

@@ -37,6 +37,8 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - The app must persist usage history and avoid repeats until the available category pack is exhausted.
 - **Important:** the curated seed list is intentionally small until the generated pack passes the per-category target and quality checks. Never claim a 12,500-entry pack is included before the JSON files are generated, validated, packaged, and tested. Never pad the library with meaningless combinations or duplicate entries.
 
+![FABLE premium app cover](public/brand/fable-app-poster.svg)
+
 ## Visual direction
 - Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
 - One fixed premium identity: Obsidian / Graphite black, Champagne Gold and subtle Silver; no selectable themes.

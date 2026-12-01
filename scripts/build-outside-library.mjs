@@ -139,7 +139,7 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
     return false;
   }
   if (categoryId === 'tools'
-    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of|\\bbass\\b)\b/i.test(text)) {
+    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of|bass)\b/i.test(text)) {
     return false;
   }
   if (categoryId === 'transport'
@@ -187,7 +187,7 @@ export function makeQuery(category, root, cursor = null) {
     '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',
     '}',
     'ORDER BY ?item',
-  ].join('\\n');
+  ].join('\n');
 }
 
 export function makeLabelsQuery(qids) {
@@ -207,7 +207,7 @@ export function makeLabelsQuery(qids) {
     '  FILTER(STRLEN(STR(?label)) >= 2 && STRLEN(STR(?label)) <= 64)',
     '}',
     'ORDER BY ?item ?language',
-  ].join('\\n');
+  ].join('\n');
 }
 
 export function addQleverPrefixes(query) {

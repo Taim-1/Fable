@@ -19,6 +19,11 @@ describe('Word Chain rules', () => {
     expect(validateNextWord('هلال', 'مدرسة', ['مدرسة'], 'ar')).toBe('valid');
     expect(validateNextWord('ياسمين', 'فتى', ['فتى'], 'ar')).toBe('valid');
   });
+  it('rejects more than one word in a single turn', () => {
+    expect(validateNextWord('ice cream', 'apple', ['apple'], 'en')).toBe('multiple-words');
+    expect(validateNextWord('  pomme verte  ', 'pomme', ['pomme'], 'fr')).toBe('multiple-words');
+    expect(validateNextWord('بيت كبير', 'مدرسة', ['مدرسة'], 'ar')).toBe('multiple-words');
+  });
   it('rejects empty input', () => {
     expect(validateNextWord('  ', 'apple', ['apple'], 'en')).toBe('empty');
   });

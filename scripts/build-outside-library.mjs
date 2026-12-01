@@ -8,9 +8,9 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = 25;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
-export const OUTSIDE_MIN_SITELINKS = 20;
+export const OUTSIDE_MIN_SITELINKS = 50;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 13;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 14;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -116,10 +116,13 @@ const normalize = (value, language) => {
   return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
 };
 
-const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|missile|torpedo|rifle|pistol|machine gun|bomb|alcohol|alcoholic|beer|wine|vodka|whisky|whiskey|liquor|rum|gin|tequila|brandy|sake|champagne|cocktail|cannabis|marijuana|cocaine|disambiguation|wikimedia category|wikimedia list|list of)\b/i;
+const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|missile|torpedo|rifle|pistol|machine gun|bomb|alcohol|alcoholic|beer|wine|vodka|whisky|whiskey|liquor|rum|gin|tequila|brandy|sake|champagne|cocktail|cannabis|marijuana|cocaine|disambiguation|wikimedia category|wikimedia list|list of|trademark|registered trademark|brand of|brand name|product line|commercial product|manufacturer|DOP|PDO|AOP|PGI)\b/i;
+const FOOD_NON_ITEM = /\b(?:cuisine|diet|foodism|junk food|fast food|food waste|food industry|food security|food culture|food group|food system|nutrition|gastronomy|culinary practice|meal plan|eating habit)\b/i;
+const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {
   if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) return false;
+  if (language === 'ar' && !/[\u0600-\u06FF]/u.test(value)) return false;
   if (categoryId === 'food' && language === 'ar'
     && normalize(value, 'ar') === normalize('معصوب', 'ar')) return false;
   return true;
@@ -133,6 +136,10 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
     .replace(/[_-]+/g, ' ');
 
   if (!text.trim() || GLOBAL_UNSUITABLE_LABEL.test(text)) return false;
+  if (categoryId === 'food'
+    && (FOOD_NON_ITEM.test(text) || FOOD_TAXONOMIC_DESCRIPTION.test(String(englishDescription || '')))) {
+    return false;
+  }
 
   if (categoryId === 'animals'
     && /\b(?:people|person|human|human being|ethnic group|population group|human population|nationality|ethnicity)\b/i.test(text)) {
@@ -663,12 +670,12 @@ async function main() {
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
-      'Only concepts with at least twenty Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Only concepts with at least fifty Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
-      'Items without fewer than twenty Wikimedia sitelinks are excluded.',
+      'Items without fewer than fifty Wikimedia sitelinks are excluded.',
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');

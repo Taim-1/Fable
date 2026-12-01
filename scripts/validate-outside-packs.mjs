@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
+export const OUTSIDE_MIN_PER_CATEGORY = 25;
 export const OUTSIDE_CATEGORIES = Object.freeze([
   'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
 ]);
@@ -31,23 +32,37 @@ export function validateManifest(manifest) {
     || new Date(manifest.generatedAt).toISOString() !== manifest.generatedAt) {
     throw new Error('Outside library manifest must include a valid canonical generation timestamp.');
   }
+
+  const maximumTotal = OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+  const minimumTotal = OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
   if (manifest.schema !== 1
     || manifest.source !== 'Wikidata structured data (CC0)'
     || manifest.targetPerCategory !== OUTSIDE_TARGET_PER_CATEGORY
-    || manifest.targetTotal !== OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length
-    || manifest.total !== OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length
+    || manifest.minimumPerCategory !== OUTSIDE_MIN_PER_CATEGORY
+    || manifest.targetTotal !== maximumTotal
+    || !Number.isSafeInteger(manifest.total)
+    || manifest.total < minimumTotal
+    || manifest.total > maximumTotal
     || JSON.stringify(manifest.languages) !== JSON.stringify(OUTSIDE_LANGUAGES)) {
-    throw new Error('Outside library manifest does not declare the exact 100,000-entry target, source, and four supported languages.');
+    throw new Error('Outside library manifest must declare eight quality-filtered packs and four supported languages.');
   }
+
   if (!manifest.counts || typeof manifest.counts !== 'object'
-    || OUTSIDE_CATEGORIES.some(category => manifest.counts[category] !== OUTSIDE_TARGET_PER_CATEGORY)
-    || Object.keys(manifest.counts).length !== OUTSIDE_CATEGORIES.length) {
-    throw new Error('Outside library manifest must declare exactly 12,500 entries for each of the eight categories.');
+    || Array.isArray(manifest.counts)
+    || OUTSIDE_CATEGORIES.some(category => !Number.isSafeInteger(manifest.counts[category])
+      || manifest.counts[category] < OUTSIDE_MIN_PER_CATEGORY
+      || manifest.counts[category] > OUTSIDE_TARGET_PER_CATEGORY)
+    || Object.keys(manifest.counts).length !== OUTSIDE_CATEGORIES.length
+    || Object.values(manifest.counts).reduce((sum, count) => sum + count, 0) !== manifest.total) {
+    throw new Error('Outside library manifest counts must match the generated total and stay within the quality limits.');
   }
+
   if (manifest.uniqueWithinEachCategory !== true
     || manifest.uniqueAcrossAllCategories !== true
-    || manifest.categoryOverlapAllowed !== false) {
-    throw new Error('Outside library manifest does not assert global source and label uniqueness.');
+    || manifest.categoryOverlapAllowed !== false
+    || manifest.minimumSitelinks !== 8
+    || manifest.canonicalLabelsOnly !== true) {
+    throw new Error('Outside library manifest does not assert canonical labels, popularity filtering, and global uniqueness.');
   }
 }
 
@@ -59,10 +74,12 @@ export async function validateCategory(category, manifest, globalIds, globalLabe
   if (data.source !== manifest.source || data.generatedAt !== manifest.generatedAt) {
     throw new Error(category + ': source or generation timestamp does not match the manifest; mixed or incomplete output detected.');
   }
-  if (data.count !== OUTSIDE_TARGET_PER_CATEGORY
+
+  const expectedCount = manifest.counts[category];
+  if (data.count !== expectedCount
     || !Array.isArray(data.items)
-    || data.items.length !== OUTSIDE_TARGET_PER_CATEGORY) {
-    throw new Error(category + ': expected exactly ' + OUTSIDE_TARGET_PER_CATEGORY + ' entries; found ' + (data.items?.length ?? 0) + '.');
+    || data.items.length !== expectedCount) {
+    throw new Error(category + ': pack count does not match the validated manifest count of ' + expectedCount + '.');
   }
   if (typeof data.prompt !== 'string' || !data.prompt.trim()) {
     throw new Error(category + ': missing category prompt.');
@@ -100,10 +117,6 @@ export async function validateCategory(category, manifest, globalIds, globalLabe
     }
   }
 
-  if (manifest.counts?.[category] !== OUTSIDE_TARGET_PER_CATEGORY) {
-    throw new Error(category + ': manifest count does not match the target.');
-  }
-
   return (await stat(new URL(category + '.json', root))).size;
 }
 
@@ -119,13 +132,15 @@ export async function validateOutsidePacks(root = DEFAULT_ROOT) {
   }
 
   const result = {
-    total: OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length,
+    total: manifest.total,
+    maximum: OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length,
     categories: OUTSIDE_CATEGORIES.length,
+    counts: manifest.counts,
     bytes: totalBytes,
   };
   console.log(
     'Validated ' + result.total.toLocaleString('en-US') +
-    ' unique entries across ' + result.categories + ' offline category packs (' +
+    ' popular, globally unique entries across ' + result.categories + ' offline category packs (maximum 100,000; ' +
     (result.bytes / (1024 * 1024)).toFixed(2) + ' MiB).',
   );
   return result;

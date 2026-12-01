@@ -8,7 +8,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 10;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 11;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -203,24 +203,17 @@ export function makeLabelsQuery(qids) {
   const values = [...new Set(qids)].map(qid => 'wd:' + qid).join(' ');
   if (!values) return '';
   return [
-    'SELECT ?item ?language ?label WHERE {',
+    'PREFIX skos: <http://www.w3.org/2004/02/skos/core#>',
+    'SELECT ?item ?language ?label ?rank WHERE {',
     '  VALUES ?item { ' + values + ' }',
-    '  ?item rdfs:label ?label .',
+    '  { ?item rdfs:label ?label . BIND(0 AS ?rank) }',
+    '  UNION',
+    '  { ?item skos:altLabel ?label . BIND(1 AS ?rank) }',
     '  BIND(LANG(?label) AS ?language)',
     '  FILTER(?language IN ("ar", "fr", "es"))',
+    '  FILTER(STRLEN(STR(?label)) >= 2 && STRLEN(STR(?label)) <= 64)',
     '}',
-  ].join('\n');
-}
-
-
-export function addQleverPrefixes(query) {
-  return [
-    'PREFIX wd: <http://www.wikidata.org/entity/>',
-    'PREFIX wdt: <http://www.wikidata.org/prop/direct/>',
-    'PREFIX wikibase: <http://wikiba.se/ontology#>',
-    'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
-    'PREFIX schema: <http://schema.org/>',
-    query,
+    'ORDER BY ?item ?language ?rank STR(?label)',
   ].join('\n');
 }
 
@@ -565,7 +558,9 @@ async function main() {
         const qid = qidFromUri(labelRow.item.value);
         const language = labelRow.language.value;
         if (!localizedById.has(qid)) localizedById.set(qid, {});
-        localizedById.get(qid)[language] = labelRow.label.value;
+        // Prefer the canonical label (rank 0); use a curated Wikidata alias only
+        // when no canonical label exists for the language.
+        if (!localizedById.get(qid)[language]) localizedById.get(qid)[language] = labelRow.label.value;
       }
 
       let nextCursor = cursorState.lastQid;

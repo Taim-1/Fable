@@ -302,12 +302,13 @@ describe('category quality filters and checkpoint migration', () => {
     })).toBe(false);
   });
 
-  it('includes weapon and category-specific exclusions in every relevant SPARQL query', () => {
+  it('applies category safety filters locally without expensive recursive SPARQL joins', () => {
     const animals = makeQuery({ excludeRoots: ['Q41710'] }, 'Q729');
-    expect(animals).toContain('wd:Q728');
-    expect(animals).toContain('wd:Q41710');
     const tools = makeQuery({ excludeRoots: ['Q34379'], excludeWeapons: true }, 'Q39546');
-    expect(tools).toContain('wd:Q34379');
-    expect(tools).toContain('wd:Q728');
+    expect(animals).not.toContain('FILTER NOT EXISTS');
+    expect(tools).not.toContain('FILTER NOT EXISTS');
+    expect(isSuitableLibraryConcept('animals', 'Human', 'human being', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Combat knife', 'weapon', 50)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 50)).toBe(true);
   });
 });

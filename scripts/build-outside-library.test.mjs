@@ -63,7 +63,7 @@ describe('global content uniqueness', () => {
   const index = () => ({
     ids: new Set(['Q1']),
     labels: {
-      ar: new Set(['تفاحة']),
+      ar: new Set(['تفاحه']),
       en: new Set(['apple']),
       fr: new Set(['pomme']),
       es: new Set(['manzana']),
@@ -79,6 +79,11 @@ describe('global content uniqueness', () => {
     const seen = index();
     seen.labels.fr.add('ecole');
     expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'ÉCOLE', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('normalizes Arabic taa marbuta variants before checking global duplicates', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('تفاحة', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
   });
 
   it('rejects source IDs already assigned to another category', () => {

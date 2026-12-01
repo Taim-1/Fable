@@ -228,3 +228,40 @@
  .about-card{margin-top:16px}
 }
 @media(max-width:390px){.setting-row{padding-inline:13px}.setting-row select{max-width:54%;font-size:9px}}
+
+
+/* Premium orientation settings: three clear, accessible touch targets. */
+.setting-row--orientation{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
+.orientation-setting-copy{display:grid;gap:5px}
+.orientation-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.orientation-choice{position:relative;display:grid;min-width:0;min-height:112px;justify-items:center;align-content:center;gap:7px;padding:12px 6px 10px;border:1px solid rgba(230,212,184,.13);border-radius:15px;background:linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.012));color:#BEB6A9;cursor:pointer;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.orientation-choice:active{transform:scale(.985)}
+.orientation-choice.selected{border-color:rgba(201,165,106,.72);background:linear-gradient(150deg,rgba(201,165,106,.17),rgba(201,165,106,.055));box-shadow:inset 0 1px rgba(255,241,216,.12),0 7px 22px rgba(0,0,0,.14)}
+.orientation-choice:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}
+.orientation-choice strong{color:#E9DFD0;font-size:10px;font-weight:780}
+.orientation-choice small{color:#8F8A81;font-size:8px}
+.orientation-choice.selected strong{color:#F0D8AD}
+.orientation-choice-icon{position:relative;display:grid;width:27px;height:34px;place-items:center;border:1.6px solid #A79B88;border-radius:6px;opacity:.85}
+.orientation-choice-icon i{position:absolute;bottom:3px;width:7px;height:1.5px;border-radius:2px;background:#A79B88}
+.orientation-choice-icon--landscape{width:36px;height:25px;border-radius:6px}
+.orientation-choice-icon--auto{width:30px;height:30px;border-radius:50%}
+.orientation-choice-icon--auto:before,.orientation-choice-icon--auto:after{position:absolute;width:37px;height:1px;content:"";background:#A79B88;opacity:.65}
+.orientation-choice-icon--auto:before{transform:rotate(45deg)}
+.orientation-choice-icon--auto:after{transform:rotate(-45deg)}
+.orientation-choice-check{position:absolute;top:7px;inset-inline-end:7px;display:grid;width:16px;height:16px;place-items:center;border:1px solid rgba(201,165,106,.18);border-radius:50%;color:#F2DDBB;font-size:9px}
+.orientation-choice.selected .orientation-choice-check{border-color:rgba(201,165,106,.65);background:rgba(201,165,106,.16)}
+.draw-orientation-panel{display:grid;gap:12px;margin:15px 0 18px;padding:15px;border:1px solid rgba(201,165,106,.2);border-radius:19px;background:linear-gradient(145deg,rgba(201,165,106,.09),rgba(255,255,255,.018));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.draw-orientation-heading{display:flex;align-items:flex-start;gap:11px}
+.draw-orientation-symbol{display:grid;flex:0 0 37px;width:37px;height:37px;place-items:center;border:1px solid rgba(201,165,106,.32);border-radius:12px;color:#E7C995;font-size:23px}
+.draw-orientation-heading>div{display:grid;gap:5px}
+.draw-orientation-heading strong{color:#F0E6D6;font-size:11px}
+.draw-orientation-heading p{margin:0;color:#A8A095;font-size:9px;line-height:1.6}
+.draw-orientation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.draw-orientation-option{display:flex;min-height:57px;align-items:center;justify-content:center;gap:10px;padding:9px;border:1px solid rgba(230,212,184,.13);border-radius:13px;background:rgba(0,0,0,.16);color:#C5BBAA;cursor:pointer}
+.draw-orientation-option.selected{border-color:rgba(201,165,106,.68);background:rgba(201,165,106,.12);color:#F0D8AD}
+.draw-orientation-option:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}
+.draw-orientation-option strong{font-size:10px}
+.orientation-mini-icon{position:relative;display:block;width:17px;height:24px;border:1.5px solid currentColor;border-radius:4px;opacity:.9}
+.orientation-mini-icon i{position:absolute;bottom:2px;left:50%;width:5px;height:1px;transform:translateX(-50%);background:currentColor}
+.orientation-mini-icon.landscape{width:25px;height:17px}
+@media(min-width:600px){.setting-row--orientation{padding:17px 19px}.orientation-choice{min-height:124px}.draw-orientation-panel{padding:17px 19px}.draw-orientation-option{min-height:62px}}

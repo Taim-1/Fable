@@ -30,8 +30,7 @@ permissions:
 
 jobs:
   android:
-    # The playable starter pack remains a valid build while the optional large
-    # content pipeline runs. A successful content run receives a stricter pack check.
+    # A release APK is blocked unless all eight offline word packs validate.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,10 +47,8 @@ jobs:
         run: |
           npm run typecheck
           npm test
+          npm run validate:outside-packs
           npm run build
-      - name: Validate generated word packs
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-        run: npm run validate:outside-packs
       - name: Generate and synchronize Android project
         run: |
           if [ ! -d android ]; then

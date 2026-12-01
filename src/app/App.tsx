@@ -73,7 +73,12 @@ export function App():JSX.Element {
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
- const resetTournament=()=>{if(window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?'))setTournament(EMPTY_TOURNAMENT);};
+ const resetTournament=():boolean=>{
+  const confirmed=window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?');
+  if(!confirmed)return false;
+  setTournament(EMPTY_TOURNAMENT);
+  return true;
+ };
  const updatePreferences=(patch:Partial<Preferences>)=>setPreferences(current=>({...current,...patch}));
  const chooseGame=(game:GameDefinition)=>{
   const returningPlayers=savedNames.slice(0,game.maxPlayers);

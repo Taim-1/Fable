@@ -33,7 +33,7 @@ describe('Wikidata query endpoint resilience', () => {
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(12);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(13);
   });
 
   it('collects both item instances and useful category subclasses', () => {

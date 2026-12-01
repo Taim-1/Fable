@@ -60,7 +60,7 @@ export function validateManifest(manifest) {
   if (manifest.uniqueWithinEachCategory !== true
     || manifest.uniqueAcrossAllCategories !== true
     || manifest.categoryOverlapAllowed !== false
-    || manifest.minimumSitelinks !== 8
+    || manifest.minimumSitelinks !== 20
     || manifest.canonicalLabelsOnly !== true) {
     throw new Error('Outside library manifest does not assert canonical labels, popularity filtering, and global uniqueness.');
   }

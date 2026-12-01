@@ -59,7 +59,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .cache/outside-library-progress.json
-          key: fable-outside-v5-${{ github.run_id }}-${{ github.run_attempt }}
+          key: fable-outside-v6-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload resumable collection checkpoint
         if: always() && hashFiles('.cache/outside-library-progress.json') != ''

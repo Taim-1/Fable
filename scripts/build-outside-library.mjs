@@ -198,6 +198,17 @@ export function makeLabelsQuery(qids) {
 }
 
 
+export function addQleverPrefixes(query) {
+  return [
+    'PREFIX wd: <http://www.wikidata.org/entity/>',
+    'PREFIX wdt: <http://www.wikidata.org/prop/direct/>',
+    'PREFIX wikibase: <http://wikiba.se/ontology#>',
+    'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
+    'PREFIX schema: <http://schema.org/>',
+    query,
+  ].join('\\n');
+}
+
 async function requestBindings(query, description) {
   let lastError;
 
@@ -208,7 +219,7 @@ async function requestBindings(query, description) {
         const url = new URL(endpoint.url);
         if (endpoint.timeout) url.searchParams.set('timeout', endpoint.timeout);
         const rawQuery = endpoint.bodyMode === 'raw';
-        const body = rawQuery ? query : new URLSearchParams({ query }).toString();
+        const body = rawQuery ? addQleverPrefixes(query) : new URLSearchParams({ query }).toString();
 
         const response = await fetch(url, {
           method: 'POST',

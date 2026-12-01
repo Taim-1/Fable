@@ -9,6 +9,7 @@ import { messages } from '@/i18n/messages';
 import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
+import { resolveScreenOrientation } from '@/core/orientation';
 import { normalizePlayerNames } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
 import { playUiSound, resolveUiSoundCue } from '@/core/sound';
@@ -21,7 +22,7 @@ const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(modu
 
 type Page='home'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
-const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'auto',sound:true,reducedMotion:false};
+const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'portrait',sound:true,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
  const stored=readStorage<unknown>('player-names',null);
@@ -53,6 +54,7 @@ export function App():JSX.Element {
  // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
  const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
  const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
+ const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null);
  const copy=messages[preferences.language];
 
  useEffect(()=>{
@@ -70,8 +72,8 @@ export function App():JSX.Element {
 
  useEffect(()=>{
   if(!Capacitor.isNativePlatform())return;
-  void scheduleOrientation(preferences.orientation).catch(()=>undefined);
- },[preferences.orientation]);
+  void scheduleOrientation(activeOrientation).catch(()=>undefined);
+ },[activeOrientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));

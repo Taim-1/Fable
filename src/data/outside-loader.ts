@@ -11,6 +11,7 @@ interface OutsideDataset {
 }
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
+export const OUTSIDE_MIN_PER_CATEGORY = 25;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
@@ -18,7 +19,9 @@ const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
 let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
 
 export function isOutsideAllBankComplete(count: number): boolean {
-  return Number.isSafeInteger(count) && count === OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+  return Number.isSafeInteger(count)
+    && count >= OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length
+    && count <= OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
 }
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
@@ -61,7 +64,8 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
   if (data.schema !== 1
     || data.category !== category
     || !Number.isSafeInteger(data.count)
-    || data.count !== OUTSIDE_TARGET_PER_CATEGORY
+    || data.count < OUTSIDE_MIN_PER_CATEGORY
+    || data.count > OUTSIDE_TARGET_PER_CATEGORY
     || data.count !== data.items?.length
     || typeof data.prompt !== 'string'
     || !data.prompt.trim()

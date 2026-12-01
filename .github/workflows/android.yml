@@ -17,7 +17,7 @@ on:
       - '.github/workflows/android.yml'
   workflow_run:
     workflows:
-      - "FABLE content library (100k entries)"
+      - "FABLE quality-filtered word library (up to 100k)"
     types: [completed]
     branches: [main]
 

@@ -91,11 +91,24 @@ describe('global content uniqueness', () => {
     expect(isGloballyUniqueEntry('Q1', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
   });
 
-  it.each(['ar', 'en', 'fr', 'es'])('rejects a repeated %s label across categories', language => {
+  it('rejects a repeated Arabic label across categories', () => {
     const seen = index();
-    const candidate = labels('موز', 'banana', 'banane', 'plátano');
-    candidate[language] = seen.labels[language].values().next().value;
-    expect(isGloballyUniqueEntry('Q2', candidate, seen.ids, seen.labels)).toBe(false);
+    expect(isGloballyUniqueEntry('Q2', labels('تفاحه', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated English label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'apple', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated French label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'pomme', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated Spanish label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'banane', 'manzana'), seen.ids, seen.labels)).toBe(false);
   });
 
   it('rejects incomplete translations instead of silently accepting a partial entry', () => {

@@ -18,7 +18,7 @@ const LANGUAGES = ['ar', 'en', 'fr', 'es'];
 const root = new URL('../public/content/outside/', import.meta.url);
 
 function normalizeLabel(value, language) {
-  let label = value.normalize('NFKC').toLocaleLowerCase(language)
+  let label = value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
     .replace(/\p{M}/gu, '')
     .replace(/[أإآ]/g, 'ا')

@@ -625,8 +625,7 @@ async function main() {
   const belowMinimum = Object.entries(counts).filter(([, count]) => count < MIN_PER_CATEGORY);
   if (belowMinimum.length || Object.values(counts).some(count => count > TARGET_PER_CATEGORY)) {
     throw new Error(
-      'Library quality minimum not met. Collected ' + total.toLocaleString('en-US') + ' entries across the eight categories (maximum ' + TARGET_TOTAL.toLocaleString('en-US') + ').
-      '. Per-category counts: ' + JSON.stringify(counts) +
+      'Library quality minimum not met. Collected ' + total.toLocaleString('en-US') + ' entries across the eight categories (maximum ' + TARGET_TOTAL.toLocaleString('en-US') + '). Per-category counts: ' + JSON.stringify(counts) +
       (belowMinimum.length ? '. Below minimum: ' + JSON.stringify(belowMinimum) : ''),
     );
   }

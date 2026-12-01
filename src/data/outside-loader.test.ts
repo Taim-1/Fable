@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -134,6 +134,25 @@ describe('All selection completion threshold', () => {
     expect(isOutsideAllBankComplete(100_001)).toBe(false);
     expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
   });
+});
+
+describe('Outside starter fallback', () => {
+  it('returns a complete, de-duplicated starter bank for All across all eight categories', () => {
+    const bank = getOutsideStarterBank('all', 'ar');
+    const categories = new Set(bank.map(item => item.value.category));
+    expect([...categories].sort()).toEqual(['animals', 'clothing', 'drinks', 'food', 'places', 'sports', 'tools', 'transport']);
+    expect(bank.length).toBeGreaterThanOrEqual(150);
+    expect(new Set(bank.map(item => item.id)).size).toBe(bank.length);
+  });
+
+  it.each(['food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport'] as const)(
+    'returns only the selected %s fallback bank',
+    category => {
+      const bank = getOutsideStarterBank(category, 'ar');
+      expect(bank.length).toBeGreaterThan(0);
+      expect(bank.every(item => item.value.category === category)).toBe(true);
+    },
+  );
 });
 
 describe('full category pack loading', () => {

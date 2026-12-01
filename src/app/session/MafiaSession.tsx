@@ -363,7 +363,6 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const mafiaAssignments = roles.filter(item => isMafiaRole(item.role));
   const livingMafiaIds = mafiaAssignments.filter(item => alive.includes(item.playerId)).map(item => item.playerId);
   const nightKillerId = getNightKillerId(roles, alive, round);
-  const killerIsSilencer = nightKillerId !== null && roleFor(nightKillerId) === 'silencer-mafia';
   const livingSilencers = getLivingRoleIds(roles, alive, 'silencer-mafia');
   const doctors = getLivingRoleIds(roles, alive, 'doctor');
   const detectives = getLivingRoleIds(roles, alive, 'detective');
@@ -543,7 +542,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const chooseMafiaTarget = () => {
     if (!mafiaTarget || !nightKillerId) return;
-    const target = resolveMafiaActionTarget(mafiaTarget, alive, livingMafiaIds);
+    resolveMafiaActionTarget(mafiaTarget, alive, livingMafiaIds);
     setSilencedTargets([]);
     startSilencers([]);
   };
@@ -782,7 +781,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
             ['detectives', 'detective'],
             ['snipers', 'sniper'],
             ['goodLeaders', 'good-leader'],
-          ] as const).map(([key, role]) => <div className="mafia-count-row" key={key}>
+          ] as const).map(([key]) => <div className="mafia-count-row" key={key}>
             <span>{setupCopy.roles[key]}</span>
             <div className="mafia-count-control">
               <button type="button" onClick={() => changeRoleCount(key, -1)} disabled={roleCounts[key] === 0} aria-label={language === 'ar' ? `تقليل ${setupCopy.roles[key]}` : `Decrease ${setupCopy.roles[key]}`}>−</button>
@@ -837,7 +836,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       </div>}
 
       {phase === 'silencer-action' && <div className="session-card">
-        <span className="eyebrow">{roleText[language]['silencer-mafia']} · {silencerIndex + 1}/{additionalSilencers.length}</span><h2>{actionPlayerName(currentSilencerId)}</h2>
+        <span className="eyebrow">{roleText[language]['silencer-mafia']} · {silencerIndex + 1}/{livingSilencers.length}</span><h2>{actionPlayerName(currentSilencerId)}</h2>
         <p>{roleInstructions[language]['silencer-mafia']}</p>
         <div className="choice-list">{activePlayers.filter(player => !silencedTargets.includes(player.id)).map(player => <button key={player.id} className={silencerTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setSilencerTarget(player.id)}><span>{player.name}</span><i>{silencerTarget === player.id ? '✓' : ''}</i></button>)}</div>
         <button className="primary-button" disabled={!silencerTarget} onClick={chooseSilencerTarget}>{copy.submit}</button>

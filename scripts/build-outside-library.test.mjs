@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -9,6 +9,13 @@ describe('Wikidata query endpoint resilience', () => {
     }
     expect(query).toContain('SELECT ?item WHERE { ?item wdt:P31 wd:Q5 . }');
     expect(query.split('\n')).toHaveLength(6);
+  });
+
+  it('parses Retry-After seconds and HTTP dates without shortening the requested pause', () => {
+    expect(parseRetryAfterMs('60', 0)).toBe(60_000);
+    expect(parseRetryAfterMs(new Date(90_000).toUTCString(), 0)).toBe(90_000);
+    expect(parseRetryAfterMs('not-a-date', 0)).toBeNull();
+    expect(parseRetryAfterMs(null, 0)).toBeNull();
   });
 
   it('keeps the official next and legacy services with an independent QLever fallback', () => {
@@ -26,7 +33,7 @@ describe('Wikidata query endpoint resilience', () => {
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(9);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(10);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -45,11 +52,15 @@ describe('Outside the Story query builder', () => {
     expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
   });
 
-  it('excludes human and Wikimedia meta entities from every category query', () => {
-    const query = makeQuery({ excludeWeapons: false }, 'Q40050');
-    expect(query).toContain('VALUES ?excludedRoot { wd:Q5 wd:Q728 wd:Q4167410 wd:Q4167836 wd:Q13406463 wd:Q154 }');
-    expect(query).toContain('?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot .');
-    expect(query.match(/FILTER NOT EXISTS/g)).toHaveLength(1);
+  it('keeps shared query exclusions narrow and applies people exclusions only to animals', () => {
+    const general = makeQuery({ excludeWeapons: false }, 'Q40050');
+    expect(general).toContain('VALUES ?excludedRoot { wd:Q728 wd:Q4167410 wd:Q4167836 wd:Q13406463 wd:Q154 }');
+    expect(general).toContain('?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot .');
+    expect(general).not.toContain('wd:Q5');
+    const animals = makeQuery({ excludeRoots: ['Q5', 'Q41710'] }, 'Q729');
+    expect(animals).toContain('wd:Q5');
+    expect(animals).toContain('wd:Q41710');
+    expect(general.match(/FILTER NOT EXISTS/g)).toHaveLength(1);
   });
 
   it('deduplicates global and category-specific exclusion roots', () => {

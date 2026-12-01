@@ -83,6 +83,16 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLocalizedLabel('food', 'ar', 'معصوب')).toBe(false);
     expect(isSuitableLocalizedLabel('food', 'en', 'Masoub')).toBe(true);
     expect(isSuitableLocalizedLabel('food', 'ar', 'تفاح')).toBe(true);
+    expect(isSuitableLocalizedLabel('food', 'ar', 'Butterbrot')).toBe(false);
+  });
+
+  it('rejects generic food concepts, taxonomic entries, and commercial brands', () => {
+    expect(isSuitableLibraryConcept('food', 'Mediterranean diet', 'diet pattern', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Vegetarian cuisine', 'culinary tradition', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Rudraksha', 'species of tree', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Snickers', 'brand of chocolate bar', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Orange', 'citrus fruit', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('food', 'Orange', 'citrus fruit', 49)).toBe(false);
   });
 
   it('validates root IDs and cursor IDs before making requests', () => {

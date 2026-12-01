@@ -18,6 +18,13 @@ const orientationNames: Record<OrientationMode, Record<Language, string>> = {
   auto: { ar: 'حسب اتجاه الجهاز', en: 'Follow device orientation', fr: 'Selon l’orientation de l’appareil', es: 'Según la orientación del dispositivo' },
 };
 
+const orientationDetails: Record<Language, Record<OrientationMode, string>> = {
+  ar: { portrait:'يبقى التطبيق عمودياً في كل الشاشات.', landscape:'يعرض التطبيق الشاشات بالوضع الأفقي.', auto:'يتبع التطبيق اتجاه الجهاز تلقائياً.' },
+  en: { portrait:'Keep every screen upright.', landscape:'Use a horizontal layout throughout FABLE.', auto:'Follow the device orientation automatically.' },
+  fr: { portrait:'Gardez tous les écrans à la verticale.', landscape:'Utilisez FABLE à l’horizontale.', auto:'Suivez automatiquement l’orientation de l’appareil.' },
+  es: { portrait:'Mantén todas las pantallas en vertical.', landscape:'Usa FABLE en formato horizontal.', auto:'Sigue automáticamente la orientación del dispositivo.' },
+};
+
 export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): JSX.Element {
   const language = preferences.language;
   return (
@@ -35,13 +42,18 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
             <option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
           </select>
         </div>
-        <div className="setting-row">
-          <div><strong>{copy.orientation}</strong><small>{orientationNames[preferences.orientation][language]}</small></div>
-          <select value={preferences.orientation} onChange={event => onChange({ orientation: event.target.value as OrientationMode })} aria-label={copy.orientation}>
-            <option value="portrait">{orientationNames.portrait[language]}</option>
-            <option value="landscape">{orientationNames.landscape[language]}</option>
-            <option value="auto">{orientationNames.auto[language]}</option>
-          </select>
+        <div className="setting-row setting-row--orientation">
+          <div className="orientation-setting-copy"><strong>{copy.orientation}</strong><small>{orientationDetails[language][preferences.orientation]}</small></div>
+          <div className="orientation-choice-grid" role="group" aria-label={copy.orientation}>
+            {(['portrait','landscape','auto'] as const).map(mode=>(
+              <button key={mode} type="button" className={preferences.orientation===mode?'orientation-choice selected':'orientation-choice'} aria-pressed={preferences.orientation===mode} onClick={()=>onChange({orientation:mode})}>
+                <span className={'orientation-choice-icon orientation-choice-icon--'+mode} aria-hidden="true"><i/></span>
+                <strong>{language==='ar'?(mode==='portrait'?'عمودي':mode==='landscape'?'أفقي':'تلقائي'):language==='fr'?(mode==='portrait'?'Vertical':mode==='landscape'?'Horizontal':'Auto'):language==='es'?(mode==='portrait'?'Vertical':mode==='landscape'?'Horizontal':'Auto'):(mode==='portrait'?'Portrait':mode==='landscape'?'Landscape':'Auto')}</strong>
+                <small>{mode==='portrait'?(language==='ar'?'ثابت':language==='fr'?'Fixe':language==='es'?'Fijo':'Fixed'):mode==='landscape'?(language==='ar'?'ثابت':language==='fr'?'Fixe':language==='es'?'Fijo':'Fixed'):(language==='ar'?'حسب الجهاز':language==='fr'?'Appareil':language==='es'?'Dispositivo':'Device')}</small>
+                <span className="orientation-choice-check" aria-hidden="true">{preferences.orientation===mode?'✓':''}</span>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="setting-row">
           <div><strong>{copy.sound}</strong><small>{language === 'ar' ? 'أصوات خفيفة عند التفاعل' : language === 'fr' ? 'Sons subtils à l’interaction' : language === 'es' ? 'Sonidos sutiles al interactuar' : 'Subtle interaction sounds'}</small></div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isValidCheckpointBank, makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor } from './build-outside-library.mjs';
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
@@ -178,5 +178,67 @@ describe('checkpoint recovery guards', () => {
       .toEqual({ rootIndex: 1, lastQid: 'Q42' });
     expect(restoreCheckpointCursor({ rootIndex: 3, lastQid: null }, 3))
       .toEqual({ rootIndex: 3, lastQid: null });
+  });
+});
+
+
+describe('category quality filters and checkpoint migration', () => {
+  it('rejects human-group labels from the animal bank while keeping animal concepts', () => {
+    expect(isSuitableLibraryConcept('animals', 'Buginese people')).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal')).toBe(true);
+  });
+
+  it('rejects musical-instrument and official-seal labels from tools', () => {
+    expect(isSuitableLibraryConcept('tools', 'Flageolet')).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Buffo bass')).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer')).toBe(true);
+  });
+
+  it('rejects military and weapon-related vehicle labels from transport', () => {
+    expect(isSuitableLibraryConcept('transport', 'F-16 Fighting Falcon')).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle')).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bicycle')).toBe(true);
+  });
+
+  it('keeps drink and sport banks free of alcohol and hazardous sport concepts', () => {
+    expect(isSuitableLibraryConcept('drinks', 'Alcoholic beverage')).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Orange juice')).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Target shooting')).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Tennis')).toBe(true);
+  });
+
+  it('rejects unsafe labels in already saved checkpoints for the relevant category', () => {
+    const row = (id, en) => ['wd-' + id, 'عنصر', en, 'élément', 'elemento'];
+    expect(isValidCheckpointBank([row('Q44', 'Buginese people')], 'animals')).toBe(false);
+    expect(isValidCheckpointBank([row('Q45', 'Flageolet')], 'tools')).toBe(false);
+    expect(isValidCheckpointBank([row('Q46', 'Bicycle')], 'transport')).toBe(true);
+  });
+
+  it('preserves legacy checkpoints for unchanged categories only', () => {
+    const legacy = {
+      categorySignature: JSON.stringify({
+        revision: 9,
+        globalUniqueness: true,
+        categories: [
+          { id: 'food', roots: ['Q2095'], excludeWeapons: false, excludeRoots: [] },
+          { id: 'drinks', roots: ['Q40050'], excludeWeapons: false, excludeRoots: ['Q154'] },
+        ],
+      }),
+    };
+    expect(matchesCheckpointCategory(legacy, {
+      id: 'food', roots: ['Q2095'], excludeWeapons: false, excludeRoots: [],
+    })).toBe(true);
+    expect(matchesCheckpointCategory(legacy, {
+      id: 'drinks', roots: ['Q40050', 'Q19359564'], excludeWeapons: false, excludeRoots: ['Q154'], qualityRevision: 2,
+    })).toBe(false);
+  });
+
+  it('includes weapon and category-specific exclusions in every relevant SPARQL query', () => {
+    const animals = makeQuery({ excludeRoots: ['Q41710'] }, 'Q729');
+    expect(animals).toContain('wd:Q728');
+    expect(animals).toContain('wd:Q41710');
+    const tools = makeQuery({ excludeRoots: ['Q34379'], excludeWeapons: true }, 'Q39546');
+    expect(tools).toContain('wd:Q34379');
+    expect(tools).toContain('wd:Q728');
   });
 });

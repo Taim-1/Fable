@@ -408,6 +408,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const phaseForAction = (handoff: Phase, action: Phase): Phase => moderatorMode === 'pass' ? handoff : action;
   const actionPlayerName = (id: string | null) => players.find(player => player.id === id)?.name ?? '';
+  const voteTargetName = (id: string) => id === NO_ELIMINATION_TARGET ? setupCopy.noElimination : actionPlayerName(id);
   const currentSilenceNotice = silencedPlayers.length
     ? ({
         ar: 'ممنوعون من الكلام اليوم: ',
@@ -742,7 +743,9 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
           {silencedTargets.length > 0 && <div><strong>{setupCopy.silencedLabel}</strong><span>{silencedTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
           {doctorTargets.length > 0 && <div><strong>{setupCopy.protectedLabel}</strong><span>{doctorTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
           {(investigationLog.length > 0 || (detectiveTarget && currentDetectiveId)) && <div><strong>{setupCopy.investigationLabel}</strong><span>{[...investigationLog, ...(detectiveTarget && currentDetectiveId ? [{ detectiveId: currentDetectiveId, targetId: detectiveTarget }] : [])].map(item => actionPlayerName(item.detectiveId) + ' → ' + actionPlayerName(item.targetId) + ' (' + roleText[language][roleFor(item.targetId)] + ')').join(' · ')}</span></div>}
-          {votes.length > 0 && <div><strong>{setupCopy.voteLogLabel}</strong><span>{votes.map((targetId, index) => (players.find(player => player.id === voteVoters[index])?.name ?? '') + ' → ' + actionPlayerName(targetId)).join(' · ')}</span></div>}
+          {sniperShots.length > 0 && <div><strong>{roleText[language].sniper}</strong><span>{sniperShots.map(shot => actionPlayerName(shot.sniperId) + ' → ' + actionPlayerName(shot.targetId)).join(' · ')}</span></div>}
+          {revealedGoodLeaderIds.length > 0 && <div><strong>{roleText[language]['good-leader']}</strong><span>{revealedGoodLeaderIds.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
+          {votes.length > 0 && <div><strong>{setupCopy.voteLogLabel}</strong><span>{votes.map((targetId, index) => (players.find(player => player.id === voteVoters[index])?.name ?? '') + ' → ' + voteTargetName(targetId)).join(' · ')}</span></div>}
         </div>
         <div className="moderator-roster">{players.map(player => <div className={!alive.includes(player.id) ? 'moderator-player is-out' : 'moderator-player'} key={player.id}>
           <span><strong>{player.name}</strong><small>{roleText[language][roleFor(player.id)]}</small></span>

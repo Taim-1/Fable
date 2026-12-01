@@ -90,10 +90,16 @@ jobs:
       - name: Verify app and tests
         id: verify
         if: always()
+        env:
+          COLLECTION_OUTCOME: ${{ steps.collect.outcome }}
         run: |
           npm run typecheck
           npm test
-          npm run build
+          if [ "$COLLECTION_OUTCOME" = "success" ]; then
+            npm run build
+          else
+            echo "The 100,000-entry collection is incomplete; the release build remains blocked."
+          fi
 
       - name: Validate generated offline word packs
         id: validate-packs

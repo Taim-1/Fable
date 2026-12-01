@@ -21,7 +21,7 @@ import { SessionLoadBoundary } from '@/app/components/SessionLoadBoundary';
 const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(module => ({ default: module.GameSession })));
 
 type Page='home'|'settings';
-interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
+interface Session {readonly game:GameDefinition;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
 const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'portrait',sound:true,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
@@ -54,7 +54,7 @@ export function App():JSX.Element {
  // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
  const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
  const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
- const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null);
+ const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null,session?.landscapeForDraw??false);
  const copy=messages[preferences.language];
 
  useEffect(()=>{
@@ -114,7 +114,7 @@ export function App():JSX.Element {
    setSavedNames(nextNames);writeStorage('player-names',nextNames);
   }
  };
- const startGame=()=>{
+ const startGame=(landscapeForDraw:boolean)=>{
   if(!selected)return;
   const clean=players.map(player=>({...player,name:player.name.trim()}));
   const names=clean.map(player=>playerScoreKey(player.name));
@@ -122,7 +122,7 @@ export function App():JSX.Element {
   setInvalid(!valid);
   if(!valid)return;
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
-  setSession({game:selected,players:clean});
+  setSession({game:selected,players:clean,landscapeForDraw:selected.id==='draw'&&landscapeForDraw});
   setSelected(null);setPage('home');
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
@@ -155,7 +155,7 @@ export function App():JSX.Element {
  },[session,selected,page]);
 
  return (
-  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={preferences.orientation}>
+  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={activeOrientation}>
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session

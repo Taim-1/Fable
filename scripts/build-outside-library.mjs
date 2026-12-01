@@ -116,7 +116,14 @@ const normalize = (value, language) => {
   return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
 };
 
-const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|alcohol|alcoholic|beer|wine|vodka|whisky|liquor|cannabis|marijuana|cocaine)\b/i;
+const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|missile|torpedo|rifle|pistol|machine gun|bomb|alcohol|alcoholic|beer|wine|vodka|whisky|whiskey|liquor|rum|gin|tequila|brandy|sake|champagne|cocktail|cannabis|marijuana|cocaine|disambiguation|wikimedia category|wikimedia list|list of)\b/i;
+
+export function isSuitableLocalizedLabel(categoryId, language, value) {
+  if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) return false;
+  if (categoryId === 'food' && language === 'ar'
+    && normalize(value, 'ar') === normalize('معصوب', 'ar')) return false;
+  return true;
+}
 
 export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '', sitelinks = OUTSIDE_MIN_SITELINKS) {
   if (!Number.isSafeInteger(Number(sitelinks)) || Number(sitelinks) < OUTSIDE_MIN_SITELINKS) return false;
@@ -127,13 +134,12 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
 
   if (!text.trim() || GLOBAL_UNSUITABLE_LABEL.test(text)) return false;
 
-  if (categoryId === 'animals') {
-    const label = String(englishLabel || '').normalize('NFKC').toLowerCase();
-    if (/\b(?:people|person|ethnic group|population group|human population|nationality|ethnicity)\b/i.test(label)
-      || /\b(?:ethnic group|population group|human population|group of people|nationality|ethnicity)\b/i.test(englishDescription)) return false;
+  if (categoryId === 'animals'
+    && /\b(?:people|person|human|human being|ethnic group|population group|human population|nationality|ethnicity)\b/i.test(text)) {
+    return false;
   }
   if (categoryId === 'tools'
-    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of|\bbass\b)\b/i.test(text)) {
+    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of|\\bbass\\b)\b/i.test(text)) {
     return false;
   }
   if (categoryId === 'transport'
@@ -156,24 +162,10 @@ export function makeQuery(category, root, cursor = null) {
     throw new TypeError('Invalid Wikidata exclusion roots for category query.');
   }
 
-  // Use a fixed IRI string cursor so the comparison stays between string values.
+  // Keep the source query cheap and paginated. Complex recursive anti-joins
+  // caused endpoint timeouts; the candidate filter applies exclusions locally
+  // using canonical English labels/descriptions before localization.
   const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
-  const exclusionRoots = new Set([
-    // Keep these exclusions in one anti-join. Repeating independent NOT EXISTS
-    // property-path checks made broad roots (especially geographic location)
-    // time out after a few cursor pages on the public Wikidata query service.
-    'Q728',        // weapon
-    'Q4167410',    // Wikimedia disambiguation page
-    'Q4167836',    // Wikimedia category
-    'Q13406463',   // Wikimedia list article
-    'Q154',        // alcoholic beverage
-    ...(category.excludeWeapons ? ['Q728'] : []),
-    ...(category.excludeRoots ?? []),
-  ]);
-  const exclusionValues = [...exclusionRoots].map(id => 'wd:' + id).join(' ');
-  const exclusionFilter =
-    'FILTER NOT EXISTS { VALUES ?excludedRoot { ' + exclusionValues +
-    ' } ?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot . }';
   return [
     'SELECT ?item ?en ?description WHERE {',
     '  {',
@@ -188,7 +180,6 @@ export function makeQuery(category, root, cursor = null) {
     '      FILTER(LANG(?en) = "en")',
     '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
     '      ' + cursorFilter,
-    '      ' + exclusionFilter,
     '    }',
     '    ORDER BY ?item',
     '    LIMIT ' + PAGE_SIZE,
@@ -196,7 +187,7 @@ export function makeQuery(category, root, cursor = null) {
     '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',
     '}',
     'ORDER BY ?item',
-  ].join('\n');
+  ].join('\\n');
 }
 
 export function makeLabelsQuery(qids) {
@@ -586,8 +577,8 @@ async function main() {
         };
         // Require canonical source labels in all four languages.
         // Never substitute aliases, regional synonyms, or English fallbacks.
-        if (Object.values(labels).some(label => !label || label.length < 2 || label.length > 64)) continue;
-        if (category.id === 'food' && normalize(labels.ar, 'ar') === normalize('معصوب', 'ar')) continue;
+        if (Object.entries(labels).some(([language, label]) =>
+          !isSuitableLocalizedLabel(category.id, language, label))) continue;
 
         const normalizedLabels = Object.fromEntries(
           Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),

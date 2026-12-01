@@ -4,7 +4,6 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { OUTSIDE_CATEGORIES, OUTSIDE_TARGET_PER_CATEGORY, validateOutsidePacks } from './validate-outside-packs.mjs';
 
-const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const requiredContentFiles = [
   'manifest.json',
   ...OUTSIDE_CATEGORIES.map(category => category + '.json'),
@@ -117,6 +116,7 @@ self.addEventListener('fetch', event => {
 }
 
 export async function main() {
+  const root = fileURLToPath(new URL('../dist/', import.meta.url));
   // Validate source packs including global IDs and four-language duplicate labels.
   // Never emit an APK/PWA that silently falls back to the small starter dictionary.
   const verified = await validateOutsidePacks();

@@ -43,6 +43,7 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('FILTER(?item != wd:Q40050)');
     expect(query).toContain('FILTER(?sitelinks >= 8)');
     expect(query).toContain('SELECT DISTINCT ?item ?en ?sitelinks');
+    expect(query).toContain('SELECT ?item ?en ?sitelinks ?description WHERE {');
     expect(query).toContain('LIMIT 250');
     expect(query.split('ORDER BY ?item')).toHaveLength(3);
   });

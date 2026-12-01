@@ -37,10 +37,10 @@ describe('FABLE in-game rulebook', () => {
 
   it('documents the implemented Mafia roles, town-only voting, sniper action, and Good Leader reveal', () => {
     const required: Record<Language, readonly string[]> = {
-      ar: ['شيخ المافيا', 'القنّاص', 'القائد الجيد', 'فريق المدينة فقط', 'عدم إقصاء أحد', 'بثلاثة أصوات'],
-      en: ['Mafia Boss', 'Sniper', 'Good Leader', 'Only the Town team votes', 'no elimination', 'three votes'],
-      fr: ['Chef de la Mafia', 'Tireur d’élite', 'Bon leader', 'Seule l’équipe de la Ville vote', 'n’éliminer personne', 'compte triple'],
-      es: ['Jefe de la Mafia', 'Francotirador', 'Buen líder', 'Solo vota el equipo de la Ciudad', 'no eliminar a nadie', 'tres votos'],
+      ar: ['شيخ المافيا', 'القنّاص', 'القائد الجيد', 'المواطنون والقائد الجيد فقط', 'عدم إقصاء أحد', 'بثلاثة أصوات'],
+      en: ['Mafia Boss', 'Sniper', 'Good Leader', 'Only Citizens and the Good Leader vote', 'no elimination', 'three votes'],
+      fr: ['Chef de la Mafia', 'Tireur d’élite', 'Bon leader', 'Seuls les Citoyens et le Bon leader votent', 'n’éliminer personne', 'compte triple'],
+      es: ['Jefe de la Mafia', 'Francotirador', 'Buen líder', 'Solo votan los Ciudadanos y el Buen líder', 'no eliminar a nadie', 'tres votos'],
     };
     for (const language of languages) {
       const rule = GAME_RULEBOOK.mafia![language];

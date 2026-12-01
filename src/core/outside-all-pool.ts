@@ -121,7 +121,10 @@ export class OutsideAllPool {
     }
 
     const items = await this.loadCategory(id);
-    if (this.disposed) throw new Error('Outside All pool was disposed while loading a category.');
+    if (this.disposed) {
+      this.releaseCategory(id);
+      throw new Error('Outside All pool was disposed while loading a category.');
+    }
     const pool = new UniquePool<ContentCard>('outside', id);
     const cached: CachedCategory = {
       items,

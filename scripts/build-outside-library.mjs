@@ -119,7 +119,7 @@ export function makeQuery(category, root, cursor = null) {
   }
 
   // Compare Wikidata item IRIs directly so the keyset cursor can use RDF term ordering.
-  const cursorFilter = cursor ? 'FILTER(?item > wd:' + cursor + ')' : '';
+  const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
   const exclusionRoots = new Set([
     // Keep these exclusions in one anti-join. Repeating independent NOT EXISTS
     // property-path checks made broad roots (especially geographic location)
@@ -153,7 +153,7 @@ export function makeQuery(category, root, cursor = null) {
     '      ' + cursorFilter,
     '      ' + exclusionFilter,
     '    }',
-    '    ORDER BY STR(?item)',
+    '    ORDER BY ?item',
     '    LIMIT ' + PAGE_SIZE,
     '  }',
     '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',

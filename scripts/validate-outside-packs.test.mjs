@@ -23,7 +23,7 @@ const validManifest = () => ({
   uniqueWithinEachCategory: true,
   uniqueAcrossAllCategories: true,
   categoryOverlapAllowed: false,
-  minimumSitelinks: 20,
+  minimumSitelinks: 50,
   canonicalLabelsOnly: true,
 });
 

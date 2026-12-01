@@ -12,12 +12,12 @@ const DEFAULT_ROOT = new URL('../public/content/outside/', import.meta.url);
 
 function normalizeLabel(value, language) {
   let label = value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, '')
-    .replace(/\\p{M}/gu, '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
+    .replace(/\p{M}/gu, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ى/g, 'ي');
   if (language === 'ar') label = label.replace(/ة/g, 'ه');
-  return label.replace(/[\\s\\p{P}\\p{S}]+/gu, '');
+  return label.replace(/[\s\p{P}\p{S}]+/gu, '');
 }
 
 async function readJson(path, root) {

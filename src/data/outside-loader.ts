@@ -32,6 +32,7 @@ export function getOutsideSelectionPackStatus(selection: OutsideSelectionId): Ou
 function normalizeVisibleLabel(value: string, language: Language): string {
   let normalized = value.normalize('NFKC')
     .toLocaleLowerCase(language)
+    .normalize('NFD')
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
     .replace(/\p{M}/gu, '')
     .replace(/[أإآ]/g, 'ا')

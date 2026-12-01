@@ -11,7 +11,7 @@ import { scoreCharade } from '@/games/charades/rules';
 import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
-import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
@@ -168,7 +168,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const copy=messages[language];
  const [selectedCategory,setSelectedCategory]=useState<OutsideSelectionId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
- const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideCategoryId|null>(null);
+ const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideSelectionId|null>(null);
  const [outsidePackStatus,setOutsidePackStatus]=useState<OutsideCategoryPackStatus>('loading');
  const bank=useMemo(()=>game.id==='outside'?outsideCategoryBank:getContentBank(game.id,language),[game.id,language,outsideCategoryBank]);
  const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory&&selectedCategory!=='all'?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);

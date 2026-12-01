@@ -10,7 +10,7 @@ const MIN_PER_CATEGORY = 25;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 50;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 14;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 15;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -348,7 +348,11 @@ export function isValidCheckpointBank(value, categoryId = null) {
     if (!Array.isArray(row) || row.length !== 5 || typeof row[0] !== 'string'
       || !row[0].startsWith('wd-') || !isValidWikidataId(row[0].slice(3))
       || row.slice(1).some(label => typeof label !== 'string' || label.trim().length < 2 || label.length > 64)
-      || (categoryId !== null && !isSuitableLibraryConcept(categoryId, row[2], '', OUTSIDE_MIN_SITELINKS))) {
+      || (categoryId !== null && (
+        !isSuitableLibraryConcept(categoryId, row[2], '', OUTSIDE_MIN_SITELINKS)
+        || LIBRARY_LANGUAGES.some((language, index) =>
+          !isSuitableLocalizedLabel(categoryId, language, row[index + 1]))
+      ))) {
       return false;
     }
 

@@ -224,12 +224,25 @@ export async function loadOutsideSelectionBank(selection: OutsideSelectionId): P
   if (selection !== 'all') return loadOutsideCategoryBank(selection);
 
   allSelectionStatus = 'loading';
-  const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks());
-  const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
-    getOutsideCategoryPackStatus(category.id) === 'complete',
-  );
-  allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(merged.length)
-    ? 'complete'
-    : 'starter';
-  return merged;
+  try {
+    const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks());
+    const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
+      getOutsideCategoryPackStatus(category.id) === 'complete',
+    );
+    allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(merged.length)
+      ? 'complete'
+      : 'starter';
+    return merged;
+  } catch {
+    // All must never strand the player on an endless loading screen.
+    // Rebuild a small, validated-category-only starter pool from bundled data.
+    allSelectionStatus = 'starter';
+    async function* starterPacks(): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
+      const bundled = getContentBank('outside', 'ar');
+      for (const category of OUTSIDE_CATEGORIES) {
+        yield bundled.filter(item => item.value.category === category.id);
+      }
+    }
+    return mergeOutsideCategoryPacks([], starterPacks());
+  }
 }

@@ -33,13 +33,27 @@ const ENDPOINTS = [
 
 const categories = [
   { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
-  { id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224'], excludeRoots: ['Q154'] },
-  { id: 'places', roots: ['Q2221906'] },
-  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5'] },
-  { id: 'tools', roots: ['Q39546'], excludeWeapons: true },
+  {
+    id: 'drinks',
+    roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'],
+    excludeRoots: ['Q154'],
+    qualityRevision: 2,
+  },
+  {
+    id: 'places',
+    roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
+    qualityRevision: 2,
+  },
+  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 2 },
+  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 2 },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
   { id: 'sports', roots: ['Q31629', 'Q349'] },
-  { id: 'transport', roots: ['Q42889'], excludeWeapons: true },
+  {
+    id: 'transport',
+    roots: ['Q42889', 'Q106839123', 'Q334166'],
+    excludeWeapons: true,
+    qualityRevision: 2,
+  },
 ];
 
 const prompts = {
@@ -65,6 +79,35 @@ const normalize = (value, language) => {
   return normalized.replace(/[\s\p{P}\p{S}]+/gu, '');
 };
 
+const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|alcohol|alcoholic|beer|wine|vodka|whisky|liquor|cannabis|marijuana|cocaine)\b/i;
+
+export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '') {
+  const text = (String(englishLabel || '') + ' ' + String(englishDescription || ''))
+    .normalize('NFKC')
+    .toLocaleLowerCase('en')
+    .replace(/[_-]+/g, ' ');
+
+  if (!text.trim() || GLOBAL_UNSUITABLE_LABEL.test(text)) return false;
+
+  if (categoryId === 'animals'
+    && /\b(?:people|person|ethnic group|population group|human population|nationality|ethnicity)\b/i.test(text)) {
+    return false;
+  }
+  if (categoryId === 'tools'
+    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of)\b/i.test(text)) {
+    return false;
+  }
+  if (categoryId === 'transport'
+    && /\b(?:military|combat|fighter|bomber|armou?red|tank|warship|attack aircraft)\b/i.test(text)) {
+    return false;
+  }
+  if (categoryId === 'sports'
+    && /\b(?:archery|target shooting|hunting sport|firearms sport)\b/i.test(text)) {
+    return false;
+  }
+  return true;
+}
+
 export function makeQuery(category, root, cursor = null) {
   if (!isValidWikidataId(root)) throw new TypeError('Invalid Wikidata category root: ' + root);
   if (cursor !== null && !isValidWikidataId(cursor)) {
@@ -76,8 +119,9 @@ export function makeQuery(category, root, cursor = null) {
 
   const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
   const exclusionRoots = new Set([
-    // Exclude non-playable/meta Wikidata entities from every category.
+    // Exclude non-playable/meta entities and unsafe categories from every pack.
     'Q5',          // human
+    'Q728',        // weapon
     'Q4167410',    // Wikimedia disambiguation page
     'Q4167836',    // Wikimedia category
     'Q13406463',   // Wikimedia list article
@@ -89,7 +133,7 @@ export function makeQuery(category, root, cursor = null) {
     'FILTER NOT EXISTS { ?item wdt:P279+ wd:' + excludedRoot + ' . }',
   ]).join(' ');
   return [
-    'SELECT ?item ?en WHERE {',
+    'SELECT ?item ?en ?description WHERE {',
     '  {',
     '    SELECT DISTINCT ?item ?en WHERE {',
     '      { ?item wdt:P31/wdt:P279* wd:' + root + ' . }',
@@ -109,6 +153,7 @@ export function makeQuery(category, root, cursor = null) {
     '    ORDER BY STR(?item)',
     '    LIMIT ' + PAGE_SIZE,
     '  }',
+    '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',
     '}',
     'ORDER BY STR(?item)',
   ].join('\n');
@@ -211,7 +256,7 @@ export function restoreCheckpointCursor(value, rootCount) {
   return { rootIndex: value.rootIndex, lastQid: value.lastQid };
 }
 
-export function isValidCheckpointBank(value) {
+export function isValidCheckpointBank(value, categoryId = null) {
   if (!Array.isArray(value) || value.length > TARGET_PER_CATEGORY) return false;
 
   const seenIds = new Set();
@@ -222,7 +267,8 @@ export function isValidCheckpointBank(value) {
   return value.every(row => {
     if (!Array.isArray(row) || row.length !== 5 || typeof row[0] !== 'string'
       || !row[0].startsWith('wd-') || !isValidWikidataId(row[0].slice(3))
-      || row.slice(1).some(label => typeof label !== 'string' || label.trim().length < 2 || label.length > 64)) {
+      || row.slice(1).some(label => typeof label !== 'string' || label.trim().length < 2 || label.length > 64)
+      || (categoryId !== null && !isSuitableLibraryConcept(categoryId, row[2]))) {
       return false;
     }
 
@@ -254,11 +300,48 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     console.warn('Received ' + signal + '; will stop after the current page and preserve the checkpoint.');
   });
 }
+const categorySignatures = new Map(categories.map(category => [
+  category.id,
+  JSON.stringify({
+    revision: OUTSIDE_LIBRARY_QUERY_REVISION,
+    globalUniqueness: true,
+    id: category.id,
+    roots: category.roots,
+    excludeWeapons: Boolean(category.excludeWeapons),
+    excludeRoots: category.excludeRoots ?? [],
+    qualityRevision: category.qualityRevision ?? 1,
+  }),
+]));
 const categorySignature = JSON.stringify({
   revision: OUTSIDE_LIBRARY_QUERY_REVISION,
   globalUniqueness: true,
-  categories: categories.map(({ id, roots, excludeWeapons, excludeRoots }) => ({ id, roots, excludeWeapons: Boolean(excludeWeapons), excludeRoots: excludeRoots ?? [] })),
+  categorySignatures: Object.fromEntries(categorySignatures),
 });
+
+function matchesCheckpointCategory(checkpoint, category) {
+  const currentSignature = categorySignatures.get(category.id);
+  if (checkpoint?.categorySignatures?.[category.id] === currentSignature) return true;
+
+  // Schema-5 checkpoints created before per-category signatures are migrated
+  // by comparing their original category definition one category at a time.
+  try {
+    const previous = JSON.parse(checkpoint?.categorySignature || 'null');
+    const savedCategory = previous?.categories?.find(item => item.id === category.id);
+    if (!savedCategory) return false;
+    const migratedSignature = JSON.stringify({
+      revision: previous.revision,
+      globalUniqueness: previous.globalUniqueness,
+      id: savedCategory.id,
+      roots: savedCategory.roots,
+      excludeWeapons: Boolean(savedCategory.excludeWeapons),
+      excludeRoots: savedCategory.excludeRoots ?? [],
+      qualityRevision: 1,
+    });
+    return migratedSignature === currentSignature;
+  } catch {
+    return false;
+  }
+}
 
 async function readCheckpoint() {
   try {
@@ -284,10 +367,11 @@ async function main() {
     category.id,
     Object.fromEntries(languages.map(language => [language, new Set()])),
   ]));
-  const checkpointMatchesCurrentQuery = checkpoint?.schema === 5 && checkpoint.categorySignature === categorySignature;
   const validCheckpointBanks = new Map(categories.map(category => [
     category.id,
-    checkpointMatchesCurrentQuery && isValidCheckpointBank(checkpoint?.banks?.[category.id]),
+    checkpoint?.schema === 5
+      && matchesCheckpointCategory(checkpoint, category)
+      && isValidCheckpointBank(checkpoint?.banks?.[category.id], category.id),
   ]));
   const banks = new Map(categories.map(category => [
     category.id,
@@ -297,7 +381,7 @@ async function main() {
     const saved = validCheckpointBanks.get(category.id) ? checkpoint.cursors?.[category.id] : null;
     return [category.id, restoreCheckpointCursor(saved, category.roots.length)];
   }));
-  const exhausted = new Set(checkpointMatchesCurrentQuery && Array.isArray(checkpoint.exhausted)
+  const exhausted = new Set(Array.isArray(checkpoint?.exhausted)
     ? checkpoint.exhausted.filter(id =>
       categories.some(category => category.id === id) && validCheckpointBanks.get(id))
     : []);
@@ -350,6 +434,7 @@ async function main() {
       schema: 5,
       targetPerCategory: TARGET_PER_CATEGORY,
       categorySignature,
+      categorySignatures: Object.fromEntries(categorySignatures),
       banks: Object.fromEntries(categories.map(category => [category.id, banks.get(category.id)])),
       cursors: Object.fromEntries(cursors),
       exhausted: [...exhausted],
@@ -414,7 +499,9 @@ async function main() {
         if (seenIds.get(category.id).has(qid) || globalSeenIds.has(qid)) continue;
 
         const en = cleanLabel(row.en && row.en.value);
-        if (!en || en.length < 2 || en.length > 64) continue;
+        const description = cleanLabel(row.description && row.description.value);
+        if (!en || en.length < 2 || en.length > 64
+          || !isSuitableLibraryConcept(category.id, en, description)) continue;
         const localized = localizedById.get(qid) ?? {};
         const labels = {
           ar: cleanLabel(localized.ar),

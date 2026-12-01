@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="60" y1="0" x2="1040" y2="1350" gradientUnits="userSpaceOnUse"><stop stop-color="#25282B"/><stop offset=".48" stop-color="#101112"/><stop offset="1" stop-color="#070809"/></linearGradient>
+    <linearGradient id="gold" x1="250" y1="210" x2="850" y2="910" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0D1"/><stop offset=".25" stop-color="#E6C58E"/><stop offset=".56" stop-color="#AF7D45"/><stop offset=".76" stop-color="#F2DDB6"/><stop offset="1" stop-color="#987044"/></linearGradient>
+    <radialGradient id="halo" cx="50%" cy="43%" r="52%"><stop stop-color="#C9A56A" stop-opacity=".24"/><stop offset="1" stop-color="#C9A56A" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1080" height="1350" rx="40" fill="url(#bg)"/>
+  <rect x="34" y="34" width="1012" height="1282" rx="28" stroke="#D9BD8E" stroke-opacity=".2" stroke-width="2"/>
+  <rect x="52" y="52" width="976" height="1246" rx="20" stroke="#F5E5C9" stroke-opacity=".05"/>
+  <ellipse cx="540" cy="555" rx="430" ry="430" fill="url(#halo)"/>
+  <path d="M-80 825C140 630 280 588 455 636S817 845 1170 537" stroke="#D6AF78" stroke-width="3" stroke-opacity=".48"/>
+  <path d="M-50 895C205 691 328 701 509 744S844 917 1130 724" stroke="#F5DDB4" stroke-width="1.8" stroke-opacity=".24"/>
+  <path d="M388 790V350C388 310 421 277 462 277H759" stroke="#765633" stroke-width="94" stroke-linecap="round" stroke-linejoin="round" opacity=".5" filter="url(#glow)"/>
+  <path d="M388 790V350C388 310 421 277 462 277H759" stroke="url(#gold)" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M388 790V350C388 310 421 277 462 277H759" stroke="#FFF4DF" stroke-width="3" stroke-opacity=".7" stroke-linecap="round"/>
+  <path d="M388 530H711" stroke="#765633" stroke-width="94" stroke-linecap="round" opacity=".38" filter="url(#glow)"/>
+  <path d="M388 530H711" stroke="url(#gold)" stroke-width="78" stroke-linecap="round"/>
+  <path d="M388 530H711" stroke="#FFF4DF" stroke-width="2.5" stroke-opacity=".55" stroke-linecap="round"/>
+  <path d="M600 285C720 341 813 432 883 529" stroke="#FFF1D4" stroke-width="7" stroke-opacity=".18"/>
+  <path d="M170 1000H910" stroke="#D8B781" stroke-opacity=".42" stroke-width="2"/>
+  <text x="540" y="1098" text-anchor="middle" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="108" letter-spacing="25">FABLE</text>
+  <text x="540" y="1170" text-anchor="middle" fill="#E9DDC9" font-family="Arial, sans-serif" font-size="26" letter-spacing="8">ONE PHONE. EIGHT GAMES.</text>
+  <text x="540" y="1230" text-anchor="middle" fill="#A99A84" font-family="Arial, sans-serif" font-size="17" letter-spacing="5">PREMIUM GAME NIGHT</text>
+</svg>

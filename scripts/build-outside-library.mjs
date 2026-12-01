@@ -118,7 +118,7 @@ export function makeQuery(category, root, cursor = null) {
     throw new TypeError('Invalid Wikidata exclusion roots for category query.');
   }
 
-  // Compare Wikidata item IRIs directly so the keyset cursor can use RDF term ordering.
+  // Use a fixed IRI string cursor so the comparison stays between string values.
   const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
   const exclusionRoots = new Set([
     // Keep these exclusions in one anti-join. Repeating independent NOT EXISTS

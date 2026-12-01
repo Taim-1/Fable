@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, releaseOutsideCategoryBank } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, releaseOutsideCategoryBank } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -128,9 +128,12 @@ describe('Outside category merging', () => {
 
 
 describe('All selection completion threshold', () => {
-  it('requires exactly one hundred thousand globally unique concepts', () => {
+  it('accepts eight non-empty quality-filtered packs without requiring 100k entries', () => {
+    const minimumTotal = OUTSIDE_MIN_PER_CATEGORY * 8;
+    expect(isOutsideAllBankComplete(minimumTotal)).toBe(true);
+    expect(isOutsideAllBankComplete(minimumTotal - 1)).toBe(false);
+    expect(isOutsideAllBankComplete(99_999)).toBe(true);
     expect(isOutsideAllBankComplete(100_000)).toBe(true);
-    expect(isOutsideAllBankComplete(99_999)).toBe(false);
     expect(isOutsideAllBankComplete(100_001)).toBe(false);
     expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
   });
@@ -231,11 +234,44 @@ describe('Outside category pack validation', () => {
     expect(isOutsideDataset(fullPack(), 'food')).toBe(true);
   });
 
-  it('rejects a pack that has fewer entries even when its own count matches', () => {
+  it('rejects a pack whose item list is shorter than its declared count', () => {
     const incomplete = fullPack();
     incomplete.items.pop();
-    incomplete.count = incomplete.items.length;
     expect(isOutsideDataset(incomplete, 'food')).toBe(false);
+  });
+
+  it('accepts a smaller pack when it meets the quality floor and declares its exact size', () => {
+    const smaller = {
+      schema: 1,
+      category: 'food',
+      count: 50,
+      prompt: 'A food word',
+      items: Array.from({ length: 50 }, (_, index) => [
+        'wd-Q' + (20000 + index),
+        'طعام جديد ' + index,
+        'Common food ' + index,
+        'Aliment courant ' + index,
+        'Comida común ' + index,
+      ]),
+    };
+    expect(isOutsideDataset(smaller, 'food')).toBe(true);
+  });
+
+  it('rejects a smaller pack below the minimum quality floor', () => {
+    const tooSmall = {
+      schema: 1,
+      category: 'food',
+      count: OUTSIDE_MIN_PER_CATEGORY - 1,
+      prompt: 'A food word',
+      items: Array.from({ length: OUTSIDE_MIN_PER_CATEGORY - 1 }, (_, index) => [
+        'wd-Q' + (30000 + index),
+        'طعام ' + index,
+        'Food ' + index,
+        'Aliment ' + index,
+        'Comida ' + index,
+      ]),
+    };
+    expect(isOutsideDataset(tooSmall, 'food')).toBe(false);
   });
 
   it('rejects a pack whose manifest count does not match the actual list', () => {

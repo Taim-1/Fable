@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
 import { OutsideAllPool } from '@/core/outside-all-pool';
+import { UniquePool } from '@/core/unique-pool';
 import type { OutsideCategoryId } from '@/data/outside-categories';
 
 const localized = (value: string): Localized => ({
@@ -84,7 +85,7 @@ describe('OutsideAllPool', () => {
     const secondDraw = await first.draw();
     first.dispose();
 
-    const categoryPool = new (await import('@/core/unique-pool')).UniquePool<ContentCard>('outside', firstDraw.category);
+    const categoryPool = new UniquePool<ContentCard>('outside', firstDraw.category);
     const categoryPack = pack(firstDraw.category, 2);
     const next = await categoryPool.draw(categoryPack, () => 0);
     expect(next.item.id).not.toBe(firstDraw.item.id);

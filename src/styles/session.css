@@ -245,3 +245,15 @@
  .moderator-player{padding:6px 7px}
  .mafia-mode-picker,.mafia-count-panel{gap:7px;margin:9px 0;padding:10px}
 }
+
+
+/* Game-session code is loaded only after a player opens a game. */
+.session-loading,.session-load-error{display:grid;min-height:52vh;align-content:center;justify-items:center;gap:16px;padding:28px 18px;text-align:center}
+.session-loading{color:var(--app-gold);font-size:12px;font-weight:750;letter-spacing:.04em}
+.session-loading-indicator{width:30px;height:30px;border:2px solid rgba(201,165,106,.2);border-top-color:#C9A56A;border-radius:50%;animation:fable-session-spin .85s linear infinite}
+@keyframes fable-session-spin{to{transform:rotate(360deg)}}
+.session-load-error{max-width:420px;margin:auto}
+.session-load-error h2{margin:2px 0;color:var(--ink);font-size:20px}
+.session-load-error p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.7}
+.session-load-error .eyebrow{color:var(--app-gold)}
+.fable-app.reduced-motion .session-loading-indicator{animation:none;border-color:#C9A56A}

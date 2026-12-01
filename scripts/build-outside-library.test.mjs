@@ -220,16 +220,16 @@ describe('category quality filters and checkpoint migration', () => {
         revision: 9,
         globalUniqueness: true,
         categories: [
-          { id: 'food', roots: ['Q2095'], excludeWeapons: false, excludeRoots: [] },
-          { id: 'drinks', roots: ['Q40050'], excludeWeapons: false, excludeRoots: ['Q154'] },
+          { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], excludeWeapons: false, excludeRoots: [] },
+          { id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224'], excludeWeapons: false, excludeRoots: ['Q154'] },
         ],
       }),
     };
     expect(matchesCheckpointCategory(legacy, {
-      id: 'food', roots: ['Q2095'], excludeWeapons: false, excludeRoots: [],
+      id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], excludeWeapons: false, excludeRoots: [],
     })).toBe(true);
     expect(matchesCheckpointCategory(legacy, {
-      id: 'drinks', roots: ['Q40050', 'Q19359564'], excludeWeapons: false, excludeRoots: ['Q154'], qualityRevision: 2,
+      id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'], excludeWeapons: false, excludeRoots: ['Q154'], qualityRevision: 2,
     })).toBe(false);
   });
 

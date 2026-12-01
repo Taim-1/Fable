@@ -7,7 +7,7 @@ const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
 const rulebookGameIds = GAMES.map(game => game.id);
 
 describe('FABLE in-game rulebook', () => {
-  it('provides complete localized rules for every non-Mafia game', () => {
+  it('provides complete localized rules for every approved game', () => {
     expect(Object.keys(GAME_RULEBOOK).sort()).toEqual([...rulebookGameIds].sort());
     for (const id of rulebookGameIds) {
       for (const language of languages) {

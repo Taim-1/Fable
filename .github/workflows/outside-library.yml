@@ -1,4 +1,4 @@
-name: FABLE content library (100k entries)
+name: FABLE quality-filtered word library (up to 100k)
 on:
   workflow_dispatch:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: fable-outside-content-qlever-v3-${{ github.ref }}
+  group: fable-outside-content-qlever-v4-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,13 +41,13 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .cache/outside-library-progress.json
-          key: fable-outside-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          key: fable-outside-v4-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             fable-outside-v3-
             fable-outside-v2-
             fable-outside-v1-
 
-      - name: Collect 12,500 localized entries per category (100,000 concepts total)
+      - name: Collect popular canonical words by category (maximum 12,500 each)
         id: collect
         timeout-minutes: 330
         continue-on-error: true
@@ -98,7 +98,7 @@ jobs:
           if [ "$COLLECTION_OUTCOME" = "success" ]; then
             npm run build
           else
-            echo "The 100,000-entry collection is incomplete; the release build remains blocked."
+            echo "The eight quality-filtered category packs are not all complete; the release build remains blocked."
           fi
 
       - name: Validate generated offline word packs
@@ -117,7 +117,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No generated library changes to commit."
           else
-            git commit -m "Add verified 100k-entry Outside the Story library"
+            git commit -m "Add verified quality-filtered Outside the Story packs"
             git fetch origin "$TARGET_BRANCH"
             git rebase "origin/$TARGET_BRANCH"
             git push origin "HEAD:refs/heads/$TARGET_BRANCH"
@@ -126,5 +126,5 @@ jobs:
       - name: Report incomplete collection
         if: always() && (steps.collect.outcome != 'success' || steps.validate-packs.outcome != 'success')
         run: |
-          echo "::error::The app checks still ran, but the complete 100,000-entry pack was not generated."
+          echo "::error::The app checks still ran, but all eight complete quality-filtered packs were not generated."
           exit 1

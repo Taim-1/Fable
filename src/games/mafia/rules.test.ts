@@ -36,6 +36,8 @@ describe('Mafia rules', () => {
       expect(assignments.filter(item => isMafiaRole(item.role))).toHaveLength(count < 7 ? 1 : count < 11 ? 2 : 3);
       expect(assignments.filter(item => item.role === 'doctor')).toHaveLength(1);
       expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
+      expect(assignments.filter(item => item.role === 'sniper')).toHaveLength(count >= 7 ? 1 : 0);
+      expect(assignments.filter(item => item.role === 'good-leader')).toHaveLength(count >= 9 ? 1 : 0);
       expect(assignments.filter(item => item.role === 'citizen').length).toBeGreaterThanOrEqual(1);
     }
   });
@@ -49,7 +51,9 @@ describe('Mafia rules', () => {
     expect(assignments.filter(item => item.role === 'silencer-mafia')).toHaveLength(1);
     expect(assignments.filter(item => item.role === 'doctor')).toHaveLength(2);
     expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
-    expect(assignments.filter(item => item.role === 'citizen')).toHaveLength(5);
+    expect(assignments.filter(item => item.role === 'sniper')).toHaveLength(1);
+    expect(assignments.filter(item => item.role === 'good-leader')).toHaveLength(1);
+    expect(assignments.filter(item => item.role === 'citizen')).toHaveLength(3);
   });
 
   it('rejects invalid custom distributions, over-allocation, and a Mafia majority at game start', () => {
@@ -160,7 +164,7 @@ describe('Mafia rules', () => {
 
   it('requires every living player to vote once for another living player', () => {
     expect(resolveTownVote(['p1', 'p2', 'p3'], ['p2', 'p1', 'p2'], ['p1', 'p2', 'p3']))
-      .toEqual({ winner: 'p2', tied: false });
+      .toEqual({ winner: 'p2', tied: false, noElimination: false });
     expect(() => resolveTownVote(['p1', 'p2'], ['p2', 'p1'], ['p1', 'p2', 'p3']))
       .toThrow(RangeError);
     expect(() => resolveTownVote(['p1', 'p1', 'p3'], ['p2', 'p1', 'p2'], ['p1', 'p2', 'p3']))
@@ -171,7 +175,7 @@ describe('Mafia rules', () => {
 
   it('keeps daytime votes tied when the highest target counts match', () => {
     expect(resolveTownVote(['p1', 'p2', 'p3', 'p4'], ['p2', 'p1', 'p4', 'p3'], ['p1', 'p2', 'p3', 'p4']))
-      .toEqual({ winner: null, tied: true });
+      .toEqual({ winner: null, tied: true, noElimination: false });
   });
 
   it('reports a tie instead of randomly eliminating a player', () => {
@@ -224,12 +228,12 @@ describe('Sniper and Good Leader abilities', () => {
 
   it('uses the revealed leader vote weight when resolving a close vote', () => {
     const result = resolveTownVote(
-      ['town', 'leader', 'boss'],
-      ['town', 'boss', 'town'],
+      ['town', 'leader'],
+      ['boss', 'town'],
       alive,
-      ['town', 'leader', 'boss'],
-      [1, 3, 1],
+      ['town', 'leader'],
+      [1, 3],
     );
-    expect(result).toEqual({ winner: 'boss', tied: false, noElimination: false });
+    expect(result).toEqual({ winner: 'town', tied: false, noElimination: false });
   });
 });

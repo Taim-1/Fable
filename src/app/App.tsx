@@ -75,13 +75,16 @@ export function App():JSX.Element {
    void scheduleOrientation(activeOrientation).catch(()=>undefined);
    return;
   }
-  const orientation=window.screen?.orientation;
+  const orientation=window.screen?.orientation as unknown as {
+   lock?: (mode:OrientationMode)=>Promise<void>;
+   unlock?: ()=>void;
+  }|undefined;
   if(!orientation)return;
   if(activeOrientation==='auto'){
    orientation.unlock?.();
    return;
   }
-  void orientation.lock?.(activeOrientation).catch(()=>undefined);
+  if(orientation.lock)void orientation.lock(activeOrientation).catch(()=>undefined);
  },[activeOrientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);

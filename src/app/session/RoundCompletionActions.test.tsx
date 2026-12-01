@@ -20,11 +20,11 @@ describe('RoundCompletionActions', () => {
 
     expect(screen.getAllByRole('button')).toHaveLength(2);
     const continueButton = screen.getByRole('button', { name: /أكملوا مع النقاط/ });
-    expect(continueButton).toHaveAttribute('aria-expanded', 'false');
+    expect(continueButton.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(continueButton);
 
-    expect(screen.getByRole('button', { name: /أعيدوا اللعبة نفسها/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /اختاروا لعبة أخرى/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /أعيدوا اللعبة نفسها/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /اختاروا لعبة أخرى/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /أعيدوا اللعبة نفسها/ }));
     fireEvent.click(screen.getByRole('button', { name: /اختاروا لعبة أخرى/ }));
 
@@ -60,7 +60,7 @@ describe('RoundCompletionActions', () => {
         onRestartNight={vi.fn()}
       />,
     );
-    expect(screen.getByRole('button', { name: new RegExp(continueLabel) })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: new RegExp(freshLabel) })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: new RegExp(continueLabel) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(freshLabel) })).toBeTruthy();
   });
 });

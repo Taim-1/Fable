@@ -157,7 +157,7 @@ export function App():JSX.Element {
     {session
       ? <SessionLoadBoundary
           key={session.game.id}
-          title={copy.loading}
+          title={copy.gameLoadErrorTitle}
           message={copy.gameLoadFailed}
           backLabel={copy.backGames}
           onExit={exitSession}

@@ -18,6 +18,15 @@ describe('Outside the Story rules',()=>{
   expect(resolveOutsiderVote([2,0,2,2],2)).toMatchObject({caught:true,tie:false});
   expect(resolveOutsiderVote([1,0,1,0],1)).toMatchObject({caught:false,tie:true});
  });
+ it('ignores self-votes so a player cannot vote for themselves',()=>{
+  expect(resolveOutsiderVote([0,1,2,3],2)).toMatchObject({caught:false,tie:true,counts:[0,0,0,0]});
+ });
+ it('rejects outsider indexes and invalid votes outside the round roster',()=>{
+  expect(()=>resolveOutsiderVote([1,0],2)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([],0)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([3,0,1],1)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([1.5,0,1],1)).toThrow(RangeError);
+ });
  it('normalizes Arabic diacritics and tatweel',()=>{
   expect(normalizeOutsideGuess('مَـدْرَسَة','ar')).toBe('مدرسة');
   expect(isOutsideGuessCorrect('مَـدْرَسَة','مدرسة','ar')).toBe(true);

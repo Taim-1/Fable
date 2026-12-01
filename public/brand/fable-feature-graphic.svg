@@ -17,10 +17,10 @@
  <path d="M60 120C270 220 370 250 570 230" stroke="#C9A56A" stroke-opacity=".12" stroke-width="1"/>
  <ellipse cx="1230" cy="470" rx="360" ry="390" fill="#C9A56A" opacity=".13" filter="url(#shadow)"/>
  <g transform="translate(130 92) scale(.73)">
-  <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="url(#gold)" filter="url(#glow)"/>
-  <path d="M132 235 C151 178 189 145 245 137 C303 129 352 112 384 75 C376 114 350 139 305 153 C250 170 208 165 176 196 C156 215 145 240 132 260 C127 251 128 242 132 235Z" fill="url(#light)" opacity=".6"/>
-  <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="url(#gold)" filter="url(#glow)"/>
-  <path d="M144 319 C170 277 199 250 245 239 C292 228 345 229 376 194 C365 229 341 252 299 266 C253 282 208 278 174 309 C158 324 146 346 134 367 C134 348 137 333 144 319Z" fill="url(#light)" opacity=".55"/>
+ <path d="M142 112C142 82 166 58 196 58H389C414 58 432 76 432 100C432 124 414 142 389 142H229V216H342C367 216 385 234 385 258C385 282 367 300 342 300H229V402C229 430 211 448 185 448C159 448 141 430 141 402V112Z" fill="url(#gold)"/>
+ <path d="M205 78H386" stroke="#FFF8EA" stroke-opacity=".58" stroke-width="4" stroke-linecap="round"/>
+ <path d="M177 160V392" stroke="#FFF8EA" stroke-opacity=".33" stroke-width="3" stroke-linecap="round"/>
+ <path d="M231 236H337" stroke="#FFF8EA" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
  </g>
  <text x="170" y="475" fill="#F1E9DC" font-family="Georgia, 'Times New Roman', serif" font-size="110" font-weight="400" letter-spacing="27">FABLE</text>
  <text x="178" y="535" fill="#D7C9B4" font-family="Arial, sans-serif" font-size="25" letter-spacing="1.2">One phone. Eight games.</text>
@@ -44,8 +44,10 @@
  <rect x="1000" y="86" width="485" height="738" rx="58" fill="url(#screen)" stroke="#C9A56A" stroke-opacity=".32" stroke-width="1.5"/>
  <rect x="1163" y="99" width="160" height="23" rx="12" fill="#050607"/>
  <g transform="translate(1196 139) scale(.19)">
-  <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="url(#gold)"/>
-  <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="url(#gold)"/>
+ <path d="M142 112C142 82 166 58 196 58H389C414 58 432 76 432 100C432 124 414 142 389 142H229V216H342C367 216 385 234 385 258C385 282 367 300 342 300H229V402C229 430 211 448 185 448C159 448 141 430 141 402V112Z" fill="url(#gold)"/>
+ <path d="M205 78H386" stroke="#FFF8EA" stroke-opacity=".58" stroke-width="4" stroke-linecap="round"/>
+ <path d="M177 160V392" stroke="#FFF8EA" stroke-opacity=".33" stroke-width="3" stroke-linecap="round"/>
+ <path d="M231 236H337" stroke="#FFF8EA" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
  </g>
  <text x="1242" y="220" text-anchor="middle" fill="#F1E9DC" font-family="Georgia, serif" font-size="30" letter-spacing="10">FABLE</text>
  <text x="1242" y="247" text-anchor="middle" fill="#AFA391" font-family="Arial, sans-serif" font-size="10" letter-spacing="3">CHOOSE YOUR GAME</text>

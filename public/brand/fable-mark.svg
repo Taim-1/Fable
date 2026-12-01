@@ -9,12 +9,9 @@
  <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)"/>
  <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#sheen)"/>
  <rect x="19" y="19" width="474" height="474" rx="111" fill="none" stroke="#D8BB8A" stroke-opacity=".34" stroke-width="2"/>
- <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="#6E4E2F" opacity=".55" filter="url(#glow)"/>
- <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="url(#gold)"/>
- <path d="M132 235 C151 178 189 145 245 137 C303 129 352 112 384 75 C376 114 350 139 305 153 C250 170 208 165 176 196 C156 215 145 240 132 260 C127 251 128 242 132 235Z" fill="url(#light)" opacity=".6"/>
- <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="#5E432A" opacity=".55" filter="url(#glow)"/>
- <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="url(#gold)"/>
- <path d="M144 319 C170 277 199 250 245 239 C292 228 345 229 376 194 C365 229 341 252 299 266 C253 282 208 278 174 309 C158 324 146 346 134 367 C134 348 137 333 144 319Z" fill="url(#light)" opacity=".55"/>
- <path d="M160 177 C179 146 211 132 245 127" stroke="#FFF7E7" stroke-opacity=".56" stroke-width="3" stroke-linecap="round"/>
- <path d="M161 294 C185 263 214 249 247 243" stroke="#FFF7E7" stroke-opacity=".42" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M142 112C142 82 166 58 196 58H389C414 58 432 76 432 100C432 124 414 142 389 142H229V216H342C367 216 385 234 385 258C385 282 367 300 342 300H229V402C229 430 211 448 185 448C159 448 141 430 141 402V112Z" fill="#6E4E2F" opacity=".58" filter="url(#glow)"/>
+ <path d="M142 112C142 82 166 58 196 58H389C414 58 432 76 432 100C432 124 414 142 389 142H229V216H342C367 216 385 234 385 258C385 282 367 300 342 300H229V402C229 430 211 448 185 448C159 448 141 430 141 402V112Z" fill="url(#gold)"/>
+ <path d="M205 78H386" stroke="#FFF8EA" stroke-opacity=".58" stroke-width="4" stroke-linecap="round"/>
+ <path d="M177 160V392" stroke="#FFF8EA" stroke-opacity=".33" stroke-width="3" stroke-linecap="round"/>
+ <path d="M231 236H337" stroke="#FFF8EA" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
 </svg>

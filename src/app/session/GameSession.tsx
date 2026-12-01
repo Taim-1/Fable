@@ -165,7 +165,7 @@ export function GameSession(props:Props):JSX.Element {
  return <StandardGameSession {...props}/>;
 }
 
-function StandardGameSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
+function StandardGameSession({game,players,language,onExit,onAward,tournament,onResetTournament}:Props):JSX.Element {
  const copy=messages[language];
  const [selectedCategory,setSelectedCategory]=useState<OutsideSelectionId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
@@ -234,6 +234,14 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     setOutsidePackStatus(getOutsideSelectionPackStatus(selectedCategory));
     setOutsideReadyCategory(selectedCategory);
    }
+  }).catch(()=>{
+   if(!active)return;
+   const bundled=getContentBank('outside',language);
+   const fallback=bundled.filter(item=>item.value.category!==undefined
+    &&(selectedCategory==='all'||item.value.category===selectedCategory));
+   setOutsideCategoryBank(fallback);
+   setOutsidePackStatus('starter');
+   setOutsideReadyCategory(selectedCategory);
   });
   return ()=>{active=false;};
  },[game.id,selectedCategory]);

@@ -25,6 +25,14 @@ export function getOutsideCategoryPackStatus(category: OutsideCategoryId): Outsi
   return packStatus.get(category) ?? 'loading';
 }
 
+export function releaseOutsideCategoryBank(category: OutsideCategoryId): void {
+  cache.delete(category);
+}
+
+export function setOutsideAllSelectionStatus(status: OutsideCategoryPackStatus): void {
+  allSelectionStatus = status;
+}
+
 export function getOutsideSelectionPackStatus(selection: OutsideSelectionId): OutsideCategoryPackStatus {
   return selection === 'all' ? allSelectionStatus : getOutsideCategoryPackStatus(selection);
 }

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { makeLabelsQuery, makeQuery, OUTSIDE_LIBRARY_QUERY_REVISION } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor } from './build-outside-library.mjs';
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(5);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(9);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -19,6 +19,19 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('FILTER(STR(?item) > STR(wd:Q12345))');
     expect(() => makeQuery({ excludeWeapons: false }, 'Q11460', 'not-an-id')).toThrow(TypeError);
     expect(() => makeQuery({ excludeRoots: ['Qbad'] }, 'Q11460')).toThrow(TypeError);
+  });
+
+  it('excludes human and Wikimedia meta entities from every category query', () => {
+    const query = makeQuery({ excludeWeapons: false }, 'Q40050');
+    for (const id of ['Q5', 'Q4167410', 'Q4167836', 'Q13406463']) {
+      expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:' + id + ' . }');
+      expect(query).toContain('FILTER NOT EXISTS { ?item wdt:P279+ wd:' + id + ' . }');
+    }
+  });
+
+  it('deduplicates global and category-specific exclusion roots', () => {
+    const query = makeQuery({ excludeRoots: ['Q5'] }, 'Q729');
+    expect(query.match(/wd:Q5 \. \}/g)).toHaveLength(2);
   });
 
   it('rejects unsafe roots and omits weapon descendants for tool categories', () => {
@@ -41,5 +54,191 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('VALUES ?item { wd:Q42 wd:Q1 }');
     expect(query).toContain('("ar", "fr", "es")');
     expect(() => makeLabelsQuery(['invalid'])).toThrow(TypeError);
+  });
+});
+
+
+describe('global content uniqueness', () => {
+  const labels = (ar, en, fr, es) => ({ ar, en, fr, es });
+  const index = () => ({
+    ids: new Set(['Q1']),
+    labels: {
+      ar: new Set(['تفاحه']),
+      en: new Set(['apple']),
+      fr: new Set(['pomme']),
+      es: new Set(['manzana']),
+    },
+  });
+
+  it('accepts a new source concept with four distinct localized labels', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(true);
+  });
+
+  it('normalizes Latin accents before checking global duplicates', () => {
+    const seen = index();
+    seen.labels.fr.add('ecole');
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'ÉCOLE', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('normalizes Arabic taa marbuta variants before checking global duplicates', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('تفاحة', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects source IDs already assigned to another category', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q1', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated Arabic label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('تفاحه', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated English label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'apple', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated French label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'pomme', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects a repeated Spanish label across categories', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'banane', 'manzana'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it('rejects incomplete translations instead of silently accepting a partial entry', () => {
+    const seen = index();
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', '', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
+  it.each([
+    ['ar', '!!!'],
+    ['en', '---'],
+    ['fr', '…'],
+    ['es', '___'],
+  ])('rejects punctuation-only normalized %s labels', (language, invalidLabel) => {
+    const seen = index();
+    const candidate = labels('موز', 'banana', 'banane', 'plátano');
+    candidate[language] = invalidLabel;
+    expect(isGloballyUniqueEntry('Q2', candidate, seen.ids, seen.labels)).toBe(false);
+  });
+
+});
+
+
+describe('checkpoint recovery guards', () => {
+  const validRow = ['wd-Q42', 'تفاحة', 'Apple', 'Pomme', 'Manzana'];
+
+  it('accepts empty and structurally valid saved category banks', () => {
+    expect(isValidCheckpointBank([])).toBe(true);
+    expect(isValidCheckpointBank([validRow])).toBe(true);
+  });
+
+  it('rejects malformed or repeated IDs in saved category banks', () => {
+    expect(isValidCheckpointBank([['wd-invalid', 'تفاحة', 'Apple', 'Pomme', 'Manzana']])).toBe(false);
+    expect(isValidCheckpointBank([validRow, validRow])).toBe(false);
+  });
+
+  it.each([
+    ['ar', ['تفاحة', 'Apple', 'Pomme', 'Manzana']],
+    ['en', ['موز', 'Apple', 'Banane', 'Plátano']],
+    ['fr', ['موز', 'Banana', 'Pomme', 'Plátano']],
+    ['es', ['موز', 'Banana', 'Banane', 'Manzana']],
+  ])('rejects normalized duplicate %s labels in a saved category bank', (_language, labels) => {
+    expect(isValidCheckpointBank([
+      validRow,
+      ['wd-Q43', ...labels],
+    ])).toBe(false);
+  });
+
+  it('rejects empty, punctuation-only, and out-of-range localized labels', () => {
+    for (const invalidLabel of ['', 'a', '!!!', 'A'.repeat(65)]) {
+      expect(isValidCheckpointBank([
+        ['wd-Q44', 'تفاحة', invalidLabel, 'Pomme', 'Manzana'],
+      ])).toBe(false);
+    }
+  });
+
+  it('restarts from the beginning when a saved cursor is malformed', () => {
+    expect(restoreCheckpointCursor({ rootIndex: 99, lastQid: 'Q42' }, 3))
+      .toEqual({ rootIndex: 0, lastQid: null });
+    expect(restoreCheckpointCursor({ rootIndex: 1, lastQid: 'invalid' }, 3))
+      .toEqual({ rootIndex: 0, lastQid: null });
+    expect(restoreCheckpointCursor({ rootIndex: 3, lastQid: 'Q42' }, 3))
+      .toEqual({ rootIndex: 0, lastQid: null });
+  });
+
+  it('preserves a valid cursor and a completed-root cursor', () => {
+    expect(restoreCheckpointCursor({ rootIndex: 1, lastQid: 'Q42' }, 3))
+      .toEqual({ rootIndex: 1, lastQid: 'Q42' });
+    expect(restoreCheckpointCursor({ rootIndex: 3, lastQid: null }, 3))
+      .toEqual({ rootIndex: 3, lastQid: null });
+  });
+});
+
+
+describe('category quality filters and checkpoint migration', () => {
+  it('rejects human-group labels from the animal bank while keeping animal concepts', () => {
+    expect(isSuitableLibraryConcept('animals', 'Buginese people')).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal')).toBe(true);
+  });
+
+  it('rejects musical-instrument and official-seal labels from tools', () => {
+    expect(isSuitableLibraryConcept('tools', 'Flageolet')).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Buffo bass')).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer')).toBe(true);
+  });
+
+  it('rejects military and weapon-related vehicle labels from transport', () => {
+    expect(isSuitableLibraryConcept('transport', 'F-16 Fighting Falcon')).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Armoured vehicle')).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bicycle')).toBe(true);
+  });
+
+  it('keeps drink and sport banks free of alcohol and hazardous sport concepts', () => {
+    expect(isSuitableLibraryConcept('drinks', 'Alcoholic beverage')).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Orange juice')).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Target shooting')).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Tennis')).toBe(true);
+  });
+
+  it('rejects unsafe labels in already saved checkpoints for the relevant category', () => {
+    const row = (id, en) => ['wd-' + id, 'عنصر', en, 'élément', 'elemento'];
+    expect(isValidCheckpointBank([row('Q44', 'Buginese people')], 'animals')).toBe(false);
+    expect(isValidCheckpointBank([row('Q45', 'Flageolet')], 'tools')).toBe(false);
+    expect(isValidCheckpointBank([row('Q46', 'Bicycle')], 'transport')).toBe(true);
+  });
+
+  it('preserves legacy checkpoints for unchanged categories only', () => {
+    const legacy = {
+      categorySignature: JSON.stringify({
+        revision: 9,
+        globalUniqueness: true,
+        categories: [
+          { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], excludeWeapons: false, excludeRoots: [] },
+          { id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224'], excludeWeapons: false, excludeRoots: ['Q154'] },
+        ],
+      }),
+    };
+    expect(matchesCheckpointCategory(legacy, {
+      id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], excludeWeapons: false, excludeRoots: [],
+    })).toBe(true);
+    expect(matchesCheckpointCategory(legacy, {
+      id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'], excludeWeapons: false, excludeRoots: ['Q154'], qualityRevision: 2,
+    })).toBe(false);
+  });
+
+  it('includes weapon and category-specific exclusions in every relevant SPARQL query', () => {
+    const animals = makeQuery({ excludeRoots: ['Q41710'] }, 'Q729');
+    expect(animals).toContain('wd:Q728');
+    expect(animals).toContain('wd:Q41710');
+    const tools = makeQuery({ excludeRoots: ['Q34379'], excludeWeapons: true }, 'Q39546');
+    expect(tools).toContain('wd:Q34379');
+    expect(tools).toContain('wd:Q728');
   });
 });

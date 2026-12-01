@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+ <defs>
+  <linearGradient id="bg" x1="40" y1="20" x2="1540" y2="890" gradientUnits="userSpaceOnUse"><stop stop-color="#1A1C1E"/><stop offset=".48" stop-color="#101112"/><stop offset="1" stop-color="#070809"/></linearGradient>
+  <linearGradient id="gold" x1="210" y1="90" x2="470" y2="520" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1D8"/><stop offset=".18" stop-color="#EAD0A0"/><stop offset=".46" stop-color="#C9A56A"/><stop offset=".72" stop-color="#A97943"/><stop offset=".9" stop-color="#E8CEA0"/><stop offset="1" stop-color="#9E7648"/></linearGradient>
+  <linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF8EA" stop-opacity=".9"/><stop offset="1" stop-color="#9C7242" stop-opacity=".08"/></linearGradient>
+  <linearGradient id="phone" x1="1010" y1="65" x2="1515" y2="850" gradientUnits="userSpaceOnUse"><stop stop-color="#55514A"/><stop offset=".18" stop-color="#181A1B"/><stop offset=".75" stop-color="#08090A"/><stop offset="1" stop-color="#3C352B"/></linearGradient>
+  <linearGradient id="screen" x1="1030" y1="110" x2="1478" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#1B1D20"/><stop offset=".48" stop-color="#101112"/><stop offset="1" stop-color="#090A0B"/></linearGradient>
+  <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292B2D"/><stop offset="1" stop-color="#17191B"/></linearGradient>
+  <radialGradient id="halo" cx="72%" cy="48%" r="50%"><stop stop-color="#C9A56A" stop-opacity=".14"/><stop offset="1" stop-color="#101112" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="25"/></filter>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <rect width="1600" height="900" fill="url(#bg)"/>
+ <rect width="1600" height="900" fill="url(#halo)"/>
+ <path d="M-80 725C185 570 410 548 625 645S1080 820 1680 335" stroke="#C9A56A" stroke-opacity=".24" stroke-width="2"/>
+ <path d="M-70 790C225 625 430 650 665 730S1125 850 1660 520" stroke="#EAD0A0" stroke-opacity=".12" stroke-width="1.5"/>
+ <path d="M60 120C270 220 370 250 570 230" stroke="#C9A56A" stroke-opacity=".12" stroke-width="1"/>
+ <ellipse cx="1230" cy="470" rx="360" ry="390" fill="#C9A56A" opacity=".13" filter="url(#shadow)"/>
+ <g transform="translate(130 92) scale(.73)">
+  <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="url(#gold)" filter="url(#glow)"/>
+  <path d="M132 235 C151 178 189 145 245 137 C303 129 352 112 384 75 C376 114 350 139 305 153 C250 170 208 165 176 196 C156 215 145 240 132 260 C127 251 128 242 132 235Z" fill="url(#light)" opacity=".6"/>
+  <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="url(#gold)" filter="url(#glow)"/>
+  <path d="M144 319 C170 277 199 250 245 239 C292 228 345 229 376 194 C365 229 341 252 299 266 C253 282 208 278 174 309 C158 324 146 346 134 367 C134 348 137 333 144 319Z" fill="url(#light)" opacity=".55"/>
+ </g>
+ <text x="170" y="475" fill="#F1E9DC" font-family="Georgia, 'Times New Roman', serif" font-size="110" font-weight="400" letter-spacing="27">FABLE</text>
+ <text x="178" y="535" fill="#D7C9B4" font-family="Arial, sans-serif" font-size="25" letter-spacing="1.2">One phone. Eight games.</text>
+ <text x="178" y="575" fill="#C9A56A" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-style="italic">Endless stories.</text>
+ <path d="M178 625H775" stroke="#C9A56A" stroke-opacity=".42" stroke-width="1.5"/>
+ <g font-family="Arial, sans-serif" fill="#E8DDCC">
+  <rect x="178" y="665" width="180" height="93" rx="18" fill="#1B1D20" stroke="#C9A56A" stroke-opacity=".34"/>
+  <rect x="374" y="665" width="180" height="93" rx="18" fill="#1B1D20" stroke="#C9A56A" stroke-opacity=".34"/>
+  <rect x="570" y="665" width="205" height="93" rx="18" fill="#1B1D20" stroke="#C9A56A" stroke-opacity=".34"/>
+  <g stroke="#C9A56A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M211 709h31l5 6v17h-42v-17Z M219 705v-5m15 5v-5 M215 720h3m9 0h3m9 0h3"/>
+   <circle cx="407" cy="712" r="14"/><path d="M407 703v10l7 4m-20-17-5-5m30 0-5 5"/>
+   <rect x="600" y="700" width="33" height="26" rx="5"/><path d="M608 710h17m-17 7h11m-6-17v-5"/>
+  </g>
+  <text x="255" y="744" text-anchor="middle" font-size="13" letter-spacing="1.4">8 GAMES</text>
+  <text x="451" y="744" text-anchor="middle" font-size="13" letter-spacing="1.4">4 LANGUAGES</text>
+  <text x="690" y="744" text-anchor="middle" font-size="13" letter-spacing="1.2">PORTRAIT + LANDSCAPE</text>
+ </g>
+ <rect x="975" y="54" width="535" height="804" rx="82" fill="url(#phone)" stroke="#B9A17D" stroke-opacity=".7" stroke-width="2.4"/>
+ <rect x="986" y="66" width="513" height="780" rx="72" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.2"/>
+ <rect x="1000" y="86" width="485" height="738" rx="58" fill="url(#screen)" stroke="#C9A56A" stroke-opacity=".32" stroke-width="1.5"/>
+ <rect x="1163" y="99" width="160" height="23" rx="12" fill="#050607"/>
+ <g transform="translate(1196 139) scale(.19)">
+  <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="url(#gold)"/>
+  <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="url(#gold)"/>
+ </g>
+ <text x="1242" y="220" text-anchor="middle" fill="#F1E9DC" font-family="Georgia, serif" font-size="30" letter-spacing="10">FABLE</text>
+ <text x="1242" y="247" text-anchor="middle" fill="#AFA391" font-family="Arial, sans-serif" font-size="10" letter-spacing="3">CHOOSE YOUR GAME</text>
+ <!-- 8 real game tiles -->
+ <g font-family="Arial, sans-serif" text-anchor="middle">
+  <g fill="url(#tile)" stroke="#C9A56A" stroke-opacity=".43">
+   <rect x="1023" y="270" width="214" height="104" rx="17"/><rect x="1248" y="270" width="214" height="104" rx="17"/>
+   <rect x="1023" y="386" width="214" height="104" rx="17"/><rect x="1248" y="386" width="214" height="104" rx="17"/>
+   <rect x="1023" y="502" width="214" height="104" rx="17"/><rect x="1248" y="502" width="214" height="104" rx="17"/>
+   <rect x="1023" y="618" width="214" height="104" rx="17"/><rect x="1248" y="618" width="214" height="104" rx="17"/>
+  </g>
+  <g stroke="#D8B783" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+   <!-- mafia: shield -->
+   <path d="M1127 287l23 8v17c0 15-9 24-23 31-14-7-23-16-23-31v-17Z"/><path d="M1117 310l7 7 14-16"/>
+   <!-- outside: open book -->
+   <path d="M1352 295c-13-10-28-10-43-5v29c15-5 30-5 43 5 13-10 28-10 43-5v-29c-15-5-30-5-43 5Z"/><path d="M1352 295v29"/>
+   <!-- who am i: mask -->
+   <path d="M1101 415q26-16 52 0v26q-26 23-52 0Z"/><circle cx="1116" cy="430" r="3"/><circle cx="1138" cy="430" r="3"/>
+   <!-- guess word: question mark -->
+   <circle cx="1352" cy="432" r="22"/><path d="M1344 425q2-11 11-10 12 1 8 12-2 5-11 9v5m0 9v1"/>
+   <!-- charades: action arcs -->
+   <circle cx="1127" cy="532" r="8"/><path d="M1127 541v24m-16-14 16 6 16-9m-16 17-12 14m12-14 13 14"/>
+   <!-- most likely: group -->
+   <circle cx="1338" cy="530" r="8"/><circle cx="1367" cy="530" r="8"/><path d="M1322 559q3-18 16-18t16 18m-2 0q3-18 16-18t16 18"/>
+   <!-- word chain: connected links -->
+   <path d="M1098 663h15m-6-7 7 7-7 7m27-7h14m-7-7 7 7-7 7"/><path d="M1118 663h11"/>
+   <!-- draw and guess: pencil -->
+   <path d="M1329 683l29-29 12 12-29 29-15 4Z"/><path d="M1329 683l12 12"/>
+  </g>
+  <g fill="#F1E9DC" font-size="13.5" font-weight="600">
+   <text x="1128" y="358">Mafia</text><text x="1355" y="358">Outside the Story</text>
+   <text x="1128" y="474">Who Am I?</text><text x="1355" y="474">Guess the Word</text>
+   <text x="1128" y="590">Charades</text><text x="1355" y="590">Most Likely To</text>
+   <text x="1128" y="706">Word Chain</text><text x="1355" y="706">Draw &amp; Guess</text>
+  </g>
+ </g>
+ <path d="M1028 758H1457" stroke="#C9A56A" stroke-opacity=".25"/>
+ <g stroke="#D3C4AB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M1081 786h-15v-15h15m-11 0v-5h7v5"/><path d="M1198 786h-16v-17h16Z m-12-12h8m-8 5h8"/>
+  <path d="M1334 771v18m-7-7 7 7 7-7"/><circle cx="1430" cy="777" r="9"/><path d="M1415 791q2-10 15-10t15 10"/>
+ </g>
+ <path d="M1144 811h196" stroke="#B9BCC2" stroke-opacity=".24" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="156" cy="174" r="3" fill="#EAD0A0" opacity=".65"/><circle cx="812" cy="285" r="2" fill="#EAD0A0" opacity=".45"/><circle cx="876" cy="700" r="2" fill="#EAD0A0" opacity=".35"/>
+</svg>

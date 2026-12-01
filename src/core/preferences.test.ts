@@ -5,13 +5,14 @@ import { normalizePreferences } from '@/core/preferences';
 const defaults: Preferences = {
   language: 'ar',
   theme: 'aurora',
+  orientation: 'auto',
   sound: true,
   reducedMotion: false,
 };
 
 describe('normalizePreferences', () => {
   it('keeps a complete valid preference object', () => {
-    const value: Preferences = { language: 'fr', theme: 'ice', sound: false, reducedMotion: true };
+    const value: Preferences = { language: 'fr', theme: 'aurora', orientation: 'landscape', sound: false, reducedMotion: true };
     expect(normalizePreferences(value, defaults)).toEqual(value);
   });
 
@@ -23,29 +24,28 @@ describe('normalizePreferences', () => {
 
   it('repairs unknown language and theme values without discarding valid toggles', () => {
     expect(normalizePreferences({
-      language: 'de',
-      theme: 'purple-palace',
-      sound: false,
-      reducedMotion: true,
+      language: 'de', theme: 'purple-palace', orientation: 'auto', sound: false, reducedMotion: true,
     }, defaults)).toEqual({
-      language: 'ar',
-      theme: 'aurora',
-      sound: false,
-      reducedMotion: true,
+      language: 'ar', theme: 'aurora', orientation: 'auto', sound: false, reducedMotion: true,
     });
   });
 
   it('repairs invalid individual fields independently', () => {
     expect(normalizePreferences({
-      language: 'en',
-      theme: 'midnight',
-      sound: 'off',
-      reducedMotion: 0,
+      language: 'en', theme: 'ice', orientation: 'diagonal', sound: 'off', reducedMotion: 0,
     }, defaults)).toEqual({
-      language: 'en',
-      theme: 'midnight',
-      sound: true,
-      reducedMotion: false,
+      language: 'en', theme: 'aurora', orientation: 'auto', sound: true, reducedMotion: false,
     });
+  });
+});
+
+describe('orientation preference migration', () => {
+  it.each(['portrait', 'landscape', 'auto'] as const)('accepts %s orientation', orientation => {
+    expect(normalizePreferences({ ...defaults, orientation }, defaults).orientation).toBe(orientation);
+  });
+
+  it('falls back safely for invalid or missing orientation values', () => {
+    expect(normalizePreferences({ ...defaults, orientation: 'sideways' }, defaults).orientation).toBe('auto');
+    expect(normalizePreferences({ language: 'ar' }, defaults).orientation).toBe('auto');
   });
 });

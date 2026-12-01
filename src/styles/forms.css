@@ -42,3 +42,68 @@
 .about-card>span{margin:7px 0;color:#D8CCB9;font-size:10px}.about-card p{margin:4px 0 12px;color:#AAA49B;font-size:9px}.about-card small{color:#77736D;font-size:7px;font-weight:850;letter-spacing:.19em}
 
 .about-card>strong{font-size:19px;letter-spacing:.34em;padding-inline-start:.34em}
+
+
+/* Landscape is a true two-column layout, not a rotated portrait page. */
+@media screen and (orientation:landscape) and (min-width:480px){
+  .setup-screen{
+    display:grid;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    grid-template-areas:
+      "back back"
+      "hero editor"
+      "heading editor"
+      "hint editor"
+      "validation editor"
+      "launch editor"
+      "note editor";
+    align-items:start;
+    column-gap:clamp(16px,3vw,32px);
+    row-gap:8px;
+    max-width:1080px;
+    margin-inline:auto;
+  }
+  .setup-screen>.back-button{grid-area:back}
+  .setup-game-hero{grid-area:hero;min-height:0;margin:0 0 8px;padding:12px 14px 17px}
+  .setup-game-hero .game-art{height:clamp(76px,17vh,112px)}
+  .setup-game-hero .game-art img{width:clamp(90px,12vw,132px);height:clamp(78px,16vh,108px)}
+  .setup-game-hero h1{font-size:clamp(19px,2.4vw,25px)}
+  .setup-game-hero p{font-size:10px}
+  .setup-heading{grid-area:heading;align-self:end;margin-bottom:2px}
+  .player-editor{grid-area:editor;align-self:stretch;max-height:calc(100dvh - 104px);overflow-y:auto}
+  .setup-hint{grid-area:hint;margin:4px}
+  .setup-screen>.validation-message{grid-area:validation}
+  .setup-launch{grid-area:launch;align-self:start;margin-top:4px}
+  .setup-screen>.offline-note{grid-area:note}
+  .settings-screen{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);
+    grid-template-areas:
+      "back back"
+      "heading heading"
+      "settings about";
+    align-items:start;
+    gap:15px clamp(16px,3vw,30px);
+    max-width:1100px;
+    margin-inline:auto;
+  }
+  .settings-screen>.back-button{grid-area:back}
+  .settings-heading{grid-area:heading;margin:4px 2px 8px}
+  .settings-card{grid-area:settings}
+  .about-card{grid-area:about;margin-top:0;min-height:100%}
+}
+@media screen and (orientation:landscape) and (min-width:480px) and (max-height:560px){
+  .setup-screen,.settings-screen{min-height:0;padding-bottom:10px}
+  .setup-game-hero{margin-bottom:3px;padding-block:8px}
+  .setup-game-hero .game-art{height:70px}
+  .setup-game-hero .game-art img{height:68px;width:82px}
+  .setup-heading{margin-bottom:0}
+  .player-editor{max-height:calc(100dvh - 72px);padding:10px}
+  .player-input-row input{height:38px}
+  .add-player-button{height:36px}
+  .settings-heading{margin-bottom:2px}
+  .settings-heading h1{font-size:21px;margin-block:3px}
+  .setting-row{min-height:58px;padding-block:8px}
+  .about-card{padding:13px}
+  .about-card img{width:40px;height:40px}
+}

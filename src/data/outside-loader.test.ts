@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { isOutsideDataset, mergeOutsideCategoryBank, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, releaseOutsideCategoryBank } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -14,6 +14,17 @@ const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
 });
 
 describe('Outside category merging', () => {
+  it('keeps curated item IDs unique without allowing a repeated ID to replace its first labels', () => {
+    const curated = [
+      item('seed-shared', localized('تفاحة', 'Apple', 'Pomme', 'Manzana')),
+      item('seed-shared', localized('موز', 'Banana', 'Banane', 'Plátano')),
+    ];
+
+    const merged = mergeOutsideCategoryBank(curated, []);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]?.value.title).toEqual(localized('تفاحة', 'Apple', 'Pomme', 'Manzana'));
+  });
+
   it('does not add remote entries that repeat curated labels in any language', () => {
     const curated = [
       item('seed-school', localized('مدرسة', 'School', 'École', 'Escuela')),
@@ -22,6 +33,65 @@ describe('Outside category merging', () => {
       item('remote-same-arabic', localized('مدرسه', 'A different English label', 'Une autre étiquette', 'Otra etiqueta')),
       item('remote-same-english', localized('طعام جديد', 'School', 'Nouveau', 'Nuevo')),
       item('remote-unique', localized('تفاحة', 'Apple', 'Pomme', 'Manzana')),
+    ];
+
+    const merged = mergeOutsideCategoryBank(curated, remote);
+    expect(merged.map(entry => entry.id)).toEqual(['seed-school', 'remote-unique']);
+  });
+
+  it('deduplicates the All selection across category boundaries in every language', () => {
+    const food = item('food-coffee', localized('قهوة', 'Coffee', 'Café', 'Café'));
+    const drinks = {
+      ...item('drinks-coffee', localized('مشروب', 'Beverage', 'Café', 'Bebida')),
+      value: {
+        ...item('drinks-coffee', localized('مشروب', 'Beverage', 'Café', 'Bebida')).value,
+        category: 'drinks',
+      },
+    };
+    const tea = item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té'));
+
+    function* categoryPacks() {
+      yield food;
+      yield drinks;
+      yield tea;
+    }
+
+    expect(mergeOutsideCategoryBank([], categoryPacks()).map(entry => entry.id))
+      .toEqual(['food-coffee', 'drinks-tea']);
+  });
+
+  it('merges async category packs incrementally and deduplicates across categories', async () => {
+    const food = item('food-apple', localized('تفاحة', 'Apple', 'Pomme', 'Manzana'));
+    const drinks = {
+      ...item('drinks-apple', localized('فاكهة', 'Fruit', 'Pomme', 'Fruta')),
+      value: {
+        ...item('drinks-apple', localized('فاكهة', 'Fruit', 'Pomme', 'Fruta')).value,
+        category: 'drinks',
+      },
+    };
+    const tea = {
+      ...item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té')),
+      value: {
+        ...item('drinks-tea', localized('شاي', 'Tea', 'Thé', 'Té')).value,
+        category: 'drinks',
+      },
+    };
+    async function* packs() {
+      yield [food];
+      yield [drinks, tea];
+    }
+
+    const merged = await mergeOutsideCategoryPacks([], packs());
+    expect(merged.map(entry => entry.id)).toEqual(['food-apple', 'drinks-tea']);
+  });
+
+  it('normalizes Latin accents before accepting localized labels', () => {
+    const curated = [
+      item('seed-school', localized('مدرسة', 'School', 'École', 'Escuela')),
+    ];
+    const remote = [
+      item('remote-school', localized('مكان', 'Place', 'ECOLE', 'Otro lugar')),
+      item('remote-unique', localized('مكتبة', 'Library', 'Bibliothèque', 'Biblioteca')),
     ];
 
     const merged = mergeOutsideCategoryBank(curated, remote);
@@ -55,6 +125,93 @@ describe('Outside category merging', () => {
 });
 
 
+
+
+describe('All selection completion threshold', () => {
+  it('requires exactly one hundred thousand globally unique concepts', () => {
+    expect(isOutsideAllBankComplete(100_000)).toBe(true);
+    expect(isOutsideAllBankComplete(99_999)).toBe(false);
+    expect(isOutsideAllBankComplete(100_001)).toBe(false);
+    expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
+  });
+});
+
+describe('offline All selection', () => {
+  it('keeps all eight categories playable when every remote pack request fails', async () => {
+    const categories = ['animals', 'clothing', 'drinks', 'food', 'places', 'sports', 'tools', 'transport'] as const;
+    categories.forEach(releaseOutsideCategoryBank);
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Network unavailable');
+    });
+
+    try {
+      const bank = await loadOutsideSelectionBank('all');
+      const actualCategories = [...new Set(bank.map(item => item.value.category))].sort();
+      expect(actualCategories).toEqual([...categories].sort());
+      expect(bank.length).toBeGreaterThanOrEqual(150);
+      expect(new Set(bank.map(item => item.id)).size).toBe(bank.length);
+      expect(getOutsideSelectionPackStatus('all')).toBe('starter');
+      for (const category of categories) {
+        expect(getOutsideCategoryPackStatus(category)).toBe('starter');
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      categories.forEach(releaseOutsideCategoryBank);
+    }
+  });
+});
+
+describe('Outside starter fallback', () => {
+  it('returns a complete, de-duplicated starter bank for All across all eight categories', () => {
+    const bank = getOutsideStarterBank('all', 'ar');
+    const categories = new Set(bank.map(item => item.value.category));
+    expect([...categories].sort()).toEqual(['animals', 'clothing', 'drinks', 'food', 'places', 'sports', 'tools', 'transport']);
+    expect(bank.length).toBeGreaterThanOrEqual(150);
+    expect(new Set(bank.map(item => item.id)).size).toBe(bank.length);
+  });
+
+  it.each(['food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport'] as const)(
+    'returns only the selected %s fallback bank',
+    category => {
+      const bank = getOutsideStarterBank(category, 'ar');
+      expect(bank.length).toBeGreaterThan(0);
+      expect(bank.every(item => item.value.category === category)).toBe(true);
+    },
+  );
+});
+
+describe('full category pack loading', () => {
+  it('uses the validated remote pack as the exact canonical category bank', async () => {
+    const dataset = {
+      schema: 1,
+      category: 'food',
+      count: OUTSIDE_TARGET_PER_CATEGORY,
+      prompt: 'A food word',
+      items: Array.from({ length: OUTSIDE_TARGET_PER_CATEGORY }, (_, index) => [
+        'wd-Q' + (index + 1),
+        'طعام ' + index,
+        'Food ' + index,
+        'Aliment ' + index,
+        'Comida ' + index,
+      ]),
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+
+    try {
+      const bank = await loadOutsideCategoryBank('food');
+      expect(bank).toHaveLength(OUTSIDE_TARGET_PER_CATEGORY);
+      expect(bank[0]?.id).toBe('wd-Q1');
+      expect(bank[bank.length - 1]?.id).toBe('wd-Q12500');
+      expect(getOutsideCategoryPackStatus('food')).toBe('complete');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe('Outside category pack validation', () => {
   const fullPack = () => ({
     schema: 1,
@@ -70,7 +227,7 @@ describe('Outside category pack validation', () => {
     ]),
   });
 
-  it('accepts a complete pack with exactly ten thousand entries', () => {
+  it('accepts a complete pack with exactly twelve thousand five hundred entries', () => {
     expect(isOutsideDataset(fullPack(), 'food')).toBe(true);
   });
 
@@ -89,5 +246,39 @@ describe('Outside category pack validation', () => {
 
   it('rejects packs assigned to the wrong category', () => {
     expect(isOutsideDataset(fullPack(), 'animals')).toBe(false);
+  });
+
+  it('rejects invalid Wikidata IDs before exposing the pack to the game', () => {
+    const malformed = fullPack();
+    malformed.items[0][0] = 'not-a-source-id';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects missing or implausibly short localized labels', () => {
+    const malformed = fullPack();
+    malformed.items[0][3] = '';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects punctuation-only localized labels after normalization', () => {
+    const malformed = fullPack();
+    malformed.items[0][2] = '!!!';
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+
+  it('rejects duplicate source IDs and accent-insensitive labels', () => {
+    const duplicateId = fullPack();
+    duplicateId.items[1][0] = duplicateId.items[0][0];
+    expect(isOutsideDataset(duplicateId, 'food')).toBe(false);
+
+    const duplicateLabel = fullPack();
+    duplicateLabel.items[1][3] = duplicateLabel.items[0][3].toUpperCase();
+    expect(isOutsideDataset(duplicateLabel, 'food')).toBe(false);
+  });
+
+  it('rejects localized labels longer than the generator and validator limit', () => {
+    const malformed = fullPack();
+    malformed.items[0][2] = 'A'.repeat(65);
+    expect(isOutsideDataset(malformed, 'food')).toBe(false);
   });
 });

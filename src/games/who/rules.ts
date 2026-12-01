@@ -1,5 +1,5 @@
 export function selectIdentityPlayer(playerCount:number,random:()=>number=Math.random,previousIndex:number|null=null):number {
-  if(!Number.isInteger(playerCount)||playerCount<2)throw new RangeError('Who Am I? requires at least two players.');
+  if(!Number.isSafeInteger(playerCount)||playerCount<2||playerCount>18)throw new RangeError('Who Am I? requires between two and eighteen players.');
   const eligible=Array.from({length:playerCount},(_,index)=>index).filter(index=>index!==previousIndex);
   const sample=random();
   const safeSample=Number.isFinite(sample)?Math.max(0,Math.min(.999999999,sample)):0;
@@ -28,4 +28,28 @@ export function hasCompletedIdentityHandoff(completedHandoffs: number, playerCou
     throw new RangeError('Identity handoff requires valid player and handoff counts.');
   }
   return completedHandoffs >= playerCount - 1;
+}
+
+
+export interface IdentityHandoffProgress {
+  readonly completedHandoffs: number;
+  readonly complete: boolean;
+}
+
+/** Counts the reveal that just finished and reports when all non-subject players have seen the identity. */
+export function advanceIdentityHandoff(
+  completedHandoffs: number,
+  playerCount: number,
+): IdentityHandoffProgress {
+  if (!Number.isInteger(playerCount) || playerCount < 2
+    || !Number.isInteger(completedHandoffs)
+    || completedHandoffs < 0
+    || completedHandoffs >= playerCount - 1) {
+    throw new RangeError('Identity handoff progress is outside the valid range.');
+  }
+  const nextCount = completedHandoffs + 1;
+  return {
+    completedHandoffs: nextCount,
+    complete: hasCompletedIdentityHandoff(nextCount, playerCount),
+  };
 }

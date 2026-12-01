@@ -1,6 +1,6 @@
 import type { Language } from '@/domain/types';
 
-export type ChainValidation = 'valid' | 'empty' | 'wrong-letter' | 'duplicate';
+export type ChainValidation = 'valid' | 'empty' | 'multiple-words' | 'wrong-letter' | 'duplicate';
 
 export function normalizeChainWord(value: string, language: Language): string {
   const normalized = value.normalize('NFKC')
@@ -18,9 +18,12 @@ export function validateNextWord(
   used: readonly string[],
   language: Language,
 ): ChainValidation {
-  const next = normalizeChainWord(candidate, language);
-  const prior = Array.from(normalizeChainWord(previous, language));
+  const trimmed = candidate.trim();
+  if (!trimmed) return 'empty';
+  if (/\s/u.test(trimmed)) return 'multiple-words';
+  const next = normalizeChainWord(trimmed, language);
   if (!next) return 'empty';
+  const prior = Array.from(normalizeChainWord(previous, language));
   if (!prior.length || Array.from(next)[0] !== prior[prior.length - 1]) return 'wrong-letter';
   if (used.some(word => normalizeChainWord(word, language) === next)) return 'duplicate';
   return 'valid';

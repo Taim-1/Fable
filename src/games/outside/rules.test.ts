@@ -6,6 +6,10 @@ describe('Outside the Story rules',()=>{
   expect(selectOutsider(5,()=>0.8)).toBe(4);
   expect(()=>selectOutsider(2)).toThrow(RangeError);
  });
+ it('rejects roster sizes above the supported maximum',()=>{
+  expect(()=>selectOutsider(19)).toThrow(RangeError);
+  expect(()=>selectOutsider(Number.MAX_SAFE_INTEGER+1)).toThrow(RangeError);
+ });
  it('avoids selecting the same outsider in consecutive rounds',()=>{
   expect(selectOutsider(4,()=>0,0)).toBe(1);
   expect(selectOutsider(4,()=>0.999999,0)).toBe(3);
@@ -13,6 +17,15 @@ describe('Outside the Story rules',()=>{
  it('finds the outsider only when the vote has one clear leader',()=>{
   expect(resolveOutsiderVote([2,0,2,2],2)).toMatchObject({caught:true,tie:false});
   expect(resolveOutsiderVote([1,0,1,0],1)).toMatchObject({caught:false,tie:true});
+ });
+ it('ignores self-votes so a player cannot vote for themselves',()=>{
+  expect(resolveOutsiderVote([0,1,2,3],2)).toMatchObject({caught:false,tie:true,counts:[0,0,0,0]});
+ });
+ it('rejects outsider indexes and invalid votes outside the round roster',()=>{
+  expect(()=>resolveOutsiderVote([1,0],2)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([],0)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([3,0,1],1)).toThrow(RangeError);
+  expect(()=>resolveOutsiderVote([1.5,0,1],1)).toThrow(RangeError);
  });
  it('normalizes Arabic diacritics and tatweel',()=>{
   expect(normalizeOutsideGuess('مَـدْرَسَة','ar')).toBe('مدرسة');

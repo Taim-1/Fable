@@ -25,6 +25,43 @@ describe('UniquePool', () => {
     const next = await new UniquePool<Demo>('word').draw(items, () => 0);
     expect(next.item.id).toBe('two');
   });
+  it('counts unique families rather than alias rows in pool totals', async () => {
+    const pool = new UniquePool<Demo>('outside');
+    const bank = [
+      { id: 'topic-a-en', familyId: 'same-topic', value: { prompt: 'A space observatory' } },
+      { id: 'topic-a-ar', familyId: 'same-topic', value: { prompt: 'مرصد فضائي' } },
+      { id: 'topic-b', familyId: 'other-topic', value: { prompt: 'An underwater station' } },
+    ];
+
+    const result = await pool.draw(bank, () => 0.99);
+    expect(result.item.id).toBe('topic-b');
+    expect(result.total).toBe(2);
+    expect(result.remaining).toBe(1);
+    expect(pool.remaining(bank)).toBe(1);
+  });
+
+  it('keeps the first canonical item when the source repeats an ID', async () => {
+    const pool = new UniquePool<Demo>('outside');
+    const bank = [
+      { id: 'same-id', familyId: 'canonical-family', value: { prompt: 'First canonical prompt' } },
+      { id: 'same-id', familyId: 'replacement-family', value: { prompt: 'Later duplicate prompt' } },
+      { id: 'other-id', familyId: 'other-family', value: { prompt: 'Another prompt' } },
+    ];
+
+    const result = await pool.draw(bank, () => 0);
+    expect(result.item.value.prompt).toBe('First canonical prompt');
+    expect(result.item.familyId).toBe('canonical-family');
+    expect(result.total).toBe(2);
+  });
+
+  it('stores a self-family identifier only once in persisted usage history', async () => {
+    const pool = new UniquePool<Demo>('charades');
+    await pool.draw([{ id: 'one', familyId: 'one', value: { prompt: 'A lighthouse' } }], () => 0);
+    const persisted = JSON.parse(localStorage.getItem('fable.v1.history.charades') ?? '{}');
+    expect(persisted.usedIds).toEqual([]);
+    expect(persisted.usedFamilies).toEqual(['one']);
+  });
+
   it('skips semantically related family variants in the same cycle', async () => {
     const pool = new UniquePool<Demo>('outside');
     const bank = [

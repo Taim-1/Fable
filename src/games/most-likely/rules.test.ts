@@ -8,6 +8,18 @@ describe('Most Likely vote tally',()=>{
   it('returns all tied winners',()=>{
     expect(tallyMostLikelyVotes([0,1,0,1],2)).toMatchObject({winners:[0,1],votesForWinner:2});
   });
+  it('returns an empty tally for invalid player counts',()=>{
+    expect(tallyMostLikelyVotes([0],0)).toEqual({counts:[],votesForWinner:0,winners:[]});
+    expect(tallyMostLikelyVotes([0],-1)).toEqual({counts:[],votesForWinner:0,winners:[]});
+    expect(tallyMostLikelyVotes([0],1.5)).toEqual({counts:[],votesForWinner:0,winners:[]});
+    expect(tallyMostLikelyVotes([0],Number.MAX_SAFE_INTEGER+1)).toEqual({counts:[],votesForWinner:0,winners:[]});
+  });
+  it('rejects roster sizes above the supported game maximum',()=>{
+    expect(tallyMostLikelyVotes([0],19)).toEqual({counts:[],votesForWinner:0,winners:[]});
+  });
+  it('returns an empty tally when the voter list exceeds the supported 18-player maximum',()=>{
+    expect(tallyMostLikelyVotes(Array.from({length:19},(_,index)=>index%2),2)).toEqual({counts:[],votesForWinner:0,winners:[]});
+  });
   it('ignores invalid player indexes',()=>{
     expect(tallyMostLikelyVotes([0,9,-1],2)).toMatchObject({winners:[0],votesForWinner:1,counts:[1,0]});
   });

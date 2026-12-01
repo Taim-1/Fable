@@ -1,6 +1,7 @@
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
 
-export type OutsideCategoryId = 'food'|'drinks'|'places'|'animals'|'professions'|'tools'|'clothing'|'sports'|'transport'|'nature';
+export type OutsideCategoryId = 'food'|'drinks'|'places'|'animals'|'tools'|'clothing'|'sports'|'transport';
+export type OutsideSelectionId = OutsideCategoryId | 'all';
 
 export interface OutsideCategory {
   readonly id: OutsideCategoryId;
@@ -16,12 +17,10 @@ export const OUTSIDE_CATEGORIES:readonly OutsideCategory[]=[
  {id:'drinks',title:t('المشروبات','Drinks','Boissons','Bebidas'),description:t('مشروبات ساخنة وباردة ومتنوعة.','Hot, cold and refreshing drinks.','Des boissons chaudes, froides et variées.','Bebidas frías, calientes y variadas.'),image:'/categories/drinks.svg'},
  {id:'places',title:t('الأماكن','Places','Lieux','Lugares'),description:t('أماكن نزورها أو نعرفها.','Places we visit or recognize.','Des lieux que nous visitons ou connaissons.','Lugares que visitamos o conocemos.'),image:'/categories/places.svg'},
  {id:'animals',title:t('الحيوانات','Animals','Animaux','Animales'),description:t('حيوانات أليفة وبرية وبحرية.','Pets, wild animals and sea life.','Animaux domestiques, sauvages et marins.','Mascotas, animales salvajes y marinos.'),image:'/categories/animals.svg'},
- {id:'professions',title:t('المهن','Professions','Métiers','Profesiones'),description:t('أعمال ومهن نراها حولنا.','Jobs and professions around us.','Des métiers que nous rencontrons.','Trabajos y profesiones de nuestro entorno.'),image:'/categories/professions.svg'},
  {id:'tools',title:t('الأدوات','Tools','Outils','Herramientas'),description:t('أدوات وأغراض نستخدمها باستمرار.','Tools and objects we use often.','Des outils et objets du quotidien.','Herramientas y objetos de uso habitual.'),image:'/categories/tools.svg'},
  {id:'clothing',title:t('الملابس','Clothing','Vêtements','Ropa'),description:t('ملابس وأحذية وإكسسوارات.','Clothes, shoes and accessories.','Vêtements, chaussures et accessoires.','Prendas, zapatos y accesorios.'),image:'/categories/clothing.svg'},
  {id:'sports',title:t('الرياضة','Sports','Sports','Deportes'),description:t('رياضات وألعاب وحركات معروفة.','Well-known sports and activities.','Des sports et activités connus.','Deportes y actividades conocidas.'),image:'/categories/sports.svg'},
  {id:'transport',title:t('المواصلات','Transport','Transports','Transporte'),description:t('وسائل نقل برية وبحرية وجوية.','Land, sea and air transport.','Des moyens de transport terrestres, maritimes et aériens.','Medios de transporte por tierra, mar y aire.'),image:'/categories/transport.svg'},
- {id:'nature',title:t('الطبيعة','Nature','Nature','Naturaleza'),description:t('عناصر ومشاهد من العالم الطبيعي.','Elements and scenes from nature.','Des éléments et paysages naturels.','Elementos y paisajes naturales.'),image:'/categories/nature.svg'},
 ];
 
 const genericPrompt=t('كلمة مألوفة من هذا التصنيف.','A familiar word from this category.','Un mot courant de cette catégorie.','Una palabra conocida de esta categoría.');
@@ -57,16 +56,6 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['animal-turtle','animals','سلحفاة','Turtle','Tortue','Tortuga'],
  ['animal-butterfly','animals','فراشة','Butterfly','Papillon','Mariposa'],
  ['animal-owl','animals','بومة','Owl','Hibou','Búho'],
- ['job-teacher','professions','معلّم','Teacher','Enseignant','Profesor'],
- ['job-doctor','professions','طبيب','Doctor','Médecin','Médico'],
- ['job-chef','professions','طاهٍ','Chef','Chef cuisinier','Cocinero'],
- ['job-pilot','professions','طيّار','Pilot','Pilote','Piloto'],
- ['job-firefighter','professions','رجل إطفاء','Firefighter','Pompier','Bombero'],
- ['job-photographer','professions','مصوّر','Photographer','Photographe','Fotógrafo'],
- ['job-driver','professions','سائق','Driver','Chauffeur','Conductor'],
- ['job-builder','professions','بنّاء','Builder','Maçon','Albañil'],
- ['job-vet','professions','طبيب بيطري','Veterinarian','Vétérinaire','Veterinario'],
- ['job-artist','professions','فنّان','Artist','Artiste','Artista'],
  ['tool-scissors','tools','مقص','Scissors','Ciseaux','Tijeras'],
  ['tool-hammer','tools','مطرقة','Hammer','Marteau','Martillo'],
  ['tool-key','tools','مفتاح','Key','Clé','Llave'],
@@ -107,16 +96,6 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['transport-helicopter','transport','مروحية','Helicopter','Hélicoptère','Helicóptero'],
  ['transport-submarine','transport','غواصة','Submarine','Sous-marin','Submarino'],
  ['transport-tram','transport','ترام','Tram','Tramway','Tranvía'],
- ['nature-mountain','nature','جبل','Mountain','Montagne','Montaña'],
- ['nature-waterfall','nature','شلال','Waterfall','Cascade','Cascada'],
- ['nature-rainbow','nature','قوس قزح','Rainbow','Arc-en-ciel','Arcoíris'],
- ['nature-desert','nature','صحراء','Desert','Désert','Desierto'],
- ['nature-forest','nature','غابة','Forest','Forêt','Bosque'],
- ['nature-river','nature','نهر','River','Rivière','Río'],
- ['nature-volcano','nature','بركان','Volcano','Volcan','Volcán'],
- ['nature-island','nature','جزيرة','Island','Île','Isla'],
- ['nature-snow','nature','ثلج','Snow','Neige','Nieve'],
- ['nature-cloud','nature','سحابة','Cloud','Nuage','Nube'],
  ['food-falafel','food','فلافل','Falafel','Falafels','Faláfel'],
  ['food-hummus','food','حمص','Hummus','Houmous','Hummus'],
  ['food-dates','food','تمر','Dates','Dattes','Dátiles'],
@@ -147,16 +126,6 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['animal-crocodile','animals','تمساح','Crocodile','Crocodile','Cocodrilo'],
  ['animal-bee','animals','نحلة','Bee','Abeille','Abeja'],
  ['animal-wolf','animals','ذئب','Wolf','Loup','Lobo'],
- ['job-nurse','professions','ممرض','Nurse','Infirmier','Enfermero'],
- ['job-engineer','professions','مهندس','Engineer','Ingénieur','Ingeniero'],
- ['job-baker','professions','خباز','Baker','Boulanger','Panadero'],
- ['job-farmer','professions','مزارع','Farmer','Agriculteur','Agricultor'],
- ['job-mechanic','professions','ميكانيكي','Mechanic','Mécanicien','Mecánico'],
- ['job-musician','professions','موسيقي','Musician','Musicien','Músico'],
- ['job-scientist','professions','عالم','Scientist','Scientifique','Científico'],
- ['job-dentist','professions','طبيب أسنان','Dentist','Dentiste','Dentista'],
- ['job-electrician','professions','كهربائي','Electrician','Électricien','Electricista'],
- ['job-journalist','professions','صحفي','Journalist','Journaliste','Periodista'],
  ['tool-screwdriver','tools','مفك براغي','Screwdriver','Tournevis','Destornillador'],
  ['tool-pliers','tools','كماشة','Pliers','Pince','Alicates'],
  ['tool-ruler','tools','مسطرة','Ruler','Règle','Regla'],
@@ -197,16 +166,6 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['transport-metro','transport','مترو','Metro','Métro','Metro'],
  ['transport-kayak','transport','قارب كاياك','Kayak','Kayak','Kayak'],
  ['transport-pickup','transport','شاحنة بيك أب','Pickup truck','Pick-up','Camioneta'],
- ['nature-beach','nature','شاطئ','Beach','Plage','Playa'],
- ['nature-cave','nature','كهف','Cave','Grotte','Cueva'],
- ['nature-lake','nature','بحيرة','Lake','Lac','Lago'],
- ['nature-glacier','nature','نهر جليدي','Glacier','Glacier','Glaciar'],
- ['nature-meadow','nature','مرج أخضر','Meadow','Prairie','Pradera'],
- ['nature-canyon','nature','وادٍ سحيق','Canyon','Canyon','Cañón'],
- ['nature-coral-reef','nature','شعاب مرجانية','Coral reef','Récif corallien','Arrecife de coral'],
- ['nature-sunrise','nature','شروق الشمس','Sunrise','Lever du soleil','Amanecer'],
- ['nature-thunderstorm','nature','عاصفة رعدية','Thunderstorm','Orage','Tormenta'],
- ['nature-aurora','nature','الشفق القطبي','Northern lights','Aurore boréale','Aurora boreal'],
 ];
 
 export const OUTSIDE_EXTRA_ITEMS:readonly ContentItem<ContentCard>[]=rows.map(([id,category,ar,en,fr,es])=>({

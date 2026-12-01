@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateIdentityGuess, hasCompletedIdentityHandoff, normalizeIdentity, selectIdentityPlayer } from './rules';
+import { advanceIdentityHandoff, evaluateIdentityGuess, hasCompletedIdentityHandoff, normalizeIdentity, selectIdentityPlayer } from './rules';
 
 describe('Who Am I? rules',()=>{
   it('selects a valid identity index for bounded random values',()=>{
@@ -7,6 +7,10 @@ describe('Who Am I? rules',()=>{
     expect(selectIdentityPlayer(4,()=>0.999999)).toBe(3);
     expect(selectIdentityPlayer(4,()=>-1)).toBe(0);
     expect(selectIdentityPlayer(4,()=>2)).toBe(3);
+  });
+  it('rejects roster sizes above the supported maximum',()=>{
+    expect(()=>selectIdentityPlayer(19)).toThrow(RangeError);
+    expect(()=>selectIdentityPlayer(Number.MAX_SAFE_INTEGER+1)).toThrow(RangeError);
   });
   it('avoids selecting the same identity player in consecutive rounds',()=>{
     expect(selectIdentityPlayer(4,()=>0,0)).toBe(1);
@@ -23,6 +27,20 @@ describe('Who Am I? rules',()=>{
     expect(hasCompletedIdentityHandoff(3,4)).toBe(true);
     expect(hasCompletedIdentityHandoff(2,3)).toBe(true);
     expect(hasCompletedIdentityHandoff(1,2)).toBe(true);
+  });
+  it('finishes identity reveals after every non-subject player has seen the card', () => {
+    const first = advanceIdentityHandoff(0, 4);
+    const second = advanceIdentityHandoff(first.completedHandoffs, 4);
+    const third = advanceIdentityHandoff(second.completedHandoffs, 4);
+
+    expect([first.complete, second.complete, third.complete]).toEqual([false, false, true]);
+    expect(third.completedHandoffs).toBe(3);
+  });
+  it('finishes the only required reveal in a two-player game', () => {
+    expect(advanceIdentityHandoff(0, 2)).toEqual({ completedHandoffs: 1, complete: true });
+  });
+  it('rejects progress beyond the final reveal', () => {
+    expect(() => advanceIdentityHandoff(3, 4)).toThrow(RangeError);
   });
   it('rejects invalid handoff counts',()=>{
     expect(()=>hasCompletedIdentityHandoff(-1,4)).toThrow(RangeError);

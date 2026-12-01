@@ -15,7 +15,7 @@ interface Props {
   readonly query:string;
   readonly onQuery:(value:string)=>void;
   readonly onSelect:(game:GameDefinition)=>void;
-  readonly onPage:(page:'home'|'themes'|'settings')=>void;
+  readonly onPage:(page:'home'|'settings')=>void;
   readonly tournament:readonly PlayerTournamentScore[];
   readonly onResetTournament:()=>void;
   readonly reducedMotion:boolean;
@@ -49,6 +49,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <section className="hero-panel" style={{'--hero-glow':theme.glow} as React.CSSProperties}>
         <div className="hero-cosmos"/>
+        <img className="hero-artwork" src="/brand/fable-hero-art.svg" alt="" aria-hidden="true" loading="eager" decoding="async"/>
         <div className="hero-brand">
           <Brand compact/>
           <h1>FABLE</h1>
@@ -118,7 +119,6 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <nav className="bottom-nav" aria-label="Main navigation">
         <button className="active" onClick={()=>onPage('home')}><span className="nav-symbol nav-home"/><small>{copy.home}</small></button>
-        <button onClick={()=>onPage('themes')}><span className="nav-symbol nav-theme"/><small>{copy.themes}</small></button>
         <button onClick={()=>onPage('settings')}><span className="nav-symbol nav-settings"/><small>{copy.settings}</small></button>
       </nav>
     </motion.section>

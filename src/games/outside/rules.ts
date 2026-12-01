@@ -1,5 +1,5 @@
 export function selectOutsider(playerCount:number,random:()=>number=Math.random,previousIndex:number|null=null):number {
-  if(!Number.isInteger(playerCount)||playerCount<3)throw new RangeError('Outside the Story requires at least three players.');
+  if(!Number.isSafeInteger(playerCount)||playerCount<3||playerCount>18)throw new RangeError('Outside the Story requires between three and eighteen players.');
   const eligible=Array.from({length:playerCount},(_,index)=>index).filter(index=>index!==previousIndex);
   const sample=random();
   const safeSample=Number.isFinite(sample)?Math.max(0,Math.min(.999999999,sample)):0;
@@ -7,8 +7,16 @@ export function selectOutsider(playerCount:number,random:()=>number=Math.random,
 }
 
 export function resolveOutsiderVote(votes:readonly number[],outsiderIndex:number):{caught:boolean;tie:boolean;counts:readonly number[]} {
+  if(!Number.isSafeInteger(outsiderIndex)||outsiderIndex<0||outsiderIndex>=votes.length) {
+    throw new RangeError('The outsider index must identify a player in the vote.');
+  }
   const counts=Array.from({length:votes.length},()=>0);
-  for(const vote of votes)if(Number.isInteger(vote)&&vote>=0&&vote<counts.length)counts[vote]=(counts[vote]??0)+1;
+  votes.forEach((vote,voterIndex)=>{
+    if(!Number.isSafeInteger(vote)||vote<0||vote>=counts.length) {
+      throw new RangeError('Every outsider vote must target a player in the round.');
+    }
+    if(vote!==voterIndex)counts[vote]=(counts[vote]??0)+1;
+  });
   const high=Math.max(0,...counts);
   const leaders=counts.flatMap((count,index)=>count===high?[index]:[]);
   const tie=leaders.length!==1;

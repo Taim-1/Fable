@@ -14,6 +14,8 @@
 .round-icon-button{display:grid;width:38px;height:38px;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.035);color:#E6D4B8;cursor:pointer}
 .round-icon-button:active{transform:scale(.96)}
 .hero-panel{position:relative;isolation:isolate;display:flex;min-height:300px;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;margin:0 -18px 24px;padding:26px 18px 20px;border:1px solid rgba(230,212,184,.14);border-left:0;border-right:0;border-radius:0 0 27px 27px;background:linear-gradient(180deg,rgba(16,17,18,.08),rgba(12,13,14,.94));box-shadow:0 18px 48px rgba(0,0,0,.2);text-align:center}
+.hero-artwork{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.34;filter:saturate(.72);pointer-events:none;user-select:none}
+.hero-brand,.hero-tagline,.hero-feature-row,.hero-caption{position:relative;z-index:1}
 .hero-cosmos{position:absolute;z-index:-2;inset:0;background:radial-gradient(ellipse at 50% 28%,var(--app-glow),transparent 52%),linear-gradient(145deg,var(--app-surface),var(--app-bg) 70%);opacity:1}
 .hero-panel:before{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(ellipse at 50% 42%,var(--hero-glow),transparent 53%),linear-gradient(180deg,transparent 20%,rgba(0,0,0,.64) 100%)}
 .hero-panel:after{position:absolute;z-index:-1;inset:-30% -20%;content:"";pointer-events:none;background:radial-gradient(ellipse at 50% 50%,var(--app-glow),transparent 42%);animation:aurora-drift 15s ease-in-out infinite alternate}
@@ -167,3 +169,62 @@
  line-height:1.7;
 }
 .fable-error-card .primary-button{width:100%;margin-top:5px}
+
+
+/* Landscape is a first-class layout, not a rotated portrait canvas. */
+@media (orientation:landscape) and (min-width:600px){
+ .app-frame{width:min(100%,1120px);padding:14px 30px calc(78px + env(safe-area-inset-bottom))}
+ .hero-panel{min-height:230px;margin:0 -30px 18px;padding:20px 30px 18px}
+ .hero-brand .brand-lockup img{width:66px;height:66px}
+ .hero-brand h1{font-size:29px}
+ .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .game-card{min-height:188px}
+ .game-art{height:94px}
+ .game-art img{width:116px;height:92px}
+ .outside-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .outside-category-card--all{grid-column:span 1;min-height:90px}
+ .session-screen{width:min(100%,1040px);margin-inline:auto}
+ .session-card{width:min(100%,900px);margin-inline:auto}
+ .drawing-board{aspect-ratio:2.15}
+ .bottom-nav{right:50%;bottom:calc(env(safe-area-inset-bottom) + 7px);left:auto;width:min(90%,420px);min-height:54px;transform:translateX(50%)}
+}
+
+@media (orientation:landscape) and (min-width:900px){
+ .game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+}
+
+
+/* Settings: compact, touch-friendly controls in the same restrained FABLE identity. */
+.settings-screen{width:100%;max-width:760px;margin:0 auto;animation:screen-enter .32s ease both}
+.settings-heading{margin:5px 0 22px}
+.settings-heading h1{margin:8px 0;color:#F1E9DC;font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,5vw,36px);font-weight:400;letter-spacing:-.025em}
+.settings-heading p{max-width:52ch;margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.settings-card{overflow:hidden;border:1px solid rgba(230,212,184,.15);border-radius:22px;background:linear-gradient(145deg,rgba(35,37,39,.88),rgba(18,19,20,.94));box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)}
+.setting-row{display:flex;min-height:78px;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;border-bottom:1px solid rgba(230,212,184,.09)}
+.setting-row:last-child{border-bottom:0}
+.setting-row>div{display:grid;min-width:0;gap:5px}
+.setting-row strong{color:#F1E9DC;font-size:12px;font-weight:720}
+.setting-row small{color:#9E9A92;font-size:9px;line-height:1.5}
+.setting-row select{max-width:56%;min-height:40px;padding:0 11px;border:1px solid rgba(201,165,106,.28);border-radius:11px;background:#1B1D20;color:#EADCC8;font:inherit;font-size:10px}
+.setting-row select:focus-visible,.setting-row button:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}
+.toggle-switch{position:relative;flex:0 0 46px;width:46px;height:26px;padding:3px;border:1px solid rgba(230,212,184,.2);border-radius:999px;background:#292B2D;cursor:pointer;transition:background .2s,border-color .2s}
+.toggle-switch i{display:block;width:18px;height:18px;border-radius:50%;background:#AAA49A;transition:transform .2s,background .2s}
+.toggle-switch.on{border-color:rgba(201,165,106,.65);background:rgba(201,165,106,.26)}
+.toggle-switch.on i{background:#E7C995;transform:translateX(20px)}
+.fable-app[dir="rtl"] .toggle-switch.on i{transform:translateX(-20px)}
+.about-card{display:grid;justify-items:center;gap:7px;margin:22px 0 8px;padding:22px 16px;border:1px solid rgba(230,212,184,.1);border-radius:20px;background:linear-gradient(145deg,rgba(201,165,106,.055),rgba(255,255,255,.018));text-align:center}
+.about-card>img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(201,165,106,.22))}
+.about-card>strong{color:#F1E9DC;font-size:15px}
+.about-card>span{color:#D4C1A3;font-size:10px;letter-spacing:.06em}
+.about-card>p{max-width:42ch;margin:4px 0;color:#969188;font-size:9px;line-height:1.6}
+.about-card>small{color:rgba(201,165,106,.65);font-size:7px;font-weight:800;letter-spacing:.22em}
+@media (orientation:landscape) and (min-width:600px){
+ .settings-screen{max-width:920px}
+ .settings-heading{margin-bottom:16px}
+ .settings-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .setting-row{min-height:88px;border-inline-end:1px solid rgba(230,212,184,.09)}
+ .setting-row:nth-child(2){border-inline-end:0}
+ .setting-row:nth-child(3),.setting-row:nth-child(4){border-bottom:0}
+ .about-card{margin-top:16px}
+}
+@media(max-width:390px){.setting-row{padding-inline:13px}.setting-row select{max-width:54%;font-size:9px}}

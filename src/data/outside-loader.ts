@@ -1,6 +1,6 @@
 import type { ContentCard, ContentItem, Language, Localized } from '@/domain/types';
 import { getContentBank } from '@/data/content';
-import type { OutsideCategoryId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 
 interface OutsideDataset {
   readonly schema: 1;
@@ -10,19 +10,37 @@ interface OutsideDataset {
   readonly items: readonly (readonly [string, string, string, string, string])[];
 }
 
-export const OUTSIDE_TARGET_PER_CATEGORY = 10_000;
+export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
 const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
+let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
+
+export function isOutsideAllBankComplete(count: number): boolean {
+  return Number.isSafeInteger(count) && count === OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+}
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
   return packStatus.get(category) ?? 'loading';
 }
 
+export function releaseOutsideCategoryBank(category: OutsideCategoryId): void {
+  cache.delete(category);
+}
+
+export function setOutsideAllSelectionStatus(status: OutsideCategoryPackStatus): void {
+  allSelectionStatus = status;
+}
+
+export function getOutsideSelectionPackStatus(selection: OutsideSelectionId): OutsideCategoryPackStatus {
+  return selection === 'all' ? allSelectionStatus : getOutsideCategoryPackStatus(selection);
+}
+
 function normalizeVisibleLabel(value: string, language: Language): string {
   let normalized = value.normalize('NFKC')
     .toLocaleLowerCase(language)
+    .normalize('NFD')
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
     .replace(/\p{M}/gu, '')
     .replace(/[أإآ]/g, 'ا')
@@ -40,46 +58,118 @@ const fallbackPrompts: Record<Language, string> = {
 export function isOutsideDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
   if (typeof value !== 'object' || value === null) return false;
   const data = value as Partial<OutsideDataset>;
-  return data.schema === 1
-    && data.category === category
-    && Number.isSafeInteger(data.count)
-    && data.count === OUTSIDE_TARGET_PER_CATEGORY
-    && data.count === data.items?.length
-    && typeof data.prompt === 'string'
-    && Array.isArray(data.items);
-}
+  if (data.schema !== 1
+    || data.category !== category
+    || !Number.isSafeInteger(data.count)
+    || data.count !== OUTSIDE_TARGET_PER_CATEGORY
+    || data.count !== data.items?.length
+    || typeof data.prompt !== 'string'
+    || !data.prompt.trim()
+    || !Array.isArray(data.items)) return false;
 
-export function mergeOutsideCategoryBank(
-  curated: readonly ContentItem<ContentCard>[],
-  remote: readonly ContentItem<ContentCard>[],
-): readonly ContentItem<ContentCard>[] {
+  // Validate uniqueness and visible labels at the boundary, before the loader
+  // constructs any game-facing objects from untrusted JSON.
+  const seenIds = new Set<string>();
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
   const seenLabels = new Map<Language, Set<string>>(
     languages.map(language => [language, new Set<string>()]),
   );
+  for (const row of data.items) {
+    if (!Array.isArray(row) || row.length !== 5) return false;
+    const [id, ar, en, fr, es] = row;
+    if (typeof id !== 'string' || !/^wd-Q[1-9]\d*$/.test(id) || seenIds.has(id)) return false;
+    const labels: Localized = { ar, en, fr, es };
+    for (const language of languages) {
+      const label = labels[language];
+      if (typeof label !== 'string' || label.trim().length < 2 || label.length > 64) return false;
+      const normalized = normalizeVisibleLabel(label, language);
+      const languageLabels = seenLabels.get(language)!;
+      if (!normalized || languageLabels.has(normalized)) return false;
+      languageLabels.add(normalized);
+    }
+    seenIds.add(id);
+  }
+  return true;
+}
+
+function createOutsideBankAccumulator(curated: readonly ContentItem<ContentCard>[]) {
+  const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
+  const seenLabels = new Map<Language, Set<string>>(
+    languages.map(language => [language, new Set<string>()]),
+  );
+  const merged: ContentItem<ContentCard>[] = [];
+  const seenIds = new Set<string>();
 
   for (const item of curated) {
+    if (seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    merged.push(item);
     for (const language of languages) {
       seenLabels.get(language)!.add(normalizeVisibleLabel(item.value.title[language], language));
     }
   }
 
-  const merged = new Map<string, ContentItem<ContentCard>>();
-  for (const item of curated) merged.set(item.id, item);
-  for (const item of remote) {
-    if (merged.has(item.id)) continue;
-    const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
-    if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
-    languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
-    merged.set(item.id, item);
-  }
-  return [...merged.values()];
+  return {
+    add(items: Iterable<ContentItem<ContentCard>>) {
+      for (const item of items) {
+        if (seenIds.has(item.id)) continue;
+        const labels = languages.map(language => normalizeVisibleLabel(item.value.title[language], language));
+        if (labels.some((label, index) => !label || seenLabels.get(languages[index]!)!.has(label))) continue;
+        languages.forEach((language, index) => seenLabels.get(language)!.add(labels[index]!));
+        seenIds.add(item.id);
+        merged.push(item);
+      }
+    },
+    finish(): readonly ContentItem<ContentCard>[] {
+      return merged;
+    },
+  };
+}
+
+export function mergeOutsideCategoryBank(
+  curated: readonly ContentItem<ContentCard>[],
+  remote: Iterable<ContentItem<ContentCard>>,
+): readonly ContentItem<ContentCard>[] {
+  const accumulator = createOutsideBankAccumulator(curated);
+  accumulator.add(remote);
+  return accumulator.finish();
+}
+
+/** Returns the small bundled starter bank for one category or all eight categories. */
+export function getOutsideStarterBank(
+  selection: OutsideSelectionId,
+  language: Language,
+): readonly ContentItem<ContentCard>[] {
+  const bundled = getContentBank('outside', language);
+  const selected = selection === 'all'
+    ? bundled
+    : bundled.filter(item => item.value.category === selection);
+  return selection === 'all' ? mergeOutsideCategoryBank([], selected) : selected;
+}
+
+export async function mergeOutsideCategoryPacks(
+  curated: readonly ContentItem<ContentCard>[],
+  packs: AsyncIterable<Iterable<ContentItem<ContentCard>>>,
+): Promise<readonly ContentItem<ContentCard>[]> {
+  const accumulator = createOutsideBankAccumulator(curated);
+  for await (const pack of packs) accumulator.add(pack);
+  return accumulator.finish();
 }
 
 async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
-  const response = await fetch('/content/outside/' + category + '.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error('Outside category data is not available yet.');
-  const raw: unknown = await response.json();
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 30_000);
+  let raw: unknown;
+  try {
+    const response = await fetch('/content/outside/' + category + '.json', {
+      cache: 'no-cache',
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error('Outside category data is not available yet.');
+    raw = await response.json();
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+  }
   if (!isOutsideDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
 
   const seen = new Set<string>();
@@ -123,8 +213,10 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     throw new Error('Outside category data count does not match its manifest.');
   }
 
-  const curated = getContentBank('outside', 'ar').filter(item => item.value.category === category);
-  return mergeOutsideCategoryBank(curated, remote);
+  // A validated full pack is the canonical 12,500-entry category.
+  // Curated starter rows are only a fallback when a full pack cannot be loaded;
+  // merging them here could silently push the bank above target or shrink it on label collisions.
+  return remote;
 }
 export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
   const existing = cache.get(category);
@@ -142,4 +234,38 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   });
   cache.set(category, pending);
   return pending;
+}
+
+
+async function* iterateOutsidePacks(): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
+  for (const category of OUTSIDE_CATEGORIES) {
+    try {
+      // Load one category at a time so eight 12.5k packs are never retained together.
+      yield await loadOutsideCategoryBank(category.id);
+    } finally {
+      // The service worker keeps downloaded packs offline; release the in-memory promise cache
+      // after the All bank has consumed this category.
+      cache.delete(category.id);
+    }
+  }
+}
+
+export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
+  if (selection !== 'all') return loadOutsideCategoryBank(selection);
+
+  allSelectionStatus = 'loading';
+  try {
+    const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks());
+    const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
+      getOutsideCategoryPackStatus(category.id) === 'complete',
+    );
+    allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(merged.length)
+      ? 'complete'
+      : 'starter';
+    return merged;
+  } catch {
+    // All must never strand the player on an endless loading screen.
+    allSelectionStatus = 'starter';
+    return getOutsideStarterBank('all', 'ar');
+  }
 }

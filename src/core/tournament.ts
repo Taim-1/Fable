@@ -31,13 +31,21 @@ export function normalizeTournament(value: unknown): TournamentState {
     const canonicalKey = playerScoreKey(entry.playerName);
     if (!canonicalKey) continue;
     const byGame: Partial<Record<GameId, number>> = { ...(scores[canonicalKey]?.byGame ?? {}) };
+    let total = Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0);
     for (const [game, points] of Object.entries(entry.byGame && typeof entry.byGame === 'object' ? entry.byGame : {})) {
-      if (['mafia','outside','who','word','charades','most-likely','word-chain','draw'].includes(game) && Number.isFinite(points) && (points as number) >= 0) {
-        byGame[game as GameId] = (byGame[game as GameId] ?? 0) + Math.floor(points as number);
-      }
+      if (!['mafia','outside','who','word','charades','most-likely','word-chain','draw'].includes(game)
+        || !Number.isSafeInteger(points) || (points as number) < 0) continue;
+      const increment = points as number;
+      const nextGameTotal = (byGame[game as GameId] ?? 0) + increment;
+      const nextTotal = total + increment;
+      // Persisted storage is untrusted: ignore unsafe values and any merge that
+      // would overflow a safe integer rather than exposing corrupted rankings.
+      if (!Number.isSafeInteger(nextGameTotal) || !Number.isSafeInteger(nextTotal)) continue;
+      byGame[game as GameId] = nextGameTotal;
+      total = nextTotal;
     }
     const playerName = scores[canonicalKey]?.playerName ?? entry.playerName.trim();
-    scores[canonicalKey] = { playerName, total: Object.values(byGame).reduce((sum, points) => sum + (points ?? 0), 0), byGame };
+    scores[canonicalKey] = { playerName, total, byGame };
   }
   const validGames = ['mafia','outside','who','word','charades','most-likely','word-chain','draw'];
   const gamesPlayed = Array.isArray(raw.gamesPlayed) ? [...new Set(raw.gamesPlayed.filter((id): id is GameId => validGames.includes(id)))]:[];

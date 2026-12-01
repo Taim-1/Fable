@@ -2,17 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
 import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
+import { OutsideAllPool } from '@/core/outside-all-pool';
 import { getContentBank } from '@/data/content';
-import { getOutsideCategoryPackStatus, loadOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
+import { getOutsideSelectionPackStatus, getOutsideStarterBank, loadOutsideSelectionBank, releaseOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
-import { selectIdentityPlayer, evaluateIdentityGuess, hasCompletedIdentityHandoff } from '@/games/who/rules';
+import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
-import { scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
+import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
-import { OUTSIDE_CATEGORIES, type OutsideCategoryId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
+import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
 
@@ -27,7 +29,7 @@ interface Props {
  readonly onExit:()=>void;
  readonly onAward:(playerName:string,points:number,gameId:GameDefinition['id'])=>void;
  readonly tournament:readonly PlayerTournamentScore[];
- readonly onResetTournament:()=>void;
+ readonly onResetTournament:()=>boolean;
 }
 
 function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {
@@ -57,8 +59,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
   return {x:Math.max(0,Math.min(event.currentTarget.width,x)),y:Math.max(0,Math.min(event.currentTarget.height,y))};
  };
  const remember=(ctx:CanvasRenderingContext2D)=>{
-  history.current.push(ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height));
-  if(history.current.length>24)history.current.shift();
+  appendDrawingHistory(history.current,ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height));
   future.current=[];
   setCanUndo(history.current.length>0);
   setCanRedo(false);
@@ -124,7 +125,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
   const ctx=canvas?.getContext('2d');
   const nextState=future.current.pop();
   if(!canvas||!ctx||!nextState)return;
-  history.current.push(ctx.getImageData(0,0,canvas.width,canvas.height));
+  appendDrawingHistory(history.current,ctx.getImageData(0,0,canvas.width,canvas.height));
   ctx.putImageData(nextState,0,0);
   setCanUndo(history.current.length>0);
   setCanRedo(future.current.length>0);
@@ -161,18 +162,18 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
 }
 
 export function GameSession(props:Props):JSX.Element {
- if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament}/>
+ if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament} onResetTournament={props.onResetTournament}/>
  return <StandardGameSession {...props}/>;
 }
 
-function StandardGameSession({game,players,language,onExit,onAward,tournament}:Props):JSX.Element {
+function StandardGameSession({game,players,language,onExit,onAward,tournament,onResetTournament}:Props):JSX.Element {
  const copy=messages[language];
- const [selectedCategory,setSelectedCategory]=useState<OutsideCategoryId|null>(null);
+ const [selectedCategory,setSelectedCategory]=useState<OutsideSelectionId|null>(null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
- const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideCategoryId|null>(null);
+ const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideSelectionId|null>(null);
  const [outsidePackStatus,setOutsidePackStatus]=useState<OutsideCategoryPackStatus>('loading');
  const bank=useMemo(()=>game.id==='outside'?outsideCategoryBank:getContentBank(game.id,language),[game.id,language,outsideCategoryBank]);
- const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
+ const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory&&selectedCategory!=='all'?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
  const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
  const [challenge,setChallenge]=useState<ContentCard|null>(null);
  const [phase,setPhase]=useState<Phase>(game.id==='outside'?'category-select':'loading');
@@ -204,6 +205,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const [identityResponse,setIdentityResponse]=useState<boolean|null>(null);
  const [identityQuestionCount,setIdentityQuestionCount]=useState(0);
  const drawEffectKey=useRef<string|null>(null);
+ const outsideAllPoolRef=useRef<OutsideAllPool|null>(null);
  const lastDrawingArtist=useRef<number|null>(null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
@@ -212,7 +214,10 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
  const drawNext=useCallback(async(advanceRound=false)=>{
   setPhase('loading');setError('');
   try{
-   const drawn=await pool.draw(categoryBank);
+   const drawn=game.id==='outside'&&selectedCategory==='all'
+    ?await (outsideAllPoolRef.current?.draw()??Promise.reject(new Error('Outside All pool is not ready.')))
+    :await pool.draw(categoryBank);
+   if(game.id==='outside'&&selectedCategory==='all')setOutsidePackStatus(getOutsideSelectionPackStatus('all'));
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setRoundNumber(value=>advanceRound?value+1:1);
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
@@ -222,21 +227,48 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat,players.length]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory]);
 
  useEffect(()=>{
-  if(game.id!=='outside'||!selectedCategory){setOutsideReadyCategory(null);setOutsidePackStatus('loading');return;}
+  if(game.id!=='outside'||!selectedCategory){
+   outsideAllPoolRef.current?.dispose();
+   outsideAllPoolRef.current=null;
+   setOutsideReadyCategory(null);
+   setOutsidePackStatus('loading');
+   setOutsideCategoryBank([]);
+   return;
+  }
+  if(selectedCategory==='all'){
+   outsideAllPoolRef.current?.dispose();
+   const allPool=new OutsideAllPool({batchSize:12,cacheSize:2});
+   outsideAllPoolRef.current=allPool;
+   setOutsideCategoryBank([]);
+   setOutsidePackStatus(getOutsideSelectionPackStatus('all'));
+   setOutsideReadyCategory('all');
+   return ()=>{
+    allPool.dispose();
+    if(outsideAllPoolRef.current===allPool)outsideAllPoolRef.current=null;
+   };
+  }
+  outsideAllPoolRef.current?.dispose();
+  outsideAllPoolRef.current=null;
   let active=true;
   setOutsidePackStatus('loading');
-  void loadOutsideCategoryBank(selectedCategory).then(items=>{
+  void loadOutsideSelectionBank(selectedCategory).then(items=>{
    if(active){
     setOutsideCategoryBank(items);
-    setOutsidePackStatus(getOutsideCategoryPackStatus(selectedCategory));
+    setOutsidePackStatus(getOutsideSelectionPackStatus(selectedCategory));
     setOutsideReadyCategory(selectedCategory);
    }
+  }).catch(()=>{
+   if(!active)return;
+   const fallback=getOutsideStarterBank(selectedCategory,language);
+   setOutsideCategoryBank(fallback);
+   setOutsidePackStatus('starter');
+   setOutsideReadyCategory(selectedCategory);
   });
-  return ()=>{active=false;};
- },[game.id,selectedCategory]);
+  return ()=>{active=false;releaseOutsideCategoryBank(selectedCategory);};
+ },[game.id,selectedCategory,language]);
 
  useEffect(()=>{
   if(game.id==='outside'&&(!selectedCategory||outsideReadyCategory!==selectedCategory)){drawEffectKey.current=null;return;}
@@ -267,8 +299,19 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   return ()=>window.clearTimeout(id);
  },[timer,timerActive]);
  useEffect(()=>{
-  if(timerActive&&timer===0){setTimerActive(false);setPhase(game.id==='draw'?'draw-review':'turn-result');}
- },[timer,timerActive,game.id]);
+  if(!timerActive||timer!==0)return;
+  setTimerActive(false);
+  if(game.id==='draw'){
+   setPhase('draw-review');
+   return;
+  }
+  if(game.id==='charades'){
+   const expiredTurn=scoreCharade(false,charadesStreaks[currentPlayer.id]??0);
+   setCharadesStreaks(current=>({...current,[currentPlayer.id]:expiredTurn.nextStreak}));
+  }
+  setResult(copy.result);
+  setPhase('turn-result');
+ },[timer,timerActive,game.id,charadesStreaks,currentPlayer.id,copy.result]);
 
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{
@@ -287,8 +330,9 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
-   if(hasCompletedIdentityHandoff(privatePassCount,players.length)){setPhase('who-question');return;}
-   setPrivatePassCount(count=>count+1);
+   const progress=advanceIdentityHandoff(privatePassCount,players.length);
+   setPrivatePassCount(progress.completedHandoffs);
+   if(progress.complete){setPhase('who-question');return;}
    setPlayerIndex(index=>(index+1)%players.length);
    setPhase('handoff');return;
   }
@@ -306,7 +350,13 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
   if(game.id==='outside'){
    const outcome=resolveOutsiderVote(next,outsiderIndex);
-   if(outcome.caught){const correctVotes=next.filter(vote=>vote===outsiderIndex).length;next.forEach((vote,playerIndex)=>{if(vote===outsiderIndex)onAward(players[playerIndex]?.name??'',2,'outside');});setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');}
+   if(outcome.caught){
+    const correctVotes=outcome.counts[outsiderIndex]??0;
+    next.forEach((vote,voterIndex)=>{
+     if(vote===outsiderIndex&&voterIndex!==vote)onAward(players[voterIndex]?.name??'',2,'outside');
+    });
+    setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');
+   }
    else{if(!outcome.tie){onAward(players[outsiderIndex]?.name??'',2,'outside');setScore(2);}setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
   }else if(game.id==='most-likely'){
    const tally=tallyMostLikelyVotes(next,players.length);
@@ -386,11 +436,13 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   const value=answer.trim();
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
-  if(validation==='empty'){setError(copy.enterNames);return;}
+  if(validation==='empty'){setError(copy.enterWord);return;}
   if(validation!=='valid'){
-   setResult(validation==='duplicate'
-    ?(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word')
-    :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name));
+   setResult(validation==='multiple-words'
+    ?copy.oneWordOnly
+    :validation==='duplicate'
+      ?(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word')
+      :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name));
    setPhase('chain-result');return;
   }
   const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');onAward(currentPlayer.name,1,'word-chain');
@@ -414,17 +466,20 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    </header>
 
    <div className="session-title-row">
-    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]:'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
+    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
    </div>
+   <GameRulesPanel gameId={game.id} language={language}/>
 
    {phase==='category-select'&&<div className="session-card category-select-card">
-    <span className="eyebrow">{copy.category} · 10</span><h2>{copy.chooseCategory}</h2>
+    <span className="eyebrow">{copy.category} · 9</span><h2>{copy.chooseCategory}</h2>
     <p>{game.description[language]}</p>
     <div className="outside-category-grid">{OUTSIDE_CATEGORIES.map(category=>(
      <button type="button" key={category.id} className="outside-category-card" onClick={()=>{setSelectedCategory(category.id);setPhase('loading');}}>
       <img src={category.image} alt="" loading="lazy"/><span><strong>{category.title[language]}</strong><small>{category.description[language]}</small></span><i aria-hidden="true">↗</i>
      </button>
-    ))}</div>
+    ))}<button type="button" className="outside-category-card outside-category-card--all" onClick={()=>{setSelectedCategory('all');setPhase('loading');}}>
+      <img src="/categories/all.svg" alt="" loading="lazy"/><span><strong>{copy.allCategories}</strong><small>{copy.allCategoriesDescription}</small></span><i aria-hidden="true">↗</i>
+    </button></div>
    </div>}
 
    {phase==='loading'&&<div className="session-card"><span className="loader-orbit"/><p>{copy.loading}</p></div>}
@@ -433,7 +488,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     <span className="session-emblem">✦</span><span className="eyebrow">{copy.round} · {roundNumber}</span>
     <h2>{game.name[language]}</h2><p>{game.description[language]}</p>
     <div className="session-note">{copy.noRepeat}</div>
-    {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:copy.outsidePackStarter}</div>}
+    {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:outsidePackStatus==='loading'?copy.outsidePackLoading:copy.outsidePackStarter}</div>}
     <button className="primary-button" onClick={startRound}>{copy.start} <span>↗</span></button>
    </div>}
 
@@ -500,7 +555,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    {phase==='guess'&&<div className="session-card">
     <span className="eyebrow">{copy.outsider}</span><h2>{players[outsiderIndex]?.name}</h2><p>{copy.topic}</p>
     <input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>
-    <button className="primary-button" onClick={submitGuess}>{copy.submit} <span>↗</span></button>
+    <button className="primary-button" disabled={!guess.trim()} onClick={submitGuess}>{copy.submit} <span>↗</span></button>
    </div>}
 
    {phase==='timed'&&<div className="session-card timed-card">
@@ -517,7 +572,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     {game.id==='charades'&&<div className="score-strip"><span>{copy.streak}</span><strong>{charadesStreaks[currentPlayer.id]??0}</strong></div>}
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
     {playerIndex===players.length-1
-      ? <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+      ? <RoundCompletionActions
+     language={language}
+     onRepeatGame={()=>void drawNext(true)}
+     onChangeGame={onExit}
+     onRestartNight={()=>{if(onResetTournament())onExit();}}
+    />
       : <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{copy.next} <span>↗</span></button>}
    </div>}
 
@@ -548,7 +608,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     <div className="review-list">{chainWords.map((item,index)=><div className="review-row accepted" key={index}><span><strong>{String(index+1).padStart(2,'0')}</strong><small>{item}</small></span></div>)}</div>
     <div className="score-strip"><span>{copy.score}</span><strong>{Math.max(0,chainWords.length-1)}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+    <RoundCompletionActions
+     language={language}
+     onRepeatGame={()=>void drawNext(true)}
+     onChangeGame={onExit}
+     onRestartNight={()=>{if(onResetTournament())onExit();}}
+    />
    </div>}
 
    {phase==='result'&&<div className="session-card result-card">
@@ -558,11 +623,16 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
     {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+    <RoundCompletionActions
+     language={language}
+     onRepeatGame={()=>void drawNext(true)}
+     onChangeGame={onExit}
+     onRestartNight={()=>{if(onResetTournament())onExit();}}
+    />
    </div>}
 
    {phase!=='category-select'&&<footer className="session-footer">
-    <span>{copy.remaining}: {remaining}</span><span>{copy.round} {cycle}</span>
+    {game.id!=='outside'&&<span>{copy.remaining}: {remaining}</span>}<span>{copy.round} {cycle}</span>
    </footer>}
   </section>
  );

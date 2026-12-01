@@ -118,7 +118,7 @@ const normalize = (value, language) => {
 
 const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|alcohol|alcoholic|beer|wine|vodka|whisky|liquor|cannabis|marijuana|cocaine)\b/i;
 
-export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '', sitelinks = 0) {
+export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '', sitelinks = OUTSIDE_MIN_SITELINKS) {
   if (!Number.isSafeInteger(Number(sitelinks)) || Number(sitelinks) < OUTSIDE_MIN_SITELINKS) return false;
   const text = (String(englishLabel || '') + ' ' + String(englishDescription || ''))
     .normalize('NFKC')

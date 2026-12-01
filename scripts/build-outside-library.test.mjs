@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
+  it('adds explicit prefixes for raw QLever API requests', () => {
+    const query = addQleverPrefixes('SELECT ?item WHERE { ?item wdt:P31 wd:Q5 . }');
+    for (const prefix of ['wd:', 'wdt:', 'wikibase:', 'rdfs:', 'schema:']) {
+      expect(query).toContain('PREFIX ' + prefix);
+    }
+    expect(query).toContain('SELECT ?item WHERE { ?item wdt:P31 wd:Q5 . }');
+  });
+
   it('keeps the official next and legacy services with an independent QLever fallback', () => {
     expect(SPARQL_ENDPOINTS.map(endpoint => endpoint.url)).toEqual([
       'https://query-next.wikidata.org/sparql',

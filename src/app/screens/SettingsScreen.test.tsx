@@ -16,10 +16,10 @@ const preferences = (language: Language): Preferences => ({
 
 describe('SettingsScreen orientation', () => {
   it.each([
-    ['ar', 'عمودي دائماً', 'أفقي دائماً', 'حسب اتجاه الجهاز'],
-    ['en', 'Always portrait', 'Always landscape', 'Follow device orientation'],
-    ['fr', 'Toujours portrait', 'Toujours paysage', 'Selon l’orientation de l’appareil'],
-    ['es', 'Siempre vertical', 'Siempre horizontal', 'Según la orientación del dispositivo'],
+    ['ar', 'عمودي', 'أفقي', 'تلقائي'],
+    ['en', 'Portrait', 'Landscape', 'Auto'],
+    ['fr', 'Vertical', 'Horizontal', 'Auto'],
+    ['es', 'Vertical', 'Horizontal', 'Auto'],
   ] as const)('shows exactly the three localized orientation modes in %s', (language, portrait, landscape, auto) => {
     const onChange = vi.fn();
     render(
@@ -31,13 +31,16 @@ describe('SettingsScreen orientation', () => {
       />,
     );
 
-    const orientation = screen.getByRole('combobox', { name: messages[language].orientation });
-    expect(within(orientation).getAllByRole('option')).toHaveLength(3);
-    expect(within(orientation).getByRole('option', { name: portrait })).toBeTruthy();
-    expect(within(orientation).getByRole('option', { name: landscape })).toBeTruthy();
-    expect(within(orientation).getByRole('option', { name: auto })).toBeTruthy();
+    const orientation = screen.getByRole('group', { name: messages[language].orientation });
+    expect(within(orientation).getAllByRole('button')).toHaveLength(3);
+    const portraitButton = within(orientation).getByRole('button', { name: new RegExp(portrait) });
+    const landscapeButton = within(orientation).getByRole('button', { name: new RegExp(landscape) });
+    const autoButton = within(orientation).getByRole('button', { name: new RegExp(auto) });
+    expect(portraitButton).toBeTruthy();
+    expect(landscapeButton).toBeTruthy();
+    expect(autoButton).toBeTruthy();
 
-    fireEvent.change(orientation, { target: { value: 'landscape' } });
+    fireEvent.click(landscapeButton);
     expect(onChange).toHaveBeenCalledWith({ orientation: 'landscape' });
   });
 

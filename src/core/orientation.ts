@@ -1,12 +1,13 @@
 import type { GameId, OrientationMode } from '@/domain/types';
 
 /**
- * Keep the app portrait-first while giving the drawing canvas the room it needs.
- * The caller restores the user's selected orientation when the drawing session ends.
+ * Respect the app-wide preference. Draw & Guess only switches to landscape
+ * when the player explicitly chooses it in the game's setup screen.
  */
 export function resolveScreenOrientation(
   preferred: OrientationMode,
   activeGame: GameId | null,
+  landscapeForDraw = false,
 ): OrientationMode {
-  return activeGame === 'draw' ? 'landscape' : preferred;
+  return activeGame === 'draw' && landscapeForDraw ? 'landscape' : preferred;
 }

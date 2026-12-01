@@ -1,31 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { validateManifest } from './validate-outside-packs.mjs';
+import { OUTSIDE_MIN_PER_CATEGORY, validateManifest } from './validate-outside-packs.mjs';
 
 const validManifest = () => ({
   schema: 1,
   generatedAt: '2026-11-30T00:00:00.000Z',
   source: 'Wikidata structured data (CC0)',
   targetPerCategory: 12_500,
+  minimumPerCategory: OUTSIDE_MIN_PER_CATEGORY,
   targetTotal: 100_000,
-  total: 100_000,
+  total: 1_000,
   languages: ['ar', 'en', 'fr', 'es'],
   counts: {
-    food: 12_500,
-    drinks: 12_500,
-    places: 12_500,
-    animals: 12_500,
-    tools: 12_500,
-    clothing: 12_500,
-    sports: 12_500,
-    transport: 12_500,
+    food: 250,
+    drinks: 100,
+    places: 150,
+    animals: 100,
+    tools: 100,
+    clothing: 100,
+    sports: 100,
+    transport: 100,
   },
   uniqueWithinEachCategory: true,
   uniqueAcrossAllCategories: true,
   categoryOverlapAllowed: false,
+  minimumSitelinks: 8,
+  canonicalLabelsOnly: true,
 });
 
 describe('Outside library manifest validation', () => {
-  it('accepts the exact eight-category, four-language, 100k manifest', () => {
+  it('accepts eight quality-filtered packs with variable per-category counts', () => {
     expect(() => validateManifest(validManifest())).not.toThrow();
   });
 
@@ -47,21 +50,42 @@ describe('Outside library manifest validation', () => {
     expect(() => validateManifest(manifest)).toThrow(/four supported languages/);
   });
 
-  it('rejects a category count below the target', () => {
+  it('rejects counts below the quality floor', () => {
     const manifest = validManifest();
-    manifest.counts.places = 12_499;
-    expect(() => validateManifest(manifest)).toThrow(/each of the eight categories/);
+    manifest.counts.places = OUTSIDE_MIN_PER_CATEGORY - 1;
+    manifest.total -= 151;
+    expect(() => validateManifest(manifest)).toThrow(/counts/);
+  });
+
+  it('rejects counts above the 12,500 category ceiling', () => {
+    const manifest = validManifest();
+    manifest.counts.food = 12_501;
+    manifest.total += 12_251;
+    expect(() => validateManifest(manifest)).toThrow(/counts/);
+  });
+
+  it('rejects a total that does not equal the sum of category counts', () => {
+    const manifest = validManifest();
+    manifest.total += 1;
+    expect(() => validateManifest(manifest)).toThrow(/counts/);
   });
 
   it('rejects unexpected category count entries', () => {
     const manifest = validManifest();
-    manifest.counts.extra = 12_500;
-    expect(() => validateManifest(manifest)).toThrow(/each of the eight categories/);
+    manifest.counts.extra = 25;
+    manifest.total += 25;
+    expect(() => validateManifest(manifest)).toThrow(/counts/);
   });
 
   it('rejects manifests that do not guarantee global uniqueness', () => {
     const manifest = validManifest();
     manifest.categoryOverlapAllowed = true;
-    expect(() => validateManifest(manifest)).toThrow(/global source and label uniqueness/);
+    expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
+  });
+
+  it('rejects an incorrect canonical-label popularity threshold', () => {
+    const manifest = validManifest();
+    manifest.minimumSitelinks = 1;
+    expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
   });
 });

@@ -10,7 +10,7 @@ describe('resolveScreenOrientation', () => {
     expect(resolveScreenOrientation('portrait', 'draw')).toBe('landscape');
   });
 
-  it('restores the user's chosen orientation for every other game', () => {
+  it("restores the user's chosen orientation for every other game", () => {
     expect(resolveScreenOrientation('portrait', 'mafia')).toBe('portrait');
     expect(resolveScreenOrientation('auto', 'outside')).toBe('auto');
     expect(resolveScreenOrientation('landscape', 'word')).toBe('landscape');

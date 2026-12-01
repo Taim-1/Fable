@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { getContentBank } from '@/data/content';
+import { UniquePool } from '@/core/unique-pool';
+import { OUTSIDE_CATEGORIES } from '@/data/outside-categories';
 import type { GameId, Language } from '@/domain/types';
 
 const games:readonly GameId[]=['mafia','outside','who','word','charades','most-likely','word-chain','draw'];
 const languages:readonly Language[]=['ar','en','fr','es'];
+
+beforeEach(() => localStorage.clear());
 
 describe('localized offline content packs',()=>{
   it('uses unique stable IDs in every game bank',()=>{
@@ -22,6 +26,33 @@ describe('localized offline content packs',()=>{
       }
     }
   });
+  it('keeps every approved game playable across repeated content cycles',async()=>{
+    for(const game of games){
+      if(game==='mafia')continue;
+      const bank=getContentBank(game,'ar');
+      const pool=new UniquePool(game);
+      const draws=[];
+      for(let index=0;index<=bank.length;index+=1)draws.push(await pool.draw(bank,()=>0));
+      const final=draws[draws.length-1];
+      expect(final?.cycle,game).toBe(2);
+      expect(final?.startedNewCycle,game).toBe(true);
+      expect(final?.item.id,game).not.toBe(draws[draws.length-2]?.item.id);
+    }
+  });
+
+  it('keeps each Outside the Story category cycling independently',async()=>{
+    for(const category of OUTSIDE_CATEGORIES){
+      const bank=getContentBank('outside','ar').filter(item=>item.value.category===category.id);
+      expect(bank.length,category.id).toBeGreaterThan(1);
+      const pool=new UniquePool('outside',category.id);
+      const draws=[];
+      for(let index=0;index<=bank.length;index+=1)draws.push(await pool.draw(bank,()=>0));
+      const final=draws[draws.length-1];
+      expect(final?.cycle,category.id).toBe(2);
+      expect(final?.startedNewCycle,category.id).toBe(true);
+    }
+  });
+
   it('does not repeat Word Chain starter words in any language',()=>{
     for(const language of languages){
       const words=getContentBank('word-chain',language).map(item=>item.value.title[language].normalize('NFKC').toLocaleLowerCase(language));

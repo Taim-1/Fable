@@ -266,8 +266,19 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
   return ()=>window.clearTimeout(id);
  },[timer,timerActive]);
  useEffect(()=>{
-  if(timerActive&&timer===0){setTimerActive(false);setPhase(game.id==='draw'?'draw-review':'turn-result');}
- },[timer,timerActive,game.id]);
+  if(!timerActive||timer!==0)return;
+  setTimerActive(false);
+  if(game.id==='draw'){
+   setPhase('draw-review');
+   return;
+  }
+  if(game.id==='charades'){
+   const expiredTurn=scoreCharade(false,charadesStreaks[currentPlayer.id]??0);
+   setCharadesStreaks(current=>({...current,[currentPlayer.id]:expiredTurn.nextStreak}));
+  }
+  setResult(copy.result);
+  setPhase('turn-result');
+ },[timer,timerActive,game.id,charadesStreaks,currentPlayer.id,copy.result]);
 
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{

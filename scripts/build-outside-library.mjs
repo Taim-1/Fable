@@ -8,7 +8,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = 25;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
-export const OUTSIDE_MIN_SITELINKS = 8;
+export const OUTSIDE_MIN_SITELINKS = 20;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
 export const OUTSIDE_LIBRARY_QUERY_REVISION = 12;
 

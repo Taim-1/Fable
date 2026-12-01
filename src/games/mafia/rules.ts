@@ -141,18 +141,20 @@ export function resolveMafiaActionTarget(
   return targetId;
 }
 
-/** A Silencer must target a living non-Mafia player not already silenced this night. */
+/** Silencers may target any living player, including a Mafia member or themselves. */
 export function resolveSilencerTarget(
   targetId: string,
   alreadySilencedIds: readonly string[],
   aliveIds: readonly string[],
-  livingMafiaIds: readonly string[],
+  _livingMafiaIds: readonly string[],
 ): string {
-  const target = resolveMafiaActionTarget(targetId, aliveIds, livingMafiaIds);
-  if (new Set(alreadySilencedIds).has(target)) {
+  const alive = new Set(aliveIds);
+  if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+  if (!alive.has(targetId)) throw new TypeError('A Silencer must target a living player.');
+  if (new Set(alreadySilencedIds).has(targetId)) {
     throw new TypeError('Each Silencer must choose a different target.');
   }
-  return target;
+  return targetId;
 }
 
 export function resolveNight(

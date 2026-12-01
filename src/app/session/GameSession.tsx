@@ -13,6 +13,7 @@ import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
+import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
 
@@ -427,6 +428,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament}:P
    <div className="session-title-row">
     {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
    </div>
+   <GameRulesPanel gameId={game.id} language={language}/>
 
    {phase==='category-select'&&<div className="session-card category-select-card">
     <span className="eyebrow">{copy.category} · 9</span><h2>{copy.chooseCategory}</h2>

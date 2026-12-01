@@ -61,6 +61,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+      - name: Refresh verification source from the current branch tip
+        if: always()
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fable-outside-generated"
+          if [ -d public/content/outside ]; then
+            cp -a public/content/outside/. "$RUNNER_TEMP/fable-outside-generated/"
+          fi
+          git fetch origin "$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
+          mkdir -p public/content/outside
+          cp -a "$RUNNER_TEMP/fable-outside-generated/." public/content/outside/
+
       - name: Install app dependencies
         if: always()
         run: npm install --no-audit --no-fund

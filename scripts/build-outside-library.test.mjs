@@ -75,6 +75,12 @@ describe('global content uniqueness', () => {
     expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(true);
   });
 
+  it('normalizes Latin accents before checking global duplicates', () => {
+    const seen = index();
+    seen.labels.fr.add('ecole');
+    expect(isGloballyUniqueEntry('Q2', labels('موز', 'banana', 'ÉCOLE', 'plátano'), seen.ids, seen.labels)).toBe(false);
+  });
+
   it('rejects source IDs already assigned to another category', () => {
     const seen = index();
     expect(isGloballyUniqueEntry('Q1', labels('موز', 'banana', 'banane', 'plátano'), seen.ids, seen.labels)).toBe(false);

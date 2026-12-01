@@ -11,7 +11,7 @@ import { scoreCharade } from '@/games/charades/rules';
 import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { validateNextWord } from '@/games/word-chain/rules';
-import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
+import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';

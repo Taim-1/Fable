@@ -7,7 +7,7 @@ export interface VoteTally {
 export function tallyMostLikelyVotes(votes:readonly number[],playerCount:number):VoteTally {
   // Player count is normally derived from the active roster, but keep this
   // pure rules boundary safe when called with malformed runtime data.
-  if(!Number.isSafeInteger(playerCount)||playerCount<=0||playerCount>18) {
+  if(!Number.isSafeInteger(playerCount)||playerCount<=0||playerCount>18||votes.length>playerCount) {
     return {counts:[],votesForWinner:0,winners:[]};
   }
   const counts=Array.from({length:playerCount},()=>0);

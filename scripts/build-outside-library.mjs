@@ -675,7 +675,7 @@ async function main() {
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
-      'Items without fewer than fifty Wikimedia sitelinks are excluded.',
+      'Items with fewer than fifty Wikimedia sitelinks are excluded.',
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');

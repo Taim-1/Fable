@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
 import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
+import { OutsideAllPool } from '@/core/outside-all-pool';
 import { getContentBank } from '@/data/content';
 import { getOutsideSelectionPackStatus, loadOutsideSelectionBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
@@ -204,6 +205,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const [identityResponse,setIdentityResponse]=useState<boolean|null>(null);
  const [identityQuestionCount,setIdentityQuestionCount]=useState(0);
  const drawEffectKey=useRef<string|null>(null);
+ const outsideAllPoolRef=useRef<OutsideAllPool|null>(null);
  const lastDrawingArtist=useRef<number|null>(null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
@@ -212,7 +214,10 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const drawNext=useCallback(async(advanceRound=false)=>{
   setPhase('loading');setError('');
   try{
-   const drawn=await pool.draw(categoryBank);
+   const drawn=game.id==='outside'&&selectedCategory==='all'
+    ?await (outsideAllPoolRef.current?.draw()??Promise.reject(new Error('Outside All pool is not ready.')))
+    :await pool.draw(categoryBank);
+   if(game.id==='outside'&&selectedCategory==='all')setOutsidePackStatus(getOutsideSelectionPackStatus('all'));
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setRoundNumber(value=>advanceRound?value+1:1);
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
@@ -222,10 +227,31 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat,players.length]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory]);
 
  useEffect(()=>{
-  if(game.id!=='outside'||!selectedCategory){setOutsideReadyCategory(null);setOutsidePackStatus('loading');return;}
+  if(game.id!=='outside'||!selectedCategory){
+   outsideAllPoolRef.current?.dispose();
+   outsideAllPoolRef.current=null;
+   setOutsideReadyCategory(null);
+   setOutsidePackStatus('loading');
+   setOutsideCategoryBank([]);
+   return;
+  }
+  if(selectedCategory==='all'){
+   outsideAllPoolRef.current?.dispose();
+   const allPool=new OutsideAllPool({batchSize:12,cacheSize:2});
+   outsideAllPoolRef.current=allPool;
+   setOutsideCategoryBank([]);
+   setOutsidePackStatus(getOutsideSelectionPackStatus('all'));
+   setOutsideReadyCategory('all');
+   return ()=>{
+    allPool.dispose();
+    if(outsideAllPoolRef.current===allPool)outsideAllPoolRef.current=null;
+   };
+  }
+  outsideAllPoolRef.current?.dispose();
+  outsideAllPoolRef.current=null;
   let active=true;
   setOutsidePackStatus('loading');
   void loadOutsideSelectionBank(selectedCategory).then(items=>{
@@ -237,14 +263,13 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   }).catch(()=>{
    if(!active)return;
    const bundled=getContentBank('outside',language);
-   const fallback=bundled.filter(item=>item.value.category!==undefined
-    &&(selectedCategory==='all'||item.value.category===selectedCategory));
+   const fallback=bundled.filter(item=>item.value.category===selectedCategory);
    setOutsideCategoryBank(fallback);
    setOutsidePackStatus('starter');
    setOutsideReadyCategory(selectedCategory);
   });
   return ()=>{active=false;};
- },[game.id,selectedCategory]);
+ },[game.id,selectedCategory,language]);
 
  useEffect(()=>{
   if(game.id==='outside'&&(!selectedCategory||outsideReadyCategory!==selectedCategory)){drawEffectKey.current=null;return;}
@@ -600,7 +625,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    </div>}
 
    {phase!=='category-select'&&<footer className="session-footer">
-    <span>{copy.remaining}: {remaining}</span><span>{copy.round} {cycle}</span>
+    {game.id!=='outside'&&<span>{copy.remaining}: {remaining}</span>}<span>{copy.round} {cycle}</span>
    </footer>}
   </section>
  );

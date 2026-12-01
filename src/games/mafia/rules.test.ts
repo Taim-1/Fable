@@ -220,6 +220,27 @@ describe('Sniper and Good Leader abilities', () => {
     expect(getTownVoteWeight('citizen', true)).toBe(1);
   });
 
+  it('rejects self-votes from Citizens and the Good Leader and rejects ineligible voters', () => {
+    expect(() => resolveTownVote(
+      ['town', 'leader'],
+      ['town', 'boss'],
+      alive,
+      ['town', 'leader'],
+    )).toThrow(TypeError);
+    expect(() => resolveTownVote(
+      ['town', 'leader'],
+      ['boss', 'leader'],
+      alive,
+      ['town', 'leader'],
+    )).toThrow(TypeError);
+    expect(() => resolveTownVote(
+      ['town', 'leader', 'boss'],
+      ['boss', 'town', 'town'],
+      alive,
+      ['town', 'leader'],
+    )).toThrow(RangeError);
+  });
+
   it('allows town players to choose no elimination', () => {
     expect(resolveTownVote(
       ['town', 'leader'],

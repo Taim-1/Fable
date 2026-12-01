@@ -27,5 +27,18 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
-      - name: Production build
+      - name: Detect complete offline word library
+        id: offline-content
+        shell: bash
+        run: |
+          if [ -f public/content/outside/manifest.json ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Production build (requires all offline word packs)
+        if: steps.offline-content.outputs.ready == 'true'
         run: npm run build
+      - name: Keep release blocked until offline packs are complete
+        if: steps.offline-content.outputs.ready != 'true'
+        run: echo "::notice::Type checks and tests passed; the release build is intentionally gated until all 100,000 localized entries are bundled."

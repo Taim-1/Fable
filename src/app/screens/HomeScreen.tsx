@@ -49,6 +49,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
 
       <section className="hero-panel" style={{'--hero-glow':theme.glow} as React.CSSProperties}>
         <div className="hero-cosmos"/>
+        <img className="hero-artwork" src="/brand/fable-hero-art.svg" alt="" aria-hidden="true" loading="eager" decoding="async"/>
         <div className="hero-brand">
           <Brand compact/>
           <h1>FABLE</h1>

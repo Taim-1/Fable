@@ -53,7 +53,7 @@ describe('Outside library manifest validation', () => {
   it('rejects counts below the quality floor', () => {
     const manifest = validManifest();
     manifest.counts.places = OUTSIDE_MIN_PER_CATEGORY - 1;
-    manifest.total -= 151;
+    manifest.total -= 126;
     expect(() => validateManifest(manifest)).toThrow(/counts/);
   });
 

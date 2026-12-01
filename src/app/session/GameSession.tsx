@@ -431,7 +431,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   const value=answer.trim();
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
-  if(validation==='empty'){setError(copy.enterNames);return;}
+  if(validation==='empty'){setError(copy.enterWord);return;}
   if(validation!=='valid'){
    setResult(validation==='multiple-words'
     ?copy.oneWordOnly

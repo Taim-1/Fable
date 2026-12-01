@@ -89,16 +89,17 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
 
   if (!text.trim() || GLOBAL_UNSUITABLE_LABEL.test(text)) return false;
 
-  if (categoryId === 'animals'
-    && /\b(?:people|person|ethnic group|population group|human population|nationality|ethnicity)\b/i.test(text)) {
-    return false;
+  if (categoryId === 'animals') {
+    const label = String(englishLabel || '').normalize('NFKC').toLowerCase();
+    if (/\b(?:people|person|ethnic group|population group|human population|nationality|ethnicity)\b/i.test(label)
+      || /\b(?:ethnic group|population group|human population|group of people|nationality|ethnicity)\b/i.test(englishDescription)) return false;
   }
   if (categoryId === 'tools'
-    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of)\b/i.test(text)) {
+    && /\b(?:musical instrument|music instrument|instrument of music|buffo bass|flageolet|seal of|\bbass\b)\b/i.test(text)) {
     return false;
   }
   if (categoryId === 'transport'
-    && /\b(?:military|combat|fighter|bomber|armou?red|tank|warship|attack aircraft)\b/i.test(text)) {
+    && /\b(?:military|combat|fighting|fighter|bomber|armou?red|tank|warship|attack aircraft)\b/i.test(text)) {
     return false;
   }
   if (categoryId === 'sports'
@@ -318,7 +319,7 @@ const categorySignature = JSON.stringify({
   categorySignatures: Object.fromEntries(categorySignatures),
 });
 
-function matchesCheckpointCategory(checkpoint, category) {
+export function matchesCheckpointCategory(checkpoint, category) {
   const currentSignature = categorySignatures.get(category.id);
   if (checkpoint?.categorySignatures?.[category.id] === currentSignature) return true;
 

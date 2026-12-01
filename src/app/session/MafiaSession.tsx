@@ -7,10 +7,13 @@ import {
   determineMafiaWinner,
   getLivingRoleIds,
   getNightKillerId,
+  getTownVoteWeight,
+  NO_ELIMINATION_TARGET,
   isMafiaRole,
   resolveMafiaActionTarget,
   resolveSilencerTarget,
   resolveNight,
+  resolveSniperShot,
   resolveTownVote,
   validateMafiaRoleCounts,
   type MafiaRole,
@@ -340,6 +343,13 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [detectiveTarget, setDetectiveTarget] = useState('');
   const [detectiveIndex, setDetectiveIndex] = useState(0);
   const [investigationLog, setInvestigationLog] = useState<readonly { detectiveId: string; targetId: string }[]>([]);
+  const [sniperTarget, setSniperTarget] = useState('');
+  const [sniperShots, setSniperShots] = useState<readonly { sniperId: string; targetId: string }[]>([]);
+  const [sniperIndex, setSniperIndex] = useState(0);
+  const [revealedGoodLeaderIds, setRevealedGoodLeaderIds] = useState<readonly string[]>([]);
+  const [leaderPromptIds, setLeaderPromptIds] = useState<readonly string[]>([]);
+  const [leaderPromptIndex, setLeaderPromptIndex] = useState(0);
+  const [pendingLeaderVote, setPendingLeaderVote] = useState<{ voterIds: readonly string[]; targetIds: readonly string[] } | null>(null);
   const [dayResult, setDayResult] = useState('');
   const [winner, setWinner] = useState<'mafia' | 'town' | null>(null);
   const [voterIndex, setVoterIndex] = useState(0);
@@ -355,17 +365,19 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const nightKillerId = getNightKillerId(roles, alive, round);
   const killerIsSilencer = nightKillerId !== null && roleFor(nightKillerId) === 'silencer-mafia';
   const livingSilencers = getLivingRoleIds(roles, alive, 'silencer-mafia');
-  const additionalSilencers = livingSilencers.filter(id => id !== nightKillerId);
   const doctors = getLivingRoleIds(roles, alive, 'doctor');
   const detectives = getLivingRoleIds(roles, alive, 'detective');
-  const currentSilencerId = additionalSilencers[silencerIndex] ?? null;
+  const snipers = getLivingRoleIds(roles, alive, 'sniper');
+  const currentSilencerId = livingSilencers[silencerIndex] ?? null;
   const currentDoctorId = doctors[doctorIndex] ?? null;
   const currentDetectiveId = detectives[detectiveIndex] ?? null;
+  const currentSniperId = snipers[sniperIndex] ?? null;
+  const eligibleVoterIds = alive.filter(id => roleFor(id) === 'citizen' || roleFor(id) === 'good-leader');
   const currentRole = roleFor(players[roleIndex]?.id ?? '');
-  const currentVoter = players.find(player => player.id === alive[voterIndex]);
+  const currentVoter = players.find(player => player.id === eligibleVoterIds[voterIndex]);
   const activePlayers = players.filter(player => alive.includes(player.id));
   const silencedPlayers = activePlayers.filter(player => silencedTargets.includes(player.id));
-  const citizenCount = players.length - 1 - roleCounts.regularMafia - roleCounts.silencerMafia - roleCounts.doctors - roleCounts.detectives;
+  const citizenCount = players.length - 1 - roleCounts.regularMafia - roleCounts.silencerMafia - roleCounts.doctors - roleCounts.detectives - roleCounts.snipers - roleCounts.goodLeaders;
   const roleConfigurationValid = (() => {
     try {
       validateMafiaRoleCounts(players.length, roleCounts);
@@ -442,6 +454,13 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setDetectiveTarget('');
     setDetectiveIndex(0);
     setInvestigationLog([]);
+    setSniperTarget('');
+    setSniperShots([]);
+    setSniperIndex(0);
+    setRevealedGoodLeaderIds([]);
+    setLeaderPromptIds([]);
+    setLeaderPromptIndex(0);
+    setPendingLeaderVote(null);
     setDayResult('');
     setWinner(null);
     setVoterIndex(0);
@@ -467,11 +486,20 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     }
   };
 
-  const finishNight = (killTarget: string | null = mafiaTarget || null, silencedForDay: readonly string[] = silencedTargets) => {
+  const finishNight = (
+    killTarget: string | null = mafiaTarget || null,
+    silencedForDay: readonly string[] = silencedTargets,
+    shots: readonly { sniperId: string; targetId: string }[] = sniperShots,
+  ) => {
     const outcome = resolveNight(killTarget, doctorTargets, alive);
-    const nextAlive = outcome.eliminatedPlayerId ? alive.filter(id => id !== outcome.eliminatedPlayerId) : alive;
-    const killedText = outcome.eliminatedPlayerId
-      ? `${actionPlayerName(outcome.eliminatedPlayerId)} · ${copy.eliminated} · ${roleText[language][roleFor(outcome.eliminatedPlayerId)]}`
+    const eliminated = new Set<string>(outcome.eliminatedPlayerId ? [outcome.eliminatedPlayerId] : []);
+    for (const shot of shots) {
+      for (const id of resolveSniperShot(shot.sniperId, shot.targetId, roles, alive, doctorTargets)) eliminated.add(id);
+    }
+    const nextAlive = alive.filter(id => !eliminated.has(id));
+    const removedPlayers = alive.filter(id => eliminated.has(id));
+    const killedText = removedPlayers.length
+      ? removedPlayers.map(id => `${actionPlayerName(id)} · ${copy.eliminated} · ${roleText[language][roleFor(id)]}`).join(' | ')
       : killTarget && outcome.saved
         ? copy.saved
         : ({
@@ -496,7 +524,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setDetectiveIndex(0);
     setDetectiveTarget('');
     if (detectives.length) setPhase(phaseForAction('detective-handoff', 'detective-action'));
-    else finishNight(mafiaTarget || null, silencedForDay);
+    else startSnipers(silencedForDay);
   };
 
   const startDoctors = (silencedForDay: readonly string[] = silencedTargets) => {
@@ -509,16 +537,15 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const startSilencers = (silencedForDay: readonly string[] = silencedTargets) => {
     setSilencerIndex(0);
     setSilencerTarget('');
-    if (additionalSilencers.length) setPhase(phaseForAction('silencer-handoff', 'silencer-action'));
+    if (livingSilencers.length) setPhase(phaseForAction('silencer-handoff', 'silencer-action'));
     else startDoctors(silencedForDay);
   };
 
   const chooseMafiaTarget = () => {
     if (!mafiaTarget || !nightKillerId) return;
     const target = resolveMafiaActionTarget(mafiaTarget, alive, livingMafiaIds);
-    const initialSilenced = killerIsSilencer ? [target] : [];
-    setSilencedTargets(initialSilenced);
-    startSilencers(initialSilenced);
+    setSilencedTargets([]);
+    startSilencers([]);
   };
 
   const chooseSilencerTarget = () => {
@@ -527,7 +554,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     const nextTargets = [...silencedTargets, target];
     setSilencedTargets(nextTargets);
     setSilencerTarget('');
-    if (silencerIndex < additionalSilencers.length - 1) {
+    if (silencerIndex < livingSilencers.length - 1) {
       setSilencerIndex(index => index + 1);
       setPhase(phaseForAction('silencer-handoff', 'silencer-action'));
     } else {
@@ -572,10 +599,38 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setDetectiveTarget('');
     setDetectiveIndex(0);
     setInvestigationLog([]);
+    setSniperTarget('');
+    setSniperShots([]);
+    setSniperIndex(0);
     setVotes([]);
     setVoteVoters([]);
     if (nightKillerId) setPhase(phaseForAction('mafia-handoff', 'mafia-action'));
     else startSilencers([]);
+  };
+
+  const startSnipers = (silencedForDay: readonly string[] = silencedTargets) => {
+    setSniperIndex(0);
+    setSniperTarget('');
+    if (snipers.length) setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
+    else finishNight(mafiaTarget || null, silencedForDay, sniperShots);
+  };
+
+  const submitSniperShot = () => {
+    if (!currentSniperId || !sniperTarget) return;
+    const next = [...sniperShots, { sniperId: currentSniperId, targetId: sniperTarget }];
+    setSniperShots(next);
+    setSniperTarget('');
+    if (sniperIndex < snipers.length - 1) {
+      setSniperIndex(index => index + 1);
+      setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
+    } else finishNight(mafiaTarget || null, silencedTargets, next);
+  };
+
+  const skipSniperShot = () => {
+    if (sniperIndex < snipers.length - 1) {
+      setSniperIndex(index => index + 1);
+      setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
+    } else finishNight(mafiaTarget || null, silencedTargets, sniperShots);
   };
 
   const startVote = () => {

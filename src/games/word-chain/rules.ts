@@ -22,6 +22,7 @@ export function validateNextWord(
   if (!trimmed) return 'empty';
   if (/\s/u.test(trimmed)) return 'multiple-words';
   const next = normalizeChainWord(trimmed, language);
+  if (!next) return 'empty';
   const prior = Array.from(normalizeChainWord(previous, language));
   if (!prior.length || Array.from(next)[0] !== prior[prior.length - 1]) return 'wrong-letter';
   if (used.some(word => normalizeChainWord(word, language) === next)) return 'duplicate';

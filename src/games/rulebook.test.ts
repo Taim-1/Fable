@@ -4,7 +4,7 @@ import { GAMES } from '@/domain/catalog';
 import type { Language } from '@/domain/types';
 
 const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
-const rulebookGameIds = GAMES.map(game => game.id).filter(id => id !== 'mafia');
+const rulebookGameIds = GAMES.map(game => game.id);
 
 describe('FABLE in-game rulebook', () => {
   it('provides complete localized rules for every non-Mafia game', () => {
@@ -32,6 +32,20 @@ describe('FABLE in-game rulebook', () => {
       const text = [rule.goal, ...rule.steps, rule.scoring].join(' ');
       expect(text).toContain(expected[language]);
       expect(text).not.toMatch(/ten categories|dix catégories|diez categorías|التصنيفات العشرة/);
+    }
+  });
+
+  it('documents the implemented Mafia roles, town-only voting, sniper action, and Good Leader reveal', () => {
+    const required: Record<Language, readonly string[]> = {
+      ar: ['شيخ المافيا', 'القنّاص', 'القائد الجيد', 'فريق المدينة فقط', 'عدم إقصاء أحد', 'بثلاثة أصوات'],
+      en: ['Mafia Boss', 'Sniper', 'Good Leader', 'Only the Town team votes', 'no elimination', 'three votes'],
+      fr: ['Chef de la Mafia', 'Tireur d’élite', 'Bon leader', 'Seule l’équipe de la Ville vote', 'n’éliminer personne', 'compte triple'],
+      es: ['Jefe de la Mafia', 'Francotirador', 'Buen líder', 'Solo vota el equipo de la Ciudad', 'no eliminar a nadie', 'tres votos'],
+    };
+    for (const language of languages) {
+      const rule = GAME_RULEBOOK.mafia![language];
+      const text = [rule.goal, ...rule.steps, rule.scoring].join(' ');
+      for (const phrase of required[language]) expect(text, 'mafia:' + language).toContain(phrase);
     }
   });
 

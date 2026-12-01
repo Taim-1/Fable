@@ -8,7 +8,7 @@ describe('Wikidata query endpoint resilience', () => {
       expect(query).toContain('PREFIX ' + prefix);
     }
     expect(query).toContain('SELECT ?item WHERE { ?item wdt:P31 wd:Q5 . }');
-    expect(query.split('\\n')).toHaveLength(6);
+    expect(query.split('\n')).toHaveLength(6);
   });
 
   it('keeps the official next and legacy services with an independent QLever fallback', () => {

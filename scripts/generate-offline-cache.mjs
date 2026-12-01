@@ -156,7 +156,7 @@ export async function main() {
       const bytes = await readFile(file);
       return pathList[index] + ':' + createHash('sha256').update(bytes).digest('hex');
     }));
-    return createHash('sha256').update(entries.join('\\n')).digest('hex').slice(0, 12);
+    return createHash('sha256').update(entries.join('\n')).digest('hex').slice(0, 12);
   }
 
   const shellRevision = await fingerprint(shellFiles, shellPaths);

@@ -33,7 +33,7 @@ describe('Wikidata query endpoint resilience', () => {
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(10);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(11);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -86,6 +86,8 @@ describe('Outside the Story query builder', () => {
     const query = makeLabelsQuery(['Q42', 'Q1', 'Q42']);
     expect(query).toContain('VALUES ?item { wd:Q42 wd:Q1 }');
     expect(query).toContain('("ar", "fr", "es")');
+    expect(query).toContain('?item skos:altLabel ?label');
+    expect(query).toContain('ORDER BY ?item ?language ?rank STR(?label)');
     expect(() => makeLabelsQuery(['invalid'])).toThrow(TypeError);
   });
 });

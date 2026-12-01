@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, releaseOutsideCategoryBank } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -133,6 +133,31 @@ describe('All selection completion threshold', () => {
     expect(isOutsideAllBankComplete(99_999)).toBe(false);
     expect(isOutsideAllBankComplete(100_001)).toBe(false);
     expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
+  });
+});
+
+describe('offline All selection', () => {
+  it('keeps all eight categories playable when every remote pack request fails', async () => {
+    const categories = ['animals', 'clothing', 'drinks', 'food', 'places', 'sports', 'tools', 'transport'] as const;
+    categories.forEach(releaseOutsideCategoryBank);
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Network unavailable');
+    });
+
+    try {
+      const bank = await loadOutsideSelectionBank('all');
+      const actualCategories = [...new Set(bank.map(item => item.value.category))].sort();
+      expect(actualCategories).toEqual([...categories].sort());
+      expect(bank.length).toBeGreaterThanOrEqual(150);
+      expect(new Set(bank.map(item => item.id)).size).toBe(bank.length);
+      expect(getOutsideSelectionPackStatus('all')).toBe('starter');
+      for (const category of categories) {
+        expect(getOutsideCategoryPackStatus(category)).toBe('starter');
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      categories.forEach(releaseOutsideCategoryBank);
+    }
   });
 });
 

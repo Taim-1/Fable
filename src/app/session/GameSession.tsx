@@ -4,7 +4,7 @@ import type { PlayerTournamentScore } from '@/core/tournament';
 import { UniquePool } from '@/core/unique-pool';
 import { OutsideAllPool } from '@/core/outside-all-pool';
 import { getContentBank } from '@/data/content';
-import { getOutsideSelectionPackStatus, loadOutsideSelectionBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
+import { getOutsideSelectionPackStatus, loadOutsideSelectionBank, releaseOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';
@@ -268,7 +268,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    setOutsidePackStatus('starter');
    setOutsideReadyCategory(selectedCategory);
   });
-  return ()=>{active=false;};
+  return ()=>{active=false;releaseOutsideCategoryBank(selectedCategory);};
  },[game.id,selectedCategory,language]);
 
  useEffect(()=>{

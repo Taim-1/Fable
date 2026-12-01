@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
@@ -15,7 +15,9 @@ import { playUiSound, resolveUiSoundCue } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
-import { GameSession } from '@/app/session/GameSession';
+import { SessionLoadBoundary } from '@/app/components/SessionLoadBoundary';
+
+const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(module => ({ default: module.GameSession })));
 
 type Page='home'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
@@ -153,7 +155,17 @@ export function App():JSX.Element {
    <div className="app-background-glow"/>
    <div className="app-frame">
     {session
-      ? <GameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
+      ? <SessionLoadBoundary
+          key={session.game.id}
+          title={copy.loading}
+          message={copy.gameLoadFailed}
+          backLabel={copy.backGames}
+          onExit={exitSession}
+        >
+          <Suspense fallback={<div className="session-loading" role="status" aria-live="polite"><span className="session-loading-indicator" aria-hidden="true"/><span>{copy.loading}</span></div>}>
+            <LazyGameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
+          </Suspense>
+        </SessionLoadBoundary>
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'

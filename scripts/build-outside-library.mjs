@@ -8,7 +8,7 @@ const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 9;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 10;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -87,6 +87,22 @@ const prompts = {
 };
 
 const sleepMs = ms => sleep(ms);
+const MIN_QUERY_INTERVAL_MS = 1_500;
+let lastQueryStartedAt = 0;
+
+export function parseRetryAfterMs(value, now = Date.now()) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const seconds = Number(value.trim());
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.ceil(seconds * 1_000);
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - now) : null;
+}
+
+async function waitForQuerySlot() {
+  const delay = MIN_QUERY_INTERVAL_MS - (Date.now() - lastQueryStartedAt);
+  if (delay > 0) await sleepMs(delay);
+  lastQueryStartedAt = Date.now();
+}
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
 const normalize = (value, language) => {
   let normalized = value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
@@ -143,7 +159,6 @@ export function makeQuery(category, root, cursor = null) {
     // Keep these exclusions in one anti-join. Repeating independent NOT EXISTS
     // property-path checks made broad roots (especially geographic location)
     // time out after a few cursor pages on the public Wikidata query service.
-    'Q5',          // human
     'Q728',        // weapon
     'Q4167410',    // Wikimedia disambiguation page
     'Q4167836',    // Wikimedia category
@@ -213,9 +228,9 @@ async function requestBindings(query, description) {
   let lastError;
 
   for (const endpoint of SPARQL_ENDPOINTS) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      let retryAfterMs = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
+        await waitForQuerySlot();
         const url = new URL(endpoint.url);
         if (endpoint.timeout) url.searchParams.set('timeout', endpoint.timeout);
         const rawQuery = endpoint.bodyMode === 'raw';
@@ -231,27 +246,54 @@ async function requestBindings(query, description) {
           body,
           signal: AbortSignal.timeout(endpoint.requestTimeoutMs),
         });
+
+        if (response.status === 429) {
+          const retryAfter = parseRetryAfterMs(response.headers.get('retry-after'));
+          const message = (await response.text().catch(() => '')).slice(0, 500);
+          const error = new Error(
+            endpoint.url + ' returned HTTP 429 while ' + description +
+            (message ? ': ' + message : ''),
+          );
+          error.status = 429;
+          error.retryAfterMs = retryAfter ?? 60_000;
+
+          // Honor Retry-After (or pause for one minute when the service omits it).
+          // Do not immediately switch endpoints to evade a rate limit.
+          if (attempt < 2) {
+            console.warn(
+              endpoint.url + ' rate limited ' + description +
+              '; pausing for ' + Math.ceil(error.retryAfterMs / 1_000) + ' seconds.',
+            );
+            await sleepMs(error.retryAfterMs);
+            lastError = error;
+            continue;
+          }
+          throw error;
+        }
+
         if (!response.ok) {
-          const error = new Error(endpoint.url + ' returned HTTP ' + response.status);
+          const message = (await response.text().catch(() => '')).slice(0, 500);
+          const error = new Error(
+            endpoint.url + ' returned HTTP ' + response.status +
+            (message ? ': ' + message : ''),
+          );
           error.status = response.status;
-          const retryAfter = Number(response.headers.get('retry-after'));
-          if (Number.isFinite(retryAfter) && retryAfter > 0) retryAfterMs = Math.min(30_000, retryAfter * 1_000);
           if (response.status !== 429 && response.status < 500) throw error;
           lastError = error;
-        } else {
-          const result = await response.json();
-          if (!Array.isArray(result?.results?.bindings)) {
-            throw new Error(endpoint.url + ' returned an invalid SPARQL response.');
-          }
-          return result.results.bindings;
+          if (attempt < 2) await sleepMs(Math.min(30_000, 5_000 * (2 ** attempt)));
+          continue;
         }
-      } catch (error) {
-        if (error?.status && error.status !== 429 && error.status < 500) throw error;
-        lastError = error;
-      }
 
-      if (attempt < 1) {
-        await sleepMs(retryAfterMs ?? Math.min(12_000, 2_500 * (2 ** attempt)));
+        const result = await response.json();
+        if (!Array.isArray(result?.results?.bindings)) {
+          throw new Error(endpoint.url + ' returned an invalid SPARQL response.');
+        }
+        return result.results.bindings;
+      } catch (error) {
+        if (error?.status === 429) throw error;
+        if (error?.status && error.status < 500) throw error;
+        lastError = error;
+        if (attempt < 2) await sleepMs(Math.min(30_000, 2_500 * (2 ** attempt)));
       }
     }
   }

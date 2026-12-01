@@ -134,7 +134,10 @@ describe('Mafia rules', () => {
     expect(getNightKillerId(roles, survivors, 2)).toBe('silencer-2');
     const mafiaIds = ['silencer-1', 'silencer-2'];
     expect(resolveSilencerTarget('town-1', ['town-2'], survivors, mafiaIds)).toBe('town-1');
+    expect(resolveSilencerTarget('silencer-2', [], survivors, mafiaIds)).toBe('silencer-2');
+    expect(resolveSilencerTarget('silencer-1', [], survivors, mafiaIds)).toBe('silencer-1');
     expect(() => resolveSilencerTarget('town-2', ['town-2'], survivors, mafiaIds)).toThrow(TypeError);
+    expect(() => resolveSilencerTarget('eliminated', [], survivors, mafiaIds)).toThrow(TypeError);
   });
 
   it('supports multiple protection choices, with any matching Doctor save preventing the kill', () => {

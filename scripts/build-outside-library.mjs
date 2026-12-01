@@ -26,10 +26,29 @@ export function isGloballyUniqueEntry(qid, localizedLabels, seenIds, seenLabels)
         && !seen.has(label);
     });
 }
-const ENDPOINTS = [
-  'https://query-next.wikidata.org/sparql',
-  'https://query.wikidata.org/sparql',
-];
+export const SPARQL_ENDPOINTS = Object.freeze([
+  {
+    url: 'https://query-next.wikidata.org/sparql',
+    timeout: '40s',
+    bodyMode: 'form',
+    requestTimeoutMs: 55_000,
+  },
+  {
+    url: 'https://query.wikidata.org/sparql',
+    timeout: '40s',
+    bodyMode: 'form',
+    requestTimeoutMs: 55_000,
+  },
+  {
+    // Independent QLever mirror: a third fallback when both Wikimedia query
+    // services are overloaded. It accepts raw SPARQL POST bodies and standard
+    // SPARQL Results JSON, which keeps the parser identical across endpoints.
+    url: 'https://qlever.dev/api/wikidata',
+    timeout: null,
+    bodyMode: 'raw',
+    requestTimeoutMs: 120_000,
+  },
+]);
 
 const categories = [
   { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
@@ -118,21 +137,25 @@ export function makeQuery(category, root, cursor = null) {
     throw new TypeError('Invalid Wikidata exclusion roots for category query.');
   }
 
-  const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
+  // Use a fixed IRI string cursor so the comparison stays between string values.
+  const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
   const exclusionRoots = new Set([
-    // Exclude non-playable/meta entities and unsafe categories from every pack.
+    // Keep these exclusions in one anti-join. Repeating independent NOT EXISTS
+    // property-path checks made broad roots (especially geographic location)
+    // time out after a few cursor pages on the public Wikidata query service.
     'Q5',          // human
     'Q728',        // weapon
     'Q4167410',    // Wikimedia disambiguation page
     'Q4167836',    // Wikimedia category
     'Q13406463',   // Wikimedia list article
+    'Q154',        // alcoholic beverage
     ...(category.excludeWeapons ? ['Q728'] : []),
     ...(category.excludeRoots ?? []),
   ]);
-  const exclusionFilters = [...exclusionRoots].flatMap(excludedRoot => [
-    'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:' + excludedRoot + ' . }',
-    'FILTER NOT EXISTS { ?item wdt:P279+ wd:' + excludedRoot + ' . }',
-  ]).join(' ');
+  const exclusionValues = [...exclusionRoots].map(id => 'wd:' + id).join(' ');
+  const exclusionFilter =
+    'FILTER NOT EXISTS { VALUES ?excludedRoot { ' + exclusionValues +
+    ' } ?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot . }';
   return [
     'SELECT ?item ?en ?description WHERE {',
     '  {',
@@ -147,16 +170,14 @@ export function makeQuery(category, root, cursor = null) {
     '      FILTER(LANG(?en) = "en")',
     '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
     '      ' + cursorFilter,
-    '      ' + exclusionFilters,
-    '      FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
-    '      FILTER NOT EXISTS { ?item wdt:P279+ wd:Q154 . }',
+    '      ' + exclusionFilter,
     '    }',
-    '    ORDER BY STR(?item)',
+    '    ORDER BY ?item',
     '    LIMIT ' + PAGE_SIZE,
     '  }',
     '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',
     '}',
-    'ORDER BY STR(?item)',
+    'ORDER BY ?item',
   ].join('\n');
 }
 
@@ -177,29 +198,41 @@ export function makeLabelsQuery(qids) {
 }
 
 
+export function addQleverPrefixes(query) {
+  return [
+    'PREFIX wd: <http://www.wikidata.org/entity/>',
+    'PREFIX wdt: <http://www.wikidata.org/prop/direct/>',
+    'PREFIX wikibase: <http://wikiba.se/ontology#>',
+    'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
+    'PREFIX schema: <http://schema.org/>',
+    query,
+  ].join('\n');
+}
+
 async function requestBindings(query, description) {
   let lastError;
 
-  for (const endpoint of ENDPOINTS) {
+  for (const endpoint of SPARQL_ENDPOINTS) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       let retryAfterMs = null;
       try {
-        const url = new URL(endpoint);
-        url.searchParams.set('timeout', '40s');
-        const body = new URLSearchParams({ query }).toString();
+        const url = new URL(endpoint.url);
+        if (endpoint.timeout) url.searchParams.set('timeout', endpoint.timeout);
+        const rawQuery = endpoint.bodyMode === 'raw';
+        const body = rawQuery ? addQleverPrefixes(query) : new URLSearchParams({ query }).toString();
 
         const response = await fetch(url, {
           method: 'POST',
           headers: {
             Accept: 'application/sparql-results+json',
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': rawQuery ? 'application/sparql-query' : 'application/x-www-form-urlencoded',
             'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
           },
           body,
-          signal: AbortSignal.timeout(55_000),
+          signal: AbortSignal.timeout(endpoint.requestTimeoutMs),
         });
         if (!response.ok) {
-          const error = new Error(endpoint + ' returned HTTP ' + response.status);
+          const error = new Error(endpoint.url + ' returned HTTP ' + response.status);
           error.status = response.status;
           const retryAfter = Number(response.headers.get('retry-after'));
           if (Number.isFinite(retryAfter) && retryAfter > 0) retryAfterMs = Math.min(30_000, retryAfter * 1_000);
@@ -208,7 +241,7 @@ async function requestBindings(query, description) {
         } else {
           const result = await response.json();
           if (!Array.isArray(result?.results?.bindings)) {
-            throw new Error(endpoint + ' returned an invalid SPARQL response.');
+            throw new Error(endpoint.url + ' returned an invalid SPARQL response.');
           }
           return result.results.bindings;
         }

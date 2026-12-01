@@ -2,7 +2,7 @@ name: FABLE content library (100k entries)
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'feature/premium-global-foundation']
+    branches: [main, 'feature/premium-global-foundation', 'rebuild/**']
     paths:
       - 'scripts/build-outside-library.mjs'
       - '.github/workflows/outside-library.yml'
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: fable-outside-content-qlever-v3-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-library:

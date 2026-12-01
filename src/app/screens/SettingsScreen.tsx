@@ -12,12 +12,6 @@ const experienceLabels: Record<Language, string> = {
   ar: 'تجربتك', en: 'YOUR EXPERIENCE', fr: 'VOTRE EXPÉRIENCE', es: 'TU EXPERIENCIA',
 };
 
-const orientationNames: Record<OrientationMode, Record<Language, string>> = {
-  portrait: { ar: 'عمودي دائماً', en: 'Always portrait', fr: 'Toujours portrait', es: 'Siempre vertical' },
-  landscape: { ar: 'أفقي دائماً', en: 'Always landscape', fr: 'Toujours paysage', es: 'Siempre horizontal' },
-  auto: { ar: 'حسب اتجاه الجهاز', en: 'Follow device orientation', fr: 'Selon l’orientation de l’appareil', es: 'Según la orientación del dispositivo' },
-};
-
 const orientationDetails: Record<Language, Record<OrientationMode, string>> = {
   ar: { portrait:'يبقى التطبيق عمودياً في كل الشاشات.', landscape:'يعرض التطبيق الشاشات بالوضع الأفقي.', auto:'يتبع التطبيق اتجاه الجهاز تلقائياً.' },
   en: { portrait:'Keep every screen upright.', landscape:'Use a horizontal layout throughout FABLE.', auto:'Follow the device orientation automatically.' },

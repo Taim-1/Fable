@@ -63,6 +63,7 @@ export function isOutsideDataset(value: unknown, category: OutsideCategoryId): v
   const data = value as Partial<OutsideDataset>;
   if (data.schema !== 1
     || data.category !== category
+    || typeof data.count !== 'number'
     || !Number.isSafeInteger(data.count)
     || data.count < OUTSIDE_MIN_PER_CATEGORY
     || data.count > OUTSIDE_TARGET_PER_CATEGORY

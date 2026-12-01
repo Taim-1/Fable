@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { OUTSIDE_CATEGORIES, OUTSIDE_TARGET_PER_CATEGORY, validateOutsidePacks } from './validate-outside-packs.mjs';
+import { OUTSIDE_CATEGORIES, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_TARGET_PER_CATEGORY, validateOutsidePacks } from './validate-outside-packs.mjs';
 
 const requiredContentFiles = [
   'manifest.json',
@@ -21,28 +21,42 @@ async function collect(directory) {
 }
 
 export function validateOfflineContentIndex(manifest, datasets, targetPerCategory = OUTSIDE_TARGET_PER_CATEGORY) {
-  const expectedTotal = targetPerCategory * OUTSIDE_CATEGORIES.length;
+  const maximumTotal = targetPerCategory * OUTSIDE_CATEGORIES.length;
+  const minimumPerCategory = manifest?.minimumPerCategory;
+  const validCounts = manifest?.counts
+    && OUTSIDE_CATEGORIES.every(category =>
+      Number.isSafeInteger(manifest.counts[category])
+      && manifest.counts[category] >= minimumPerCategory
+      && manifest.counts[category] <= targetPerCategory,
+    )
+    && Object.keys(manifest.counts).length === OUTSIDE_CATEGORIES.length;
+
   if (!manifest || manifest.schema !== 1
-    || manifest.total !== expectedTotal
-    || manifest.targetTotal !== expectedTotal
+    || manifest.total !== OUTSIDE_CATEGORIES.reduce((sum, category) => sum + (manifest.counts?.[category] ?? 0), 0)
+    || manifest.targetTotal !== maximumTotal
     || manifest.targetPerCategory !== targetPerCategory
-    || !manifest.counts
-    || OUTSIDE_CATEGORIES.some(category => manifest.counts[category] !== targetPerCategory)) {
-    throw new Error('Offline release blocked: the manifest does not declare 100,000 complete entries.');
+    || !Number.isSafeInteger(minimumPerCategory)
+    || minimumPerCategory < 1
+    || minimumPerCategory > targetPerCategory
+    || !validCounts
+    || manifest.total < minimumPerCategory * OUTSIDE_CATEGORIES.length
+    || manifest.total > maximumTotal) {
+    throw new Error('Offline release blocked: the manifest does not declare eight complete quality-filtered word packs.');
   }
 
   for (const category of OUTSIDE_CATEGORIES) {
     const data = datasets.get(category);
+    const expectedCount = manifest.counts[category];
     if (!data || data.schema !== 1 || data.category !== category
-      || data.count !== targetPerCategory
+      || data.count !== expectedCount
       || !Array.isArray(data.items)
-      || data.items.length !== targetPerCategory
+      || data.items.length !== expectedCount
       || data.generatedAt !== manifest.generatedAt
       || data.source !== manifest.source) {
       throw new Error('Offline release blocked: the ' + category + ' pack is missing, incomplete, or from a different generation.');
     }
   }
-  return expectedTotal;
+  return manifest.total;
 }
 
 export function createServiceWorker({ shellRevision, contentRevision, shellUrls, contentUrls }) {
@@ -120,8 +134,8 @@ export async function main() {
   // Validate source packs including global IDs and four-language duplicate labels.
   // Never emit an APK/PWA that silently falls back to the small starter dictionary.
   const verified = await validateOutsidePacks();
-  if (verified.total !== OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length) {
-    throw new Error('Offline release blocked: the complete 100,000-entry library was not verified.');
+  if (verified.total < OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length) {
+    throw new Error('Offline release blocked: the minimum quality-filtered category packs were not verified.');
   }
 
   const files = (await collect(root)).sort();
@@ -167,7 +181,7 @@ export async function main() {
   console.log(
     'FABLE 100% offline build ' + shellRevision +
     ': precached ' + shellUrls.length + ' shell assets and ' + contentUrls.length +
-    ' content files (100,000 localized concepts).',
+    ' content files (' + verified.total.toLocaleString('en-US') + ' curated localized concepts).',
   );
 }
 

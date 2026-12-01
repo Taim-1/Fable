@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
 import { OutsideAllPool } from '@/core/outside-all-pool';
 import type { OutsideCategoryId } from '@/data/outside-categories';

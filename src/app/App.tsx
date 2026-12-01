@@ -61,18 +61,27 @@ export function App():JSX.Element {
   document.documentElement.lang=preferences.language;
   document.documentElement.dir=preferences.language==='ar'?'rtl':'ltr';
   document.documentElement.style.colorScheme='dark';
-  document.documentElement.dataset.orientation=preferences.orientation;
+  document.documentElement.dataset.orientation=activeOrientation;
   document.documentElement.style.setProperty('--app-bg',theme.background);
   document.documentElement.style.setProperty('--app-surface',theme.surface);
   document.documentElement.style.setProperty('--app-accent',theme.accent);
   document.documentElement.style.setProperty('--app-gold',theme.accent2);
   document.documentElement.style.setProperty('--app-glow',theme.glow);
   writeStorage('preferences',preferences);
- },[preferences,theme]);
+ },[preferences,theme,activeOrientation]);
 
  useEffect(()=>{
-  if(!Capacitor.isNativePlatform())return;
-  void scheduleOrientation(activeOrientation).catch(()=>undefined);
+  if(Capacitor.isNativePlatform()){
+   void scheduleOrientation(activeOrientation).catch(()=>undefined);
+   return;
+  }
+  const orientation=window.screen?.orientation;
+  if(!orientation)return;
+  if(activeOrientation==='auto'){
+   orientation.unlock?.();
+   return;
+  }
+  void orientation.lock?.(activeOrientation).catch(()=>undefined);
  },[activeOrientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);

@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS } from './build-outside-library.mjs';
+
+describe('Wikidata query endpoint resilience', () => {
+  it('keeps the official next and legacy services with an independent QLever fallback', () => {
+    expect(SPARQL_ENDPOINTS.map(endpoint => endpoint.url)).toEqual([
+      'https://query-next.wikidata.org/sparql',
+      'https://query.wikidata.org/sparql',
+      'https://qlever.dev/api/wikidata',
+    ]);
+    expect(SPARQL_ENDPOINTS[0].bodyMode).toBe('form');
+    expect(SPARQL_ENDPOINTS[1].bodyMode).toBe('form');
+    expect(SPARQL_ENDPOINTS[2].bodyMode).toBe('raw');
+    expect(SPARQL_ENDPOINTS[2].requestTimeoutMs).toBeGreaterThan(SPARQL_ENDPOINTS[0].requestTimeoutMs);
+  });
+});
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {

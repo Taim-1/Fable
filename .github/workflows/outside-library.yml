@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: fable-outside-content-qlever-v5-${{ github.ref }}
+  group: fable-outside-content-qlever-v6-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,8 +41,9 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .cache/outside-library-progress.json
-          key: fable-outside-v5-${{ github.run_id }}-${{ github.run_attempt }}
+          key: fable-outside-v6-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            fable-outside-v5-
             fable-outside-v3-
             fable-outside-v2-
             fable-outside-v1-

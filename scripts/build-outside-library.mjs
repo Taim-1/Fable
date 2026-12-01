@@ -10,7 +10,7 @@ const MIN_PER_CATEGORY = 25;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 20;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 12;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 13;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -663,12 +663,12 @@ async function main() {
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
-      'Only concepts with at least eight Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Only concepts with at least twenty Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
-      'Items without at least one Wikimedia sitelink are excluded as a basic quality filter.',
+      'Items without fewer than twenty Wikimedia sitelinks are excluded.',
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');

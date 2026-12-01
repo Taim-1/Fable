@@ -26,10 +26,29 @@ export function isGloballyUniqueEntry(qid, localizedLabels, seenIds, seenLabels)
         && !seen.has(label);
     });
 }
-const ENDPOINTS = [
-  'https://query-next.wikidata.org/sparql',
-  'https://query.wikidata.org/sparql',
-];
+export const SPARQL_ENDPOINTS = Object.freeze([
+  {
+    url: 'https://query-next.wikidata.org/sparql',
+    timeout: '40s',
+    bodyMode: 'form',
+    requestTimeoutMs: 55_000,
+  },
+  {
+    url: 'https://query.wikidata.org/sparql',
+    timeout: '40s',
+    bodyMode: 'form',
+    requestTimeoutMs: 55_000,
+  },
+  {
+    // Independent QLever mirror: a third fallback when both Wikimedia query
+    // services are overloaded. It accepts raw SPARQL POST bodies and standard
+    // SPARQL Results JSON, which keeps the parser identical across endpoints.
+    url: 'https://qlever.dev/api/wikidata',
+    timeout: null,
+    bodyMode: 'raw',
+    requestTimeoutMs: 120_000,
+  },
+]);
 
 const categories = [
   { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
@@ -182,26 +201,27 @@ export function makeLabelsQuery(qids) {
 async function requestBindings(query, description) {
   let lastError;
 
-  for (const endpoint of ENDPOINTS) {
+  for (const endpoint of SPARQL_ENDPOINTS) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       let retryAfterMs = null;
       try {
-        const url = new URL(endpoint);
-        url.searchParams.set('timeout', '40s');
-        const body = new URLSearchParams({ query }).toString();
+        const url = new URL(endpoint.url);
+        if (endpoint.timeout) url.searchParams.set('timeout', endpoint.timeout);
+        const rawQuery = endpoint.bodyMode === 'raw';
+        const body = rawQuery ? query : new URLSearchParams({ query }).toString();
 
         const response = await fetch(url, {
           method: 'POST',
           headers: {
             Accept: 'application/sparql-results+json',
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': rawQuery ? 'application/sparql-query' : 'application/x-www-form-urlencoded',
             'User-Agent': 'FABLE-Game-Library/1.0 (open educational party-game content; github.com/Taim-1/Fable)',
           },
           body,
-          signal: AbortSignal.timeout(55_000),
+          signal: AbortSignal.timeout(endpoint.requestTimeoutMs),
         });
         if (!response.ok) {
-          const error = new Error(endpoint + ' returned HTTP ' + response.status);
+          const error = new Error(endpoint.url + ' returned HTTP ' + response.status);
           error.status = response.status;
           const retryAfter = Number(response.headers.get('retry-after'));
           if (Number.isFinite(retryAfter) && retryAfter > 0) retryAfterMs = Math.min(30_000, retryAfter * 1_000);
@@ -210,7 +230,7 @@ async function requestBindings(query, description) {
         } else {
           const result = await response.json();
           if (!Array.isArray(result?.results?.bindings)) {
-            throw new Error(endpoint + ' returned an invalid SPARQL response.');
+            throw new Error(endpoint.url + ' returned an invalid SPARQL response.');
           }
           return result.results.bindings;
         }

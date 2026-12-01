@@ -481,7 +481,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     <span className="session-emblem">✦</span><span className="eyebrow">{copy.round} · {roundNumber}</span>
     <h2>{game.name[language]}</h2><p>{game.description[language]}</p>
     <div className="session-note">{copy.noRepeat}</div>
-    {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:copy.outsidePackStarter}</div>}
+    {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:outsidePackStatus==='loading'?copy.outsidePackLoading:copy.outsidePackStarter}</div>}
     <button className="primary-button" onClick={startRound}>{copy.start} <span>↗</span></button>
    </div>}
 

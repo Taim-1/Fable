@@ -576,7 +576,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     <div className="review-list">{chainWords.map((item,index)=><div className="review-row accepted" key={index}><span><strong>{String(index+1).padStart(2,'0')}</strong><small>{item}</small></span></div>)}</div>
     <div className="score-strip"><span>{copy.score}</span><strong>{Math.max(0,chainWords.length-1)}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+    <RoundCompletionActions
+     language={language}
+     onRepeatGame={()=>void drawNext(true)}
+     onChangeGame={onExit}
+     onRestartNight={()=>{if(onResetTournament())onExit();}}
+    />
    </div>}
 
    {phase==='result'&&<div className="session-card result-card">
@@ -586,7 +591,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
     <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
     {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions language={language} onNewRound={()=>void drawNext(true)} onContinue={onExit}/>
+    <RoundCompletionActions
+     language={language}
+     onRepeatGame={()=>void drawNext(true)}
+     onChangeGame={onExit}
+     onRestartNight={()=>{if(onResetTournament())onExit();}}
+    />
    </div>}
 
    {phase!=='category-select'&&<footer className="session-footer">

@@ -6,9 +6,11 @@ import { isValidWikidataId } from './wikidata-utils.mjs';
 const TARGET_PER_CATEGORY = 12_500;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
-const MIN_PER_CATEGORY = TARGET_PER_CATEGORY;
+const MIN_PER_CATEGORY = 25;
+export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
+export const OUTSIDE_MIN_SITELINKS = 8;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 11;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 12;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -116,7 +118,8 @@ const normalize = (value, language) => {
 
 const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|alcohol|alcoholic|beer|wine|vodka|whisky|liquor|cannabis|marijuana|cocaine)\b/i;
 
-export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '') {
+export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '', sitelinks = 0) {
+  if (!Number.isSafeInteger(Number(sitelinks)) || Number(sitelinks) < OUTSIDE_MIN_SITELINKS) return false;
   const text = (String(englishLabel || '') + ' ' + String(englishDescription || ''))
     .normalize('NFKC')
     .toLocaleLowerCase('en')
@@ -174,14 +177,14 @@ export function makeQuery(category, root, cursor = null) {
   return [
     'SELECT ?item ?en ?description WHERE {',
     '  {',
-    '    SELECT DISTINCT ?item ?en WHERE {',
+    '    SELECT DISTINCT ?item ?en ?sitelinks WHERE {',
     '      { ?item wdt:P31/wdt:P279* wd:' + root + ' . }',
     '      UNION',
     '      { ?item wdt:P279+ wd:' + root + ' . }',
     '      ?item wikibase:sitelinks ?sitelinks ;',
     '            rdfs:label ?en .',
     '      FILTER(?item != wd:' + root + ')',
-    '      FILTER(?sitelinks >= 1)',
+    '      FILTER(?sitelinks >= ' + OUTSIDE_MIN_SITELINKS + ')',
     '      FILTER(LANG(?en) = "en")',
     '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
     '      ' + cursorFilter,
@@ -202,19 +205,18 @@ export function makeLabelsQuery(qids) {
   }
   const values = [...new Set(qids)].map(qid => 'wd:' + qid).join(' ');
   if (!values) return '';
+  // Only canonical labels are accepted. Alias labels can be regional,
+  // informal, or ambiguous, which is not suitable for a general party game.
   return [
-    'PREFIX skos: <http://www.w3.org/2004/02/skos/core#>',
-    'SELECT ?item ?language ?label ?rank WHERE {',
+    'SELECT ?item ?language ?label WHERE {',
     '  VALUES ?item { ' + values + ' }',
-    '  { ?item rdfs:label ?label . BIND(0 AS ?rank) }',
-    '  UNION',
-    '  { ?item skos:altLabel ?label . BIND(1 AS ?rank) }',
+    '  ?item rdfs:label ?label .',
     '  BIND(LANG(?label) AS ?language)',
     '  FILTER(?language IN ("ar", "fr", "es"))',
     '  FILTER(STRLEN(STR(?label)) >= 2 && STRLEN(STR(?label)) <= 64)',
     '}',
-    'ORDER BY ?item ?language ?rank STR(?label)',
-  ].join('\n');
+    'ORDER BY ?item ?language',
+  ].join('\\n');
 }
 
 export function addQleverPrefixes(query) {
@@ -348,7 +350,7 @@ export function isValidCheckpointBank(value, categoryId = null) {
     if (!Array.isArray(row) || row.length !== 5 || typeof row[0] !== 'string'
       || !row[0].startsWith('wd-') || !isValidWikidataId(row[0].slice(3))
       || row.slice(1).some(label => typeof label !== 'string' || label.trim().length < 2 || label.length > 64)
-      || (categoryId !== null && !isSuitableLibraryConcept(categoryId, row[2]))) {
+      || (categoryId !== null && !isSuitableLibraryConcept(categoryId, row[2], '', OUTSIDE_MIN_SITELINKS))) {
       return false;
     }
 
@@ -384,6 +386,8 @@ const categorySignatures = new Map(categories.map(category => [
   category.id,
   JSON.stringify({
     revision: OUTSIDE_LIBRARY_QUERY_REVISION,
+    minimumSitelinks: OUTSIDE_MIN_SITELINKS,
+    canonicalLabelsOnly: true,
     globalUniqueness: true,
     id: category.id,
     roots: category.roots,
@@ -525,40 +529,29 @@ async function main() {
     await writeFile(checkpointTempPath, JSON.stringify(snapshot), 'utf8');
     await rename(checkpointTempPath, checkpointPath);
   }
-  let round = 0;
-
-  while (total < TARGET_TOTAL && exhausted.size < categories.length) {
+  // Finish one category completely before opening the next category.
+  // This keeps progress easy to audit and follows the requested Food -> Drinks -> Places order.
+  for (const category of categories) {
     if (stopRequested) {
       await saveCheckpoint();
       throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
     }
-    round += 1;
-    let addedThisRound = 0;
 
-    for (const category of categories) {
+    const items = banks.get(category.id);
+    while (items.length < MAX_PER_CATEGORY && cursors.get(category.id).rootIndex < category.roots.length) {
       if (stopRequested) {
         await saveCheckpoint();
         throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
       }
-      const items = banks.get(category.id);
-      if (items.length >= MAX_PER_CATEGORY) exhausted.add(category.id);
-      if (exhausted.has(category.id) || total >= TARGET_TOTAL) continue;
 
       const cursorState = cursors.get(category.id);
-      if (cursorState.rootIndex >= category.roots.length) {
-        exhausted.add(category.id);
-        await saveCheckpoint();
-        if (stopRequested) throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
-        continue;
-      }
       const root = category.roots[cursorState.rootIndex];
       const bindings = await fetchPage(category, root, cursorState.lastQid);
       if (!bindings.length) {
         const nextRootIndex = cursorState.rootIndex + 1;
+        cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
         if (nextRootIndex >= category.roots.length) exhausted.add(category.id);
-        else cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
         await saveCheckpoint();
-        if (stopRequested) throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
         continue;
       }
 
@@ -569,8 +562,6 @@ async function main() {
         const qid = qidFromUri(labelRow.item.value);
         const language = labelRow.language.value;
         if (!localizedById.has(qid)) localizedById.set(qid, {});
-        // Prefer the canonical label (rank 0); use a curated Wikidata alias only
-        // when no canonical label exists for the language.
         if (!localizedById.get(qid)[language]) localizedById.get(qid)[language] = labelRow.label.value;
       }
 
@@ -582,8 +573,10 @@ async function main() {
 
         const en = cleanLabel(row.en && row.en.value);
         const description = cleanLabel(row.description && row.description.value);
+        const sitelinks = Number(row.sitelinks?.value);
         if (!en || en.length < 2 || en.length > 64
-          || !isSuitableLibraryConcept(category.id, en, description)) continue;
+          || !isSuitableLibraryConcept(category.id, en, description, sitelinks)) continue;
+
         const localized = localizedById.get(qid) ?? {};
         const labels = {
           ar: cleanLabel(localized.ar),
@@ -591,8 +584,11 @@ async function main() {
           fr: cleanLabel(localized.fr),
           es: cleanLabel(localized.es),
         };
-        // Require genuine labels in all four languages; never disguise English fallback as localization.
+        // Require canonical source labels in all four languages.
+        // Never substitute aliases, regional synonyms, or English fallbacks.
         if (Object.values(labels).some(label => !label || label.length < 2 || label.length > 64)) continue;
+        if (category.id === 'food' && normalize(labels.ar, 'ar') === normalize('معصوب', 'ar')) continue;
+
         const normalizedLabels = Object.fromEntries(
           Object.entries(labels).map(([language, label]) => [language, normalize(label, language)]),
         );
@@ -608,34 +604,37 @@ async function main() {
         }
         items.push(['wd-' + qid, labels.ar, labels.en, labels.fr, labels.es]);
         total += 1;
-        addedThisRound += 1;
-        if (items.length >= MAX_PER_CATEGORY || total >= TARGET_TOTAL) break;
+        if (items.length >= MAX_PER_CATEGORY) break;
       }
 
       if (items.length >= MAX_PER_CATEGORY) {
         exhausted.add(category.id);
       } else if (bindings.length < PAGE_SIZE || nextCursor === cursorState.lastQid) {
         const nextRootIndex = cursorState.rootIndex + 1;
+        cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
         if (nextRootIndex >= category.roots.length) exhausted.add(category.id);
-        else cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
       } else {
         cursors.set(category.id, { rootIndex: cursorState.rootIndex, lastQid: nextCursor });
       }
+
       await saveCheckpoint();
       if (stopRequested) throw new Error('Collection stopped gracefully after saving its latest checkpoint.');
       console.log(category.id + ': ' + items.length.toLocaleString('en-US') + ' / ' + TARGET_PER_CATEGORY.toLocaleString('en-US'));
       await sleepMs(350);
     }
 
-    console.log('Round ' + round + ': ' + total.toLocaleString('en-US') + ' / ' + TARGET_TOTAL.toLocaleString('en-US') + ' unique entries');
-    if (addedThisRound === 0 && exhausted.size < categories.length) await sleepMs(1_000);
+    if (items.length >= MAX_PER_CATEGORY || cursors.get(category.id).rootIndex >= category.roots.length) {
+      exhausted.add(category.id);
+    }
+    await saveCheckpoint();
+    console.log('Finished ' + category.id + ': ' + items.length.toLocaleString('en-US') + ' curated entries.');
   }
 
   const counts = Object.fromEntries(categories.map(category => [category.id, banks.get(category.id).length]));
   const belowMinimum = Object.entries(counts).filter(([, count]) => count < MIN_PER_CATEGORY);
-  if (total < TARGET_TOTAL || belowMinimum.length || Object.values(counts).some(count => count !== TARGET_PER_CATEGORY)) {
+  if (belowMinimum.length || Object.values(counts).some(count => count > TARGET_PER_CATEGORY)) {
     throw new Error(
-      'Library target not met. Collected ' + total.toLocaleString('en-US') + ' / ' + TARGET_TOTAL.toLocaleString('en-US') +
+      'Library quality minimum not met. Collected ' + total.toLocaleString('en-US') + ' entries across the eight categories (maximum ' + TARGET_TOTAL.toLocaleString('en-US') + ').
       '. Per-category counts: ' + JSON.stringify(counts) +
       (belowMinimum.length ? '. Below minimum: ' + JSON.stringify(belowMinimum) : ''),
     );
@@ -661,6 +660,7 @@ async function main() {
     source: 'Wikidata structured data (CC0)',
     generatedAt,
     targetPerCategory: TARGET_PER_CATEGORY,
+    minimumPerCategory: MIN_PER_CATEGORY,
     targetTotal: TARGET_TOTAL,
     total,
     counts,
@@ -668,9 +668,13 @@ async function main() {
     uniqueWithinEachCategory: true,
     uniqueAcrossAllCategories: true,
     categoryOverlapAllowed: false,
+    minimumSitelinks: OUTSIDE_MIN_SITELINKS,
+    canonicalLabelsOnly: true,
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
-      'Every entry must have distinct, non-empty source labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of silently falling back to English.',
+      'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
+      'Only concepts with at least eight Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
@@ -679,7 +683,7 @@ async function main() {
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   await unlink(checkpointPath).catch(() => undefined);
-  console.log('Wrote ' + total.toLocaleString('en-US') + ' globally unique entries (twelve thousand five hundred per category): ' + JSON.stringify(counts));
+  console.log('Wrote ' + total.toLocaleString('en-US') + ' globally unique popular entries (up to twelve thousand five hundred per category): ' + JSON.stringify(counts));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -12,12 +12,14 @@ export const OUTSIDE_LIBRARY_QUERY_REVISION = 9;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
-export function isGloballyUniqueEntry(qid, normalizedLabels, seenIds, seenLabels) {
+export function isGloballyUniqueEntry(qid, localizedLabels, seenIds, seenLabels) {
   return isValidWikidataId(qid)
     && !seenIds.has(qid)
     && LIBRARY_LANGUAGES.every(language => {
-      const label = normalizedLabels[language];
-      return typeof label === 'string' && label.length > 0 && !seenLabels[language].has(label);
+      const label = localizedLabels?.[language];
+      if (typeof label !== 'string') return false;
+      const normalized = normalize(label, language);
+      return normalized.length > 0 && !seenLabels[language].has(normalized);
     });
 }
 const ENDPOINTS = [
@@ -50,7 +52,7 @@ const prompts = {
 const sleepMs = ms => sleep(ms);
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
 const normalize = (value, language) => {
-  let normalized = value.normalize('NFKC').toLocaleLowerCase(language)
+  let normalized = value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
     .replace(/\p{M}/gu, '')
     .replace(/[أإآ]/g, 'ا')

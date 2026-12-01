@@ -118,21 +118,25 @@ export function makeQuery(category, root, cursor = null) {
     throw new TypeError('Invalid Wikidata exclusion roots for category query.');
   }
 
-  const cursorFilter = cursor ? 'FILTER(STR(?item) > STR(wd:' + cursor + '))' : '';
+  // Compare Wikidata item IRIs directly so the keyset cursor can use RDF term ordering.
+  const cursorFilter = cursor ? 'FILTER(?item > wd:' + cursor + ')' : '';
   const exclusionRoots = new Set([
-    // Exclude non-playable/meta entities and unsafe categories from every pack.
+    // Keep these exclusions in one anti-join. Repeating independent NOT EXISTS
+    // property-path checks made broad roots (especially geographic location)
+    // time out after a few cursor pages on the public Wikidata query service.
     'Q5',          // human
     'Q728',        // weapon
     'Q4167410',    // Wikimedia disambiguation page
     'Q4167836',    // Wikimedia category
     'Q13406463',   // Wikimedia list article
+    'Q154',        // alcoholic beverage
     ...(category.excludeWeapons ? ['Q728'] : []),
     ...(category.excludeRoots ?? []),
   ]);
-  const exclusionFilters = [...exclusionRoots].flatMap(excludedRoot => [
-    'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:' + excludedRoot + ' . }',
-    'FILTER NOT EXISTS { ?item wdt:P279+ wd:' + excludedRoot + ' . }',
-  ]).join(' ');
+  const exclusionValues = [...exclusionRoots].map(id => 'wd:' + id).join(' ');
+  const exclusionFilter =
+    'FILTER NOT EXISTS { VALUES ?excludedRoot { ' + exclusionValues +
+    ' } ?item (wdt:P31/wdt:P279*|wdt:P279+) ?excludedRoot . }';
   return [
     'SELECT ?item ?en ?description WHERE {',
     '  {',
@@ -147,16 +151,14 @@ export function makeQuery(category, root, cursor = null) {
     '      FILTER(LANG(?en) = "en")',
     '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
     '      ' + cursorFilter,
-    '      ' + exclusionFilters,
-    '      FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q154 . }',
-    '      FILTER NOT EXISTS { ?item wdt:P279+ wd:Q154 . }',
+    '      ' + exclusionFilter,
     '    }',
     '    ORDER BY STR(?item)',
     '    LIMIT ' + PAGE_SIZE,
     '  }',
     '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',
     '}',
-    'ORDER BY STR(?item)',
+    'ORDER BY ?item',
   ].join('\n');
 }
 

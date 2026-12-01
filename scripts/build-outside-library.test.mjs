@@ -33,7 +33,7 @@ describe('Wikidata query endpoint resilience', () => {
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(14);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(15);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -193,6 +193,19 @@ describe('checkpoint recovery guards', () => {
   it('accepts empty and structurally valid saved category banks', () => {
     expect(isValidCheckpointBank([])).toBe(true);
     expect(isValidCheckpointBank([validRow])).toBe(true);
+    expect(isValidCheckpointBank([validRow], 'food')).toBe(true);
+  });
+
+  it('rejects legacy food rows that violate the newest localized quality rules', () => {
+    expect(isValidCheckpointBank([
+      ['wd-Q44', 'المطبخ النباتي', 'Vegetarian cuisine', 'Cuisine végétarienne', 'Cocina vegetariana'],
+    ], 'food')).toBe(false);
+    expect(isValidCheckpointBank([
+      ['wd-Q45', 'Butterbrot', 'Butterbrot', 'Tartine', 'Butterbrot'],
+    ], 'food')).toBe(false);
+    expect(isValidCheckpointBank([
+      ['wd-Q46', 'معصوب', 'Masoub', 'Masoub', 'Masoub'],
+    ], 'food')).toBe(false);
   });
 
   it('rejects malformed or repeated IDs in saved category banks', () => {

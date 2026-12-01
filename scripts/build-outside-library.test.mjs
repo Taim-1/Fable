@@ -12,7 +12,7 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('?item wdt:P279+ wd:Q40050');
     expect(query).toContain('FILTER(?item != wd:Q40050)');
     expect(query).toContain('LIMIT 250');
-    expect(query.match(/ORDER BY \\?item/g)).toHaveLength(2);
+    expect(query.split('ORDER BY ?item')).toHaveLength(3);
   });
 
   it('keeps pages bounded and resumes after a validated cursor', () => {

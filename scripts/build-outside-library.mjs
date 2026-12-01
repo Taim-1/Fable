@@ -19,7 +19,11 @@ export function isGloballyUniqueEntry(qid, localizedLabels, seenIds, seenLabels)
       const label = localizedLabels?.[language];
       if (typeof label !== 'string') return false;
       const normalized = normalize(label, language);
-      return normalized.length > 0 && !seenLabels[language].has(normalized);
+      const seen = seenLabels?.[language];
+      return normalized.length > 0
+        && seen instanceof Set
+        && !seen.has(normalized)
+        && !seen.has(label);
     });
 }
 const ENDPOINTS = [

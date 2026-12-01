@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import { playerScoreKey } from '@/core/tournament';
 import type { MessageKey } from '@/i18n/messages';
@@ -12,10 +13,18 @@ interface Props {
   readonly onAdd:()=>void;
   readonly onRemove:(id:string)=>void;
   readonly onBack:()=>void;
-  readonly onStart:()=>void;
+  readonly onStart:(landscapeForDraw:boolean)=>void;
   readonly invalid:boolean;
 }
+const drawOrientationCopy: Record<Language, {title:string;description:string;portrait:string;landscape:string}> = {
+  ar: { title:'اتجاه لوحة الرسم', description:'اختاروا طريقة عرض لعبة الرسم فقط. باقي التطبيق يبقى على الإعداد العام.', portrait:'عمودي', landscape:'أفقي' },
+  en: { title:'Drawing layout', description:'Choose the layout for this drawing game only. The rest of the app keeps its normal setting.', portrait:'Portrait', landscape:'Landscape' },
+  fr: { title:'Format du dessin', description:'Choisissez le format de cette partie uniquement. Le reste de l’application garde son réglage.', portrait:'Portrait', landscape:'Paysage' },
+  es: { title:'Diseño del dibujo', description:'Elige el formato solo para esta partida. El resto de la aplicación conserva su ajuste.', portrait:'Vertical', landscape:'Horizontal' },
+};
+
 export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,onBack,onStart,invalid}:Props):JSX.Element {
+  const [landscapeForDraw,setLandscapeForDraw]=useState(false);
   const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>playerScoreKey(player.name))).size===players.length;
   return (
     <section className="setup-screen">
@@ -26,6 +35,21 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
         <h1>{game.name[language]}</h1>
         <p>{game.description[language]}</p>
       </div>
+
+      {game.id==='draw'&&<section className="draw-orientation-panel" aria-label={drawOrientationCopy[language].title}>
+        <div className="draw-orientation-heading">
+          <span className="draw-orientation-symbol" aria-hidden="true">▱</span>
+          <div><strong>{drawOrientationCopy[language].title}</strong><p>{drawOrientationCopy[language].description}</p></div>
+        </div>
+        <div className="draw-orientation-options" role="group" aria-label={drawOrientationCopy[language].title}>
+          <button type="button" className={!landscapeForDraw?'draw-orientation-option selected':'draw-orientation-option'} aria-pressed={!landscapeForDraw} onClick={()=>setLandscapeForDraw(false)}>
+            <span className="orientation-mini-icon portrait" aria-hidden="true"><i/></span><strong>{drawOrientationCopy[language].portrait}</strong>
+          </button>
+          <button type="button" className={landscapeForDraw?'draw-orientation-option selected':'draw-orientation-option'} aria-pressed={landscapeForDraw} onClick={()=>setLandscapeForDraw(true)}>
+            <span className="orientation-mini-icon landscape" aria-hidden="true"><i/></span><strong>{drawOrientationCopy[language].landscape}</strong>
+          </button>
+        </div>
+      </section>}
       <div className="setup-heading"><div><span className="eyebrow">{copy.ready}</span><h2>{copy.players}</h2></div><span>{players.length} / {game.maxPlayers}</span></div>
       <div className="player-editor">
         {players.map((player,index)=>(
@@ -39,7 +63,7 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
       </div>
       <div className="setup-hint"><span>{copy.min}: {game.minPlayers}</span><span>{copy.max}: {game.maxPlayers}</span></div>
       {invalid&&<p className="validation-message">{copy.enterNames} {copy.duplicateName}</p>}
-      <button className="primary-button setup-launch" disabled={!ready} onClick={onStart}>{copy.start}<span>↗</span></button>
+      <button className="primary-button setup-launch" disabled={!ready} onClick={()=>onStart(game.id==='draw'&&landscapeForDraw)}>{copy.start}<span>↗</span></button>
       <p className="offline-note">{copy.offline} · {copy.noRepeat}</p>
     </section>
   );

@@ -26,8 +26,11 @@ describe('GameRulesPanel', () => {
     expect(screen.getByText(/There is no timer/)).toBeTruthy();
   });
 
-  it('does not expose a rule panel for Mafia until its agreed role flow is implemented here', () => {
-    const { container } = render(<GameRulesPanel gameId="mafia" language="ar" />);
-    expect(container.querySelector('.game-rules-panel')).toBeNull();
+  it('shows the localized Mafia role and voting rules', () => {
+    render(<GameRulesPanel gameId="mafia" language="ar" />);
+    fireEvent.click(screen.getByText('قواعد اللعبة'));
+    expect(screen.getByText(/القنّاص/)).toBeTruthy();
+    expect(screen.getByText(/القائد الجيد/)).toBeTruthy();
+    expect(screen.getByText(/فريق المدينة فقط/)).toBeTruthy();
   });
 });

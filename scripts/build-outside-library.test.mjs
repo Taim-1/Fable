@@ -249,7 +249,7 @@ describe('category quality filters and checkpoint migration', () => {
     expect(isValidCheckpointBank([row('Q46', 'Bicycle')], 'transport')).toBe(true);
   });
 
-  it('preserves legacy checkpoints for unchanged categories only', () => {
+  it('invalidates legacy checkpoints after the multilingual query revision changes', () => {
     const legacy = {
       categorySignature: JSON.stringify({
         revision: 9,
@@ -262,7 +262,7 @@ describe('category quality filters and checkpoint migration', () => {
     };
     expect(matchesCheckpointCategory(legacy, {
       id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], excludeWeapons: false, excludeRoots: [],
-    })).toBe(true);
+    })).toBe(false);
     expect(matchesCheckpointCategory(legacy, {
       id: 'drinks', roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'], excludeWeapons: false, excludeRoots: ['Q154'], qualityRevision: 2,
     })).toBe(false);

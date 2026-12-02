@@ -12,6 +12,8 @@ interface OutsideDataset {
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
 export const OUTSIDE_MIN_PER_CATEGORY = 15;
+export const OUTSIDE_MAX_RUNTIME_ENTRIES =
+  OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length + getContentBank('outside', 'ar').length;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
@@ -21,7 +23,7 @@ let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
 export function isOutsideAllBankComplete(count: number): boolean {
   return Number.isSafeInteger(count)
     && count >= OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length
-    && count <= OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+    && count <= OUTSIDE_MAX_RUNTIME_ENTRIES;
 }
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
@@ -218,10 +220,11 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     throw new Error('Outside category data count does not match its manifest.');
   }
 
-  // A source pack with fewer than ten familiar candidates is not enough variety
-  // for a party game. Use FABLE's curated, familiar multilingual seed list instead
-  // of pretending one or two items make a complete category.
-  return remote;
+  // Put FABLE's carefully curated, familiar words first, then add the source
+  // entries that do not repeat any visible label in any supported language.
+  // This keeps everyday Syrian/Arabic vocabulary in the mix even when the
+  // verified source pack is much larger.
+  return mergeOutsideCategoryBank(getOutsideStarterBank(category, 'ar'), remote);
 }
 export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
   const existing = cache.get(category);

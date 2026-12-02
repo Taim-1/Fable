@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, releaseOutsideCategoryBank } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MAX_RUNTIME_ENTRIES, releaseOutsideCategoryBank } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -134,7 +134,8 @@ describe('All selection completion threshold', () => {
     expect(isOutsideAllBankComplete(minimumTotal - 1)).toBe(false);
     expect(isOutsideAllBankComplete(99_999)).toBe(true);
     expect(isOutsideAllBankComplete(100_000)).toBe(true);
-    expect(isOutsideAllBankComplete(100_001)).toBe(false);
+    expect(isOutsideAllBankComplete(OUTSIDE_MAX_RUNTIME_ENTRIES)).toBe(true);
+    expect(isOutsideAllBankComplete(OUTSIDE_MAX_RUNTIME_ENTRIES + 1)).toBe(false);
     expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
   });
 });
@@ -262,7 +263,7 @@ describe('full category pack loading', () => {
     }
   });
 
-  it('uses the validated remote pack as the exact canonical category bank', async () => {
+  it('adds familiar curated words alongside the validated remote category pack', async () => {
     const dataset = {
       schema: 1,
       category: 'food',
@@ -283,9 +284,13 @@ describe('full category pack loading', () => {
 
     try {
       const bank = await loadOutsideCategoryBank('food');
-      expect(bank).toHaveLength(OUTSIDE_TARGET_PER_CATEGORY);
-      expect(bank[0]?.id).toBe('wd-Q1');
+      const curated = getOutsideStarterBank('food', 'ar');
+      expect(bank).toHaveLength(OUTSIDE_TARGET_PER_CATEGORY + curated.length);
+      expect(bank[0]?.id).toBe(curated[0]?.id);
+      expect(bank.some(entry => entry.id === 'wd-Q1')).toBe(true);
       expect(bank[bank.length - 1]?.id).toBe('wd-Q12500');
+      expect(bank.some(entry => entry.id === 'food-falafel')).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
       expect(getOutsideCategoryPackStatus('food')).toBe('complete');
     } finally {
       vi.unstubAllGlobals();

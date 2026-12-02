@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { OUTSIDE_CATEGORIES, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_TARGET_PER_CATEGORY, validateOutsidePacks } from './validate-outside-packs.mjs';
+import { OUTSIDE_CATEGORIES, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, OUTSIDE_TARGET_PER_CATEGORY, validateOutsidePacks } from './validate-outside-packs.mjs';
 
 const requiredContentFiles = [
   'manifest.json',
@@ -39,6 +39,8 @@ export function validateOfflineContentIndex(manifest, datasets, targetPerCategor
     || minimumPerCategory < 0
     || minimumPerCategory > targetPerCategory
     || !validCounts
+    || manifest.minimumSitelinks !== OUTSIDE_MIN_SITELINKS
+    || JSON.stringify(manifest.minimumSitelinksByCategory) !== JSON.stringify(OUTSIDE_MIN_SITELINKS_BY_CATEGORY)
     || manifest.total < minimumPerCategory * OUTSIDE_CATEGORIES.length
     || manifest.total > maximumTotal) {
     throw new Error('Offline release blocked: the manifest does not declare eight complete quality-filtered word packs.');

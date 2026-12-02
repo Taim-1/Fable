@@ -8,6 +8,8 @@ export const OUTSIDE_CATEGORIES = Object.freeze([
   'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
 ]);
 export const OUTSIDE_LANGUAGES = Object.freeze(['ar', 'en', 'fr', 'es']);
+export const OUTSIDE_MIN_SITELINKS = 100;
+export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({ food: 100, drinks: 100, places: 250, animals: 100, tools: 100, clothing: 100, sports: 100, transport: 100 });
 
 const DEFAULT_ROOT = new URL('../public/content/outside/', import.meta.url);
 
@@ -60,7 +62,8 @@ export function validateManifest(manifest) {
   if (manifest.uniqueWithinEachCategory !== true
     || manifest.uniqueAcrossAllCategories !== true
     || manifest.categoryOverlapAllowed !== false
-    || manifest.minimumSitelinks !== 100
+    || manifest.minimumSitelinks !== OUTSIDE_MIN_SITELINKS
+    || JSON.stringify(manifest.minimumSitelinksByCategory) !== JSON.stringify(OUTSIDE_MIN_SITELINKS_BY_CATEGORY)
     || manifest.canonicalLabelsOnly !== true) {
     throw new Error('Outside library manifest does not assert canonical labels, popularity filtering, and global uniqueness.');
   }

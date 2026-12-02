@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -55,6 +55,18 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 49)).toBe(false);
   });
 
+  it('applies a stronger global familiarity threshold to places', () => {
+    const places = makeQuery({ id: 'places' }, 'Q515');
+    expect(minimumSitelinksForCategory('places')).toBe(250);
+    expect(minimumSitelinksForCategory('food')).toBe(100);
+    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(250);
+    expect(places).toContain('FILTER(?sitelinks >= 250)');
+    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 249)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 250)).toBe(true);
+    expect(isSuitableLibraryConcept('places', 'Gupta Empire', 'historical empire', 300)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Sergipe', 'state in Brazil', 300)).toBe(false);
+  });
+
   it('excludes human entities from the animal query only', () => {
     const animals = makeQuery({ id: 'animals', excludeRoots: ['Q5', 'Q41710'] }, 'Q729');
     const food = makeQuery({ id: 'food' }, 'Q2095');
@@ -64,6 +76,7 @@ describe('Outside the Story query builder', () => {
 
   it('rejects misclassified category entries while keeping familiar concepts', () => {
     expect(isSuitableLibraryConcept('food', 'Avena sativa', 'species of oat', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Brassica oleracea var. capitata', 'variety of cabbage', 100)).toBe(false);
     expect(isSuitableLibraryConcept('food', 'Pepsi', 'soft drink brand', 100)).toBe(false);
     expect(isSuitableLibraryConcept('food', 'Vegetarianism', 'dietary practice', 100)).toBe(false);
     expect(isSuitableLibraryConcept('food', 'Breakfast', 'morning meal', 100)).toBe(false);
@@ -80,6 +93,8 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('tools', 'Shirt', 'clothing', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Piano', 'musical instrument', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Cannon', 'weapon', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Global Positioning System', 'navigation system', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Motherboard', 'computer hardware', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
 
     expect(isSuitableLibraryConcept('sports', 'Poker', 'card gambling game', 100)).toBe(false);
@@ -90,6 +105,8 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('transport', 'International Space Station', 'orbital station', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Kite', 'toy flown in wind', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Elevator', 'building lift', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'James Webb Space Telescope', 'space telescope', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Mule', 'pack animal', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Bicycle', 'human powered road vehicle', 100)).toBe(true);
   });
 
@@ -120,6 +137,8 @@ describe('Outside the Story query builder', () => {
   it('rejects the supplied low-recognition regional food example', () => {
     expect(isSuitableLocalizedLabel('food', 'ar', 'معصوب')).toBe(false);
     expect(isSuitableLocalizedLabel('food', 'en', 'Masoub')).toBe(true);
+    expect(isSuitableLocalizedLabel('food', 'ar', 'أنبج')).toBe(false);
+    expect(isSuitableLocalizedLabel('food', 'ar', 'قنبيط أخضر')).toBe(false);
     expect(isSuitableLocalizedLabel('food', 'ar', 'تفاح')).toBe(true);
     expect(isSuitableLocalizedLabel('food', 'ar', 'Butterbrot')).toBe(false);
   });

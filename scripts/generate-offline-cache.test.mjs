@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUTSIDE_CATEGORIES } from './validate-outside-packs.mjs';
+import { OUTSIDE_CATEGORIES, OUTSIDE_MIN_SITELINKS, OUTSIDE_MIN_SITELINKS_BY_CATEGORY } from './validate-outside-packs.mjs';
 import { createServiceWorker, validateOfflineContentIndex } from './generate-offline-cache.mjs';
 
 function fixture(targetPerCategory = 2, overrides = {}) {
@@ -15,6 +15,8 @@ function fixture(targetPerCategory = 2, overrides = {}) {
     generatedAt,
     targetPerCategory,
     minimumPerCategory: 0,
+    minimumSitelinks: OUTSIDE_MIN_SITELINKS,
+    minimumSitelinksByCategory: OUTSIDE_MIN_SITELINKS_BY_CATEGORY,
     targetTotal: targetPerCategory * OUTSIDE_CATEGORIES.length,
     total: Object.values(counts).reduce((sum, count) => sum + count, 0),
     counts,

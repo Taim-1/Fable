@@ -9,6 +9,13 @@ const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 const MIN_PER_CATEGORY = 0; // Empty source packs use FABLE's curated, familiar offline fallback.
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
+export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
+  food: 100, drinks: 100, places: 250, animals: 100,
+  tools: 100, clothing: 100, sports: 100, transport: 100,
+});
+export function minimumSitelinksForCategory(categoryId) {
+  return OUTSIDE_MIN_SITELINKS_BY_CATEGORY[categoryId] ?? OUTSIDE_MIN_SITELINKS;
+}
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
 export const OUTSIDE_LIBRARY_QUERY_REVISION = 16;
 
@@ -53,7 +60,7 @@ export const SPARQL_ENDPOINTS = Object.freeze([
 ]);
 
 const categories = [
-  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], qualityRevision: 2 },
+  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], qualityRevision: 3 },
   {
     id: 'drinks',
     roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'],
@@ -63,17 +70,17 @@ const categories = [
   {
     id: 'places',
     roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
-    qualityRevision: 2,
+    qualityRevision: 3,
   },
   { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 4 },
-  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 3 },
+  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 4 },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
   { id: 'sports', roots: ['Q31629', 'Q349'], qualityRevision: 2 },
   {
     id: 'transport',
     roots: ['Q42889', 'Q106839123', 'Q334166'],
     excludeWeapons: true,
-    qualityRevision: 3,
+    qualityRevision: 4,
   },
 ];
 
@@ -118,25 +125,29 @@ const normalize = (value, language) => {
 
 const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|missile|torpedo|rifle|pistol|machine gun|bomb|alcohol|alcoholic|beer|wine|vodka|whisky|whiskey|liquor|rum|gin|tequila|brandy|sake|champagne|cocktail|cannabis|marijuana|cocaine|disambiguation|wikimedia category|wikimedia list|list of|trademark|registered trademark|brand of|brand name|product line|commercial product|manufacturer|DOP|PDO|AOP|PGI)\b/i;
 const FOOD_NON_ITEM = /\b(?:cuisine|diet|dietary|vegetarianism|junk food|fast food|food waste|food industry|food security|food culture|food group|food system|nutrition|gastronomy|culinary practice|meal plan|eating habit|breakfast|brunch|lunch|dinner|supper|drink|beverage|juice|tea|coffee|shark)\b/i;
-const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name|cultivar of)\b/i;
+const FOOD_LABEL_NON_ITEM = /^(?:seed|cereal|breakfast|meal|food|drink|beverage)$/i;
+const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name|cultivar of|variety of|subspecies|botanical variety|taxonomic variety)\b/i;
+const FOOD_TAXONOMIC_VARIANT_LABEL = /^[A-Z][a-z]{2,}\s+[a-z][a-z-]{2,}(?:\s+(?:var\.|subsp\.|ssp\.)\s*[a-z-]+)?$/;
+const FOOD_AR_UNFAMILIAR = new Set(['أنبج', 'جاكية', 'قنبيط أخضر', 'محصول حبوب', 'بذرة'].map(value => normalize(value, 'ar')));
 const FOOD_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|snickers|oreo|nutella|pringles|kitkat|red bull|monster energy)\b/i;
 const SCIENTIFIC_BINOMIAL_LABEL = /^[A-Z][a-z]{2,}(?:\s+[a-z][a-z-]{2,}){1,3}$/;
-const ANIMAL_LABEL_NON_ITEM = /^(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia)$/i;
+const ANIMAL_LABEL_NON_ITEM = /^(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia|king|eurasian eagle-owl)$/i;
 const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|clade of|taxonomic group|biological taxon|genus|family|subfamily|order|class|clade|taxon)\b/i;
-const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory)\b/i;
+const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory|global positioning system|gps|laser|radar|computer hardware|motherboard|hard disk|random-access memory|\bram\b|central processing unit|\bcpu\b|compact disc|telescope|abacus|tattoo|crown|ring|lens)\b/i;
 const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body)\b/i;
-const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator)\b/i;
+const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|territory|territories|province|county|municipality|prefecture|department|district|state|former country|former state|autonomous region)\b/i;
+const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {
   if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) return false;
   if (language === 'ar' && !/[\u0600-\u06FF]/u.test(value)) return false;
   if (categoryId === 'food' && language === 'ar'
-    && normalize(value, 'ar') === normalize('معصوب', 'ar')) return false;
+    && (normalize(value, 'ar') === normalize('معصوب', 'ar') || FOOD_AR_UNFAMILIAR.has(normalize(value, 'ar')))) return false;
   return true;
 }
 
 export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescription = '', sitelinks = OUTSIDE_MIN_SITELINKS) {
-  if (!Number.isSafeInteger(Number(sitelinks)) || Number(sitelinks) < OUTSIDE_MIN_SITELINKS) return false;
+  if (!Number.isSafeInteger(Number(sitelinks)) || Number(sitelinks) < minimumSitelinksForCategory(categoryId)) return false;
   const text = (String(englishLabel || '') + ' ' + String(englishDescription || ''))
     .normalize('NFKC')
     .toLocaleLowerCase('en')
@@ -147,7 +158,9 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
     && (FOOD_NON_ITEM.test(text)
       || FOOD_TAXONOMIC_DESCRIPTION.test(String(englishDescription || ''))
       || FOOD_BRAND_LABEL.test(String(englishLabel || ''))
-      || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
+      || FOOD_LABEL_NON_ITEM.test(String(englishLabel || ''))
+      || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || ''))
+      || FOOD_TAXONOMIC_VARIANT_LABEL.test(String(englishLabel || '')))) {
     return false;
   }
   if (categoryId === 'animals') {
@@ -161,6 +174,7 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
   }
   if (categoryId === 'tools' && TOOL_NON_ITEM.test(text)) return false;
   if (categoryId === 'sports' && SPORTS_NON_ITEM.test(text)) return false;
+  if (categoryId === 'places' && PLACE_NON_ITEM.test(text)) return false;
   if (categoryId === 'transport'
     && (TRANSPORT_NON_ITEM.test(text) || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
     return false;
@@ -198,6 +212,7 @@ export function makeQuery(category, root, cursor = null) {
   // caused endpoint timeouts; the candidate filter applies exclusions locally
   // using canonical English labels/descriptions before localization.
   const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
+  const minimumSitelinks = minimumSitelinksForCategory(category.id);
   const categoryFilter = category.id === 'animals'
     ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }'
     : '';
@@ -211,7 +226,7 @@ export function makeQuery(category, root, cursor = null) {
     '      ?item wikibase:sitelinks ?sitelinks ;',
     '            rdfs:label ?en .',
     '      FILTER(?item != wd:' + root + ')',
-    '      FILTER(?sitelinks >= ' + OUTSIDE_MIN_SITELINKS + ')',
+    '      FILTER(?sitelinks >= ' + minimumSitelinks + ')',
     '      FILTER(LANG(?en) = "en")',
     '      FILTER(STRLEN(STR(?en)) >= 2 && STRLEN(STR(?en)) <= 64)',
     '      ' + cursorFilter,
@@ -378,7 +393,7 @@ export function isValidCheckpointBank(value, categoryId = null) {
       || !row[0].startsWith('wd-') || !isValidWikidataId(row[0].slice(3))
       || row.slice(1).some(label => typeof label !== 'string' || label.trim().length < 2 || label.length > 64)
       || (categoryId !== null && (
-        !isSuitableLibraryConcept(categoryId, row[2], '', OUTSIDE_MIN_SITELINKS)
+        !isSuitableLibraryConcept(categoryId, row[2], '', minimumSitelinksForCategory(categoryId))
         || LIBRARY_LANGUAGES.some((language, index) =>
           !isSuitableLocalizedLabel(categoryId, language, row[index + 1]))
       ))) {
@@ -417,7 +432,7 @@ const categorySignatures = new Map(categories.map(category => [
   category.id,
   JSON.stringify({
     revision: OUTSIDE_LIBRARY_QUERY_REVISION,
-    minimumSitelinks: OUTSIDE_MIN_SITELINKS,
+    minimumSitelinks: minimumSitelinksForCategory(category.id),
     canonicalLabelsOnly: true,
     globalUniqueness: true,
     id: category.id,
@@ -699,11 +714,13 @@ async function main() {
     uniqueAcrossAllCategories: true,
     categoryOverlapAllowed: false,
     minimumSitelinks: OUTSIDE_MIN_SITELINKS,
+    minimumSitelinksByCategory: Object.fromEntries(categories.map(category => [category.id, minimumSitelinksForCategory(category.id)])),
     canonicalLabelsOnly: true,
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Places require at least 250 Wikimedia sitelinks; the other categories require at least 100.',
       'Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',

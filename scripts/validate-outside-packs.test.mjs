@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUTSIDE_MIN_PER_CATEGORY, validateManifest } from './validate-outside-packs.mjs';
+import { OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, validateManifest } from './validate-outside-packs.mjs';
 
 const validManifest = () => ({
   schema: 1,
@@ -24,6 +24,7 @@ const validManifest = () => ({
   uniqueAcrossAllCategories: true,
   categoryOverlapAllowed: false,
   minimumSitelinks: 100,
+  minimumSitelinksByCategory: OUTSIDE_MIN_SITELINKS_BY_CATEGORY,
   canonicalLabelsOnly: true,
 });
 
@@ -80,6 +81,12 @@ describe('Outside library manifest validation', () => {
   it('rejects manifests that do not guarantee global uniqueness', () => {
     const manifest = validManifest();
     manifest.categoryOverlapAllowed = true;
+    expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
+  });
+
+  it('rejects a manifest that weakens the place-specific popularity bar', () => {
+    const manifest = validManifest();
+    manifest.minimumSitelinksByCategory = { ...manifest.minimumSitelinksByCategory, places: 100 };
     expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
   });
 

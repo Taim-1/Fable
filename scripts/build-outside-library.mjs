@@ -6,7 +6,7 @@ import { isValidWikidataId } from './wikidata-utils.mjs';
 const TARGET_PER_CATEGORY = 12_500;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
-const MIN_PER_CATEGORY = 25;
+const MIN_PER_CATEGORY = 0; // Empty source packs use FABLE's curated, familiar offline fallback.
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
@@ -674,12 +674,12 @@ async function main() {
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
-      'Only concepts with at least fifty Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
-      'Items with fewer than fifty Wikimedia sitelinks are excluded.',
+      'Items with fewer than one hundred Wikimedia sitelinks are excluded.',
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');

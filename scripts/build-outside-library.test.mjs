@@ -57,15 +57,15 @@ describe('Outside the Story query builder', () => {
 
   it('applies a stronger global familiarity threshold to places', () => {
     const places = makeQuery({ id: 'places' }, 'Q515');
-    expect(minimumSitelinksForCategory('places')).toBe(300);
+    expect(minimumSitelinksForCategory('places')).toBe(500);
     expect(minimumSitelinksForCategory('food')).toBe(100);
-    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(300);
-    expect(places).toContain('FILTER(?sitelinks >= 300)');
-    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 299)).toBe(false);
-    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 300)).toBe(true);
+    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(500);
+    expect(places).toContain('FILTER(?sitelinks >= 500)');
+    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 499)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 500)).toBe(true);
     expect(isSuitableLibraryConcept('places', 'Gupta Empire', 'historical empire', 300)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'Sergipe', 'state in Brazil', 600)).toBe(false);
-    expect(isSuitableLibraryConcept('places', 'Gabon', 'sovereign state in Central Africa', 300)).toBe(true);
+    expect(isSuitableLibraryConcept('places', 'Gabon', 'sovereign state in Central Africa', 500)).toBe(true);
     expect(isSuitableLibraryConcept('places', 'Sea', 'large body of salt water', 600)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'European Union', 'political and economic union', 600)).toBe(false);
   });

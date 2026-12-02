@@ -208,6 +208,36 @@ describe('full category pack loading', () => {
     }
   });
 
+  it('uses the curated clothing words when the source pack has fewer than fifteen entries', async () => {
+    releaseOutsideCategoryBank('clothing');
+    const dataset = {
+      schema: 1,
+      category: 'clothing',
+      count: 11,
+      prompt: 'A clothing word',
+      items: Array.from({ length: 11 }, (_, index) => [
+        'wd-Q' + (40000 + index),
+        'قطعة ' + index,
+        'Clothing item ' + index,
+        'Vêtement ' + index,
+        'Prenda ' + index,
+      ]),
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('clothing');
+      expect(bank.length).toBeGreaterThan(10);
+      expect(bank.some(entry => entry.id === 'clothing-shirt')).toBe(true);
+      expect(getOutsideCategoryPackStatus('clothing')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('clothing');
+    }
+  });
+
   it('uses the curated clothing words when the source pack is empty', async () => {
     releaseOutsideCategoryBank('clothing');
     const dataset = {

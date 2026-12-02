@@ -10,7 +10,7 @@ const MIN_PER_CATEGORY = 0; // Empty source packs use FABLE's curated, familiar 
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
-  food: 100, drinks: 100, places: 300, animals: 100,
+  food: 100, drinks: 100, places: 500, animals: 100,
   tools: 100, clothing: 100, sports: 100, transport: 100,
 });
 export function minimumSitelinksForCategory(categoryId) {
@@ -70,7 +70,7 @@ const categories = [
   {
     id: 'places',
     roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
-    qualityRevision: 5,
+    qualityRevision: 6,
   },
   { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 4 },
   { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 5 },
@@ -724,7 +724,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
-      'Places require at least 300 Wikimedia sitelinks; the other categories require at least 100.',
+      'Places require at least 500 Wikimedia sitelinks; the other categories require at least 100.',
       'Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',

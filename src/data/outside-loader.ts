@@ -11,7 +11,7 @@ interface OutsideDataset {
 }
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
-export const OUTSIDE_MIN_PER_CATEGORY = 10;
+export const OUTSIDE_MIN_PER_CATEGORY = 15;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();

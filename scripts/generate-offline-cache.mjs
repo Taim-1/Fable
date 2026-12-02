@@ -132,7 +132,7 @@ self.addEventListener('fetch', event => {
 export async function main() {
   const root = fileURLToPath(new URL('../dist/', import.meta.url));
   // Validate source packs including global IDs and four-language duplicate labels.
-  // Never emit an APK/PWA that silently falls back to the small starter dictionary.
+  // Low-volume categories intentionally use the curated, bundled FABLE seed bank.
   const verified = await validateOutsidePacks();
   if (verified.total < 1) {
     throw new Error('Offline release blocked: no quality-filtered source concepts were verified.');
@@ -152,7 +152,7 @@ export async function main() {
   const actualContent = new Set(contentPaths.map(path => path.replace('content/outside/', '')));
   if (actualContent.size !== requiredContentFiles.length
     || requiredContentFiles.some(path => !actualContent.has(path))) {
-    throw new Error('Offline cache generation failed: dist must contain the manifest and all eight complete category packs.');
+    throw new Error('Offline cache generation failed: dist must contain the manifest and all eight category pack files.');
   }
 
   const datasets = new Map();

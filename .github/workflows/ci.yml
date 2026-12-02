@@ -41,4 +41,4 @@ jobs:
         run: npm run build
       - name: Keep release blocked until offline packs are complete
         if: steps.offline-content.outputs.ready != 'true'
-        run: echo "::notice::Type checks and tests passed; the release build is gated until all eight quality-filtered category packs are bundled and verified."
+        run: echo "::notice::Type checks and tests passed; the release build is gated until all eight source category packs and curated in-app fallbacks are bundled and verified."

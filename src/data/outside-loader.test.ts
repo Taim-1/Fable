@@ -184,6 +184,30 @@ describe('Outside starter fallback', () => {
 });
 
 describe('full category pack loading', () => {
+  it('uses the curated familiar fallback when a source pack has fewer than ten words', async () => {
+    releaseOutsideCategoryBank('drinks');
+    const dataset = {
+      schema: 1,
+      category: 'drinks',
+      count: 1,
+      prompt: 'A drink word',
+      items: [['wd-Q42', 'ماء', 'Water', 'Eau', 'Agua']],
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('drinks');
+      expect(bank.length).toBeGreaterThan(10);
+      expect(bank.some(entry => entry.id === 'drinks-coffee')).toBe(true);
+      expect(getOutsideCategoryPackStatus('drinks')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('drinks');
+    }
+  });
+
   it('uses the validated remote pack as the exact canonical category bank', async () => {
     const dataset = {
       schema: 1,

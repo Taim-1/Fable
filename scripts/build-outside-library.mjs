@@ -65,7 +65,7 @@ const categories = [
     roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
     qualityRevision: 2,
   },
-  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 3 },
+  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 4 },
   { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 3 },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
   { id: 'sports', roots: ['Q31629', 'Q349'], qualityRevision: 2 },
@@ -121,7 +121,8 @@ const FOOD_NON_ITEM = /\b(?:cuisine|diet|dietary|vegetarianism|junk food|fast fo
 const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name|cultivar of)\b/i;
 const FOOD_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|snickers|oreo|nutella|pringles|kitkat|red bull|monster energy)\b/i;
 const SCIENTIFIC_BINOMIAL_LABEL = /^[A-Z][a-z]{2,}(?:\s+[a-z][a-z-]{2,}){1,3}$/;
-const ANIMAL_NON_ITEM = /\b(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|genus|family|subfamily|order|class|clade|taxon|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia)\b/i;
+const ANIMAL_LABEL_NON_ITEM = /^(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia)$/i;
+const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|clade of|taxonomic group|biological taxon|genus|family|subfamily|order|class|clade|taxon)\b/i;
 const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory)\b/i;
 const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body)\b/i;
 const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator)\b/i;
@@ -149,10 +150,14 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
       || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
     return false;
   }
-  if (categoryId === 'animals'
-    && (ANIMAL_NON_ITEM.test(text)
-      || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
-    return false;
+  if (categoryId === 'animals') {
+    const rawAnimalLabel = String(englishLabel || '').normalize('NFKC').trim();
+    if (ANIMAL_LABEL_NON_ITEM.test(rawAnimalLabel)
+      || ANIMAL_DESCRIPTION_NON_ITEM.test(String(englishDescription || ''))
+      || (SCIENTIFIC_BINOMIAL_LABEL.test(rawAnimalLabel)
+        && /\b(?:species|genus|family|taxonomic|scientific name)\b/i.test(String(englishDescription || '')))) {
+      return false;
+    }
   }
   if (categoryId === 'tools' && TOOL_NON_ITEM.test(text)) return false;
   if (categoryId === 'sports' && SPORTS_NON_ITEM.test(text)) return false;

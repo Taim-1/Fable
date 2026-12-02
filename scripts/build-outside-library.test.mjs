@@ -73,6 +73,8 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('animals', 'Mahatma Gandhi', 'human political leader', 100)).toBe(false);
     expect(isSuitableLibraryConcept('animals', 'Apis', 'genus of honey bees', 100)).toBe(false);
     expect(isSuitableLibraryConcept('animals', 'Ursidae', 'bear family', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Mammal', 'mammal', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal', 100)).toBe(true);
     expect(isSuitableLibraryConcept('animals', 'Golden retriever', 'dog breed', 100)).toBe(true);
 
     expect(isSuitableLibraryConcept('tools', 'Shirt', 'clothing', 100)).toBe(false);

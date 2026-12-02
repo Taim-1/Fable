@@ -11,7 +11,7 @@ interface OutsideDataset {
 }
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
-export const OUTSIDE_MIN_PER_CATEGORY = 25;
+export const OUTSIDE_MIN_PER_CATEGORY = 10;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
@@ -218,9 +218,9 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     throw new Error('Outside category data count does not match its manifest.');
   }
 
-  // A validated full pack is the canonical 12,500-entry category.
-  // Curated starter rows are only a fallback when a full pack cannot be loaded;
-  // merging them here could silently push the bank above target or shrink it on label collisions.
+  // A source pack with fewer than ten familiar candidates is not enough variety
+  // for a party game. Use FABLE's curated, familiar multilingual seed list instead
+  // of pretending one or two items make a complete category.
   return remote;
 }
 export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {

@@ -55,6 +55,41 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 49)).toBe(false);
   });
 
+  it('excludes human entities from the animal query only', () => {
+    const animals = makeQuery({ id: 'animals', excludeRoots: ['Q5', 'Q41710'] }, 'Q729');
+    const food = makeQuery({ id: 'food' }, 'Q2095');
+    expect(animals).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }');
+    expect(food).not.toContain('wd:Q5');
+  });
+
+  it('rejects misclassified category entries while keeping familiar concepts', () => {
+    expect(isSuitableLibraryConcept('food', 'Avena sativa', 'species of oat', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Pepsi', 'soft drink brand', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Vegetarianism', 'dietary practice', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Breakfast', 'morning meal', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Tea', 'beverage', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Apple', 'common fruit', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('animals', 'Mahatma Gandhi', 'human political leader', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Apis', 'honey bee genus', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Golden retriever', 'dog breed', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('tools', 'Shirt', 'clothing', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Piano', 'musical instrument', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Cannon', 'weapon', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('sports', 'Poker', 'card gambling game', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'National Basketball Association', 'sports league', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Art', 'creative activity', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Backgammon', 'board game', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('transport', 'International Space Station', 'orbital station', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Kite', 'toy flown in wind', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Elevator', 'building lift', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bicycle', 'human powered road vehicle', 100)).toBe(true);
+  });
+
   it('keeps pages bounded and resumes after a validated cursor', () => {
     const query = makeQuery({ excludeWeapons: false }, 'Q11460', 'Q12345');
     expect(query).toContain('FILTER(STR(?item) > "http://www.wikidata.org/entity/Q12345")');

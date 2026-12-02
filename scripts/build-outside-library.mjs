@@ -53,7 +53,7 @@ export const SPARQL_ENDPOINTS = Object.freeze([
 ]);
 
 const categories = [
-  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'] },
+  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], qualityRevision: 2 },
   {
     id: 'drinks',
     roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'],
@@ -65,15 +65,15 @@ const categories = [
     roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
     qualityRevision: 2,
   },
-  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 2 },
-  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 2 },
+  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 3 },
+  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 3 },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
-  { id: 'sports', roots: ['Q31629', 'Q349'] },
+  { id: 'sports', roots: ['Q31629', 'Q349'], qualityRevision: 2 },
   {
     id: 'transport',
     roots: ['Q42889', 'Q106839123', 'Q334166'],
     excludeWeapons: true,
-    qualityRevision: 2,
+    qualityRevision: 3,
   },
 ];
 
@@ -117,8 +117,14 @@ const normalize = (value, language) => {
 };
 
 const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|combat|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|missile|torpedo|rifle|pistol|machine gun|bomb|alcohol|alcoholic|beer|wine|vodka|whisky|whiskey|liquor|rum|gin|tequila|brandy|sake|champagne|cocktail|cannabis|marijuana|cocaine|disambiguation|wikimedia category|wikimedia list|list of|trademark|registered trademark|brand of|brand name|product line|commercial product|manufacturer|DOP|PDO|AOP|PGI)\b/i;
-const FOOD_NON_ITEM = /\b(?:cuisine|diet|foodism|junk food|fast food|food waste|food industry|food security|food culture|food group|food system|nutrition|gastronomy|culinary practice|meal plan|eating habit)\b/i;
-const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name)\b/i;
+const FOOD_NON_ITEM = /\b(?:cuisine|diet|dietary|vegetarianism|junk food|fast food|food waste|food industry|food security|food culture|food group|food system|nutrition|gastronomy|culinary practice|meal plan|eating habit|breakfast|brunch|lunch|dinner|supper|drink|beverage|juice|tea|coffee|shark)\b/i;
+const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name|cultivar of)\b/i;
+const FOOD_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|snickers|oreo|nutella|pringles|kitkat|red bull|monster energy)\b/i;
+const SCIENTIFIC_BINOMIAL_LABEL = /^[A-Z][a-z]{2,}(?:\s+[a-z][a-z-]{2,}){1,3}$/;
+const ANIMAL_NON_ITEM = /\b(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|species|genus|family)\b/i;
+const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory)\b/i;
+const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body)\b/i;
+const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {
   if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) return false;
@@ -137,7 +143,21 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
 
   if (!text.trim() || GLOBAL_UNSUITABLE_LABEL.test(text)) return false;
   if (categoryId === 'food'
-    && (FOOD_NON_ITEM.test(text) || FOOD_TAXONOMIC_DESCRIPTION.test(String(englishDescription || '')))) {
+    && (FOOD_NON_ITEM.test(text)
+      || FOOD_TAXONOMIC_DESCRIPTION.test(String(englishDescription || ''))
+      || FOOD_BRAND_LABEL.test(String(englishLabel || ''))
+      || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
+    return false;
+  }
+  if (categoryId === 'animals'
+    && (ANIMAL_NON_ITEM.test(text)
+      || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
+    return false;
+  }
+  if (categoryId === 'tools' && TOOL_NON_ITEM.test(text)) return false;
+  if (categoryId === 'sports' && SPORTS_NON_ITEM.test(text)) return false;
+  if (categoryId === 'transport'
+    && (TRANSPORT_NON_ITEM.test(text) || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
     return false;
   }
 
@@ -173,6 +193,9 @@ export function makeQuery(category, root, cursor = null) {
   // caused endpoint timeouts; the candidate filter applies exclusions locally
   // using canonical English labels/descriptions before localization.
   const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
+  const categoryFilter = category.id === 'animals'
+    ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }'
+    : '';
   return [
     'SELECT ?item ?en ?sitelinks ?description WHERE {',
     '  {',
@@ -192,6 +215,7 @@ export function makeQuery(category, root, cursor = null) {
     '    LIMIT ' + PAGE_SIZE,
     '  }',
     '  OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }',
+    '  ' + categoryFilter,
     '}',
     'ORDER BY ?item',
   ].join('\n');
@@ -681,6 +705,7 @@ async function main() {
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
       'Items with fewer than one hundred Wikimedia sitelinks are excluded.',
+      'Human entities and non-animal taxonomic group labels are excluded from the animal pack; clothing, musical instruments and weapon-related objects are excluded from tools; leagues and gambling terms are excluded from sports; orbital objects and model-specific spacecraft/aircraft entries are excluded from transport.',
     ],
   };
   await writeFile(new URL('manifest.json', outputDir), JSON.stringify(manifest, null, 2) + '\n', 'utf8');

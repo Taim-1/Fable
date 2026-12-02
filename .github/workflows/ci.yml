@@ -27,14 +27,15 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
-      - name: Detect complete offline word library
+      - name: Validate current offline word library
         id: offline-content
         shell: bash
         run: |
-          if [ -f public/content/outside/manifest.json ]; then
+          if [ -f public/content/outside/manifest.json ] && npm run validate:outside-packs; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The bundled word packs are missing or do not match the current quality rules. The production build remains blocked until the content workflow publishes a verified manifest."
           fi
       - name: Production build (requires all offline word packs)
         if: steps.offline-content.outputs.ready == 'true'

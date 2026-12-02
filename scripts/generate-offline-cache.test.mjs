@@ -55,10 +55,7 @@ describe('FABLE fully offline release guard', () => {
   it('accepts an empty source pack when the app has a curated category fallback', () => {
     const { manifest, datasets } = fixture(2, { clothing: 0 });
     const clothing = datasets.get('clothing');
-    expect(clothing.items).toHaveLength(2);
-    datasets.set('clothing', { ...clothing, count: 0, items: [] });
-    manifest.counts.clothing = 0;
-    manifest.total -= 2;
+    expect(clothing.items).toHaveLength(0);
     expect(validateOfflineContentIndex(manifest, datasets, 2)).toBe(14);
   });
 

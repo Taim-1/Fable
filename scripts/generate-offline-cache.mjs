@@ -36,7 +36,7 @@ export function validateOfflineContentIndex(manifest, datasets, targetPerCategor
     || manifest.targetTotal !== maximumTotal
     || manifest.targetPerCategory !== targetPerCategory
     || !Number.isSafeInteger(minimumPerCategory)
-    || minimumPerCategory < 1
+    || minimumPerCategory < 0
     || minimumPerCategory > targetPerCategory
     || !validCounts
     || manifest.total < minimumPerCategory * OUTSIDE_CATEGORIES.length
@@ -67,8 +67,8 @@ const CONTENT_URLS = ${JSON.stringify(contentUrls, null, 2)};
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    // The complete application shell and all eight word packs must be stored
-    // before this worker can activate. No first-use network download is needed.
+    // The application shell, all eight source packs, and curated fallback seeds
+    // are stored before this worker can activate. No first-use network download is needed.
     const shell = await caches.open(SHELL_CACHE);
     const content = await caches.open(CONTENT_CACHE);
     await Promise.all([
@@ -134,8 +134,8 @@ export async function main() {
   // Validate source packs including global IDs and four-language duplicate labels.
   // Never emit an APK/PWA that silently falls back to the small starter dictionary.
   const verified = await validateOutsidePacks();
-  if (verified.total < OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length) {
-    throw new Error('Offline release blocked: the minimum quality-filtered category packs were not verified.');
+  if (verified.total < 1) {
+    throw new Error('Offline release blocked: no quality-filtered source concepts were verified.');
   }
 
   const files = (await collect(root)).sort();

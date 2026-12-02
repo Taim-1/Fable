@@ -40,7 +40,9 @@ export function validateOfflineContentIndex(manifest, datasets, targetPerCategor
     || minimumPerCategory > targetPerCategory
     || !validCounts
     || manifest.minimumSitelinks !== OUTSIDE_MIN_SITELINKS
-    || JSON.stringify(manifest.minimumSitelinksByCategory) !== JSON.stringify(OUTSIDE_MIN_SITELINKS_BY_CATEGORY)
+    || !manifest.minimumSitelinksByCategory
+    || OUTSIDE_CATEGORIES.some(category => manifest.minimumSitelinksByCategory[category] !== OUTSIDE_MIN_SITELINKS_BY_CATEGORY[category])
+    || Object.keys(manifest.minimumSitelinksByCategory).length !== OUTSIDE_CATEGORIES.length
     || manifest.total < minimumPerCategory * OUTSIDE_CATEGORIES.length
     || manifest.total > maximumTotal) {
     throw new Error('Offline release blocked: the manifest does not declare eight complete quality-filtered word packs.');

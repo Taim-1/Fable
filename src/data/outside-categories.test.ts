@@ -34,6 +34,15 @@ describe('Outside the Story category library',()=>{
    }
   }
  });
+ it('keeps the sports starter words familiar and clear',()=>{
+  const sports=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category==='sports').map(item=>item.value.title.en);
+  for(const name of ['Football','Basketball','Tennis','Swimming','Wrestling','Weightlifting','Athletics','Horse riding']) {
+   expect(sports).toContain(name);
+  }
+  for(const name of ['Surfing','Rowing','Rock climbing','Fencing','Skateboarding']) {
+   expect(sports).not.toContain(name);
+  }
+ });
  it('provides a useful localized starter bank for every non-place category',()=>{
   for(const category of OUTSIDE_CATEGORIES.filter(item=>item.id!=='places')){
    const entries=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category===category.id);

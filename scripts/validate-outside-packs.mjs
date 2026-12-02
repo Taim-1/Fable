@@ -63,7 +63,9 @@ export function validateManifest(manifest) {
     || manifest.uniqueAcrossAllCategories !== true
     || manifest.categoryOverlapAllowed !== false
     || manifest.minimumSitelinks !== OUTSIDE_MIN_SITELINKS
-    || JSON.stringify(manifest.minimumSitelinksByCategory) !== JSON.stringify(OUTSIDE_MIN_SITELINKS_BY_CATEGORY)
+    || !manifest.minimumSitelinksByCategory
+    || OUTSIDE_CATEGORIES.some(category => manifest.minimumSitelinksByCategory[category] !== OUTSIDE_MIN_SITELINKS_BY_CATEGORY[category])
+    || Object.keys(manifest.minimumSitelinksByCategory).length !== OUTSIDE_CATEGORIES.length
     || manifest.canonicalLabelsOnly !== true) {
     throw new Error('Outside library manifest does not assert canonical labels, popularity filtering, and global uniqueness.');
   }

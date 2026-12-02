@@ -101,6 +101,10 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('sports', 'National Basketball Association', 'sports league', 100)).toBe(false);
     expect(isSuitableLibraryConcept('sports', 'Art', 'creative activity', 100)).toBe(false);
     expect(isSuitableLibraryConcept('sports', 'Backgammon', 'board game', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Surfing', 'water sport', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Cricket', 'bat-and-ball sport', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Wrestling', 'combat sport', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Weightlifting', 'strength sport', 100)).toBe(true);
 
     expect(isSuitableLibraryConcept('transport', 'International Space Station', 'orbital station', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Kite', 'toy flown in wind', 100)).toBe(false);

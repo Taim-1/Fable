@@ -40,6 +40,17 @@ describe('localized offline content packs',()=>{
     }
   });
 
+  it('keeps the Places fallback focused on familiar everyday places',()=>{
+    const names=getContentBank('outside','ar')
+      .filter(item=>item.value.category==='places')
+      .map(item=>item.value.title.ar);
+    for(const commonPlace of ['البيت','المدرسة','المستشفى','المطعم','السوق','الحديقة العامة','المطار']) {
+      expect(names).toContain(commonPlace);
+    }
+    expect(names).not.toContain('ميناء فضائي');
+    expect(names).not.toContain('القبة السماوية');
+  });
+
   it('keeps each Outside the Story category cycling independently',async()=>{
     for(const category of OUTSIDE_CATEGORIES){
       const bank=getContentBank('outside','ar').filter(item=>item.value.category===category.id);

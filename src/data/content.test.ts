@@ -51,6 +51,22 @@ describe('localized offline content packs',()=>{
     expect(names).not.toContain('القبة السماوية');
   });
 
+  it('keeps starter labels globally unique across all Outside the Story categories',()=>{
+    const normalize=(value:string,language:Language)=>{
+      let label=value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
+        .replace(/[\u064B-\u065F\u0670\u0640]/gu,'')
+        .replace(/\p{M}/gu,'')
+        .replace(/[أإآ]/g,'ا')
+        .replace(/ى/g,'ي');
+      if(language==='ar')label=label.replace(/ة/g,'ه');
+      return label.replace(/[\s\p{P}\p{S}]+/gu,'');
+    };
+    for(const language of languages){
+      const labels=getContentBank('outside',language).map(item=>normalize(item.value.title[language],language));
+      expect(new Set(labels).size,language).toBe(labels.length);
+    }
+  });
+
   it('keeps each Outside the Story category cycling independently',async()=>{
     for(const category of OUTSIDE_CATEGORIES){
       const bank=getContentBank('outside','ar').filter(item=>item.value.category===category.id);

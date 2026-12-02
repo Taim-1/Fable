@@ -43,6 +43,7 @@ jobs:
           path: .cache/outside-library-progress.json
           key: fable-outside-v6-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            fable-outside-v6-
             fable-outside-v5-
             fable-outside-v3-
             fable-outside-v2-

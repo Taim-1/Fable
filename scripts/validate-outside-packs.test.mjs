@@ -8,15 +8,15 @@ const validManifest = () => ({
   targetPerCategory: 12_500,
   minimumPerCategory: OUTSIDE_MIN_PER_CATEGORY,
   targetTotal: 100_000,
-  total: 1_000,
+  total: 800,
   languages: ['ar', 'en', 'fr', 'es'],
   counts: {
     food: 250,
-    drinks: 100,
+    drinks: 0,
     places: 150,
     animals: 100,
     tools: 100,
-    clothing: 100,
+    clothing: 0,
     sports: 100,
     transport: 100,
   },
@@ -53,7 +53,7 @@ describe('Outside library manifest validation', () => {
   it('rejects counts below the quality floor', () => {
     const manifest = validManifest();
     manifest.counts.places = OUTSIDE_MIN_PER_CATEGORY - 1;
-    manifest.total -= 126;
+    manifest.total -= 151;
     expect(() => validateManifest(manifest)).toThrow(/counts/);
   });
 
@@ -85,7 +85,7 @@ describe('Outside library manifest validation', () => {
 
   it('rejects an incorrect canonical-label popularity threshold', () => {
     const manifest = validManifest();
-    manifest.minimumSitelinks = 1;
+    manifest.minimumSitelinks = 50;
     expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
   });
 });

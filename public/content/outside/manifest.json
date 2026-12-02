@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "source": "Wikidata structured data (CC0)",
-  "generatedAt": "2026-12-02T14:56:39.775Z",
+  "generatedAt": "2026-12-02T15:04:51.488Z",
   "targetPerCategory": 12500,
   "minimumPerCategory": 0,
   "targetTotal": 100000,
-  "total": 310,
+  "total": 304,
   "counts": {
     "food": 45,
     "drinks": 1,
@@ -13,7 +13,7 @@
     "animals": 3,
     "tools": 37,
     "clothing": 15,
-    "sports": 25,
+    "sports": 19,
     "transport": 13
   },
   "languages": [

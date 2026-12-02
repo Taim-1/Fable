@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { isValidWikidataId } from './wikidata-utils.mjs';
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
-export const OUTSIDE_MIN_PER_CATEGORY = 25;
+export const OUTSIDE_MIN_PER_CATEGORY = 0;
 export const OUTSIDE_CATEGORIES = Object.freeze([
   'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
 ]);

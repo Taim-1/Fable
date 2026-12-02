@@ -675,6 +675,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',

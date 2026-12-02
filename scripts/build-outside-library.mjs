@@ -10,7 +10,7 @@ const MIN_PER_CATEGORY = 0; // Empty source packs use FABLE's curated, familiar 
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
-  food: 100, drinks: 100, places: 500, animals: 100,
+  food: 100, drinks: 100, places: 300, animals: 100,
   tools: 100, clothing: 100, sports: 100, transport: 100,
 });
 export function minimumSitelinksForCategory(categoryId) {
@@ -70,7 +70,7 @@ const categories = [
   {
     id: 'places',
     roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
-    qualityRevision: 4,
+    qualityRevision: 5,
   },
   { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 4 },
   { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 5 },
@@ -135,8 +135,8 @@ const ANIMAL_LABEL_NON_ITEM = /^(?:animalia|mammal|mammalia|reptile|reptilia|amp
 const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|clade of|taxonomic group|biological taxon|genus|family|subfamily|order|class|clade|taxon)\b/i;
 const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory|global positioning system|gps|laser|radar|computer hardware|motherboard|hard disk|random access memory|ram|central processing unit|cpu|compact disc|telescope|abacus|scythe|plough|plow|tattoo|crown|ring|lens)\b/i;
 const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body|surfing|field hockey|cricket|sumo|ice hockey|mountaineering|american football|baseball|rowing|rock climbing|fencing|skateboarding)\b/i;
-const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|territory|territories|province|county|municipality|prefecture|department|district|state|former country|former state|autonomous region|european union)\b/i;
-const PLACE_LABEL_NON_ITEM = /^(?:sea|river|continent|city|mountain|ocean)$/i;
+const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|municipality|prefecture|department|district|former country|former state|autonomous region|subdivision|administrative region|european union|(?<!sovereign )state in|province of|territory of)\b/i;
+const PLACE_LABEL_NON_ITEM = /^(?:sea|river|continent|city|mountain|ocean|state|province|territory|county|district|municipality|administrative division)$/i;
 const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {
@@ -724,7 +724,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
-      'Places require at least 500 Wikimedia sitelinks; the other categories require at least 100.',
+      'Places require at least 300 Wikimedia sitelinks; the other categories require at least 100.',
       'Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',

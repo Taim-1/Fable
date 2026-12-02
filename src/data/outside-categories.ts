@@ -113,7 +113,7 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['drinks-iced-coffee','drinks','قهوة مثلجة','Iced coffee','Café glacé','Café helado'],
  ['drinks-herbal-tea','drinks','شاي أعشاب','Herbal tea','Infusion','Infusión de hierbas'],
  ['drinks-ayran','drinks','عيران','Ayran','Ayran','Ayran'],
- ['drinks-hot-cider','drinks','عصير تفاح ساخن','Hot apple cider','Jus de pomme chaud','Sidra de manzana caliente'],
+ ['drinks-apple-juice','drinks','عصير تفاح','Apple juice','Jus de pomme','Zumo de manzana'],
  ['drinks-pomegranate','drinks','عصير رمان','Pomegranate juice','Jus de grenade','Zumo de granada'],
  ['drinks-vanilla-milk','drinks','حليب بالفانيليا','Vanilla milk','Lait à la vanille','Leche de vainilla'],
  ['animal-lion','animals','أسد','Lion','Lion','León'],
@@ -164,7 +164,7 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['transport-cable-car','transport','تلفريك','Cable car','Téléphérique','Teleférico'],
  ['transport-tractor','transport','جرار','Tractor','Tracteur','Tractor'],
  ['transport-metro','transport','مترو','Metro','Métro','Metro'],
- ['transport-kayak','transport','قارب كاياك','Kayak','Kayak','Kayak'],
+ ['transport-van','transport','شاحنة صغيرة','Van','Fourgonnette','Furgoneta'],
  ['transport-pickup','transport','شاحنة بيك أب','Pickup truck','Pick-up','Camioneta'],
 ];
 

@@ -10,7 +10,7 @@ describe('Outside the Story category library',()=>{
  });
  it('assigns every available topic to exactly one of the eight categories',()=>{
   const bank=getContentBank('outside','ar');
-  expect(bank.length).toBe(158);
+  expect(bank.length).toBe(170);
   for(const category of OUTSIDE_CATEGORIES){
    const entries=bank.filter(item=>item.value.category===category.id);
    expect(entries.length).toBeGreaterThanOrEqual(18);

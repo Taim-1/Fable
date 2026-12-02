@@ -208,6 +208,30 @@ describe('full category pack loading', () => {
     }
   });
 
+  it('uses the curated clothing words when the source pack is empty', async () => {
+    releaseOutsideCategoryBank('clothing');
+    const dataset = {
+      schema: 1,
+      category: 'clothing',
+      count: 0,
+      prompt: 'A clothing word',
+      items: [],
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('clothing');
+      expect(bank.length).toBeGreaterThan(10);
+      expect(bank.some(entry => entry.id === 'clothing-shirt')).toBe(true);
+      expect(getOutsideCategoryPackStatus('clothing')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('clothing');
+    }
+  });
+
   it('uses the validated remote pack as the exact canonical category bank', async () => {
     const dataset = {
       schema: 1,

@@ -10,7 +10,7 @@ const MIN_PER_CATEGORY = 0; // Empty source packs use FABLE's curated, familiar 
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
-  food: 100, drinks: 100, places: 250, animals: 100,
+  food: 100, drinks: 100, places: 500, animals: 100,
   tools: 100, clothing: 100, sports: 100, transport: 100,
 });
 export function minimumSitelinksForCategory(categoryId) {
@@ -70,17 +70,17 @@ const categories = [
   {
     id: 'places',
     roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
-    qualityRevision: 3,
+    qualityRevision: 4,
   },
   { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 4 },
-  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 4 },
-  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'] },
+  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 5 },
+  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'], qualityRevision: 2 },
   { id: 'sports', roots: ['Q31629', 'Q349'], qualityRevision: 3 },
   {
     id: 'transport',
     roots: ['Q42889', 'Q106839123', 'Q334166'],
     excludeWeapons: true,
-    qualityRevision: 4,
+    qualityRevision: 5,
   },
 ];
 
@@ -133,10 +133,11 @@ const FOOD_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|snickers|ore
 const SCIENTIFIC_BINOMIAL_LABEL = /^[A-Z][a-z]{2,}(?:\s+[a-z][a-z-]{2,}){1,3}$/;
 const ANIMAL_LABEL_NON_ITEM = /^(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia|king|eurasian eagle-owl)$/i;
 const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|clade of|taxonomic group|biological taxon|genus|family|subfamily|order|class|clade|taxon)\b/i;
-const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory|global positioning system|gps|laser|radar|computer hardware|motherboard|hard disk|random-access memory|\bram\b|central processing unit|\bcpu\b|compact disc|telescope|abacus|tattoo|crown|ring|lens)\b/i;
+const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory|global positioning system|gps|laser|radar|computer hardware|motherboard|hard disk|random access memory|ram|central processing unit|cpu|compact disc|telescope|abacus|scythe|plough|plow|tattoo|crown|ring|lens)\b/i;
 const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body|surfing|field hockey|cricket|sumo|ice hockey|mountaineering|american football|baseball|rowing|rock climbing|fencing|skateboarding)\b/i;
-const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|territory|territories|province|county|municipality|prefecture|department|district|state|former country|former state|autonomous region)\b/i;
-const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle)\b/i;
+const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|territory|territories|province|county|municipality|prefecture|department|district|state|former country|former state|autonomous region|european union)\b/i;
+const PLACE_LABEL_NON_ITEM = /^(?:sea|river|continent|city|mountain|ocean)$/i;
+const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {
   if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) return false;
@@ -174,7 +175,10 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
   }
   if (categoryId === 'tools' && TOOL_NON_ITEM.test(text)) return false;
   if (categoryId === 'sports' && SPORTS_NON_ITEM.test(text)) return false;
-  if (categoryId === 'places' && PLACE_NON_ITEM.test(text)) return false;
+  if (categoryId === 'places'
+    && (PLACE_NON_ITEM.test(text) || PLACE_LABEL_NON_ITEM.test(String(englishLabel || '').trim()))) return false;
+  if (categoryId === 'clothing'
+    && /\b(?:tattoo|barnstar|wikimedia|crown|award badge|honour badge)\b/i.test(text)) return false;
   if (categoryId === 'transport'
     && (TRANSPORT_NON_ITEM.test(text) || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
     return false;
@@ -720,7 +724,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
-      'Places require at least 250 Wikimedia sitelinks; the other categories require at least 100.',
+      'Places require at least 500 Wikimedia sitelinks; the other categories require at least 100.',
       'Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',

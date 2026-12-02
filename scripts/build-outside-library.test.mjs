@@ -57,14 +57,16 @@ describe('Outside the Story query builder', () => {
 
   it('applies a stronger global familiarity threshold to places', () => {
     const places = makeQuery({ id: 'places' }, 'Q515');
-    expect(minimumSitelinksForCategory('places')).toBe(250);
+    expect(minimumSitelinksForCategory('places')).toBe(500);
     expect(minimumSitelinksForCategory('food')).toBe(100);
-    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(250);
-    expect(places).toContain('FILTER(?sitelinks >= 250)');
-    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 249)).toBe(false);
-    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 250)).toBe(true);
+    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(500);
+    expect(places).toContain('FILTER(?sitelinks >= 500)');
+    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 499)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 500)).toBe(true);
     expect(isSuitableLibraryConcept('places', 'Gupta Empire', 'historical empire', 300)).toBe(false);
-    expect(isSuitableLibraryConcept('places', 'Sergipe', 'state in Brazil', 300)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Sergipe', 'state in Brazil', 600)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Sea', 'large body of salt water', 600)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'European Union', 'political and economic union', 600)).toBe(false);
   });
 
   it('excludes human entities from the animal query only', () => {
@@ -95,6 +97,8 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('tools', 'Cannon', 'weapon', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Global Positioning System', 'navigation system', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Motherboard', 'computer hardware', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Random access memory', 'computer memory', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Scythe', 'agricultural hand tool', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
 
     expect(isSuitableLibraryConcept('sports', 'Poker', 'card gambling game', 100)).toBe(false);
@@ -105,12 +109,15 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('sports', 'Cricket', 'bat-and-ball sport', 100)).toBe(false);
     expect(isSuitableLibraryConcept('sports', 'Wrestling', 'grappling sport', 100)).toBe(true);
     expect(isSuitableLibraryConcept('sports', 'Weightlifting', 'strength sport', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('clothing', 'Wikimedia Barnstar', 'award badge', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('clothing', 'Tattoo', 'body art', 100)).toBe(false);
 
     expect(isSuitableLibraryConcept('transport', 'International Space Station', 'orbital station', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Kite', 'toy flown in wind', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Elevator', 'building lift', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'James Webb Space Telescope', 'space telescope', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Mule', 'pack animal', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'RMS Titanic', 'historic ocean liner', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Bicycle', 'human powered road vehicle', 100)).toBe(true);
   });
 

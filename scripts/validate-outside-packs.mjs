@@ -9,7 +9,7 @@ export const OUTSIDE_CATEGORIES = Object.freeze([
 ]);
 export const OUTSIDE_LANGUAGES = Object.freeze(['ar', 'en', 'fr', 'es']);
 export const OUTSIDE_MIN_SITELINKS = 100;
-export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({ food: 100, drinks: 100, places: 250, animals: 100, tools: 100, clothing: 100, sports: 100, transport: 100 });
+export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({ food: 100, drinks: 100, places: 500, animals: 100, tools: 100, clothing: 100, sports: 100, transport: 100 });
 
 const DEFAULT_ROOT = new URL('../public/content/outside/', import.meta.url);
 

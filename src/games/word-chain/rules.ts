@@ -5,10 +5,17 @@ export type ChainValidation = 'valid' | 'empty' | 'multiple-words' | 'wrong-lett
 export function normalizeChainWord(value: string, language: Language): string {
   const normalized = value.normalize('NFKC')
     .toLocaleLowerCase(language)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
     .replace(/[\s\p{P}\p{S}]+/gu, '');
   return language === 'ar'
-    ? normalized.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    ? normalized
+      .replace(/[أإآء]/g, 'ا')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
     : normalized;
 }
 

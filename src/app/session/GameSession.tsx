@@ -203,6 +203,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const voteSubmissionPending=useRef(false);
  const guessSubmissionPending=useRef(false);
  const drawingResultHandled=useRef(false);
+ const identityAnswerHandledQuestion=useRef<number|null>(null);
+ const chainSubmissionKey=useRef<string|null>(null);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
@@ -230,7 +232,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -417,6 +419,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setIdentityCurrentQuestion(question);setIdentityQuestion('');setPhase('who-answer');
  };
  const answerIdentityQuestion=(yes:boolean)=>{
+  if(identityAnswerHandledQuestion.current===identityQuestionCount)return;
+  identityAnswerHandledQuestion.current=identityQuestionCount;
   setIdentityResponse(yes);setIdentityQuestionCount(count=>count+1);setPhase('who-response');
  };
  const continueIdentityQuestions=()=>{
@@ -469,6 +473,10 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
 
  const submitChainWord=()=>{
   const value=answer.trim();
+  if(!value)return;
+  const submissionKey=`${roundNumber}:${chainWords.length}:${playerIndex}`;
+  if(chainSubmissionKey.current===submissionKey)return;
+  chainSubmissionKey.current=submissionKey;
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
   if(validation==='empty'){setError(copy.enterWord);return;}

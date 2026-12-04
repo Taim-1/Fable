@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
@@ -12,6 +12,7 @@ import { normalizePreferences } from '@/core/preferences';
 import { resolveScreenOrientation } from '@/core/orientation';
 import { normalizePlayerNames } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
+import { pickSurpriseGame } from '@/core/game-discovery';
 import { playUiSound, resolveUiSoundCue } from '@/core/sound';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
@@ -53,6 +54,7 @@ export function App():JSX.Element {
  const [savedNames,setSavedNames]=useState<string[]>(loadSavedPlayerNames);
  // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
  const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
+ const lastSurpriseGameId=useRef<string|null>(null);
  const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
  const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null,session?.landscapeForDraw??false);
  const copy=messages[preferences.language];
@@ -103,6 +105,12 @@ export function App():JSX.Element {
   const playerCount=Math.max(game.minPlayers,returningPlayers.length);
   setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>makePlayer(index,returningPlayers[index]??'')));
   setInvalid(false);setQuery('');
+ };
+ const launchSurpriseGame=()=>{
+  const game=pickSurpriseGame(GAMES,lastSurpriseGameId.current);
+  if(!game)return;
+  lastSurpriseGameId.current=game.id;
+  chooseGame(game);
  };
  const updatePlayer=(id:string,name:string)=>{
   const previous=players.find(player=>player.id===id);
@@ -185,7 +193,7 @@ export function App():JSX.Element {
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
-          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
+          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
    </div>

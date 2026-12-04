@@ -12,14 +12,14 @@ const MIN_PER_CATEGORY = 0;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
-  food: 100, drinks: 100, places: 500, animals: 100,
+  food: 100, drinks: 100, places: 200, animals: 100,
   tools: 100, clothing: 100, sports: 100, transport: 100,
 });
 export function minimumSitelinksForCategory(categoryId) {
   return OUTSIDE_MIN_SITELINKS_BY_CATEGORY[categoryId] ?? OUTSIDE_MIN_SITELINKS;
 }
 const PAGE_SIZE = 250; // Bounded query windows; cursor pagination resumes within each category root. Revisions are checkpointed.
-export const OUTSIDE_LIBRARY_QUERY_REVISION = 16;
+export const OUTSIDE_LIBRARY_QUERY_REVISION = 17;
 
 const LIBRARY_LANGUAGES = ['ar', 'en', 'fr', 'es'];
 
@@ -71,10 +71,22 @@ const categories = [
   },
   {
     id: 'places',
-    roots: ['Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502'],
-    qualityRevision: 6,
+    roots: [
+      'Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502',
+      // Additional high-level, well-defined place and landmark classes.
+      'Q210272', 'Q41176', 'Q33506', 'Q22698', 'Q1107656', 'Q24398318', 'Q4989906',
+      'Q2416723', 'Q16999091', 'Q1785071', 'Q9259', 'Q3395377', 'Q109607', 'Q7075',
+      'Q811979', 'Q842858', 'Q3152824', 'Q11635', 'Q839954', 'Q39614', 'Q12280',
+      'Q39715', 'Q483110', 'Q1200957', 'Q167346', 'Q2281788',
+    ],
+    qualityRevision: 7,
   },
-  { id: 'animals', roots: ['Q729'], excludeRoots: ['Q5', 'Q41710'], qualityRevision: 4 },
+  {
+    id: 'animals',
+    roots: ['Q729', 'Q16521'],
+    excludeRoots: ['Q5', 'Q41710'],
+    qualityRevision: 5,
+  },
   { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 5 },
   { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'], qualityRevision: 2 },
   { id: 'sports', roots: ['Q31629', 'Q349'], qualityRevision: 3 },
@@ -143,10 +155,11 @@ const FOOD_TAXONOMIC_VARIANT_LABEL = /^[A-Z][a-z]{2,}\s+[a-z][a-z-]{2,}(?:\s+(?:
 const FOOD_AR_UNFAMILIAR = new Set(['أنبج', 'جاكية', 'قنبيط أخضر', 'محصول حبوب', 'بذرة'].map(value => normalize(value, 'ar')));
 const FOOD_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|snickers|oreo|nutella|pringles|kitkat|red bull|monster energy)\b/i;
 const SCIENTIFIC_BINOMIAL_LABEL = /^[A-Z][a-z]{2,}(?:\s+[a-z][a-z-]{2,}){1,3}$/;
-const ANIMAL_LABEL_NON_ITEM = /^(?:animalia|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia|king|eurasian eagle-owl)$/i;
+const ANIMAL_LABEL_NON_ITEM = /^(?:animal|animalia|animal kingdom|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia|king|eurasian eagle-owl)$/i;
 const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|clade of|taxonomic group|biological taxon|genus|family|subfamily|order|class|clade|taxon)\b/i;
+const ANIMAL_NON_ANIMAL_DESCRIPTION = /\b(?:plant|tree|fungus|fungi|alga|algae|bacterium|bacteria|microorganism)\b/i;
 const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory|global positioning system|gps|laser|radar|computer hardware|motherboard|hard disk|random access memory|ram|central processing unit|cpu|compact disc|telescope|abacus|scythe|plough|plow|tattoo|crown|ring|lens)\b/i;
-const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body|surfing|field hockey|cricket|sumo|ice hockey|mountaineering|american football|baseball|rowing|rock climbing|fencing|skateboarding)\b/i;
+const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body)\b/i;
 const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|municipality|prefecture|department|district|former country|former state|autonomous region|subdivision|administrative region|european union|(?<!sovereign )state in|province of|territory of)\b/i;
 const PLACE_LABEL_NON_ITEM = /^(?:sea|river|continent|city|mountain|ocean|state|province|territory|county|district|municipality|administrative division)$/i;
 const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic)\b/i;
@@ -180,6 +193,7 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
     const rawAnimalLabel = String(englishLabel || '').normalize('NFKC').trim();
     if (ANIMAL_LABEL_NON_ITEM.test(rawAnimalLabel)
       || ANIMAL_DESCRIPTION_NON_ITEM.test(String(englishDescription || ''))
+      || ANIMAL_NON_ANIMAL_DESCRIPTION.test(String(englishDescription || ''))
       || (SCIENTIFIC_BINOMIAL_LABEL.test(rawAnimalLabel)
         && /\b(?:species|genus|family|taxonomic|scientific name)\b/i.test(String(englishDescription || '')))) {
       return false;
@@ -230,7 +244,11 @@ export function makeQuery(category, root, cursor = null) {
   const cursorFilter = cursor ? 'FILTER(STR(?item) > "http://www.wikidata.org/entity/' + cursor + '")' : '';
   const minimumSitelinks = minimumSitelinksForCategory(category.id);
   const categoryFilter = category.id === 'animals'
-    ? 'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }'
+    ? [
+      'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }',
+      // Q16521 includes all biological taxa; parent-taxon ancestry limits this query to Animalia.
+      ...(root === 'Q16521' ? ['FILTER EXISTS { ?item wdt:P171* wd:Q729 . }'] : []),
+    ].join('\\n')
     : '';
   return [
     'SELECT ?item ?en ?sitelinks ?description WHERE {',
@@ -743,7 +761,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Every published category pack must reach 12,500 globally unique concepts after the multilingual and popularity filters pass.',
-      'Places require at least 500 Wikimedia sitelinks; the other categories require at least 100.',
+      'Places require at least 200 Wikimedia sitelinks; the other categories require at least 100.',
       'FABLE keeps a separate curated multilingual starter bank available offline while a full source library is being collected.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',

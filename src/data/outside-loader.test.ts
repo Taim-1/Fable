@@ -224,10 +224,10 @@ describe('completed Animals starter bank', () => {
 });
 
 describe('completed Tools starter bank', () => {
-  it('contains at least fifty-five everyday household and school items in all four languages', () => {
+  it('contains at least one hundred fifteen everyday household and school items in all four languages', () => {
     for (const language of ['ar', 'en', 'fr', 'es'] as const) {
       const bank = getOutsideStarterBank('tools', language);
-      expect(bank.length).toBeGreaterThanOrEqual(55);
+      expect(bank.length).toBeGreaterThanOrEqual(115);
       expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
       expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
     }

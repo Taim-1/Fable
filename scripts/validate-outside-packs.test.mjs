@@ -29,8 +29,8 @@ const validManifest = () => ({
 });
 
 describe('Outside library manifest validation', () => {
-  it('uses the revised 200-sitelink minimum for Places', () => {
-    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(200);
+  it('uses the 50-sitelink minimum for Places', () => {
+    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(50);
   });
 
   it('accepts eight quality-filtered packs with variable per-category counts', () => {

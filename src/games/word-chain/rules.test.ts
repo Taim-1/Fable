@@ -28,4 +28,17 @@ describe('Word Chain rules', () => {
     expect(validateNextWord('  ', 'apple', ['apple'], 'en')).toBe('empty');
     expect(validateNextWord('!!!', 'apple', ['apple'], 'en')).toBe('empty');
   });
+  it('ignores accents when matching French and Spanish starting letters', () => {
+    expect(normalizeChainWord('Éléphant', 'fr')).toBe('elephant');
+    expect(normalizeChainWord('CAFÉ', 'fr')).toBe('cafe');
+    expect(validateNextWord('école', 'café', [], 'fr')).toBe('valid');
+    expect(validateNextWord('árbol', 'sofá', [], 'es')).toBe('valid');
+  });
+
+  it('normalizes Arabic hamza forms so common words can continue the chain', () => {
+    expect(normalizeChainWord('ماء', 'ar')).toBe('ماا');
+    expect(validateNextWord('أمل', 'ماء', [], 'ar')).toBe('valid');
+    expect(validateNextWord('إبرة', 'سماء', [], 'ar')).toBe('valid');
+  });
+
 });

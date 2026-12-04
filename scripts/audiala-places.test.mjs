@@ -6,7 +6,7 @@ import {
   AUDIALA_LICENSE,
   AUDIALA_MIN_SITELINKS,
   AUDIALA_SOURCE_COMMIT,
-  makeAudialaArabicLabelsQuery,
+  makeAudialaLocalizedLabelsQuery,
   parseAudialaPlaceCandidates,
   parseCsvRows,
 } from './audiala-places.mjs';
@@ -61,12 +61,13 @@ describe('Audiala place source', () => {
     expect(() => parseAudialaPlaceCandidates(csv, 0)).toThrow(RangeError);
   });
 
-  it('queries only canonical Arabic labels for stable Wikidata IDs', () => {
-    const query = makeAudialaArabicLabelsQuery(['Q1', 'Q2', 'Q1']);
+  it('queries canonical Wikidata labels for every supported language and stable item ID', () => {
+    const query = makeAudialaLocalizedLabelsQuery(['Q1', 'Q2', 'Q1']);
     expect(query).toContain('VALUES ?item { wd:Q1 wd:Q2 }');
-    expect(query).toContain('FILTER(LANG(?label) = "ar")');
-    expect(query).not.toContain('"en"');
-    expect(() => makeAudialaArabicLabelsQuery(['Q1; DROP'])).toThrow(TypeError);
+    expect(query).toContain('SELECT ?item ?language ?label');
+    expect(query).toContain('FILTER(?language IN ("ar", "en", "fr", "es"))');
+    expect(query).toContain('BIND(LANG(?label) AS ?language)');
+    expect(() => makeAudialaLocalizedLabelsQuery(['Q1; DROP'])).toThrow(TypeError);
   });
 
   it('rejects CSV files without the required multilingual fields', () => {

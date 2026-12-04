@@ -358,6 +358,13 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [voteVoters, setVoteVoters] = useState<readonly string[]>([]);
   const [round, setRound] = useState(1);
   const tournamentAwarded = useRef(false);
+  const actionClaims = useRef(new Set<string>());
+  const claimAction = (action: string, index = 0): boolean => {
+    const key = `${matchNumber}:${round}:${action}:${index}`;
+    if (actionClaims.current.has(key)) return false;
+    actionClaims.current.add(key);
+    return true;
+  };
   const lastVoteSubmittedBy = useRef<string | null>(null);
   const leaderPromptPending = useRef(false);
 
@@ -442,6 +449,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const resetMatch = () => {
+    actionClaims.current.clear();
     tournamentAwarded.current = false;
     setMatchNumber(value => value + 1);
     setPhase('intro');
@@ -544,14 +552,14 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const chooseMafiaTarget = () => {
-    if (!mafiaTarget || !nightKillerId) return;
+    if (!mafiaTarget || !nightKillerId || !claimAction('mafia-kill')) return;
     resolveMafiaActionTarget(mafiaTarget, alive, livingMafiaIds);
     setSilencedTargets([]);
     startSilencers([]);
   };
 
   const chooseSilencerTarget = () => {
-    if (!silencerTarget || !currentSilencerId) return;
+    if (!silencerTarget || !currentSilencerId || !claimAction('silencer', silencerIndex)) return;
     const target = resolveSilencerTarget(silencerTarget, silencedTargets, alive, livingMafiaIds);
     const nextTargets = [...silencedTargets, target];
     setSilencedTargets(nextTargets);
@@ -565,7 +573,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const submitDoctorTarget = () => {
-    if (!doctorTargets[doctorIndex] || !currentDoctorId) return;
+    if (!doctorTargets[doctorIndex] || !currentDoctorId || !claimAction('doctor', doctorIndex)) return;
     if (doctorIndex < doctors.length - 1) {
       setDoctorIndex(index => index + 1);
       setPhase(phaseForAction('doctor-handoff', 'doctor-action'));
@@ -580,6 +588,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const closeInvestigation = () => {
+    if (!claimAction('detective', detectiveIndex)) return;
     if (currentDetectiveId && detectiveTarget) setInvestigationLog(current => [...current, { detectiveId: currentDetectiveId, targetId: detectiveTarget }]);
     if (detectiveIndex < detectives.length - 1) {
       setDetectiveIndex(index => index + 1);
@@ -618,7 +627,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const submitSniperShot = () => {
-    if (!currentSniperId || !sniperTarget) return;
+    if (!currentSniperId || !sniperTarget || !claimAction('sniper', sniperIndex)) return;
     const next = [...sniperShots, { sniperId: currentSniperId, targetId: sniperTarget }];
     setSniperShots(next);
     setSniperTarget('');
@@ -629,6 +638,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const skipSniperShot = () => {
+    if (!claimAction('sniper', sniperIndex)) return;
     if (sniperIndex < snipers.length - 1) {
       setSniperIndex(index => index + 1);
       setPhase(phaseForAction('sniper-handoff', 'sniper-action'));

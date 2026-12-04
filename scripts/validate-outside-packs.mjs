@@ -5,6 +5,7 @@ import { isValidWikidataId } from './wikidata-utils.mjs';
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
 // This floor applies to Wikidata source entries only; the app validates its curated playable bank separately.
 export const OUTSIDE_MIN_PER_CATEGORY = 0;
+export const OUTSIDE_FULL_MIN_PER_CATEGORY = OUTSIDE_TARGET_PER_CATEGORY;
 export const OUTSIDE_CATEGORIES = Object.freeze([
   'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
 ]);
@@ -37,11 +38,16 @@ export function validateManifest(manifest) {
   }
 
   const maximumTotal = OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
-  const minimumTotal = OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+  const declaredMinimum = manifest.minimumPerCategory;
+  const supportedMinimum = declaredMinimum === OUTSIDE_MIN_PER_CATEGORY
+    || declaredMinimum === OUTSIDE_FULL_MIN_PER_CATEGORY;
+  const minimumTotal = Number.isSafeInteger(declaredMinimum)
+    ? declaredMinimum * OUTSIDE_CATEGORIES.length
+    : Number.POSITIVE_INFINITY;
   if (manifest.schema !== 1
     || manifest.source !== 'Wikidata structured data (CC0)'
     || manifest.targetPerCategory !== OUTSIDE_TARGET_PER_CATEGORY
-    || manifest.minimumPerCategory !== OUTSIDE_MIN_PER_CATEGORY
+    || !supportedMinimum
     || manifest.targetTotal !== maximumTotal
     || !Number.isSafeInteger(manifest.total)
     || manifest.total < minimumTotal
@@ -53,7 +59,7 @@ export function validateManifest(manifest) {
   if (!manifest.counts || typeof manifest.counts !== 'object'
     || Array.isArray(manifest.counts)
     || OUTSIDE_CATEGORIES.some(category => !Number.isSafeInteger(manifest.counts[category])
-      || manifest.counts[category] < OUTSIDE_MIN_PER_CATEGORY
+      || manifest.counts[category] < manifest.minimumPerCategory
       || manifest.counts[category] > OUTSIDE_TARGET_PER_CATEGORY)
     || Object.keys(manifest.counts).length !== OUTSIDE_CATEGORIES.length
     || Object.values(manifest.counts).reduce((sum, count) => sum + count, 0) !== manifest.total) {

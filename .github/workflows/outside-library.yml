@@ -49,10 +49,9 @@ jobs:
             fable-outside-v2-
             fable-outside-v1-
 
-      - name: Collect popular canonical words by category (maximum 12,500 each)
+      - name: Collect popular canonical words by category (12,500 required per category)
         id: collect
         timeout-minutes: 330
-        continue-on-error: true
         run: node scripts/build-outside-library.mjs
 
       - name: Save collection checkpoint

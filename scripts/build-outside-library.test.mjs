@@ -50,12 +50,12 @@ describe('Outside the Story query builder', () => {
 
   it('filters for globally familiar concepts before localization', () => {
     const query = makeQuery({ excludeWeapons: false }, 'Q2095');
-    expect(query).toContain('FILTER(?sitelinks >= 100)');
+    expect(query).toContain('FILTER(?sitelinks >= 50)');
     expect(isSuitableLibraryConcept('food', 'Apple', 'A widely cultivated fruit', 100)).toBe(true);
     expect(isSuitableLibraryConcept('food', 'Rare regional dish', 'A local specialty', 49)).toBe(false);
   });
 
-  it('applies a stronger global familiarity threshold to places', () => {
+  it('applies the category-specific popularity threshold to places', () => {
     const places = makeQuery({ id: 'places' }, 'Q515');
     expect(minimumSitelinksForCategory('places')).toBe(50);
     expect(minimumSitelinksForCategory('food')).toBe(50);

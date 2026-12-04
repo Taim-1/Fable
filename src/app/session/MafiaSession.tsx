@@ -358,7 +358,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [voteVoters, setVoteVoters] = useState<readonly string[]>([]);
   const [round, setRound] = useState(1);
   const tournamentAwarded = useRef(false);
-  const voteSubmissionPending = useRef(false);
+  const lastVoteSubmittedBy = useRef<string | null>(null);
   const leaderPromptPending = useRef(false);
 
   const roleFor = (id: string): MafiaRole => roles.find(item => item.playerId === id)?.role ?? 'citizen';
@@ -660,7 +660,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const startVote = () => {
-    voteSubmissionPending.current = false;
+    lastVoteSubmittedBy.current = null;
     leaderPromptPending.current = false;
     setVotes([]);
     setVoteVoters([]);
@@ -678,8 +678,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const castVote = () => {
     const voterId = eligibleVoterIds[voterIndex];
-    if (!voteTarget || !voterId || voteSubmissionPending.current) return;
-    voteSubmissionPending.current = true;
+    if (!voteTarget || !voterId || lastVoteSubmittedBy.current === voterId) return;
+    lastVoteSubmittedBy.current = voterId;
     const nextTargets = [...votes, voteTarget];
     const nextVoters = [...voteVoters, voterId];
     setVotes(nextTargets);
@@ -925,7 +925,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       {phase === 'vote-handoff' && <div className="session-card handoff-card">
         <span className="eyebrow">{copy.vote} · {voterIndex + 1}/{eligibleVoterIds.length}</span><p>{copy.pass}</p><strong className="handoff-player">{currentVoter?.name}</strong><small>{copy.private}</small>
         {currentVoter && silencedTargets.includes(currentVoter.id) && <div className="session-note silence-notice">{({ ar: 'يمكنك التصويت، لكن لا تتكلم في هذا النهار.', en: 'You may vote, but do not speak during this day.', fr: 'Tu peux voter, mais ne parle pas aujourd’hui.', es: 'Puedes votar, pero no hables durante el día.' })[language]}</div>}
-        <button className="primary-button" onClick={() => { voteSubmissionPending.current = false; setPhase('vote'); }}>{copy.continue}</button>
+        <button className="primary-button" onClick={() => setPhase('vote')}>{copy.continue}</button>
       </div>}
 
       {phase === 'vote' && <div className="session-card">

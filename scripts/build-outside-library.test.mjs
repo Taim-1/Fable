@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_CATEGORY_ORDER, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
+import { findCategoriesBelowFullTarget, isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_CATEGORY_ORDER, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -319,6 +319,28 @@ describe('checkpoint recovery guards', () => {
   });
 });
 
+
+describe('full library publication gate', () => {
+  it('lists only categories that have not reached 12,500 verified concepts', () => {
+    expect(findCategoriesBelowFullTarget({
+      food: 12_500, drinks: 12_500, places: 12_499, animals: 0,
+      tools: 12_500, clothing: 12_500, sports: 12_500, transport: 12_500,
+    })).toEqual(['places', 'animals']);
+  });
+
+  it('does not treat a partial checkpoint as a publishable full library', () => {
+    expect(findCategoriesBelowFullTarget({
+      food: 45, drinks: 1, places: 0, animals: 3,
+      tools: 34, clothing: 11, sports: 19, transport: 12,
+    })).toEqual([...OUTSIDE_CATEGORY_ORDER]);
+  });
+
+  it('accepts publication only after all eight category targets are reached', () => {
+    expect(findCategoriesBelowFullTarget(Object.fromEntries(
+      OUTSIDE_CATEGORY_ORDER.map(category => [category, 12_500]),
+    ))).toEqual([]);
+  });
+});
 
 describe('strict category collection order', () => {
   it('finishes every source root for one category before opening the next', () => {

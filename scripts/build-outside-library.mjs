@@ -9,7 +9,7 @@ import {
   AUDIALA_MIN_SITELINKS,
   AUDIALA_REPOSITORY_URL,
   AUDIALA_SOURCE_COMMIT,
-  makeAudialaArabicLabelsQuery,
+  makeAudialaLocalizedLabelsQuery,
   parseAudialaPlaceCandidates,
 } from './audiala-places.mjs';
 
@@ -177,11 +177,11 @@ async function fetchAudialaPage(cursor) {
   }));
 }
 
-async function fetchAudialaArabicLabels(qids) {
+async function fetchAudialaLocalizedLabels(qids) {
   if (!qids.length) return [];
   return requestBindings(
-    makeAudialaArabicLabelsQuery(qids),
-    'loading canonical Arabic labels for ' + qids.length + ' Audiala places',
+    makeAudialaLocalizedLabelsQuery(qids),
+    'loading canonical Arabic, English, French, and Spanish labels for ' + qids.length + ' Audiala places',
   );
 }
 const normalize = (value, language) => {
@@ -691,11 +691,11 @@ async function main() {
       }
 
       const qids = [...new Set(bindings.map(row => qidFromUri(row.item.value)).filter(isValidWikidataId))];
-      const labelRows = isAudialaPlacesPage ? await fetchAudialaArabicLabels(qids) : await fetchLabels(qids);
+      const labelRows = isAudialaPlacesPage ? await fetchAudialaLocalizedLabels(qids) : await fetchLabels(qids);
       const localizedById = new Map();
       for (const labelRow of labelRows) {
         const qid = qidFromUri(labelRow.item.value);
-        const language = isAudialaPlacesPage ? 'ar' : labelRow.language.value;
+        const language = labelRow.language.value;
         if (!localizedById.has(qid)) localizedById.set(qid, {});
         if (!localizedById.get(qid)[language]) localizedById.get(qid)[language] = labelRow.label.value;
       }
@@ -715,9 +715,9 @@ async function main() {
         const localized = localizedById.get(qid) ?? {};
         const labels = {
           ar: cleanLabel(localized.ar),
-          en,
-          fr: isAudialaPlacesPage ? cleanLabel(row.fr?.value) : cleanLabel(localized.fr),
-          es: isAudialaPlacesPage ? cleanLabel(row.es?.value) : cleanLabel(localized.es),
+          en: isAudialaPlacesPage ? cleanLabel(localized.en) : en,
+          fr: cleanLabel(localized.fr),
+          es: cleanLabel(localized.es),
         };
         // Require canonical source labels in all four languages.
         // Never substitute aliases, regional synonyms, or English fallbacks.
@@ -839,7 +839,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Every published category pack must reach 12,500 globally unique concepts after the multilingual and popularity filters pass.',
-      ...(audialaAcceptedIds.size > 0 ? ['Audiala place entries use English, French, and Spanish source labels plus a canonical Arabic Wikidata label; missing Arabic labels are excluded.'] : []),
+      ...(audialaAcceptedIds.size > 0 ? ['Audiala entries are selected from the pinned Places source, while all four final language labels are fetched from canonical Wikidata labels; items missing any supported language are excluded.'] : []),
       'Places require at least 50 Wikimedia sitelinks; the other categories require at least 100.',
       'FABLE keeps a separate curated multilingual starter bank available offline while a full source library is being collected.',
       'Regional low-recognition food entries such as معصوب are excluded.',

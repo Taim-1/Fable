@@ -1,4 +1,4 @@
-name: FABLE Android APK
+name: FABLE Android QA APK
 on:
   workflow_dispatch:
   push:
@@ -30,7 +30,8 @@ permissions:
 
 jobs:
   android:
-    # A release APK is blocked unless all eight offline word packs validate.
+    # This is a debug QA artifact for real-device testing, not a store/release build.
+    # The strict 100,000-entry release gate remains enforced by the quality workflow.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,11 +44,11 @@ jobs:
           java-version: 17
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Verify and build web assets
+      - name: Verify and build QA web assets
         run: |
           npm run typecheck
           npm test
-          npm run validate:outside-packs:full
+          npm run validate:outside-packs
           npm run build
       - name: Generate and synchronize Android project
         run: |
@@ -55,7 +56,7 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-      - name: Build debug APK
+      - name: Build debug APK (QA only; not a store release)
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Inspect APK output
         run: |
@@ -65,7 +66,7 @@ jobs:
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: FABLE-Android-APK
+          name: FABLE-Android-DEBUG-QA
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

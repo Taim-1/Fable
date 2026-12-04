@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
+import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';
 import { UniquePool } from '@/core/unique-pool';
 import { OutsideAllPool } from '@/core/outside-all-pool';
 import { getContentBank } from '@/data/content';
@@ -196,6 +197,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const [charadesStreaks,setCharadesStreaks]=useState<Readonly<Record<string,number>>>({});
  const [timer,setTimer]=useState(game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useState(false);
+ const timerDeadline=useRef<number|null>(null);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
@@ -282,20 +284,37 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   const handleVisibilityChange=()=>{
    if(document.visibilityState==='hidden'){
     timerWasActiveBeforeBackground.current=timerActive;
-    if(timerActive)setTimerActive(false);
+    if(timerActive){
+     const deadline=timerDeadline.current;
+     if(deadline!==null)setTimer(getCountdownRemaining(deadline,Date.now()));
+     timerDeadline.current=null;
+     setTimerActive(false);
+    }
     return;
    }
    if(timerWasActiveBeforeBackground.current){
     timerWasActiveBeforeBackground.current=false;
+    timerDeadline.current=createCountdownDeadline(timer,Date.now());
     setTimerActive(true);
    }
   };
   document.addEventListener('visibilitychange',handleVisibilityChange);
   return ()=>document.removeEventListener('visibilitychange',handleVisibilityChange);
- },[timerActive]);
+ },[timerActive,timer]);
  useEffect(()=>{
-  if(!timerActive||timer<=0)return;
-  const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);
+  if(!timerActive){timerDeadline.current=null;return;}
+  if(timer<=0)return;
+  if(timerDeadline.current===null)timerDeadline.current=createCountdownDeadline(timer,Date.now());
+  const deadline=timerDeadline.current;
+  const tick=()=>{
+   const remaining=getCountdownRemaining(deadline,Date.now());
+   setTimer(remaining);
+   if(remaining>0){
+    const untilNextSecond=(deadline-Date.now())-(remaining-1)*1000;
+    id=window.setTimeout(tick,Math.max(25,untilNextSecond));
+   }
+  };
+  let id=window.setTimeout(tick,Math.max(25,(deadline-Date.now())-(timer-1)*1000));
   return ()=>window.clearTimeout(id);
  },[timer,timerActive]);
  useEffect(()=>{

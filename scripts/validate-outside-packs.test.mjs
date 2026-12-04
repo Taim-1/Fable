@@ -23,14 +23,14 @@ const validManifest = () => ({
   uniqueWithinEachCategory: true,
   uniqueAcrossAllCategories: true,
   categoryOverlapAllowed: false,
-  minimumSitelinks: 100,
+  minimumSitelinks: 50,
   minimumSitelinksByCategory: OUTSIDE_MIN_SITELINKS_BY_CATEGORY,
   canonicalLabelsOnly: true,
 });
 
 describe('Outside library manifest validation', () => {
-  it('uses the 50-sitelink minimum for Places', () => {
-    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(50);
+  it('uses a uniform 50-sitelink minimum for all eight categories', () => {
+    expect(Object.values(OUTSIDE_MIN_SITELINKS_BY_CATEGORY)).toEqual(Array(8).fill(50));
   });
 
   it('accepts eight quality-filtered packs with variable per-category counts', () => {

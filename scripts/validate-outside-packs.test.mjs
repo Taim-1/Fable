@@ -82,6 +82,42 @@ describe('Outside library manifest validation', () => {
     expect(() => validateFullManifest(manifest)).toThrow(/exactly 12,500/);
   });
 
+  it('accepts the exact pinned Audiala CC BY 4.0 attribution', () => {
+    const manifest = validManifest();
+    manifest.attributions = [{
+      source: 'Audiala Places',
+      license: 'CC BY 4.0',
+      repository: 'https://github.com/audiala/open-data',
+      pinnedCommit: '642436da66ccd372c858adc863aea49ca85b0999',
+      text: 'Data by Audiala — audiala.com',
+    }];
+    expect(() => validateManifest(manifest)).not.toThrow();
+  });
+
+  it('rejects missing, altered or unpinned external data attribution', () => {
+    const manifest = validManifest();
+    manifest.attributions = [{
+      source: 'Audiala Places',
+      license: 'CC BY 4.0',
+      repository: 'https://github.com/audiala/open-data',
+      pinnedCommit: 'main',
+      text: 'Data by Audiala — audiala.com',
+    }];
+    expect(() => validateManifest(manifest)).toThrow(/attribution metadata/);
+  });
+
+  it('rejects a source attribution with a changed license', () => {
+    const manifest = validManifest();
+    manifest.attributions = [{
+      source: 'Audiala Places',
+      license: 'CC0',
+      repository: 'https://github.com/audiala/open-data',
+      pinnedCommit: '642436da66ccd372c858adc863aea49ca85b0999',
+      text: 'Data by Audiala — audiala.com',
+    }];
+    expect(() => validateManifest(manifest)).toThrow(/attribution metadata/);
+  });
+
   it('rejects missing or non-canonical generation timestamps', () => {
     const missing = validManifest();
     delete missing.generatedAt;

@@ -31,11 +31,11 @@ jobs:
         id: offline-content
         shell: bash
         run: |
-          if [ -f public/content/outside/manifest.json ] && npm run validate:outside-packs; then
+          if [ -f public/content/outside/manifest.json ] && npm run validate:outside-packs:full; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::The bundled word packs are missing or do not match the current quality rules. The production build remains blocked until the content workflow publishes a verified manifest."
+            echo "::notice::The bundled word packs are missing or do not meet the full 100,000-entry release threshold. The production build remains blocked until the content workflow publishes a verified manifest."
           fi
       - name: Production build (requires all offline word packs)
         if: steps.offline-content.outputs.ready == 'true'

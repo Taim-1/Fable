@@ -265,3 +265,15 @@
 .orientation-mini-icon i{position:absolute;bottom:2px;left:50%;width:5px;height:1px;transform:translateX(-50%);background:currentColor}
 .orientation-mini-icon.landscape{width:25px;height:17px}
 @media(min-width:600px){.setting-row--orientation{padding:17px 19px}.orientation-choice{min-height:124px}.draw-orientation-panel{padding:17px 19px}.draw-orientation-option{min-height:62px}}
+
+
+/* Quick discovery: a premium surprise entry point into the existing eight-game catalogue. */
+.quick-play-button{display:flex;width:100%;min-height:76px;align-items:center;gap:13px;margin:0 0 16px;padding:13px 15px;border:1px solid rgba(201,165,106,.34);border-radius:18px;background:linear-gradient(110deg,rgba(201,165,106,.15),rgba(255,255,255,.025) 68%);color:#F1E9DC;text-align:start;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.055),0 9px 26px rgba(0,0,0,.14);transition:transform .2s,border-color .2s,background .2s}
+.quick-play-button:hover{border-color:rgba(201,165,106,.68);background:linear-gradient(110deg,rgba(201,165,106,.2),rgba(255,255,255,.035) 68%)}
+.quick-play-button:active{transform:scale(.99)}
+.quick-play-button:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}
+.quick-play-button>span:nth-child(2){display:grid;min-width:0;gap:5px}
+.quick-play-button strong{font-size:12px;font-weight:800;color:#F0D8AD}
+.quick-play-button small{color:#A9A195;font-size:9px;line-height:1.5}
+.quick-play-mark{display:grid;flex:0 0 38px;width:38px;height:38px;place-items:center;border:1px solid rgba(201,165,106,.38);border-radius:13px;background:rgba(201,165,106,.1);color:#E7C995;font-size:22px}
+.quick-play-arrow{margin-inline-start:auto;color:#E7C995;font-size:18px}

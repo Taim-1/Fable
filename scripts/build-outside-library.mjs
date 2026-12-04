@@ -796,7 +796,16 @@ async function main() {
     };
     if (category.id === 'places') {
       document.sources = ['Wikidata structured data (CC0)'];
-      if (audialaAcceptedIds.size > 0) document.sources.push('Audiala Places (CC BY 4.0)');
+      if (audialaAcceptedIds.size > 0) {
+        document.sources.push('Audiala Places (CC BY 4.0)');
+        document.attributions = [{
+          source: 'Audiala Places',
+          license: AUDIALA_LICENSE,
+          repository: AUDIALA_REPOSITORY_URL,
+          pinnedCommit: AUDIALA_SOURCE_COMMIT,
+          text: AUDIALA_ATTRIBUTION,
+        }];
+      }
     }
     await writeFile(new URL(category.id + '.json', outputDir), JSON.stringify(document), 'utf8');
   }

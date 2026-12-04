@@ -722,7 +722,7 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['food-candy','food','حلوى','Candy','Bonbons','Caramelos'],
  ['food-gummy-candy','food','حلوى جيلاتينية','Gummy candy','Bonbons gélifiés','Golosinas de goma'],
  ['food-apple-pie','food','فطيرة التفاح','Apple pie','Tarte aux pommes','Tarta de manzana'],
- ['food-pie','food','فطيرة','Pie','Tourte','Pastel'],
+ ['food-pie','food','فطيرة','Pie','Tourte','Tarta'],
  ['food-pizza-rolls','food','لفائف البيتزا','Pizza rolls','Roulés à la pizza','Rollitos de pizza'],
  ['food-fried-cheese','food','جبنة مقلية','Fried cheese','Fromage frit','Queso frito'],
  ['food-hummus','food','حمص','Hummus','Houmous','Hummus'],

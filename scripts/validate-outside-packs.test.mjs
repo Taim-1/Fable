@@ -8,7 +8,7 @@ const validManifest = () => ({
   targetPerCategory: 12_500,
   minimumPerCategory: OUTSIDE_MIN_PER_CATEGORY,
   targetTotal: 100_000,
-  total: 800,
+  total: 830,
   languages: ['ar', 'en', 'fr', 'es'],
   counts: {
     food: 250,

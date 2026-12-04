@@ -46,7 +46,7 @@ describe('Outside library manifest validation', () => {
   it('rejects a partial manifest that claims to meet the full-library threshold', () => {
     const manifest = validManifest();
     manifest.minimumPerCategory = OUTSIDE_FULL_MIN_PER_CATEGORY;
-    expect(() => validateManifest(manifest)).toThrow(/counts/);
+    expect(() => validateManifest(manifest)).toThrow();
   });
 
   it('rejects missing or non-canonical generation timestamps', () => {

@@ -25,29 +25,29 @@
   "uniqueWithinEachCategory": true,
   "uniqueAcrossAllCategories": true,
   "categoryOverlapAllowed": false,
-  "minimumSitelinks": 100,
+  "minimumSitelinks": 50,
   "minimumSitelinksByCategory": {
-    "food": 100,
-    "drinks": 100,
+    "food": 50,
+    "drinks": 50,
     "places": 50,
-    "animals": 100,
-    "tools": 100,
-    "clothing": 100,
-    "sports": 100,
-    "transport": 100
+    "animals": 50,
+    "tools": 50,
+    "clothing": 50,
+    "sports": 50,
+    "transport": 50
   },
   "canonicalLabelsOnly": true,
   "notes": [
     "Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.",
     "Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.",
-    "Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.",
-    "Places require at least 50 Wikimedia sitelinks; the other categories require at least 100.",
+    "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
+    "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
     "Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.",
     "Regional low-recognition food entries such as معصوب are excluded.",
     "Alcoholic beverage descendants are excluded.",
     "Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.",
     "Weapon descendants are excluded from tools and transport.",
-    "Items with fewer than one hundred Wikimedia sitelinks are excluded.",
+    "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
     "Human entities and non-animal taxonomic group labels are excluded from the animal pack; clothing, musical instruments and weapon-related objects are excluded from tools; leagues and gambling terms are excluded from sports; orbital objects and model-specific spacecraft/aircraft entries are excluded from transport."
   ]
 }

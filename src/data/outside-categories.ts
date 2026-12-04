@@ -76,7 +76,7 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['food-pizza','food','بيتزا','Pizza','Pizza','Pizza'],
  ['food-burger','food','همبرغر','Burger','Burger','Hamburguesa'],
  ['food-salad','food','سلطة','Salad','Salade','Ensalada'],
- ['food-pancake','food','فطائر','Pancakes','Crêpes','Tortitas'],
+ ['food-pancake','food','فطائر','Pastries','Pâtisseries','Pasteles'],
  ['food-icecream','food','مثلجات','Ice cream','Glace','Helado'],
  ['food-soup','food','حساء','Soup','Soupe','Sopa'],
  ['food-popcorn','food','فشار','Popcorn','Pop-corn','Palomitas'],
@@ -659,7 +659,6 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['food-macaroni-bechamel','food','مكرونة بالبشاميل','Macaroni béchamel','Macaronis à la béchamel','Macarrones con bechamel'],
  ['food-samosa','food','سمبوسة','Samosa','Samoussa','Samosa'],
  ['food-fried-chicken-wings','food','أجنحة دجاج','Chicken wings','Ailes de poulet','Alitas de pollo'],
- ['food-pancakes-american','food','بان كيك','Pancakes','Pancakes','Panqueques'],
  ['food-crepes','food','كريب','Crêpes','Crêpes','Crepes'],
 ];
 

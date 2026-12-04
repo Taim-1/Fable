@@ -33,7 +33,7 @@ describe('Wikidata query endpoint resilience', () => {
 
 describe('Outside the Story query builder', () => {
   it('uses the current collection revision', () => {
-    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(16);
+    expect(OUTSIDE_LIBRARY_QUERY_REVISION).toBe(17);
   });
 
   it('collects both item instances and useful category subclasses', () => {
@@ -57,12 +57,12 @@ describe('Outside the Story query builder', () => {
 
   it('applies a stronger global familiarity threshold to places', () => {
     const places = makeQuery({ id: 'places' }, 'Q515');
-    expect(minimumSitelinksForCategory('places')).toBe(500);
+    expect(minimumSitelinksForCategory('places')).toBe(200);
     expect(minimumSitelinksForCategory('food')).toBe(100);
-    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(500);
-    expect(places).toContain('FILTER(?sitelinks >= 500)');
-    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 499)).toBe(false);
-    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 500)).toBe(true);
+    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(200);
+    expect(places).toContain('FILTER(?sitelinks >= 200)');
+    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 199)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 200)).toBe(true);
     expect(isSuitableLibraryConcept('places', 'Gupta Empire', 'historical empire', 300)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'Sergipe', 'state in Brazil', 600)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'Gabon', 'sovereign state in Central Africa', 500)).toBe(true);
@@ -72,8 +72,10 @@ describe('Outside the Story query builder', () => {
 
   it('excludes human entities from the animal query only', () => {
     const animals = makeQuery({ id: 'animals', excludeRoots: ['Q5', 'Q41710'] }, 'Q729');
+    const taxa = makeQuery({ id: 'animals' }, 'Q16521');
     const food = makeQuery({ id: 'food' }, 'Q2095');
     expect(animals).toContain('FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }');
+    expect(taxa).toContain('FILTER EXISTS { ?item wdt:P171* wd:Q729 . }');
     expect(food).not.toContain('wd:Q5');
   });
 
@@ -90,6 +92,8 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('animals', 'Apis', 'genus of honey bees', 100)).toBe(false);
     expect(isSuitableLibraryConcept('animals', 'Ursidae', 'bear family', 100)).toBe(false);
     expect(isSuitableLibraryConcept('animals', 'Mammal', 'mammal', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Oak', 'species of plant', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Amanita muscaria', 'species of fungus', 100)).toBe(false);
     expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal', 100)).toBe(true);
     expect(isSuitableLibraryConcept('animals', 'Golden retriever', 'dog breed', 100)).toBe(true);
 
@@ -106,8 +110,11 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('sports', 'National Basketball Association', 'sports league', 100)).toBe(false);
     expect(isSuitableLibraryConcept('sports', 'Art', 'creative activity', 100)).toBe(false);
     expect(isSuitableLibraryConcept('sports', 'Backgammon', 'board game', 100)).toBe(true);
-    expect(isSuitableLibraryConcept('sports', 'Surfing', 'water sport', 100)).toBe(false);
-    expect(isSuitableLibraryConcept('sports', 'Cricket', 'bat-and-ball sport', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Surfing', 'water sport', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Cricket', 'bat-and-ball sport', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Ice hockey', 'team sport played on ice', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'Baseball', 'bat-and-ball sport', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('sports', 'American football', 'team sport', 100)).toBe(true);
     expect(isSuitableLibraryConcept('sports', 'Wrestling', 'grappling sport', 100)).toBe(true);
     expect(isSuitableLibraryConcept('sports', 'Weightlifting', 'strength sport', 100)).toBe(true);
     expect(isSuitableLibraryConcept('clothing', 'Wikimedia Barnstar', 'award badge', 100)).toBe(false);

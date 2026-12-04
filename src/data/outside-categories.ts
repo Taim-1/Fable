@@ -23,6 +23,53 @@ export const OUTSIDE_CATEGORIES:readonly OutsideCategory[]=[
  {id:'transport',title:t('المواصلات','Transport','Transports','Transporte'),description:t('وسائل نقل برية وبحرية وجوية.','Land, sea and air transport.','Des moyens de transport terrestres, maritimes et aériens.','Medios de transporte por tierra, mar y aire.'),image:'/categories/transport.svg'},
 ];
 
+
+export type FoodSubcategoryId =
+  | 'main-dishes'
+  | 'quick-meals'
+  | 'bakery'
+  | 'desserts'
+  | 'soups-salads'
+  | 'snacks';
+
+const FOOD_SUBCATEGORY_BY_ID: Readonly<Record<string, FoodSubcategoryId>> = {
+  'food-pizza': 'quick-meals',
+  'food-burger': 'quick-meals',
+  'food-salad': 'soups-salads',
+  'food-pancake': 'bakery',
+  'food-icecream': 'desserts',
+  'food-soup': 'soups-salads',
+  'food-popcorn': 'snacks',
+  'food-fries': 'snacks',
+  'food-croissant': 'bakery',
+  'food-sushi': 'main-dishes',
+  'food-lasagna': 'main-dishes',
+  'food-hot-dog': 'quick-meals',
+  'food-taco': 'quick-meals',
+  'food-burrito': 'quick-meals',
+  'food-meatballs': 'main-dishes',
+  'food-steak': 'main-dishes',
+  'food-roast-chicken': 'main-dishes',
+  'food-cookies': 'desserts',
+  'food-cake': 'desserts',
+  'food-donut': 'desserts',
+  'food-spaghetti': 'main-dishes',
+  'food-crispy-chicken': 'quick-meals',
+  'food-broasted-chicken': 'quick-meals',
+  'food-ramen': 'main-dishes',
+  'food-nachos': 'snacks',
+  'food-tiramisu': 'desserts',
+  'food-cheesecake': 'desserts',
+  'food-grilled-fish': 'main-dishes',
+  'food-macaroni-cheese': 'main-dishes',
+  'food-paella': 'main-dishes',
+  'food-fajitas': 'quick-meals',
+  'food-macaroni-bechamel': 'main-dishes',
+  'food-samosa': 'quick-meals',
+  'food-fried-chicken-wings': 'quick-meals',
+  'food-crepes': 'bakery',
+};
+
 const genericPrompt=t('كلمة مألوفة من هذا التصنيف.','A familiar word from this category.','Un mot courant de cette catégorie.','Una palabra conocida de esta categoría.');
 
 const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,string])[]=[
@@ -617,5 +664,5 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
 ];
 
 export const OUTSIDE_EXTRA_ITEMS:readonly ContentItem<ContentCard>[]=rows.map(([id,category,ar,en,fr,es])=>({
- id,familyId:id,value:{title:t(ar,en,fr,es),prompt:genericPrompt,category},
+ id,familyId:id,value:{title:t(ar,en,fr,es),prompt:genericPrompt,category,...(category==='food'?{subcategory:FOOD_SUBCATEGORY_BY_ID[id]??'main-dishes'}:{})},
 }));

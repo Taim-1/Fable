@@ -180,10 +180,10 @@ describe('minimum curated playable bank', () => {
 });
 
 describe('completed Food starter bank', () => {
-  it('contains more than fifty widely recognizable food words in all four languages', () => {
+  it('contains at least one hundred widely recognizable food words in all four languages', () => {
     for (const language of ['ar', 'en', 'fr', 'es'] as const) {
       const bank = getOutsideStarterBank('food', language);
-      expect(bank.length).toBeGreaterThanOrEqual(55);
+      expect(bank.length).toBeGreaterThanOrEqual(100);
       expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
       expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
     }

@@ -280,7 +280,7 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['transport-fire-engine','transport','سيارة إطفاء','Fire engine','Camion de pompiers','Camión de bomberos'],
  ['transport-school-bus','transport','حافلة مدرسية','School bus','Bus scolaire','Autobús escolar'],
  ['transport-electric-car','transport','سيارة كهربائية','Electric car','Voiture électrique','Coche eléctrico'],
- ['transport-boat','transport','قارب','Boat','Bateau','Barco'],
+ ['transport-boat','transport','قارب','Boat','Bateau','Bote'],
  ['transport-sailboat','transport','قارب شراعي','Sailboat','Voilier','Velero'],
  ['transport-speedboat','transport','قارب سريع','Speedboat','Bateau rapide','Lancha rápida'],
  ['transport-canoe','transport','زورق','Canoe','Canoë','Canoa'],

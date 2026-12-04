@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
 import { messages } from '@/i18n/messages';
 import type { Language, Preferences } from '@/domain/types';
@@ -59,6 +59,58 @@ describe('SettingsScreen orientation', () => {
       />,
     );
     expect(screen.getByText('FABLE · ' + label)).toBeTruthy();
+  });
+
+  it('shows the Audiala source credit only when trusted place-pack metadata is present', async () => {
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => ({
+        category: 'places',
+        attributions: [{
+          source: 'Audiala Places',
+          license: 'CC BY 4.0',
+          repository: 'https://github.com/audiala/open-data',
+          pinnedCommit: '642436da66ccd372c858adc863aea49ca85b0999',
+          text: 'Data by Audiala — audiala.com',
+        }],
+      }),
+    }) as Response);
+
+    try {
+      render(
+        <SettingsScreen
+          preferences={preferences('ar')}
+          copy={messages.ar}
+          onChange={vi.fn()}
+          onBack={vi.fn()}
+        />,
+      );
+      expect(await screen.findByText('مصدر بيانات الأماكن')).toBeTruthy();
+      expect(screen.getByText('Data by Audiala — audiala.com')).toBeTruthy();
+      expect(screen.getByText(/Creative Commons Attribution 4\.0/)).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not show a third-party credit when the Places pack contains no attribution', async () => {
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => ({ category: 'places', count: 0, items: [] }),
+    }) as Response);
+    try {
+      render(
+        <SettingsScreen
+          preferences={preferences('en')}
+          copy={messages.en}
+          onChange={vi.fn()}
+          onBack={vi.fn()}
+        />,
+      );
+      await waitFor(() => expect(screen.queryByText('Place data source')).toBeNull());
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('updates the app language using the four supported language choices', () => {

@@ -139,8 +139,8 @@ export function validateFullManifest(manifest) {
     || manifest.total !== expectedTotal
     || OUTSIDE_CATEGORIES.some(category => manifest.counts?.[category] !== OUTSIDE_FULL_MIN_PER_CATEGORY)) {
     throw new Error(
-      'The full Outside library requires exactly ' + OUTSIDE_FULL_MIN_PER_CATEGORY +
-      ' validated source entries in each of the eight categories (' + expectedTotal + ' total).',
+      'The full Outside library requires exactly ' + OUTSIDE_FULL_MIN_PER_CATEGORY.toLocaleString('en-US') +
+      ' validated source entries in each of the eight categories (' + expectedTotal.toLocaleString('en-US') + ' total).',
     );
   }
 }

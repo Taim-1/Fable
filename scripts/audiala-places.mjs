@@ -104,7 +104,7 @@ export function parseAudialaPlaceCandidates(csvText, minimumSitelinks = AUDIALA_
     }
   }
 
-  return [...bestById.values()].sort((left, right) => left.qid.localeCompare(right.qid, 'en'));
+  return [...bestById.values()].sort((left, right) => left.qid < right.qid ? -1 : left.qid > right.qid ? 1 : 0);
 }
 
 export function makeAudialaArabicLabelsQuery(qids) {

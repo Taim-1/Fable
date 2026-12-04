@@ -18,6 +18,7 @@ export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
 const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
+const packSourceCounts = new Map<OutsideCategoryId, number>();
 let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
 
 export function isOutsideAllBankComplete(count: number): boolean {
@@ -180,6 +181,7 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
   if (!isOutsideDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
   // Partial source packs can supplement the curated words but are not labelled complete.
   packStatus.set(category, raw.count === OUTSIDE_TARGET_PER_CATEGORY ? 'complete' : 'starter');
+  packSourceCounts.set(category, raw.count);
 
   const seen = new Set<string>();
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
@@ -233,9 +235,11 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   if (existing) return existing;
 
   packStatus.set(category, 'loading');
+  packSourceCounts.set(category, 0);
   const pending = load(category).then(items => items).catch(() => {
     // Keep the curated fallback usable offline, but report that the full validated pack is unavailable.
     packStatus.set(category, 'starter');
+    packSourceCounts.set(category, 0);
     cache.delete(category);
     return getContentBank('outside', 'ar').filter(item => item.value.category === category);
   });
@@ -266,7 +270,11 @@ export async function loadOutsideSelectionBank(selection: OutsideSelectionId): P
     const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
       getOutsideCategoryPackStatus(category.id) === 'complete',
     );
-    allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(merged.length)
+    const sourceTotal = OUTSIDE_CATEGORIES.reduce(
+      (total, category) => total + (packSourceCounts.get(category.id) ?? 0),
+      0,
+    );
+    allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(sourceTotal)
       ? 'complete'
       : 'starter';
     return merged;

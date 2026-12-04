@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUTSIDE_FULL_MIN_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, validateManifest } from './validate-outside-packs.mjs';
+import { OUTSIDE_FULL_MIN_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, validateFullManifest, validateManifest } from './validate-outside-packs.mjs';
 
 const validManifest = () => ({
   schema: 1,
@@ -47,6 +47,35 @@ describe('Outside library manifest validation', () => {
     const manifest = validManifest();
     manifest.minimumPerCategory = OUTSIDE_FULL_MIN_PER_CATEGORY;
     expect(() => validateManifest(manifest)).toThrow();
+  });
+
+  it('keeps legacy partial manifests structurally valid but blocks them from release', () => {
+    const manifest = validManifest();
+    expect(() => validateManifest(manifest)).not.toThrow();
+    expect(() => validateFullManifest(manifest)).toThrow(/exactly 12,500/);
+  });
+
+  it('accepts full release validation only when all eight categories have 12,500 entries', () => {
+    const manifest = validManifest();
+    manifest.minimumPerCategory = OUTSIDE_FULL_MIN_PER_CATEGORY;
+    manifest.counts = Object.fromEntries(
+      Object.keys(manifest.counts).map(category => [category, OUTSIDE_FULL_MIN_PER_CATEGORY]),
+    );
+    manifest.total = 100_000;
+    expect(() => validateManifest(manifest)).not.toThrow();
+    expect(() => validateFullManifest(manifest)).not.toThrow();
+  });
+
+  it('rejects a full manifest even when the total reaches 100,000 but one category is short', () => {
+    const manifest = validManifest();
+    manifest.minimumPerCategory = OUTSIDE_FULL_MIN_PER_CATEGORY;
+    manifest.counts = Object.fromEntries(
+      Object.keys(manifest.counts).map(category => [category, OUTSIDE_FULL_MIN_PER_CATEGORY]),
+    );
+    manifest.counts.food -= 1;
+    manifest.counts.drinks += 1;
+    manifest.total = 100_000;
+    expect(() => validateFullManifest(manifest)).toThrow(/exactly 12,500/);
   });
 
   it('rejects missing or non-canonical generation timestamps', () => {

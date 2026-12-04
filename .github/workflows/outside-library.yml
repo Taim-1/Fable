@@ -98,6 +98,7 @@ jobs:
           npm run typecheck
           npm test
           if [ "$COLLECTION_OUTCOME" = "success" ]; then
+            npm run validate:outside-packs:full
             npm run build
           else
             echo "The eight quality-filtered category packs are not all complete; the release build remains blocked."
@@ -106,7 +107,7 @@ jobs:
       - name: Validate generated offline word packs
         id: validate-packs
         if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success'
-        run: npm run validate:outside-packs
+        run: npm run validate:outside-packs:full
 
       - name: Commit verified offline library to the selected branch
         if: steps.collect.outcome == 'success' && steps.verify.outcome == 'success' && steps.validate-packs.outcome == 'success'

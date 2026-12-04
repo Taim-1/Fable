@@ -64,6 +64,6 @@ describe('GameSession submission safety', () => {
       expect(onAward).toHaveBeenCalledTimes(1);
     });
     expect(onAward).toHaveBeenCalledWith('Sam', 1, 'word-chain');
-    await screen.findByText('yellow');
+    await screen.findByText(nextWord!);
   });
 });

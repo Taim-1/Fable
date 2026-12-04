@@ -198,6 +198,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const [timer,setTimer]=useState(game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useState(false);
  const timerDeadline=useRef<number|null>(null);
+ const timedResultHandled=useRef(false);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
@@ -319,7 +320,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   return ()=>window.clearTimeout(id);
  },[timer,timerActive]);
  useEffect(()=>{
-  if(!timerActive||timer!==0)return;
+  if(!timerActive||timer!==0||timedResultHandled.current)return;
+  timedResultHandled.current=true;
   setTimerActive(false);
   if(game.id==='draw'){
    setPhase('draw-review');
@@ -347,6 +349,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setPhase('reveal');
  };
  const revealNext=()=>{
+  if(game.id==='word'||game.id==='charades'||game.id==='draw')timedResultHandled.current=false;
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
@@ -411,6 +414,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  };
 
  const submitTimedResult=(correct:boolean)=>{
+  if(timedResultHandled.current)return;
+  timedResultHandled.current=true;
   setTimerActive(false);
   const charadeOutcome=game.id==='charades'
    ?scoreCharade(correct,charadesStreaks[currentPlayer.id]??0)

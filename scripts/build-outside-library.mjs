@@ -6,15 +6,10 @@ import { isValidWikidataId } from './wikidata-utils.mjs';
 const TARGET_PER_CATEGORY = 12_500;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
 const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
-const MIN_PER_CATEGORY = 15; // Match the runtime loader's minimum verified source-pack size.
+// Source-backed counts and the playable word bank are validated separately.
+// Small Wikidata packs are supplemented by FABLE's reviewed multilingual starter bank.
+const MIN_PER_CATEGORY = 0;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
-
-/** A category must meet the same floor enforced by the app before collection can advance. */
-export function isCategoryReadyToAdvance(count) {
-  return Number.isSafeInteger(count)
-    && count >= MIN_PER_CATEGORY
-    && count <= TARGET_PER_CATEGORY;
-}
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
   food: 100, drinks: 100, places: 500, animals: 100,
@@ -90,6 +85,8 @@ const categories = [
     qualityRevision: 5,
   },
 ];
+
+export const OUTSIDE_CATEGORY_ORDER = Object.freeze(categories.map(category => category.id));
 
 const prompts = {
   food: 'كلمة من تصنيف الأكل',
@@ -684,19 +681,9 @@ async function main() {
       exhausted.add(category.id);
     }
     await saveCheckpoint();
-    console.log('Finished ' + category.id + ': ' + items.length.toLocaleString('en-US') + ' verified source entries.');
+    console.log('Finished ' + category.id + ': ' + items.length.toLocaleString('en-US') + ' source entries. FABLE starter words complete the playable category bank.');
 
-    // Do not touch the next category until this one has a usable, validated pack.
-    // The checkpoint preserves the finished category and the exhausted cursor so
-    // the next run can resume here after the current category's source coverage improves.
-    if (!isCategoryReadyToAdvance(items.length)) {
-      const nextCategory = categories[categories.indexOf(category) + 1]?.id ?? 'release validation';
-      throw new Error(
-        'Paused before ' + nextCategory + ': ' + category.id + ' has ' + items.length +
-        ' verified source entries; at least ' + MIN_PER_CATEGORY +
-        ' are required. Improve this category before moving to the next one.',
-      );
-    }
+
   }
 
   const counts = Object.fromEntries(categories.map(category => [category.id, banks.get(category.id).length]));

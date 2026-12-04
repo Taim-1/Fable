@@ -22,7 +22,7 @@ let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
 
 export function isOutsideAllBankComplete(count: number): boolean {
   return Number.isSafeInteger(count)
-    && count >= OUTSIDE_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length
+    && count >= OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length
     && count <= OUTSIDE_MAX_RUNTIME_ENTRIES;
 }
 
@@ -178,6 +178,8 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     globalThis.clearTimeout(timeoutId);
   }
   if (!isOutsideDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
+  // Partial source packs can supplement the curated words but are not labelled complete.
+  packStatus.set(category, raw.count === OUTSIDE_TARGET_PER_CATEGORY ? 'complete' : 'starter');
 
   const seen = new Set<string>();
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
@@ -231,10 +233,7 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<re
   if (existing) return existing;
 
   packStatus.set(category, 'loading');
-  const pending = load(category).then(items => {
-    packStatus.set(category, 'complete');
-    return items;
-  }).catch(() => {
+  const pending = load(category).then(items => items).catch(() => {
     // Keep the curated fallback usable offline, but report that the full validated pack is unavailable.
     packStatus.set(category, 'starter');
     cache.delete(category);

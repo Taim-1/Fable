@@ -35,6 +35,22 @@ describe('localized offline content packs',()=>{
     expect(getContentBank('word-chain','ar').length).toBeGreaterThanOrEqual(45);
   });
 
+  it('keeps the expanded starter counts available in every supported language', () => {
+    const minimums: Partial<Record<GameId, number>> = {
+      word: 40,
+      who: 40,
+      charades: 35,
+      draw: 35,
+      'most-likely': 35,
+      'word-chain': 45,
+    };
+    for (const language of languages) {
+      for (const [game, minimum] of Object.entries(minimums) as [GameId, number][]) {
+        expect(getContentBank(game, language).length, game + ':' + language).toBeGreaterThanOrEqual(minimum);
+      }
+    }
+  });
+
   it('keeps every approved game playable across repeated content cycles',async()=>{
     for(const game of games){
       if(game==='mafia')continue;

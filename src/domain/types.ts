@@ -9,7 +9,7 @@ export interface GameDefinition {
  readonly id:GameId; readonly minPlayers:number; readonly maxPlayers:number; readonly accent:string; readonly icon:string;
  readonly name:Localized; readonly tagline:Localized; readonly description:Localized;
 }
-export interface ContentCard { readonly title:Localized; readonly prompt:Localized; readonly category?:string; }
+export interface ContentCard { readonly title:Localized; readonly prompt:Localized; readonly category?:string; readonly subcategory?:string; }
 export interface ContentItem<T> { readonly id:string; readonly familyId:string; readonly value:T; }
 export interface Preferences { readonly language:Language; readonly theme:ThemeId; readonly orientation:OrientationMode; readonly sound:boolean; readonly reducedMotion:boolean; }
 export const LANGUAGES:readonly Language[]=['ar','en','fr','es'];

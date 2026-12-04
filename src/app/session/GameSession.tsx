@@ -199,6 +199,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const [timerActive,setTimerActive]=useState(false);
  const timerDeadline=useRef<number|null>(null);
  const timedResultHandled=useRef(false);
+ const voteSubmissionPending=useRef(false);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
@@ -225,7 +226,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    setRoundNumber(value=>advanceRound?value+1:1);
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
-   setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
+   setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
    setScore(0);setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
@@ -340,7 +341,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
-  if(game.id==='most-likely'){setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
+  if(game.id==='most-likely'){voteSubmissionPending.current=false;setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
   if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
   setPhase('handoff');
  };
@@ -364,11 +365,13 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  };
 
  const startDiscussionVote=()=>{
+  voteSubmissionPending.current=false;
   setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');
  };
 
  const castVote=()=>{
-  if(voteChoice===null)return;
+  if(voteChoice===null||voteSubmissionPending.current)return;
+  voteSubmissionPending.current=true;
   const next=[...votes,voteChoice];setVotes(next);setVoteChoice(null);
   if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
   if(game.id==='outside'){
@@ -564,7 +567,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    {phase==='vote-handoff'&&<div className="session-card handoff-card">
     <span className="step-label">{copy.vote} · {voteIndex+1}/{players.length}</span><p>{copy.pass}</p>
     <strong className="handoff-player">{voter.name}</strong><small>{copy.private}</small>
-    <button className="primary-button" onClick={()=>setPhase('vote')}>{copy.continue} <span>↗</span></button>
+    <button className="primary-button" onClick={()=>{voteSubmissionPending.current=false;setPhase('vote')}}>{copy.continue} <span>↗</span></button>
    </div>}
 
    {phase==='vote'&&<div className="session-card">

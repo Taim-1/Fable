@@ -41,13 +41,11 @@
     "Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.",
     "Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.",
     "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
-    "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
     "Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.",
     "Regional low-recognition food entries such as معصوب are excluded.",
     "Alcoholic beverage descendants are excluded.",
     "Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.",
     "Weapon descendants are excluded from tools and transport.",
-    "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
     "Human entities and non-animal taxonomic group labels are excluded from the animal pack; clothing, musical instruments and weapon-related objects are excluded from tools; leagues and gambling terms are excluded from sports; orbital objects and model-specific spacecraft/aircraft entries are excluded from transport."
   ]
 }

@@ -191,10 +191,10 @@ describe('completed Food starter bank', () => {
 });
 
 describe('completed Drinks starter bank', () => {
-  it('contains at least forty familiar non-alcoholic drinks in all four languages', () => {
+  it('contains at least eighty-five familiar non-alcoholic drinks in all four languages', () => {
     for (const language of ['ar', 'en', 'fr', 'es'] as const) {
       const bank = getOutsideStarterBank('drinks', language);
-      expect(bank.length).toBeGreaterThanOrEqual(40);
+      expect(bank.length).toBeGreaterThanOrEqual(85);
       expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
       expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
     }

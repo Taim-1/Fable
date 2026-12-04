@@ -57,12 +57,12 @@ describe('Outside the Story query builder', () => {
 
   it('applies a stronger global familiarity threshold to places', () => {
     const places = makeQuery({ id: 'places' }, 'Q515');
-    expect(minimumSitelinksForCategory('places')).toBe(200);
+    expect(minimumSitelinksForCategory('places')).toBe(50);
     expect(minimumSitelinksForCategory('food')).toBe(100);
-    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(200);
-    expect(places).toContain('FILTER(?sitelinks >= 200)');
-    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 199)).toBe(false);
-    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 200)).toBe(true);
+    expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(50);
+    expect(places).toContain('FILTER(?sitelinks >= 50)');
+    expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 49)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 50)).toBe(true);
     expect(isSuitableLibraryConcept('places', 'Gupta Empire', 'historical empire', 300)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'Sergipe', 'state in Brazil', 600)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'Gabon', 'sovereign state in Central Africa', 500)).toBe(true);

@@ -87,7 +87,7 @@ describe('SettingsScreen orientation', () => {
       );
       expect(await screen.findByText('مصدر بيانات الأماكن')).toBeTruthy();
       expect(screen.getByText('Data by Audiala — audiala.com')).toBeTruthy();
-      expect(screen.getByText(/Creative Commons Attribution 4\.0/)).toBeTruthy();
+      expect(screen.getByText(/ترخيص المشاع الإبداعي/)).toBeTruthy();
     } finally {
       vi.unstubAllGlobals();
     }

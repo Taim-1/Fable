@@ -35,3 +35,8 @@ Prefer lightweight SVG artwork and optimized assets, lazy-load below-the-fold ga
 
 ## Android and release honesty
 The native package ID is com.fable.party, and the Android app label is FABLE. Android source belongs in android/. Debug and Release build checks are not a signed store release. Do not claim an APK/AAB is distributed unless a release artifact is actually produced and attached. Do not call the project complete until the full offline content library is generated and validated and real-device orientation/gameplay checks are done.
+
+## Competitive product strategy
+FABLE uses successful party-game products as research references for interaction patterns, not as content sources or templates to clone. Heads Up!-style private handoff and fast prompt reveal inform Charades, Who Am I?, and Guess the Word. Taboo-style restricted clues may become an optional original rule inside Guess the Word only after a reviewed four-language forbidden-word bank exists. Psych!-style social reveals inform Outside the Story and Mafia pacing. Jackbox-style round summaries and game-night transitions inform the shared session shell. Do not add games beyond the approved eight, copy proprietary decks/artwork/branding, or require companion apps or network access during play.
+
+The home screen may offer a no-repeat surprise entry point that selects only from the approved catalogue. The shared platform should standardize private handoff, timer lifecycle, prompt metadata, scoring events, round completion, accessibility, localization, and offline-first loading. These are product-level foundations; game-specific rules remain authoritative and must not be flattened into one generic ruleset.

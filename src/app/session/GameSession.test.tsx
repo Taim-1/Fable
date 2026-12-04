@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { GameSession } from '@/app/session/GameSession';
 import { GAME_BY_ID } from '@/domain/catalog';
 import { messages } from '@/i18n/messages';
+import { getContentBank } from '@/data/content';
+import { validateNextWord } from '@/games/word-chain/rules';
 import type { Player } from '@/domain/types';
 
 const players: readonly Player[] = [
@@ -40,10 +42,17 @@ describe('GameSession submission safety', () => {
     fireEvent.click(startButton);
     await screen.findByRole('heading', { name: 'Last word' });
 
-    // The deterministic first seed is "Honey", so "yellow" is a valid next word.
-    expect(container.querySelector('.prompt-panel')?.textContent).toBe('Honey');
+    // Resolve the deterministic starting word from the real localized bank.
+    const bank = getContentBank('word-chain', 'en');
+    const startingWord = bank[Math.floor(0.5 * bank.length)]?.value.title.en;
+    expect(startingWord).toBeTruthy();
+    const nextWord = bank.find(item =>
+      validateNextWord(item.value.title.en, startingWord ?? '', [startingWord ?? ''], 'en') === 'valid',
+    )?.value.title.en;
+    expect(nextWord).toBeTruthy();
+    expect(container.querySelector('.prompt-panel')?.textContent).toBe(startingWord);
     const answer = screen.getByPlaceholderText(messages.en.answer);
-    fireEvent.change(answer, { target: { value: 'yellow' } });
+    fireEvent.change(answer, { target: { value: nextWord } });
     const submit = screen.getByRole('button', { name: new RegExp(messages.en.submit) });
 
     act(() => {

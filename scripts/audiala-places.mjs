@@ -107,19 +107,20 @@ export function parseAudialaPlaceCandidates(csvText, minimumSitelinks = AUDIALA_
   return [...bestById.values()].sort((left, right) => left.qid < right.qid ? -1 : left.qid > right.qid ? 1 : 0);
 }
 
-export function makeAudialaArabicLabelsQuery(qids) {
+export function makeAudialaLocalizedLabelsQuery(qids) {
   if (!Array.isArray(qids) || qids.some(qid => !/^Q[1-9][0-9]*$/u.test(qid))) {
-    throw new TypeError('Audiala Arabic label lookup requires valid Wikidata item IDs.');
+    throw new TypeError('Audiala label lookup requires valid Wikidata item IDs.');
   }
   const values = [...new Set(qids)].map(qid => 'wd:' + qid).join(' ');
   if (!values) return '';
   return [
-    'SELECT ?item ?label WHERE {',
+    'SELECT ?item ?language ?label WHERE {',
     '  VALUES ?item { ' + values + ' }',
     '  ?item rdfs:label ?label .',
-    '  FILTER(LANG(?label) = "ar")',
+    '  BIND(LANG(?label) AS ?language)',
+    '  FILTER(?language IN ("ar", "en", "fr", "es"))',
     '  FILTER(STRLEN(STR(?label)) >= 2 && STRLEN(STR(?label)) <= 64)',
     '}',
-    'ORDER BY ?item',
-  ].join('\n');
+    'ORDER BY ?item ?language',
+  ].join('\\n');
 }

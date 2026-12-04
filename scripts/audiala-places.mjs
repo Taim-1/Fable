@@ -6,7 +6,7 @@ export const AUDIALA_LICENSE = 'CC BY 4.0';
 export const AUDIALA_REPOSITORY_URL = 'https://github.com/audiala/open-data';
 
 export const AUDIALA_ALLOWED_PLACE_CATEGORIES = new Set([
-  'building', 'museum', 'attraction', 'statue', 'monument', 'theatre',
+  'building', 'city', 'museum', 'attraction', 'statue', 'monument', 'theatre',
   'square', 'fortification', 'stadium', 'park', 'bridge', 'archaeological-site',
   'temple', 'locality', 'garden', 'library', 'castle', 'tower', 'neighbourhood',
   'university', 'opera-house', 'town', 'zoo', 'botanical-garden', 'village',

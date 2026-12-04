@@ -128,12 +128,11 @@ describe('Outside category merging', () => {
 
 
 describe('All selection completion threshold', () => {
-  it('accepts eight non-empty quality-filtered packs without requiring 100k entries', () => {
-    const minimumTotal = OUTSIDE_MIN_PER_CATEGORY * 8;
-    expect(isOutsideAllBankComplete(minimumTotal)).toBe(true);
-    expect(isOutsideAllBankComplete(minimumTotal - 1)).toBe(false);
-    expect(isOutsideAllBankComplete(99_999)).toBe(true);
-    expect(isOutsideAllBankComplete(100_000)).toBe(true);
+  it('requires all eight 12,500-entry source packs before reporting the full library ready', () => {
+    const fullLibraryTotal = OUTSIDE_TARGET_PER_CATEGORY * 8;
+    expect(isOutsideAllBankComplete(OUTSIDE_MIN_PER_CATEGORY * 8)).toBe(false);
+    expect(isOutsideAllBankComplete(fullLibraryTotal - 1)).toBe(false);
+    expect(isOutsideAllBankComplete(fullLibraryTotal)).toBe(true);
     expect(isOutsideAllBankComplete(OUTSIDE_MAX_RUNTIME_ENTRIES)).toBe(true);
     expect(isOutsideAllBankComplete(OUTSIDE_MAX_RUNTIME_ENTRIES + 1)).toBe(false);
     expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
@@ -362,6 +361,36 @@ describe('full category pack loading', () => {
     } finally {
       vi.unstubAllGlobals();
       releaseOutsideCategoryBank('clothing');
+    }
+  });
+
+  it('keeps partial remote entries playable without reporting the source pack as complete', async () => {
+    releaseOutsideCategoryBank('drinks');
+    const dataset = {
+      schema: 1,
+      category: 'drinks',
+      count: 20,
+      prompt: 'A drink word',
+      items: Array.from({ length: 20 }, (_, index) => [
+        'wd-Q' + (50000 + index),
+        'مشروب ' + index,
+        'Drink ' + index,
+        'Boisson ' + index,
+        'Bebida ' + index,
+      ]),
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('drinks');
+      expect(bank.some(entry => entry.id === 'wd-Q50000')).toBe(true);
+      expect(bank.some(entry => entry.id === 'drinks-coffee')).toBe(true);
+      expect(getOutsideCategoryPackStatus('drinks')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('drinks');
     }
   });
 

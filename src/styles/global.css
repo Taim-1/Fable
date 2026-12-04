@@ -277,3 +277,11 @@
 .quick-play-button small{color:#A9A195;font-size:9px;line-height:1.5}
 .quick-play-mark{display:grid;flex:0 0 38px;width:38px;height:38px;place-items:center;border:1px solid rgba(201,165,106,.38);border-radius:13px;background:rgba(201,165,106,.1);color:#E7C995;font-size:22px}
 .quick-play-arrow{margin-inline-start:auto;color:#E7C995;font-size:18px}
+
+
+/* Verifiable third-party data credits, shown only when bundled source metadata exists. */
+.data-credit{display:grid;gap:7px;margin:12px 0 22px;padding:15px 16px;border:1px solid rgba(201,165,106,.18);border-radius:15px;background:rgba(255,255,255,.018);text-align:center}
+.data-credit>strong{color:#E9D4B3;font-size:10px;letter-spacing:.03em}
+.data-credit>p{margin:0;color:#A9A195;font-size:9px;line-height:1.6}
+.data-credit>a{width:fit-content;max-width:100%;margin:0 auto;color:#E7C995;font-size:10px;text-decoration:underline;text-underline-offset:3px}
+.data-credit>small{color:#817B72;font-size:8px;line-height:1.5}

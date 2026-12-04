@@ -245,6 +245,17 @@ describe('completed Clothing starter bank', () => {
   });
 });
 
+describe('completed Sports starter bank', () => {
+  it('contains at least thirty familiar sports and activities in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('sports', language);
+      expect(bank.length).toBeGreaterThanOrEqual(30);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
 describe('Outside starter fallback', () => {
   it('returns a complete, de-duplicated starter bank for All across all eight categories', () => {
     const bank = getOutsideStarterBank('all', 'ar');

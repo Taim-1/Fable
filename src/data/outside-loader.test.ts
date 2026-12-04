@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MAX_RUNTIME_ENTRIES, releaseOutsideCategoryBank } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideAttributions, parseOutsideAttributions, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MAX_RUNTIME_ENTRIES, releaseOutsideCategoryBank } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -11,6 +11,49 @@ const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
     prompt: localized('كلمة من التصنيف', 'A category word', 'Un mot de catégorie', 'Una palabra de categoría'),
     category: 'food',
   },
+});
+
+describe('Outside source attribution', () => {
+  const validCredit = {
+    source: 'Audiala Places',
+    license: 'CC BY 4.0',
+    repository: 'https://github.com/audiala/open-data',
+    pinnedCommit: '642436da66ccd372c858adc863aea49ca85b0999',
+    text: 'Data by Audiala — audiala.com',
+  };
+
+  it('accepts only the known source, license, repository and immutable commit format', () => {
+    expect(parseOutsideAttributions([validCredit])).toEqual([validCredit]);
+    expect(parseOutsideAttributions([
+      validCredit,
+      { ...validCredit, license: 'CC0' },
+      { ...validCredit, repository: 'https://example.com/fake' },
+      { ...validCredit, pinnedCommit: 'main' },
+      { ...validCredit, text: 'No credit' },
+    ])).toEqual([validCredit]);
+    expect(parseOutsideAttributions(null)).toEqual([]);
+  });
+
+  it('loads credit only from a valid Places pack', async () => {
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => ({ category: 'places', attributions: [validCredit] }),
+    }) as Response);
+    try {
+      await expect(loadOutsideAttributions()).resolves.toEqual([validCredit]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not display guessed credits when the pack is absent or offline', async () => {
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    try {
+      await expect(loadOutsideAttributions()).resolves.toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('Outside category merging', () => {

@@ -49,7 +49,7 @@ Build the library through a reproducible content-pack pipeline:
 - Report actual validated counts in developer tooling only.
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
-The current builder targets 12,500 entries per category using Wikidata structured data. It collects named instances and category subclasses with bounded cursor pages. For Places, it also uses the pinned Audiala open-data catalogue (33,289 curated points of interest across 93 countries; CC BY 4.0) as a candidate source. English, French, and Spanish labels come from the Audiala record; the Arabic label must be fetched as a canonical Wikidata label. Candidates without Arabic, valid multilingual labels, an allowed place class, or at least 50 Wikimedia sitelinks are excluded. The source revision and required attribution are recorded in the generated manifest.
+The current builder targets 12,500 entries per category using Wikidata structured data. It collects named instances and category subclasses with bounded cursor pages. For Places, it also uses the pinned Audiala open-data catalogue (33,289 curated points of interest across 93 countries; CC BY 4.0) as a candidate source. English, French, and Spanish labels come from the Audiala record; the Arabic label must be fetched as a canonical Wikidata label. Candidates without canonical Wikidata labels in Arabic, English, French, and Spanish, an allowed place class, or at least 50 Wikimedia sitelinks are excluded. The pinned Audiala source is processed before broader Wikidata place roots. The source revision and required attribution are recorded in the generated manifest.
 
 ## Current repository status
 

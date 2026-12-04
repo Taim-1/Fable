@@ -122,5 +122,5 @@ export function makeAudialaLocalizedLabelsQuery(qids) {
     '  FILTER(STRLEN(STR(?label)) >= 2 && STRLEN(STR(?label)) <= 64)',
     '}',
     'ORDER BY ?item ?language',
-  ].join('\\n');
+  ].join('\n');
 }

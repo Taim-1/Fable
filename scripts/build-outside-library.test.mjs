@@ -41,7 +41,7 @@ describe('Outside the Story query builder', () => {
     expect(query).toContain('?item wdt:P31/wdt:P279* wd:Q40050');
     expect(query).toContain('?item wdt:P279+ wd:Q40050');
     expect(query).toContain('FILTER(?item != wd:Q40050)');
-    expect(query).toContain('FILTER(?sitelinks >= 100)');
+    expect(query).toContain('FILTER(?sitelinks >= 50)');
     expect(query).toContain('SELECT DISTINCT ?item ?en ?sitelinks');
     expect(query).toContain('SELECT ?item ?en ?sitelinks ?description WHERE {');
     expect(query).toContain('LIMIT 250');
@@ -58,8 +58,9 @@ describe('Outside the Story query builder', () => {
   it('applies a stronger global familiarity threshold to places', () => {
     const places = makeQuery({ id: 'places' }, 'Q515');
     expect(minimumSitelinksForCategory('places')).toBe(50);
-    expect(minimumSitelinksForCategory('food')).toBe(100);
+    expect(minimumSitelinksForCategory('food')).toBe(50);
     expect(OUTSIDE_MIN_SITELINKS_BY_CATEGORY.places).toBe(50);
+    expect(Object.values(OUTSIDE_MIN_SITELINKS_BY_CATEGORY).every(value => value === 50)).toBe(true);
     expect(places).toContain('FILTER(?sitelinks >= 50)');
     expect(isSuitableLibraryConcept('places', 'Vrahovice', 'village in Czechia', 49)).toBe(false);
     expect(isSuitableLibraryConcept('places', 'Boston', 'city in the United States', 50)).toBe(true);
@@ -141,7 +142,7 @@ describe('Outside the Story query builder', () => {
     expect(general).not.toContain('VALUES ?excludedRoot');
     expect(general).not.toContain('FILTER NOT EXISTS');
     expect(general).not.toContain('wd:Q728');
-    expect(general).toContain('FILTER(?sitelinks >= 100)');
+    expect(general).toContain('FILTER(?sitelinks >= 50)');
   });
 
   it('rejects disallowed concepts with canonical English labels and descriptions', () => {

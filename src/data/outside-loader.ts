@@ -2,12 +2,21 @@ import type { ContentCard, ContentItem, Language, Localized } from '@/domain/typ
 import { getContentBank } from '@/data/content';
 import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 
+export interface OutsideSourceAttribution {
+  readonly source: string;
+  readonly license: string;
+  readonly repository: string;
+  readonly pinnedCommit: string;
+  readonly text: string;
+}
+
 interface OutsideDataset {
   readonly schema: 1;
   readonly category: OutsideCategoryId;
   readonly count: number;
   readonly prompt: string;
   readonly items: readonly (readonly [string, string, string, string, string])[];
+  readonly attributions?: readonly OutsideSourceAttribution[];
 }
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
@@ -60,6 +69,44 @@ const fallbackPrompts: Record<Language, string> = {
   fr: 'Un mot de cette catégorie',
   es: 'Una palabra de esta categoría',
 };
+
+const AUDIALA_ATTRIBUTION_TEXT = 'Data by Audiala — audiala.com';
+const AUDIALA_REPOSITORY = 'https://github.com/audiala/open-data';
+
+export function parseOutsideAttributions(value: unknown): readonly OutsideSourceAttribution[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is OutsideSourceAttribution => {
+    if (typeof entry !== 'object' || entry === null) return false;
+    const item = entry as Partial<OutsideSourceAttribution>;
+    return item.source === 'Audiala Places'
+      && item.license === 'CC BY 4.0'
+      && item.repository === AUDIALA_REPOSITORY
+      && typeof item.pinnedCommit === 'string'
+      && /^[0-9a-f]{40}$/u.test(item.pinnedCommit)
+      && item.text === AUDIALA_ATTRIBUTION_TEXT;
+  }).map(entry => ({
+    source: entry.source,
+    license: entry.license,
+    repository: entry.repository,
+    pinnedCommit: entry.pinnedCommit,
+    text: entry.text,
+  }));
+}
+
+/** Load only trusted credits recorded in the generated Places pack; offline failures return no credits. */
+export async function loadOutsideAttributions(): Promise<readonly OutsideSourceAttribution[]> {
+  try {
+    const response = await fetch('/content/outside/places.json', { cache: 'no-cache' });
+    if (!response.ok) return [];
+    const data: unknown = await response.json();
+    if (typeof data !== 'object' || data === null) return [];
+    const record = data as { category?: unknown; attributions?: unknown };
+    if (record.category !== 'places') return [];
+    return parseOutsideAttributions(record.attributions);
+  } catch {
+    return [];
+  }
+}
 
 export function isOutsideDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
   if (typeof value !== 'object' || value === null) return false;

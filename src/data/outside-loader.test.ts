@@ -165,6 +165,20 @@ describe('offline All selection', () => {
   });
 });
 
+describe('minimum curated playable bank', () => {
+  const categories = ['food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport'] as const;
+  const languages = ['ar', 'en', 'fr', 'es'] as const;
+
+  it.each(categories)('%s has at least fifteen reviewed fallback words in every supported language', category => {
+    for (const language of languages) {
+      const bank = getOutsideStarterBank(category, language);
+      expect(bank.length).toBeGreaterThanOrEqual(15);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
 describe('Outside starter fallback', () => {
   it('returns a complete, de-duplicated starter bank for All across all eight categories', () => {
     const bank = getOutsideStarterBank('all', 'ar');

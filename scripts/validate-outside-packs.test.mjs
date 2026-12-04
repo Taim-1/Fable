@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, validateManifest } from './validate-outside-packs.mjs';
+import { OUTSIDE_FULL_MIN_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, validateManifest } from './validate-outside-packs.mjs';
 
 const validManifest = () => ({
   schema: 1,
@@ -31,6 +31,22 @@ const validManifest = () => ({
 describe('Outside library manifest validation', () => {
   it('accepts eight quality-filtered packs with variable per-category counts', () => {
     expect(() => validateManifest(validManifest())).not.toThrow();
+  });
+
+  it('accepts a declared full-library manifest only when every category reaches 12,500', () => {
+    const manifest = validManifest();
+    manifest.minimumPerCategory = OUTSIDE_FULL_MIN_PER_CATEGORY;
+    manifest.counts = Object.fromEntries(
+      Object.keys(manifest.counts).map(category => [category, OUTSIDE_FULL_MIN_PER_CATEGORY]),
+    );
+    manifest.total = 100_000;
+    expect(() => validateManifest(manifest)).not.toThrow();
+  });
+
+  it('rejects a partial manifest that claims to meet the full-library threshold', () => {
+    const manifest = validManifest();
+    manifest.minimumPerCategory = OUTSIDE_FULL_MIN_PER_CATEGORY;
+    expect(() => validateManifest(manifest)).toThrow(/counts/);
   });
 
   it('rejects missing or non-canonical generation timestamps', () => {

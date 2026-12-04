@@ -366,7 +366,6 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     return true;
   };
   const lastVoteSubmittedBy = useRef<string | null>(null);
-  const leaderPromptPending = useRef(false);
 
   const roleFor = (id: string): MafiaRole => roles.find(item => item.playerId === id)?.role ?? 'citizen';
   const mafiaAssignments = roles.filter(item => isMafiaRole(item.role));
@@ -671,7 +670,6 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const startVote = () => {
     lastVoteSubmittedBy.current = null;
-    leaderPromptPending.current = false;
     setVotes([]);
     setVoteVoters([]);
     setVoterIndex(0);
@@ -716,15 +714,13 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const completeGoodLeaderPrompt = (reveal: boolean) => {
-    if (leaderPromptPending.current) return;
-    leaderPromptPending.current = true;
+    if (!claimAction('leader-prompt', leaderPromptIndex)) return;
     const leaderId = leaderPromptIds[leaderPromptIndex];
     const nextRevealed = reveal && leaderId
       ? [...new Set([...revealedGoodLeaderIds, leaderId])]
       : revealedGoodLeaderIds;
     if (reveal) setRevealedGoodLeaderIds(nextRevealed);
     if (leaderPromptIndex < leaderPromptIds.length - 1) {
-      leaderPromptPending.current = false;
       setLeaderPromptIndex(index => index + 1);
       setPhase(phaseForAction('leader-handoff', 'leader-reveal'));
       return;

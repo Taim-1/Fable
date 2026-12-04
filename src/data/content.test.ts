@@ -26,6 +26,15 @@ describe('localized offline content packs',()=>{
       }
     }
   });
+  it('provides a healthy starter set for every non-Mafia game', () => {
+    expect(getContentBank('word','ar').length).toBeGreaterThanOrEqual(40);
+    expect(getContentBank('who','ar').length).toBeGreaterThanOrEqual(40);
+    expect(getContentBank('charades','ar').length).toBeGreaterThanOrEqual(35);
+    expect(getContentBank('draw','ar').length).toBeGreaterThanOrEqual(35);
+    expect(getContentBank('most-likely','ar').length).toBeGreaterThanOrEqual(35);
+    expect(getContentBank('word-chain','ar').length).toBeGreaterThanOrEqual(45);
+  });
+
   it('keeps every approved game playable across repeated content cycles',async()=>{
     for(const game of games){
       if(game==='mafia')continue;

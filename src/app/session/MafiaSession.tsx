@@ -925,7 +925,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       {phase === 'vote-handoff' && <div className="session-card handoff-card">
         <span className="eyebrow">{copy.vote} · {voterIndex + 1}/{eligibleVoterIds.length}</span><p>{copy.pass}</p><strong className="handoff-player">{currentVoter?.name}</strong><small>{copy.private}</small>
         {currentVoter && silencedTargets.includes(currentVoter.id) && <div className="session-note silence-notice">{({ ar: 'يمكنك التصويت، لكن لا تتكلم في هذا النهار.', en: 'You may vote, but do not speak during this day.', fr: 'Tu peux voter, mais ne parle pas aujourd’hui.', es: 'Puedes votar, pero no hables durante el día.' })[language]}</div>}
-        <button className="primary-button" onClick={() => setPhase('vote')}>{copy.continue}</button>
+        <button className="primary-button" onClick={() => { voteSubmissionPending.current = false; setPhase('vote'); }}>{copy.continue}</button>
       </div>}
 
       {phase === 'vote' && <div className="session-card">

@@ -473,7 +473,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
 
  const submitChainWord=()=>{
   const value=answer.trim();
-  if(!value)return;
+  if(!value){setError(copy.enterWord);return;}
   const submissionKey=`${roundNumber}:${chainWords.length}:${playerIndex}`;
   if(chainSubmissionKey.current===submissionKey)return;
   chainSubmissionKey.current=submissionKey;

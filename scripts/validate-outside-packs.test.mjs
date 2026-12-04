@@ -12,11 +12,11 @@ const validManifest = () => ({
   languages: ['ar', 'en', 'fr', 'es'],
   counts: {
     food: 250,
-    drinks: 0,
+    drinks: 15,
     places: 150,
     animals: 100,
     tools: 100,
-    clothing: 0,
+    clothing: 15,
     sports: 100,
     transport: 100,
   },
@@ -54,7 +54,7 @@ describe('Outside library manifest validation', () => {
   it('rejects counts below the quality floor', () => {
     const manifest = validManifest();
     manifest.counts.places = OUTSIDE_MIN_PER_CATEGORY - 1;
-    manifest.total -= 151;
+    manifest.total = Object.values(manifest.counts).reduce((sum, count) => sum + count, 0);
     expect(() => validateManifest(manifest)).toThrow(/counts/);
   });
 

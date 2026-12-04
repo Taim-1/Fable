@@ -588,6 +588,10 @@ async function main() {
     category.id,
     validCheckpointBanks.get(category.id) ? checkpoint.banks[category.id].slice() : [],
   ]));
+  const savedAudialaIds = Array.isArray(checkpoint?.audialaPlaceIds) ? checkpoint.audialaPlaceIds : [];
+  const audialaAcceptedIds = new Set(savedAudialaIds.filter(qid =>
+    isValidWikidataId(qid) && banks.get('places').some(([id]) => id === 'wd-' + qid),
+  ));
   const cursors = new Map(categories.map(category => {
     const saved = validCheckpointBanks.get(category.id) ? checkpoint.cursors?.[category.id] : null;
     return [category.id, restoreCheckpointCursor(saved, category.roots.length)];
@@ -647,6 +651,7 @@ async function main() {
       categorySignature,
       categorySignatures: Object.fromEntries(categorySignatures),
       banks: Object.fromEntries(categories.map(category => [category.id, banks.get(category.id)])),
+      audialaPlaceIds: [...audialaAcceptedIds],
       cursors: Object.fromEntries(cursors),
       exhausted: [...exhausted],
       savedAt: new Date().toISOString(),
@@ -733,6 +738,7 @@ async function main() {
           globalSeenLabels[language].add(key);
         }
         items.push(['wd-' + qid, labels.ar, labels.en, labels.fr, labels.es]);
+        if (isAudialaPlacesPage) audialaAcceptedIds.add(qid);
         total += 1;
         if (items.length >= MAX_PER_CATEGORY) break;
       }
@@ -789,7 +795,8 @@ async function main() {
       items,
     };
     if (category.id === 'places') {
-      document.sources = ['Wikidata structured data (CC0)', 'Audiala Places (CC BY 4.0)'];
+      document.sources = ['Wikidata structured data (CC0)'];
+      if (audialaAcceptedIds.size > 0) document.sources.push('Audiala Places (CC BY 4.0)');
     }
     await writeFile(new URL(category.id + '.json', outputDir), JSON.stringify(document), 'utf8');
   }
@@ -804,13 +811,15 @@ async function main() {
     total,
     counts,
     languages: ['ar', 'en', 'fr', 'es'],
-    attributions: [{
-      source: 'Audiala Places',
-      license: AUDIALA_LICENSE,
-      repository: AUDIALA_REPOSITORY_URL,
-      pinnedCommit: AUDIALA_SOURCE_COMMIT,
-      text: AUDIALA_ATTRIBUTION,
-    }],
+    ...(audialaAcceptedIds.size > 0 ? {
+      attributions: [{
+        source: 'Audiala Places',
+        license: AUDIALA_LICENSE,
+        repository: AUDIALA_REPOSITORY_URL,
+        pinnedCommit: AUDIALA_SOURCE_COMMIT,
+        text: AUDIALA_ATTRIBUTION,
+      }],
+    } : {}),
     uniqueWithinEachCategory: true,
     uniqueAcrossAllCategories: true,
     categoryOverlapAllowed: false,
@@ -821,7 +830,7 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Every published category pack must reach 12,500 globally unique concepts after the multilingual and popularity filters pass.',
-      'Audiala places use its English, French, and Spanish labels plus a canonical Arabic Wikidata label; missing Arabic labels are excluded.',
+      ...(audialaAcceptedIds.size > 0 ? ['Audiala place entries use English, French, and Spanish source labels plus a canonical Arabic Wikidata label; missing Arabic labels are excluded.'] : []),
       'Places require at least 50 Wikimedia sitelinks; the other categories require at least 100.',
       'FABLE keeps a separate curated multilingual starter bank available offline while a full source library is being collected.',
       'Regional low-recognition food entries such as معصوب are excluded.',

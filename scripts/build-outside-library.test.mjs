@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCategoryReadyToAdvance, isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
+import { isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_CATEGORY_ORDER, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -320,14 +320,11 @@ describe('checkpoint recovery guards', () => {
 });
 
 
-describe('sequential category completion gate', () => {
-  it('allows the collector to advance only after the current category reaches the runtime quality floor', () => {
-    expect(OUTSIDE_MIN_PER_CATEGORY).toBe(15);
-    expect(isCategoryReadyToAdvance(OUTSIDE_MIN_PER_CATEGORY - 1)).toBe(false);
-    expect(isCategoryReadyToAdvance(OUTSIDE_MIN_PER_CATEGORY)).toBe(true);
-    expect(isCategoryReadyToAdvance(12_500)).toBe(true);
-    expect(isCategoryReadyToAdvance(12_501)).toBe(false);
-    expect(isCategoryReadyToAdvance(Number.NaN)).toBe(false);
+describe('strict category collection order', () => {
+  it('finishes every source root for one category before opening the next', () => {
+    expect(OUTSIDE_CATEGORY_ORDER).toEqual([
+      'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
+    ]);
   });
 });
 

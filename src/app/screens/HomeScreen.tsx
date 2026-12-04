@@ -15,6 +15,7 @@ interface Props {
   readonly query:string;
   readonly onQuery:(value:string)=>void;
   readonly onSelect:(game:GameDefinition)=>void;
+  readonly onSurpriseGame:()=>void;
   readonly onPage:(page:'home'|'settings')=>void;
   readonly tournament:readonly PlayerTournamentScore[];
   readonly onResetTournament:()=>void;
@@ -29,8 +30,9 @@ const scoreRules:Record<Language,readonly string[]> = {
  es:['Mafia: 3 puntos para cada miembro vivo del equipo ganador.','Fuera de tema: 2 por cada voto correcto si descubren al infiltrado; 2 para el infiltrado si escapa; 3 si adivina la palabra después de ser descubierto.','¿Quién soy?: 3 puntos si el jugador adivina su identidad.','Adivina la palabra: 1 punto por palabra correcta.','Mímica: 1 punto por acierto, hasta 3 puntos al mantener una racha.','¿Quién es más probable?: el único jugador con más votos recibe tantos puntos como votos; empate = 0.','Cadena de palabras: 1 punto por palabra válida.','Dibuja y adivina: 1 punto para quien dibuja si el grupo acierta.'],
 };
 
-export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onPage,tournament,onResetTournament,reducedMotion}:Props):JSX.Element {
+export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onSurpriseGame,onPage,tournament,onResetTournament,reducedMotion}:Props):JSX.Element {
   const rtl=language==='ar';
+  const surpriseLabel=language==='ar'?'اختاروا لنا لعبة':language==='fr'?'Choisir un jeu au hasard':language==='es'?'Elegir un juego al azar':'Surprise us';
   const filtered=games.filter(game=>
     [game.name[language],game.tagline[language],game.description[language]]
       .join(' ').toLocaleLowerCase(language).includes(query.toLocaleLowerCase(language)),
@@ -90,6 +92,12 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onP
         <input value={query} onChange={event=>onQuery(event.target.value)} placeholder={copy.search} aria-label={copy.search}/>
         {query&&<button onClick={()=>onQuery('')} aria-label="Clear search">×</button>}
       </label>
+
+      <button type="button" className="quick-play-button" onClick={onSurpriseGame}>
+        <span className="quick-play-mark" aria-hidden="true">✦</span>
+        <span><strong>{surpriseLabel}</strong><small>{language==='ar'?'اختيار لعبة من ألعاب FABLE دون تكرار الاختيار السابق':language==='fr'?'Une des huit créations FABLE, sans répéter le dernier choix':language==='es'?'Uno de los ocho juegos FABLE, sin repetir el último':'Pick from the eight FABLE games without repeating the last surprise'}</small></span>
+        <span className="quick-play-arrow" aria-hidden="true">↗</span>
+      </button>
 
       <div className="game-grid">
         {filtered.map((game,index)=>(

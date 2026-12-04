@@ -22,6 +22,15 @@ describe('Outside the Story category library',()=>{
   }
  });
 
+
+ it('keeps food internally grouped while exposing only the single Food category',()=>{
+  const foods=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category==='food');
+  const groups=new Set(foods.map(item=>item.value.subcategory));
+  expect(groups).toEqual(new Set(['main-dishes','quick-meals','bakery','desserts','soups-salads','snacks']));
+  expect(foods.every(item=>typeof item.value.subcategory==='string')).toBe(true);
+  expect(OUTSIDE_CATEGORIES.filter(item=>item.id==='food')).toHaveLength(1);
+ });
+
  it('keeps visible category words unique in every supported language',()=>{
   const bank=getContentBank('outside','ar');
   const normalize=(value:string)=>value.normalize('NFKC').toLowerCase()

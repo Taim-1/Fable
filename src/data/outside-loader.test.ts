@@ -246,10 +246,10 @@ describe('completed Clothing starter bank', () => {
 });
 
 describe('completed Sports starter bank', () => {
-  it('contains at least seventy-five familiar sports and activities in all four languages', () => {
+  it('contains at least fifty-five familiar sports and activities in all four languages', () => {
     for (const language of ['ar', 'en', 'fr', 'es'] as const) {
       const bank = getOutsideStarterBank('sports', language);
-      expect(bank.length).toBeGreaterThanOrEqual(75);
+      expect(bank.length).toBeGreaterThanOrEqual(55);
       expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
       expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
     }

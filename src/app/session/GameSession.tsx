@@ -198,6 +198,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const [timer,setTimer]=useState(game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useState(false);
  const timerDeadline=useRef<number|null>(null);
+ const timerRemainingRef=useRef(timer);
  const timedResultHandled=useRef(false);
  const voteSubmissionPending=useRef(false);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
@@ -288,7 +289,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     timerWasActiveBeforeBackground.current=timerActive;
     if(timerActive){
      const deadline=timerDeadline.current;
-     if(deadline!==null)setTimer(getCountdownRemaining(deadline,Date.now()));
+     if(deadline!==null){const remaining=getCountdownRemaining(deadline,Date.now());timerRemainingRef.current=remaining;setTimer(remaining);}
      timerDeadline.current=null;
      setTimerActive(false);
     }
@@ -296,13 +297,14 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    }
    if(timerWasActiveBeforeBackground.current){
     timerWasActiveBeforeBackground.current=false;
-    timerDeadline.current=createCountdownDeadline(timer,Date.now());
+    timerDeadline.current=createCountdownDeadline(timerRemainingRef.current,Date.now());
     setTimerActive(true);
    }
   };
   document.addEventListener('visibilitychange',handleVisibilityChange);
   return ()=>document.removeEventListener('visibilitychange',handleVisibilityChange);
  },[timerActive,timer]);
+ useEffect(()=>{timerRemainingRef.current=timer;},[timer]);
  useEffect(()=>{
   if(!timerActive){timerDeadline.current=null;return;}
   if(timer<=0)return;
@@ -311,6 +313,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   let id:number;
   const tick=()=>{
    const remaining=getCountdownRemaining(deadline,Date.now());
+   timerRemainingRef.current=remaining;
    setTimer(remaining);
    if(remaining>0){
     const untilNextSecond=(deadline-Date.now())-(remaining-1)*1000;

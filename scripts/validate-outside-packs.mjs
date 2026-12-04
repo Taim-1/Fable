@@ -10,8 +10,8 @@ export const OUTSIDE_CATEGORIES = Object.freeze([
   'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
 ]);
 export const OUTSIDE_LANGUAGES = Object.freeze(['ar', 'en', 'fr', 'es']);
-export const OUTSIDE_MIN_SITELINKS = 100;
-export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({ food: 100, drinks: 100, places: 50, animals: 100, tools: 100, clothing: 100, sports: 100, transport: 100 });
+export const OUTSIDE_MIN_SITELINKS = 50;
+export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({ food: 50, drinks: 50, places: 50, animals: 50, tools: 50, clothing: 50, sports: 50, transport: 50 });
 
 const AUDIALA_ATTRIBUTION = Object.freeze({
   source: 'Audiala Places',

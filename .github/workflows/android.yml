@@ -47,7 +47,7 @@ jobs:
         run: |
           npm run typecheck
           npm test
-          npm run validate:outside-packs
+          npm run validate:outside-packs:full
           npm run build
       - name: Generate and synchronize Android project
         run: |

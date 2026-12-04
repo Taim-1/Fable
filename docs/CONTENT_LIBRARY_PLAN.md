@@ -49,7 +49,7 @@ Build the library through a reproducible content-pack pipeline:
 - Report actual validated counts in developer tooling only.
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
-The current builder targets 12,500 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, English, French, or Spanish labels must exclude the entry; English fallback and fabricated translations are not accepted.
+The current builder targets 12,500 entries per category using Wikidata structured data. It collects named instances and category subclasses with bounded cursor pages. For Places, it also uses the pinned Audiala open-data catalogue (33,289 curated points of interest across 93 countries; CC BY 4.0) as a candidate source. English, French, and Spanish labels come from the Audiala record; the Arabic label must be fetched as a canonical Wikidata label. Candidates without Arabic, valid multilingual labels, an allowed place class, or at least 50 Wikimedia sitelinks are excluded. The source revision and required attribution are recorded in the generated manifest.
 
 ## Current repository status
 
@@ -67,7 +67,7 @@ The curated, offline starter bank contains **766 distinct concepts** across the 
 | Transport | 83 |
 | **Total** | **766** |
 
-The separately collected Wikidata source packs currently contain **125 source-backed entries**: Food 45, Drinks 1, Places 0, Animals 3, Tools 34, Clothing 11, Sports 19, and Transport 12. Source-backed entries and curated entries are reported separately because the runtime merges them and removes overlaps. The 125 source entries do not satisfy the 100,000-concept target.
+The separately collected Wikidata source packs currently contain **125 source-backed entries**: Food 45, Drinks 1, Places 0, Animals 3, Tools 34, Clothing 11, Sports 19, and Transport 12. A new Audiala Places candidate source has been added to the collector but has not yet been accepted into published packs. Source-backed entries and curated entries are reported separately because the runtime merges them and removes overlaps. The 125 source entries do not satisfy the 100,000-concept target.
 
 The nine-option picker (eight categories plus All), category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The resumable builder and validators require all eight source packs to reach exactly 12,500 globally unique, fully localized entries before a full-library manifest can be published. Partial source packs remain playable alongside curated starters but are labelled as starter content, never as complete.
 

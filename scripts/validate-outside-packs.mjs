@@ -132,9 +132,23 @@ export async function validateCategory(category, manifest, globalIds, globalLabe
   return (await stat(new URL(category + '.json', root))).size;
 }
 
-export async function validateOutsidePacks(root = DEFAULT_ROOT) {
+/** Enforce the release-only 100,000-concept requirement after structural validation. */
+export function validateFullManifest(manifest) {
+  const expectedTotal = OUTSIDE_FULL_MIN_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+  if (manifest.minimumPerCategory !== OUTSIDE_FULL_MIN_PER_CATEGORY
+    || manifest.total !== expectedTotal
+    || OUTSIDE_CATEGORIES.some(category => manifest.counts?.[category] !== OUTSIDE_FULL_MIN_PER_CATEGORY)) {
+    throw new Error(
+      'The full Outside library requires exactly ' + OUTSIDE_FULL_MIN_PER_CATEGORY +
+      ' validated source entries in each of the eight categories (' + expectedTotal + ' total).',
+    );
+  }
+}
+
+export async function validateOutsidePacks(root = DEFAULT_ROOT, options = {}) {
   const manifest = await readJson('manifest.json', root);
   validateManifest(manifest);
+  if (options.requireFull === true) validateFullManifest(manifest);
 
   let totalBytes = (await stat(new URL('manifest.json', root))).size;
   const globalIds = new Set();
@@ -159,7 +173,7 @@ export async function validateOutsidePacks(root = DEFAULT_ROOT) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  validateOutsidePacks().catch(error => {
+  validateOutsidePacks(DEFAULT_ROOT, { requireFull: process.argv.includes('--require-full') }).catch(error => {
     console.error(error);
     process.exitCode = 1;
   });

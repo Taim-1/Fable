@@ -364,7 +364,7 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['clothing-windbreaker','clothing','سترة واقية من الرياح','Windbreaker','Coupe-vent','Cortavientos'],
  ['clothing-trench-coat','clothing','معطف ترنش','Trench coat','Trench-coat','Gabardina'],
  ['clothing-poncho','clothing','عباءة بونشو','Poncho','Poncho','Poncho'],
- ['clothing-robe','clothing','رداء','Robe','Robe longue','Túnica'],
+ ['clothing-robe','clothing','رداء','Robe','Robe longue','Bata'],
  ['clothing-tunic','clothing','قميص طويل','Tunic','Tunique','Túnica'],
  ['clothing-jumpsuit','clothing','بدلة قطعة واحدة','Jumpsuit','Combinaison','Mono de una pieza'],
  ['clothing-romper','clothing','لباس أطفال قصير','Romper','Barboteuse','Pelele'],

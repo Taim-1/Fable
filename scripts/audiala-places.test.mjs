@@ -67,6 +67,8 @@ describe('Audiala place source', () => {
     expect(query).toContain('SELECT ?item ?language ?label');
     expect(query).toContain('FILTER(?language IN ("ar", "en", "fr", "es"))');
     expect(query).toContain('BIND(LANG(?label) AS ?language)');
+    expect(query.split('\n')).toHaveLength(8);
+    expect(query).not.toContain('\\n');
     expect(() => makeAudialaLocalizedLabelsQuery(['Q1; DROP'])).toThrow(TypeError);
   });
 

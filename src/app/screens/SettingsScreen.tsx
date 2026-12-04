@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import type { Language, OrientationMode, Preferences } from '@/domain/types';
+import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
 import type { MessageKey } from '@/i18n/messages';
 
 interface Props {
@@ -21,6 +23,38 @@ const orientationDetails: Record<Language, Record<OrientationMode, string>> = {
 
 export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): JSX.Element {
   const language = preferences.language;
+  const [attributions, setAttributions] = useState<readonly OutsideSourceAttribution[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void loadOutsideAttributions().then(credits => {
+      if (active) setAttributions(credits);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const creditCopy: Record<Language, { title: string; license: string; description: string }> = {
+    ar: {
+      title: 'مصدر بيانات الأماكن',
+      license: 'ترخيص المشاع الإبداعي — النسبة 4.0',
+      description: 'بيانات الأماكن المختارة مقدمة من Audiala.',
+    },
+    en: {
+      title: 'Place data source',
+      license: 'Creative Commons Attribution 4.0',
+      description: 'Selected place data provided by Audiala.',
+    },
+    fr: {
+      title: 'Source des données des lieux',
+      license: 'Creative Commons Attribution 4.0',
+      description: 'Données sélectionnées sur les lieux fournies par Audiala.',
+    },
+    es: {
+      title: 'Fuente de datos de lugares',
+      license: 'Creative Commons Atribución 4.0',
+      description: 'Datos seleccionados de lugares proporcionados por Audiala.',
+    },
+  };
   return (
     <section className="settings-screen">
       <button className="back-button" onClick={onBack}><span>‹</span>{copy.back}</button>
@@ -59,6 +93,12 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
         </div>
       </div>
       <div className="about-card"><img src="/brand/fable-mark.svg" alt="" /><strong>FABLE</strong><span>{copy.tagline}</span><p>{copy.offlineInfo}</p><small>FABLE · VERSION 1.0</small></div>
+      {attributions.map(credit => <aside className="data-credit" key={credit.source}>
+        <strong>{creditCopy[language].title}</strong>
+        <p>{creditCopy[language].description}</p>
+        <a href={credit.repository} target="_blank" rel="noopener noreferrer">{credit.text}</a>
+        <small>{creditCopy[language].license} · {credit.license}</small>
+      </aside>)}
     </section>
   );
 }

@@ -615,7 +615,6 @@ const rows:readonly (readonly [string,OutsideCategoryId,string,string,string,str
  ['food-cheesecake','food','تشيزكيك','Cheesecake','Cheesecake','Tarta de queso'],
  ['food-grilled-fish','food','سمك مشوي','Grilled fish','Poisson grillé','Pescado a la parrilla'],
  ['food-fried-shrimp','food','روبيان مقلي','Fried shrimp','Crevettes frites','Camarones fritos'],
- ['food-stuffed-peppers','food','فليفلة محشية','Stuffed peppers','Poivrons farcis','Pimientos rellenos'],
  ['food-macaroni-cheese','food','ماك آند تشيز','Macaroni and cheese','Macaroni au fromage','Macarrones con queso'],
  ['food-risotto','food','ريزوتو','Risotto','Risotto','Risotto'],
  ['food-paella','food','باييّا','Paella','Paella','Paella'],

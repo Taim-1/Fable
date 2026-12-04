@@ -15,7 +15,8 @@
     "test": "vitest run",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "validate:outside-packs": "node scripts/validate-outside-packs.mjs"
+    "validate:outside-packs": "node scripts/validate-outside-packs.mjs",
+    "validate:outside-packs:full": "node scripts/validate-outside-packs.mjs --require-full"
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",

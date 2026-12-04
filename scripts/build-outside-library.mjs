@@ -20,10 +20,10 @@ const MAX_PER_CATEGORY = TARGET_PER_CATEGORY;
 // Small Wikidata packs are supplemented by FABLE's reviewed multilingual starter bank.
 const MIN_PER_CATEGORY = 0;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
-export const OUTSIDE_MIN_SITELINKS = 100;
+export const OUTSIDE_MIN_SITELINKS = 50;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
-  food: 100, drinks: 100, places: 50, animals: 100,
-  tools: 100, clothing: 100, sports: 100, transport: 100,
+  food: 50, drinks: 50, places: 50, animals: 50,
+  tools: 50, clothing: 50, sports: 50, transport: 50,
 });
 export function minimumSitelinksForCategory(categoryId) {
   return OUTSIDE_MIN_SITELINKS_BY_CATEGORY[categoryId] ?? OUTSIDE_MIN_SITELINKS;
@@ -82,15 +82,16 @@ const categories = [
   {
     id: 'places',
     roots: [
+      // Curated points of interest are preferred before broad settlement classes.
+      'AUDIALA_PLACES_CSV',
       'Q2221906', 'Q515', 'Q3957', 'Q532', 'Q6256', 'Q82794', 'Q23442', 'Q23397', 'Q8502',
       // Additional high-level, well-defined place and landmark classes.
       'Q210272', 'Q41176', 'Q33506', 'Q22698', 'Q1107656', 'Q24398318', 'Q4989906',
       'Q2416723', 'Q16999091', 'Q1785071', 'Q9259', 'Q3395377', 'Q109607', 'Q7075',
       'Q811979', 'Q842858', 'Q3152824', 'Q11635', 'Q839954', 'Q39614', 'Q12280',
       'Q39715', 'Q483110', 'Q1200957', 'Q167346', 'Q2281788',
-      'AUDIALA_PLACES_CSV',
     ],
-    qualityRevision: 8,
+    qualityRevision: 9,
   },
   {
     id: 'animals',
@@ -840,7 +841,7 @@ async function main() {
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Every published category pack must reach 12,500 globally unique concepts after the multilingual and popularity filters pass.',
       ...(audialaAcceptedIds.size > 0 ? ['Audiala entries are selected from the pinned Places source, while all four final language labels are fetched from canonical Wikidata labels; items missing any supported language are excluded.'] : []),
-      'Places require at least 50 Wikimedia sitelinks; the other categories require at least 100.',
+      'All categories require at least 50 Wikimedia sitelinks.',
       'FABLE keeps a separate curated multilingual starter bank available offline while a full source library is being collected.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',

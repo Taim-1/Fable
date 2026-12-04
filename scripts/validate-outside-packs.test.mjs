@@ -169,15 +169,15 @@ describe('Outside library manifest validation', () => {
     expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
   });
 
-  it('rejects a manifest that weakens the place-specific popularity bar', () => {
+  it('rejects a category popularity threshold below the 50-sitelink floor', () => {
     const manifest = validManifest();
-    manifest.minimumSitelinksByCategory = { ...manifest.minimumSitelinksByCategory, places: 100 };
+    manifest.minimumSitelinksByCategory = { ...manifest.minimumSitelinksByCategory, places: 25 };
     expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
   });
 
-  it('rejects an incorrect canonical-label popularity threshold', () => {
+  it('rejects a global canonical-label popularity threshold that differs from category policy', () => {
     const manifest = validManifest();
-    manifest.minimumSitelinks = 50;
+    manifest.minimumSitelinks = 100;
     expect(() => validateManifest(manifest)).toThrow(/canonical labels, popularity filtering/);
   });
 });

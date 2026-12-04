@@ -13,6 +13,23 @@ export const OUTSIDE_LANGUAGES = Object.freeze(['ar', 'en', 'fr', 'es']);
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({ food: 100, drinks: 100, places: 50, animals: 100, tools: 100, clothing: 100, sports: 100, transport: 100 });
 
+const AUDIALA_ATTRIBUTION = Object.freeze({
+  source: 'Audiala Places',
+  license: 'CC BY 4.0',
+  repository: 'https://github.com/audiala/open-data',
+  pinnedCommit: '642436da66ccd372c858adc863aea49ca85b0999',
+  text: 'Data by Audiala — audiala.com',
+});
+
+function isValidAudialaAttribution(value) {
+  return value && typeof value === 'object'
+    && value.source === AUDIALA_ATTRIBUTION.source
+    && value.license === AUDIALA_ATTRIBUTION.license
+    && value.repository === AUDIALA_ATTRIBUTION.repository
+    && value.pinnedCommit === AUDIALA_ATTRIBUTION.pinnedCommit
+    && value.text === AUDIALA_ATTRIBUTION.text;
+}
+
 const DEFAULT_ROOT = new URL('../public/content/outside/', import.meta.url);
 
 function normalizeLabel(value, language) {
@@ -35,6 +52,13 @@ export function validateManifest(manifest) {
     || !Number.isFinite(Date.parse(manifest.generatedAt))
     || new Date(manifest.generatedAt).toISOString() !== manifest.generatedAt) {
     throw new Error('Outside library manifest must include a valid canonical generation timestamp.');
+  }
+
+  if (manifest.attributions !== undefined
+    && (!Array.isArray(manifest.attributions)
+      || manifest.attributions.length !== 1
+      || !isValidAudialaAttribution(manifest.attributions[0]))) {
+    throw new Error('Outside library manifest contains invalid or incomplete Audiala attribution metadata.');
   }
 
   const maximumTotal = OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
@@ -85,6 +109,16 @@ export async function validateCategory(category, manifest, globalIds, globalLabe
   }
   if (data.source !== manifest.source || data.generatedAt !== manifest.generatedAt) {
     throw new Error(category + ': source or generation timestamp does not match the manifest; mixed or incomplete output detected.');
+  }
+  if (category === 'places') {
+    const expectedCredits = manifest.attributions ?? [];
+    const actualCredits = data.attributions ?? [];
+    const advertisesAudiala = Array.isArray(data.sources)
+      && data.sources.includes('Audiala Places (CC BY 4.0)');
+    if (JSON.stringify(actualCredits) !== JSON.stringify(expectedCredits)
+      || advertisesAudiala !== (expectedCredits.length === 1)) {
+      throw new Error('places: pack source attribution does not match the validated manifest.');
+    }
   }
 
   const expectedCount = manifest.counts[category];

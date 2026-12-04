@@ -2,6 +2,16 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isValidWikidataId } from './wikidata-utils.mjs';
+import {
+  AUDIALA_ATTRIBUTION,
+  AUDIALA_CSV_URL,
+  AUDIALA_LICENSE,
+  AUDIALA_MIN_SITELINKS,
+  AUDIALA_REPOSITORY_URL,
+  AUDIALA_SOURCE_COMMIT,
+  makeAudialaArabicLabelsQuery,
+  parseAudialaPlaceCandidates,
+} from './audiala-places.mjs';
 
 const TARGET_PER_CATEGORY = 12_500;
 const TARGET_TOTAL = TARGET_PER_CATEGORY * 8;
@@ -12,7 +22,7 @@ const MIN_PER_CATEGORY = 0;
 export const OUTSIDE_MIN_PER_CATEGORY = MIN_PER_CATEGORY;
 export const OUTSIDE_MIN_SITELINKS = 100;
 export const OUTSIDE_MIN_SITELINKS_BY_CATEGORY = Object.freeze({
-  food: 100, drinks: 100, places: 200, animals: 100,
+  food: 100, drinks: 100, places: 50, animals: 100,
   tools: 100, clothing: 100, sports: 100, transport: 100,
 });
 export function minimumSitelinksForCategory(categoryId) {
@@ -78,8 +88,9 @@ const categories = [
       'Q2416723', 'Q16999091', 'Q1785071', 'Q9259', 'Q3395377', 'Q109607', 'Q7075',
       'Q811979', 'Q842858', 'Q3152824', 'Q11635', 'Q839954', 'Q39614', 'Q12280',
       'Q39715', 'Q483110', 'Q1200957', 'Q167346', 'Q2281788',
+      'AUDIALA_PLACES_CSV',
     ],
-    qualityRevision: 7,
+    qualityRevision: 8,
   },
   {
     id: 'animals',
@@ -137,6 +148,42 @@ async function waitForQuerySlot() {
   lastQueryStartedAt = Date.now();
 }
 const qidFromUri = uri => uri.slice(uri.lastIndexOf('/') + 1);
+let audialaCandidateCache = null;
+
+async function loadAudialaCandidates() {
+  if (audialaCandidateCache) return audialaCandidateCache;
+  const response = await fetch(AUDIALA_CSV_URL, {
+    headers: { Accept: 'text/csv' },
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!response.ok) throw new Error('Audiala Places source returned HTTP ' + response.status + '.');
+  const csv = await response.text();
+  audialaCandidateCache = parseAudialaPlaceCandidates(csv, AUDIALA_MIN_SITELINKS);
+  console.log('Loaded ' + audialaCandidateCache.length.toLocaleString('en-US')
+    + ' curated Audiala place candidates with at least ' + AUDIALA_MIN_SITELINKS
+    + ' Wikimedia sitelinks.');
+  return audialaCandidateCache;
+}
+
+async function fetchAudialaPage(cursor) {
+  const candidates = await loadAudialaCandidates();
+  const remaining = cursor === null ? candidates : candidates.filter(candidate => candidate.qid > cursor);
+  return remaining.slice(0, PAGE_SIZE).map(candidate => ({
+    item: { value: 'http://www.wikidata.org/entity/' + candidate.qid },
+    en: { value: candidate.name_en },
+    fr: { value: candidate.name_fr },
+    es: { value: candidate.name_es },
+    sitelinks: { value: String(candidate.sitelinks) },
+  }));
+}
+
+async function fetchAudialaArabicLabels(qids) {
+  if (!qids.length) return [];
+  return requestBindings(
+    makeAudialaArabicLabelsQuery(qids),
+    'loading canonical Arabic labels for ' + qids.length + ' Audiala places',
+  );
+}
 const normalize = (value, language) => {
   let normalized = value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, '')
@@ -626,7 +673,10 @@ async function main() {
 
       const cursorState = cursors.get(category.id);
       const root = category.roots[cursorState.rootIndex];
-      const bindings = await fetchPage(category, root, cursorState.lastQid);
+      const isAudialaPlacesPage = category.id === 'places' && root === 'AUDIALA_PLACES_CSV';
+      const bindings = isAudialaPlacesPage
+        ? await fetchAudialaPage(cursorState.lastQid)
+        : await fetchPage(category, root, cursorState.lastQid);
       if (!bindings.length) {
         const nextRootIndex = cursorState.rootIndex + 1;
         cursors.set(category.id, { rootIndex: nextRootIndex, lastQid: null });
@@ -636,11 +686,11 @@ async function main() {
       }
 
       const qids = [...new Set(bindings.map(row => qidFromUri(row.item.value)).filter(isValidWikidataId))];
-      const labelRows = await fetchLabels(qids);
+      const labelRows = isAudialaPlacesPage ? await fetchAudialaArabicLabels(qids) : await fetchLabels(qids);
       const localizedById = new Map();
       for (const labelRow of labelRows) {
         const qid = qidFromUri(labelRow.item.value);
-        const language = labelRow.language.value;
+        const language = isAudialaPlacesPage ? 'ar' : labelRow.language.value;
         if (!localizedById.has(qid)) localizedById.set(qid, {});
         if (!localizedById.get(qid)[language]) localizedById.get(qid)[language] = labelRow.label.value;
       }
@@ -661,8 +711,8 @@ async function main() {
         const labels = {
           ar: cleanLabel(localized.ar),
           en,
-          fr: cleanLabel(localized.fr),
-          es: cleanLabel(localized.es),
+          fr: isAudialaPlacesPage ? cleanLabel(row.fr?.value) : cleanLabel(localized.fr),
+          es: isAudialaPlacesPage ? cleanLabel(row.es?.value) : cleanLabel(localized.es),
         };
         // Require canonical source labels in all four languages.
         // Never substitute aliases, regional synonyms, or English fallbacks.
@@ -738,6 +788,9 @@ async function main() {
       prompt: prompts[category.id],
       items,
     };
+    if (category.id === 'places') {
+      document.sources = ['Wikidata structured data (CC0)', 'Audiala Places (CC BY 4.0)'];
+    }
     await writeFile(new URL(category.id + '.json', outputDir), JSON.stringify(document), 'utf8');
   }
 
@@ -751,6 +804,13 @@ async function main() {
     total,
     counts,
     languages: ['ar', 'en', 'fr', 'es'],
+    attributions: [{
+      source: 'Audiala Places',
+      license: AUDIALA_LICENSE,
+      repository: AUDIALA_REPOSITORY_URL,
+      pinnedCommit: AUDIALA_SOURCE_COMMIT,
+      text: AUDIALA_ATTRIBUTION,
+    }],
     uniqueWithinEachCategory: true,
     uniqueAcrossAllCategories: true,
     categoryOverlapAllowed: false,
@@ -761,13 +821,14 @@ async function main() {
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
       'Every published category pack must reach 12,500 globally unique concepts after the multilingual and popularity filters pass.',
-      'Places require at least 200 Wikimedia sitelinks; the other categories require at least 100.',
+      'Audiala places use its English, French, and Spanish labels plus a canonical Arabic Wikidata label; missing Arabic labels are excluded.',
+      'Places require at least 50 Wikimedia sitelinks; the other categories require at least 100.',
       'FABLE keeps a separate curated multilingual starter bank available offline while a full source library is being collected.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',
       'Weapon descendants are excluded from tools and transport.',
-      'Items with fewer than one hundred Wikimedia sitelinks are excluded.',
+      'Items below the category-specific Wikimedia sitelink threshold are excluded.',
       'Human entities and non-animal taxonomic group labels are excluded from the animal pack; clothing, musical instruments and weapon-related objects are excluded from tools; leagues and gambling terms are excluded from sports; orbital objects and model-specific spacecraft/aircraft entries are excluded from transport.',
     ],
   };

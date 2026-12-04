@@ -306,6 +306,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   if(timer<=0)return;
   if(timerDeadline.current===null)timerDeadline.current=createCountdownDeadline(timer,Date.now());
   const deadline=timerDeadline.current;
+  let id:number;
   const tick=()=>{
    const remaining=getCountdownRemaining(deadline,Date.now());
    setTimer(remaining);
@@ -314,7 +315,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     id=window.setTimeout(tick,Math.max(25,untilNextSecond));
    }
   };
-  let id=window.setTimeout(tick,Math.max(25,(deadline-Date.now())-(timer-1)*1000));
+  id=window.setTimeout(tick,Math.max(25,(deadline-Date.now())-(timer-1)*1000));
   return ()=>window.clearTimeout(id);
  },[timer,timerActive]);
  useEffect(()=>{

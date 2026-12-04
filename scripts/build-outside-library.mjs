@@ -248,7 +248,7 @@ export function makeQuery(category, root, cursor = null) {
       'FILTER NOT EXISTS { ?item wdt:P31/wdt:P279* wd:Q5 . }',
       // Q16521 includes all biological taxa; parent-taxon ancestry limits this query to Animalia.
       ...(root === 'Q16521' ? ['FILTER EXISTS { ?item wdt:P171* wd:Q729 . }'] : []),
-    ].join('\\n')
+    ].join('\n')
     : '';
   return [
     'SELECT ?item ?en ?sitelinks ?description WHERE {',

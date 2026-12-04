@@ -88,6 +88,14 @@ const categories = [
 
 export const OUTSIDE_CATEGORY_ORDER = Object.freeze(categories.map(category => category.id));
 
+/** A collection is publishable only when every category reaches the full target. */
+export function findCategoriesBelowFullTarget(counts) {
+  return OUTSIDE_CATEGORY_ORDER.filter(category =>
+    !Number.isSafeInteger(counts?.[category]) || counts[category] < TARGET_PER_CATEGORY,
+  );
+}
+
+
 const prompts = {
   food: 'كلمة من تصنيف الأكل',
   drinks: 'مشروب غير كحولي',
@@ -688,9 +696,14 @@ async function main() {
 
   const counts = Object.fromEntries(categories.map(category => [category.id, banks.get(category.id).length]));
   const belowMinimum = Object.entries(counts).filter(([, count]) => count < MIN_PER_CATEGORY);
-  if (belowMinimum.length || Object.values(counts).some(count => count > TARGET_PER_CATEGORY)) {
+  const belowFullTarget = findCategoriesBelowFullTarget(counts);
+  if (belowMinimum.length || belowFullTarget.length || Object.values(counts).some(count => count > TARGET_PER_CATEGORY)) {
     throw new Error(
-      'Library quality minimum not met. Collected ' + total.toLocaleString('en-US') + ' entries across the eight categories (maximum ' + TARGET_TOTAL.toLocaleString('en-US') + '). Per-category counts: ' + JSON.stringify(counts) +
+      'The full Outside library is not publishable yet. Every category must reach ' +
+      TARGET_PER_CATEGORY.toLocaleString('en-US') + ' unique localized entries. Collected ' +
+      total.toLocaleString('en-US') + ' of ' + TARGET_TOTAL.toLocaleString('en-US') +
+      ' entries. Per-category counts: ' + JSON.stringify(counts) +
+      (belowFullTarget.length ? '. Below full target: ' + belowFullTarget.join(', ') : '') +
       (belowMinimum.length ? '. Below minimum: ' + JSON.stringify(belowMinimum) : ''),
     );
   }
@@ -715,7 +728,7 @@ async function main() {
     source: 'Wikidata structured data (CC0)',
     generatedAt,
     targetPerCategory: TARGET_PER_CATEGORY,
-    minimumPerCategory: MIN_PER_CATEGORY,
+    minimumPerCategory: TARGET_PER_CATEGORY,
     targetTotal: TARGET_TOTAL,
     total,
     counts,
@@ -729,9 +742,9 @@ async function main() {
     notes: [
       'Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.',
       'Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.',
-      'Only concepts with at least one hundred Wikimedia sitelinks are accepted as a popularity filter; category totals may be lower than the 12,500 maximum when stricter quality leaves fewer common concepts.',
+      'Every published category pack must reach 12,500 globally unique concepts after the multilingual and popularity filters pass.',
       'Places require at least 500 Wikimedia sitelinks; the other categories require at least 100.',
-      'Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.',
+      'FABLE keeps a separate curated multilingual starter bank available offline while a full source library is being collected.',
       'Regional low-recognition food entries such as معصوب are excluded.',
       'Alcoholic beverage descendants are excluded.',
       'Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.',

@@ -201,6 +201,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const timerRemainingRef=useRef(timer);
  const timedResultHandled=useRef(false);
  const voteSubmissionPending=useRef(false);
+ const guessSubmissionPending=useRef(false);
+ const drawingResultHandled=useRef(false);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
@@ -228,7 +230,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -400,6 +402,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  };
 
  const submitGuess=()=>{
+  if(guessSubmissionPending.current)return;
+  guessSubmissionPending.current=true;
   const correct=game.id==='outside'
    ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
@@ -480,6 +484,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setPlayerIndex(index=>(index+1)%players.length);
  };
  const completeDrawing=(guessed:boolean)=>{
+  if(drawingResultHandled.current)return;
+  drawingResultHandled.current=true;
   const outcome=scoreDrawing(guessed);
   setScore(value=>value+outcome.points);if(guessed)onAward(currentPlayer.name,outcome.points,'draw');setResult(guessed?copy.correct:copy.no);setPhase('result');
  };

@@ -36,7 +36,7 @@ describe('GameSession submission safety', () => {
       />,
     );
 
-    const startButton = await screen.findByRole('button', { name: messages.en.start });
+    const startButton = await screen.findByRole('button', { name: /Start game/ });
     fireEvent.click(startButton);
     await screen.findByRole('heading', { name: 'Last word' });
 

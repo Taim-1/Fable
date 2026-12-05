@@ -25,7 +25,7 @@ export function tallyMostLikelyVotes(votes:readonly number[],playerCount:number)
 
 /** Outside the Story forbids self-votes; Most Likely To explicitly allows them. */
 export function isVoteTargetDisabled(
-  gameId: 'outside' | 'most-likely',
+  gameId: string,
   voterIndex: number,
   targetIndex: number,
 ): boolean {

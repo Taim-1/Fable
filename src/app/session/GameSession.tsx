@@ -11,7 +11,7 @@ import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/ga
 import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
 import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
-import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
+import { isVoteTargetDisabled, tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { isRetryableChainInput, validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
@@ -594,7 +594,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    {phase==='vote'&&<div className="session-card">
     <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}</p>
     <div className="choice-list">{players.map((person,index)=>(
-     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={voteIndex===index} onClick={()=>setVoteChoice(index)}>
+     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={isVoteTargetDisabled(game.id as 'outside'|'most-likely',voteIndex,index)} onClick={()=>setVoteChoice(index)}>
       <span>{person.name}</span><i>{voteChoice===index?'✓':''}</i>
      </button>
     ))}</div>

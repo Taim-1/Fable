@@ -30,8 +30,9 @@ permissions:
 
 jobs:
   android:
-    # This is a debug QA artifact for real-device testing, not a store/release build.
-    # The strict 100,000-entry release gate remains enforced by the quality workflow.
+    # This debug artifact is for real-device QA only, not a store/release build.
+    # It deliberately uses the partial-pack QA build; the regular build command
+    # remains blocked until all 100,000 verified concepts are present.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +50,7 @@ jobs:
           npm run typecheck
           npm test
           npm run validate:outside-packs
-          npm run build
+          npm run build:qa
       - name: Generate and synchronize Android project
         run: |
           if [ ! -d android ]; then

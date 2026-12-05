@@ -476,10 +476,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   if(!value){setError(copy.enterWord);return;}
   const submissionKey=`${roundNumber}:${chainWords.length}:${playerIndex}`;
   if(chainSubmissionKey.current===submissionKey)return;
-  chainSubmissionKey.current=submissionKey;
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
   if(validation==='empty'){setError(copy.enterWord);return;}
+  if(validation==='letters-only'){setError(copy.lettersOnly);return;}
+  // Lock this turn only after retryable input validation has passed.
+  chainSubmissionKey.current=submissionKey;
   if(validation!=='valid'){
    setResult(validation==='multiple-words'
     ?copy.oneWordOnly

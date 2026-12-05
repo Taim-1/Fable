@@ -12,6 +12,11 @@ const players: readonly Player[] = [
   { id: 'player-2', name: 'Alex' },
 ];
 
+const threePlayers: readonly Player[] = [
+  ...players,
+  { id: 'player-3', name: 'Taylor' },
+];
+
 beforeEach(() => {
   localStorage.clear();
 });
@@ -70,5 +75,43 @@ describe('GameSession submission safety', () => {
     });
     expect(onAward).toHaveBeenCalledWith('Sam', 1, 'word-chain');
     await screen.findByText(nextWord!);
+  });
+
+
+  it('allows each player to vote for themselves in Most Likely To', async () => {
+    const onAward = vi.fn();
+    render(
+      <GameSession
+        game={GAME_BY_ID['most-likely']}
+        players={threePlayers}
+        language="en"
+        onExit={vi.fn()}
+        onAward={onAward}
+        tournament={[]}
+        onResetTournament={() => true}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /Start game/ }));
+
+    const continueToVote = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: new RegExp(messages.en.continue) }));
+    };
+    const submitVote = async (targetName: string) => {
+      await continueToVote();
+      const target = await screen.findByRole('button', { name: targetName });
+      expect(target).not.toBeDisabled();
+      fireEvent.click(target);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(messages.en.submit) }));
+    };
+
+    // Sam's self-vote must be accepted; Alex and Taylor also vote for Sam.
+    await submitVote('Sam');
+    await submitVote('Sam');
+    await submitVote('Sam');
+
+    await waitFor(() => {
+      expect(onAward).toHaveBeenCalledWith('Sam', 3, 'most-likely');
+    });
   });
 });

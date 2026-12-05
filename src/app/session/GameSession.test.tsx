@@ -62,6 +62,12 @@ describe('GameSession submission safety', () => {
     expect(nextWord).toBeTruthy();
     expect(container.querySelector('.prompt-panel')?.textContent).toBe(startingWord);
     const answer = screen.getByPlaceholderText(messages.en.answer);
+    // A formatting mistake must be retryable and must not consume the turn.
+    fireEvent.change(answer, { target: { value: nextWord + ' extra' } });
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(messages.en.submit) }));
+    expect(await screen.findByText(messages.en.oneWordOnly)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Last word' })).toBeTruthy();
+
     fireEvent.change(answer, { target: { value: nextWord } });
     const submit = screen.getByRole('button', { name: new RegExp(messages.en.submit) });
 

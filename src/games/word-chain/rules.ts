@@ -2,6 +2,13 @@ import type { Language } from '@/domain/types';
 
 export type ChainValidation = 'valid' | 'empty' | 'letters-only' | 'multiple-words' | 'wrong-letter' | 'duplicate';
 
+/** Invalid formatting is retryable; only a real, rule-breaking word ends the turn. */
+export function isRetryableChainInput(validation: ChainValidation): boolean {
+  return validation === 'empty'
+    || validation === 'letters-only'
+    || validation === 'multiple-words';
+}
+
 export function normalizeChainWord(value: string, language: Language): string {
   const normalized = value.normalize('NFKC')
     .toLocaleLowerCase(language)

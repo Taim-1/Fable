@@ -594,7 +594,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    {phase==='vote'&&<div className="session-card">
     <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}</p>
     <div className="choice-list">{players.map((person,index)=>(
-     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={isVoteTargetDisabled(game.id as 'outside'|'most-likely',voteIndex,index)} onClick={()=>setVoteChoice(index)}>
+     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={isVoteTargetDisabled(game.id,voteIndex,index)} onClick={()=>setVoteChoice(index)}>
       <span>{person.name}</span><i>{voteChoice===index?'✓':''}</i>
      </button>
     ))}</div>

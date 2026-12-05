@@ -28,6 +28,12 @@ describe('Word Chain rules', () => {
     expect(validateNextWord('  ', 'apple', ['apple'], 'en')).toBe('empty');
     expect(validateNextWord('!!!', 'apple', ['apple'], 'en')).toBe('empty');
   });
+  it('rejects numbers and mixed alphanumeric entries instead of accepting them as words', () => {
+    expect(validateNextWord('123', 'apple', [], 'en')).toBe('letters-only');
+    expect(validateNextWord('e2', 'apple', [], 'en')).toBe('letters-only');
+    expect(validateNextWord('٣abc', 'مدرسة', [], 'ar')).toBe('letters-only');
+  });
+
   it('ignores accents when matching French and Spanish starting letters', () => {
     expect(normalizeChainWord('Éléphant', 'fr')).toBe('elephant');
     expect(normalizeChainWord('CAFÉ', 'fr')).toBe('cafe');

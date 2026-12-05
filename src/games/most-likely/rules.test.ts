@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
+import { isVoteTargetDisabled, tallyMostLikelyVotes } from '@/games/most-likely/rules';
 
 describe('Most Likely vote tally',()=>{
   it('returns the player with the most votes',()=>{
@@ -22,5 +22,17 @@ describe('Most Likely vote tally',()=>{
   });
   it('ignores invalid player indexes',()=>{
     expect(tallyMostLikelyVotes([0,9,-1],2)).toMatchObject({winners:[0],votesForWinner:1,counts:[1,0]});
+  });
+});
+
+
+describe('self-voting policy', () => {
+  it('allows self-voting in Most Likely To', () => {
+    expect(isVoteTargetDisabled('most-likely', 1, 1)).toBe(false);
+  });
+
+  it('disables self-voting in Outside the Story', () => {
+    expect(isVoteTargetDisabled('outside', 1, 1)).toBe(true);
+    expect(isVoteTargetDisabled('outside', 1, 2)).toBe(false);
   });
 });

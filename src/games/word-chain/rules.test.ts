@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeChainWord, validateNextWord } from '@/games/word-chain/rules';
+import { isRetryableChainInput, normalizeChainWord, validateNextWord } from '@/games/word-chain/rules';
 
 describe('Word Chain rules', () => {
   it('accepts a word beginning with the previous final letter', () => {
@@ -19,6 +19,15 @@ describe('Word Chain rules', () => {
     expect(validateNextWord('هلال', 'مدرسة', ['مدرسة'], 'ar')).toBe('valid');
     expect(validateNextWord('ياسمين', 'فتى', ['فتى'], 'ar')).toBe('valid');
   });
+  it('keeps malformed formatting retryable without consuming the turn', () => {
+    expect(isRetryableChainInput('empty')).toBe(true);
+    expect(isRetryableChainInput('letters-only')).toBe(true);
+    expect(isRetryableChainInput('multiple-words')).toBe(true);
+    expect(isRetryableChainInput('wrong-letter')).toBe(false);
+    expect(isRetryableChainInput('duplicate')).toBe(false);
+    expect(isRetryableChainInput('valid')).toBe(false);
+  });
+
   it('rejects more than one word in a single turn', () => {
     expect(validateNextWord('ice cream', 'apple', ['apple'], 'en')).toBe('multiple-words');
     expect(validateNextWord('  pomme verte  ', 'pomme', ['pomme'], 'fr')).toBe('multiple-words');

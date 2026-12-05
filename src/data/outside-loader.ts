@@ -288,7 +288,7 @@ export function loadOutsideCategoryBank(category: OutsideCategoryId, language: L
     // Keep the curated fallback usable offline, but report that the full validated pack is unavailable.
     packStatus.set(category, 'starter');
     packSourceCounts.set(category, 0);
-    cache.delete(category);
+    cache.delete(cacheKey);
     return getOutsideStarterBank(category, language);
   });
   cache.set(cacheKey, pending);

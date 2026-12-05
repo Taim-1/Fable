@@ -72,7 +72,7 @@ export const SPARQL_ENDPOINTS = Object.freeze([
 ]);
 
 const categories = [
-  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735'], qualityRevision: 3 },
+  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735', 'Q11004', 'Q3314483'], qualityRevision: 3 },
   {
     id: 'drinks',
     roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'],
@@ -95,16 +95,16 @@ const categories = [
   },
   {
     id: 'animals',
-    roots: ['Q729', 'Q16521'],
+    roots: ['Q729', 'Q16521', 'Q7377', 'Q5113', 'Q152', 'Q1390', 'Q10811', 'Q10908'],
     excludeRoots: ['Q5', 'Q41710'],
     qualityRevision: 5,
   },
-  { id: 'tools', roots: ['Q39546', 'Q2578402'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 5 },
-  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759'], qualityRevision: 2 },
-  { id: 'sports', roots: ['Q31629', 'Q349'], qualityRevision: 3 },
+  { id: 'tools', roots: ['Q39546', 'Q2578402', 'Q1310214', 'Q3773693'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 5 },
+  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759', 'Q22676', 'Q76768', 'Q815554'], qualityRevision: 2 },
+  { id: 'sports', roots: ['Q31629', 'Q349', 'Q2312410', 'Q542', 'Q31920'], qualityRevision: 3 },
   {
     id: 'transport',
-    roots: ['Q42889', 'Q106839123', 'Q334166'],
+    roots: ['Q42889', 'Q106839123', 'Q334166', 'Q11436', 'Q1229765', 'Q11446', 'Q35872'],
     excludeWeapons: true,
     qualityRevision: 5,
   },
@@ -530,9 +530,31 @@ const categorySignature = JSON.stringify({
   categorySignatures: Object.fromEntries(categorySignatures),
 });
 
+/**
+ * Checkpoint roots may be extended at the end without invalidating already
+ * verified rows. This lets collection resume at the first newly-added root.
+ */
+export function isCheckpointCategoryCompatible(savedSignature, currentSignature) {
+  if (typeof savedSignature !== 'string' || typeof currentSignature !== 'string') return false;
+  try {
+    const saved = JSON.parse(savedSignature);
+    const current = JSON.parse(currentSignature);
+    if (!saved || !current || typeof saved !== 'object' || typeof current !== 'object') return false;
+    const { roots: savedRoots, ...savedPolicy } = saved;
+    const { roots: currentRoots, ...currentPolicy } = current;
+    if (!Array.isArray(savedRoots) || !Array.isArray(currentRoots)
+      || savedRoots.length === 0 || currentRoots.length <= savedRoots.length) return false;
+    const rootsAreAppendOnly = savedRoots.every((root, index) => root === currentRoots[index]);
+    return rootsAreAppendOnly && JSON.stringify(savedPolicy) === JSON.stringify(currentPolicy);
+  } catch {
+    return false;
+  }
+}
+
 export function matchesCheckpointCategory(checkpoint, category) {
   const currentSignature = categorySignatures.get(category.id);
   if (checkpoint?.categorySignatures?.[category.id] === currentSignature) return true;
+  if (isCheckpointCategoryCompatible(checkpoint?.categorySignatures?.[category.id], currentSignature)) return true;
 
   // Schema-5 checkpoints created before per-category signatures are migrated
   // by comparing their original category definition one category at a time.

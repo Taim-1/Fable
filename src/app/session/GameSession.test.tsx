@@ -106,7 +106,7 @@ describe('GameSession submission safety', () => {
     const submitVote = async (targetName: string) => {
       await continueToVote();
       const target = await screen.findByRole('button', { name: targetName });
-      expect(target).not.toBeDisabled();
+      expect((target as HTMLButtonElement).disabled).toBe(false);
       fireEvent.click(target);
       fireEvent.click(screen.getByRole('button', { name: new RegExp(messages.en.submit) }));
     };

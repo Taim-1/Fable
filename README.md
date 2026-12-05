@@ -54,27 +54,46 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - `npm run dev`
 - `npm run typecheck`
 - `npm test`
-- `npm run build`
+
+### QA build (partial content allowed)
+Use this only for previews and debug APKs while the full word library is still being collected:
+
+```bash
+npm run validate:outside-packs
+npm run build:qa
+```
+
+A QA build can run with the current curated starter bank and partial source packs. It is **not** a production release and must not be described as the complete content edition.
+
+### Production build (full content required)
+The standard build command refuses to bundle the app until every one of the eight category packs has exactly 12,500 verified entries (100,000 total), all globally unique and localized in Arabic, English, French, and Spanish:
+
+```bash
+npm run build
+```
 
 ## Android
 The native Capacitor Android project is included in `android/`.
 
 **Build requirements:** Node.js 20+, JDK 17, and Android SDK 34.
 
+For production synchronization, which is intentionally content-gated:
+
 ```bash
-npm install
 npm run android:sync
 npm run android:open
 ```
 
-To verify a local debug build:
+To prepare a debug APK for physical-device QA before the full library is ready:
 
 ```bash
+npm run build:qa
+npx cap sync android
 cd android
 ./gradlew assembleDebug
 ```
 
-GitHub Actions also creates/synchronizes the native project and runs `assembleDebug` on pushes to the feature branch. Generated Gradle/build output and machine-local SDK paths are ignored; the native source project is tracked.
+GitHub Actions also creates a debug QA artifact on relevant pushes. A CI APK proves that the project compiled; it does not prove physical-device gameplay, orientation, or offline behavior.
 
 ## Structure
 - `src/app`: screens and presentation components

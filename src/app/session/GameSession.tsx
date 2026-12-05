@@ -249,7 +249,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   }
   if(selectedCategory==='all'){
    outsideAllPoolRef.current?.dispose();
-   const allPool=new OutsideAllPool({batchSize:12,cacheSize:2});
+   const allPool=new OutsideAllPool({batchSize:12,cacheSize:2,loadCategory:(category)=>loadOutsideCategoryBank(category,language)});
    outsideAllPoolRef.current=allPool;
    setOutsideCategoryBank([]);
    setOutsidePackStatus(getOutsideSelectionPackStatus('all'));

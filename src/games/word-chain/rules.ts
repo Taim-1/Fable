@@ -30,7 +30,7 @@ export function validateNextWord(
   if (/\s/u.test(trimmed)) return 'multiple-words';
   const next = normalizeChainWord(trimmed, language);
   if (!next) return 'empty';
-  if (!/\\p{L}/u.test(next) || /\\p{N}/u.test(next)) return 'letters-only';
+  if (!/\p{L}/u.test(next) || /\p{N}/u.test(next)) return 'letters-only';
   const prior = Array.from(normalizeChainWord(previous, language));
   if (!prior.length || Array.from(next)[0] !== prior[prior.length - 1]) return 'wrong-letter';
   if (used.some(word => normalizeChainWord(word, language) === next)) return 'duplicate';

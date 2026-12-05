@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { expect, describe, it } from 'vitest';
 
-const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-const androidWorkflow = await readFile(new URL('../.github/workflows/android.yml', import.meta.url), 'utf8');
+const packageJson = JSON.parse(await readFile(resolve(process.cwd(), 'package.json'), 'utf8'));
+const androidWorkflow = await readFile(resolve(process.cwd(), '.github/workflows/android.yml'), 'utf8');
 
 describe('FABLE build release policy', () => {
   it('requires the fully validated library before the standard production build', () => {

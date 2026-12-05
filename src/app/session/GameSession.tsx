@@ -263,7 +263,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   outsideAllPoolRef.current=null;
   let active=true;
   setOutsidePackStatus('loading');
-  void loadOutsideSelectionBank(selectedCategory).then(items=>{
+  void loadOutsideSelectionBank(selectedCategory,language).then(items=>{
    if(active){
     setOutsideCategoryBank(items);
     setOutsidePackStatus(getOutsideSelectionPackStatus(selectedCategory));

@@ -5,7 +5,7 @@ import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown
 import { UniquePool } from '@/core/unique-pool';
 import { OutsideAllPool } from '@/core/outside-all-pool';
 import { getContentBank } from '@/data/content';
-import { getOutsideSelectionPackStatus, getOutsideStarterBank, loadOutsideSelectionBank, releaseOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
+import { getOutsideSelectionPackStatus, getOutsideStarterBank, loadOutsideCategoryBank, loadOutsideSelectionBank, releaseOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';

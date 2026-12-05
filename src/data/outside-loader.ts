@@ -25,7 +25,7 @@ export const OUTSIDE_MAX_RUNTIME_ENTRIES =
   OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length + getContentBank('outside', 'ar').length;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
-const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
+const cache = new Map<string, Promise<readonly ContentItem<ContentCard>[]>>();
 const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
 const packSourceCounts = new Map<OutsideCategoryId, number>();
 let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
@@ -41,7 +41,7 @@ export function getOutsideCategoryPackStatus(category: OutsideCategoryId): Outsi
 }
 
 export function releaseOutsideCategoryBank(category: OutsideCategoryId): void {
-  cache.delete(category);
+  for (const language of ['ar', 'en', 'fr', 'es'] as const) cache.delete(category + ':' + language);
 }
 
 export function setOutsideAllSelectionStatus(status: OutsideCategoryPackStatus): void {
@@ -211,7 +211,7 @@ export async function mergeOutsideCategoryPacks(
   return accumulator.finish();
 }
 
-async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
+async function load(category: OutsideCategoryId, language: Language): Promise<readonly ContentItem<ContentCard>[]> {
   const controller = new AbortController();
   const timeoutId = globalThis.setTimeout(() => controller.abort(), 30_000);
   let raw: unknown;
@@ -275,45 +275,46 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
   // entries that do not repeat any visible label in any supported language.
   // This keeps everyday Syrian/Arabic vocabulary in the mix even when the
   // verified source pack is much larger.
-  return mergeOutsideCategoryBank(getOutsideStarterBank(category, 'ar'), remote);
+  return mergeOutsideCategoryBank(getOutsideStarterBank(category, language), remote);
 }
-export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
-  const existing = cache.get(category);
+export function loadOutsideCategoryBank(category: OutsideCategoryId, language: Language = 'ar'): Promise<readonly ContentItem<ContentCard>[]> {
+  const cacheKey = category + ':' + language;
+  const existing = cache.get(cacheKey);
   if (existing) return existing;
 
   packStatus.set(category, 'loading');
   packSourceCounts.set(category, 0);
-  const pending = load(category).then(items => items).catch(() => {
+  const pending = load(category, language).then(items => items).catch(() => {
     // Keep the curated fallback usable offline, but report that the full validated pack is unavailable.
     packStatus.set(category, 'starter');
     packSourceCounts.set(category, 0);
     cache.delete(category);
-    return getContentBank('outside', 'ar').filter(item => item.value.category === category);
+    return getOutsideStarterBank(category, language);
   });
-  cache.set(category, pending);
+  cache.set(cacheKey, pending);
   return pending;
 }
 
 
-async function* iterateOutsidePacks(): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
+async function* iterateOutsidePacks(language: Language): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
   for (const category of OUTSIDE_CATEGORIES) {
     try {
       // Load one category at a time so eight 12.5k packs are never retained together.
-      yield await loadOutsideCategoryBank(category.id);
+      yield await loadOutsideCategoryBank(category.id, language);
     } finally {
       // The service worker keeps downloaded packs offline; release the in-memory promise cache
       // after the All bank has consumed this category.
-      cache.delete(category.id);
+      cache.delete(category.id + ':' + language);
     }
   }
 }
 
-export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
-  if (selection !== 'all') return loadOutsideCategoryBank(selection);
+export async function loadOutsideSelectionBank(selection: OutsideSelectionId, language: Language = 'ar'): Promise<readonly ContentItem<ContentCard>[]> {
+  if (selection !== 'all') return loadOutsideCategoryBank(selection, language);
 
   allSelectionStatus = 'loading';
   try {
-    const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks());
+    const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks(language));
     const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
       getOutsideCategoryPackStatus(category.id) === 'complete',
     );
@@ -328,6 +329,6 @@ export async function loadOutsideSelectionBank(selection: OutsideSelectionId): P
   } catch {
     // All must never strand the player on an endless loading screen.
     allSelectionStatus = 'starter';
-    return getOutsideStarterBank('all', 'ar');
+    return getOutsideStarterBank('all', language);
   }
 }

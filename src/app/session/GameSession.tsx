@@ -12,7 +12,7 @@ import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } f
 import { scoreCharade } from '@/games/charades/rules';
 import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
 import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
-import { validateNextWord } from '@/games/word-chain/rules';
+import { isRetryableChainInput, validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
@@ -478,8 +478,10 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   if(chainSubmissionKey.current===submissionKey)return;
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
-  if(validation==='empty'){setError(copy.enterWord);return;}
-  if(validation==='letters-only'){setError(copy.lettersOnly);return;}
+  if(isRetryableChainInput(validation)){
+   setError(validation==='empty'?copy.enterWord:validation==='letters-only'?copy.lettersOnly:copy.oneWordOnly);
+   return;
+  }
   // Lock this turn only after retryable input validation has passed.
   chainSubmissionKey.current=submissionKey;
   if(validation!=='valid'){

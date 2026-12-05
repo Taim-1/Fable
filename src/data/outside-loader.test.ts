@@ -575,3 +575,34 @@ describe('Outside category pack validation', () => {
     expect(isOutsideDataset(malformed, 'food')).toBe(false);
   });
 });
+
+describe('Outside language-aware fallback', () => {
+  it('keeps the selected language when a remote category pack is unavailable', async () => {
+    releaseOutsideCategoryBank('food');
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    try {
+      const bank = await loadOutsideCategoryBank('food', 'en');
+      expect(bank.length).toBeGreaterThan(0);
+      expect(bank.every(entry => entry.value.title.en.trim().length > 1)).toBe(true);
+      expect(bank[0]?.value.title.en).not.toBe(bank[0]?.value.title.ar);
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('food');
+    }
+  });
+
+  it('loads All starter content in the selected language when every remote pack is unavailable', async () => {
+    const categories = ['animals', 'clothing', 'drinks', 'food', 'places', 'sports', 'tools', 'transport'] as const;
+    categories.forEach(releaseOutsideCategoryBank);
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    try {
+      const bank = await loadOutsideSelectionBank('all', 'fr');
+      expect(bank.length).toBeGreaterThan(0);
+      expect(bank.every(entry => entry.value.title.fr.trim().length > 1)).toBe(true);
+      expect(bank[0]?.value.title.fr).not.toBe(bank[0]?.value.title.ar);
+    } finally {
+      vi.unstubAllGlobals();
+      categories.forEach(releaseOutsideCategoryBank);
+    }
+  });
+});

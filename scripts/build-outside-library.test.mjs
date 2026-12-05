@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findCategoriesBelowFullTarget, isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, OUTSIDE_CATEGORY_ORDER, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
+import { findCategoriesBelowFullTarget, isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, isCheckpointCategoryCompatible, OUTSIDE_CATEGORY_ORDER, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -265,6 +265,57 @@ describe('global content uniqueness', () => {
 
 
 describe('checkpoint recovery guards', () => {
+  it('preserves verified banks when a category only appends new roots', () => {
+    const saved = JSON.stringify({
+      revision: 17,
+      minimumSitelinks: 50,
+      canonicalLabelsOnly: true,
+      globalUniqueness: true,
+      id: 'food',
+      roots: ['Q2095', 'Q746549'],
+      excludeWeapons: false,
+      excludeRoots: [],
+      qualityRevision: 3,
+    });
+    const appended = JSON.stringify({
+      revision: 17,
+      minimumSitelinks: 50,
+      canonicalLabelsOnly: true,
+      globalUniqueness: true,
+      id: 'food',
+      roots: ['Q2095', 'Q746549', 'Q11004'],
+      excludeWeapons: false,
+      excludeRoots: [],
+      qualityRevision: 3,
+    });
+    const reordered = JSON.stringify({
+      revision: 17,
+      minimumSitelinks: 50,
+      canonicalLabelsOnly: true,
+      globalUniqueness: true,
+      id: 'food',
+      roots: ['Q746549', 'Q2095', 'Q11004'],
+      excludeWeapons: false,
+      excludeRoots: [],
+      qualityRevision: 3,
+    });
+    const changedPolicy = JSON.stringify({
+      revision: 17,
+      minimumSitelinks: 10,
+      canonicalLabelsOnly: true,
+      globalUniqueness: true,
+      id: 'food',
+      roots: ['Q2095', 'Q746549', 'Q11004'],
+      excludeWeapons: false,
+      excludeRoots: [],
+      qualityRevision: 3,
+    });
+    expect(isCheckpointCategoryCompatible(saved, appended)).toBe(true);
+    expect(isCheckpointCategoryCompatible(saved, reordered)).toBe(false);
+    expect(isCheckpointCategoryCompatible(saved, changedPolicy)).toBe(false);
+  });
+
+
   const validRow = ['wd-Q42', 'تفاحة', 'Apple', 'Pomme', 'Manzana'];
 
   it('accepts empty and structurally valid saved category banks', () => {

@@ -470,3 +470,23 @@ describe('category quality filters and checkpoint migration', () => {
     expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
   });
 });
+
+describe('category contamination regression guards', () => {
+  it('rejects human identity and taxonomic concepts from the animal pack', () => {
+    expect(isSuitableLibraryConcept('animals', 'gay men', 'group of men', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'trans woman', 'person with a gender identity', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Hominoidea', 'superfamily of primates', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Hominini', 'tribe of hominins', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Australopithecus afarensis cumio', 'subspecies of an extinct hominin', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'African elephant', 'large mammal', 100)).toBe(true);
+  });
+
+  it('rejects companies, digital systems and tobacco products from the tools pack', () => {
+    expect(isSuitableLibraryConcept('tools', 'Carlsberg Group', 'brewing company', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Firmware', 'software embedded in hardware', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hookah', 'waterpipe used for smoking tobacco', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Vacuum cleaner', 'household cleaning appliance', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
+  });
+});
+

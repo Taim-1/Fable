@@ -742,7 +742,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     <section className="session-screen mafia-session">
       <header className="session-topbar">
         <button className="back-button" onClick={onExit}><span>‹</span>{copy.backGames}</button>
-        <div className="session-brand"><img src="/brand/fable-mark.svg" alt=""/><span>FABLE</span></div>
+        <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
         <span className="session-cycle">{String(round).padStart(2, '0')}</span>
       </header>
       <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">FABLE STRATEGY</span><h1>{game.name[language]}</h1></div></div>

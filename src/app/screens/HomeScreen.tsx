@@ -54,7 +54,6 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onS
         <img className="hero-artwork" src="/brand/fable-hero-art.svg" alt="" aria-hidden="true" loading="eager" decoding="async"/>
         <div className="hero-brand">
           <Brand compact/>
-          <h1>FABLE</h1>
         </div>
         <p className="hero-tagline">{copy.tagline}</p>
         <div className="hero-feature-row">

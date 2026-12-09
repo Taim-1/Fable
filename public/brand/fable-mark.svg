@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
- <defs>
-  <linearGradient id="bg" x1="32" y1="16" x2="480" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#25282B"/><stop offset=".48" stop-color="#111315"/><stop offset="1" stop-color="#080A0C"/></linearGradient>
-  <linearGradient id="gold" x1="115" y1="64" x2="400" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1D8"/><stop offset=".2" stop-color="#EAD0A0"/><stop offset=".46" stop-color="#C9A56A"/><stop offset=".7" stop-color="#A97943"/><stop offset=".87" stop-color="#E8CEA0"/><stop offset="1" stop-color="#9E7648"/></linearGradient>
-  <linearGradient id="light" x1="145" y1="82" x2="355" y2="318" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8EA" stop-opacity=".95"/><stop offset=".45" stop-color="#F3DDB7" stop-opacity=".25"/><stop offset="1" stop-color="#9C7242" stop-opacity=".15"/></linearGradient>
-  <radialGradient id="sheen" cx="50%" cy="5%" r="85%"><stop stop-color="#C9A56A" stop-opacity=".14"/><stop offset="1" stop-color="#C9A56A" stop-opacity="0"/></radialGradient>
-  <filter id="glow" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>
- <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)"/>
- <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#sheen)"/>
- <rect x="19" y="19" width="474" height="474" rx="111" fill="none" stroke="#D8BB8A" stroke-opacity=".34" stroke-width="2"/>
- <path d="M142 112C142 82 166 58 196 58H389C414 58 432 76 432 100C432 124 414 142 389 142H229V216H342C367 216 385 234 385 258C385 282 367 300 342 300H229V402C229 430 211 448 185 448C159 448 141 430 141 402V112Z" fill="#6E4E2F" opacity=".58" filter="url(#glow)"/>
- <path d="M142 112C142 82 166 58 196 58H389C414 58 432 76 432 100C432 124 414 142 389 142H229V216H342C367 216 385 234 385 258C385 282 367 300 342 300H229V402C229 430 211 448 185 448C159 448 141 430 141 402V112Z" fill="url(#gold)"/>
- <path d="M205 78H386" stroke="#FFF8EA" stroke-opacity=".58" stroke-width="4" stroke-linecap="round"/>
- <path d="M177 160V392" stroke="#FFF8EA" stroke-opacity=".33" stroke-width="3" stroke-linecap="round"/>
- <path d="M231 236H337" stroke="#FFF8EA" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none"><defs><linearGradient id="a" x1="80" y1="44" x2="430" y2="460" gradientUnits="userSpaceOnUse"><stop stop-color="#57D9C9"/><stop offset="1" stop-color="#328EC5"/></linearGradient><linearGradient id="b" x1="90" y1="70" x2="420" y2="455" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD166"/><stop offset="1" stop-color="#FF927B"/></linearGradient></defs><rect x="18" y="18" width="476" height="476" rx="132" fill="#213955"/><rect x="18" y="18" width="476" height="476" rx="132" stroke="#85A9C9" stroke-opacity=".3" stroke-width="3"/><rect x="105" y="116" width="208" height="250" rx="44" fill="#14243D" opacity=".4" transform="rotate(-13 105 116)"/><rect x="205" y="92" width="208" height="250" rx="44" fill="url(#a)" transform="rotate(11 205 92)"/><rect x="112" y="178" width="208" height="250" rx="44" fill="url(#b)" transform="rotate(-9 112 178)"/><path d="m228 230 91 48-91 48V230Z" fill="#FFFFFF"/><circle cx="132" cy="112" r="18" fill="#FFD166"/><circle cx="401" cy="378" r="15" fill="#FF718F"/></svg>

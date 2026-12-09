@@ -10,7 +10,7 @@ export interface ThemeDefinition {
   readonly glow: string;
 }
 
-// FABLE has one fixed premium identity; no theme selection is exposed.
+// A lively blue foundation with aqua and coral highlights.
 export const THEMES: readonly ThemeDefinition[] = [
-  { id: 'aurora', name: 'Obsidian Gold', background: '#101112', surface: '#1B1D20', accent: '#C9A56A', accent2: '#E6D4B8', glow: 'rgba(201,165,106,.16)' },
+  { id: 'aurora', name: 'Festival Blue', background: '#17243B', surface: '#243853', accent: '#47CDBD', accent2: '#FF927B', glow: 'rgba(71,205,189,.2)' },
 ];

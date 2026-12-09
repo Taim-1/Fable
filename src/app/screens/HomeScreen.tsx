@@ -33,6 +33,9 @@ const scoreRules:Record<Language,readonly string[]> = {
 export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onSurpriseGame,onPage,tournament,onResetTournament,reducedMotion}:Props):JSX.Element {
   const rtl=language==='ar';
   const surpriseLabel=language==='ar'?'اختاروا لنا لعبة':language==='fr'?'Choisir un jeu au hasard':language==='es'?'Elegir un juego al azar':'Surprise us';
+  const collectionLabel=language==='ar'?'مجموعة FABLE':language==='fr'?'LA COLLECTION FABLE':language==='es'?'LA COLECCIÓN FABLE':'THE FABLE COLLECTION';
+  const worldLabel=language==='ar'?'عالم من الألعاب والقصص':language==='fr'?'UN MONDE DE JEUX ET D’HISTOIRES':language==='es'?'UN MUNDO DE JUEGOS E HISTORIAS':'A WORLD OF GAMES & STORIES';
+  const originalGameLabel=language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL';
   const filtered=games.filter(game=>
     [game.name[language],game.tagline[language],game.description[language]]
       .join(' ').toLocaleLowerCase(language).includes(query.toLocaleLowerCase(language)),
@@ -61,7 +64,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onS
           <b/>
           <span><i className="feature-mark feature-mark--games"/>8 {language==='ar'?'ألعاب':language==='fr'?'JEUX':language==='es'?'JUEGOS':'GAMES'}</span>
         </div>
-        <span className="hero-caption">THE FABLE COLLECTION</span>
+        <span className="hero-caption">{collectionLabel}</span>
       </section>
 
       {tournament.length > 0 && <section className="tournament-panel">
@@ -83,7 +86,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onS
 
       </section>}
       <div className="section-heading">
-        <div><span className="eyebrow">A WORLD OF STORIES</span><h2>{copy.games}</h2><p>{copy.subtitle}</p></div>
+        <div><span className="eyebrow">{worldLabel}</span><h2>{copy.games}</h2><p>{copy.subtitle}</p></div>
         <span className="games-count"><strong>8</strong><small>/ 8</small></span>
       </div>
       <label className="search-field">
@@ -111,7 +114,7 @@ export function HomeScreen({games,language,copy,theme,query,onQuery,onSelect,onS
             whileTap={reducedMotion?undefined:{scale:.985}}
             transition={{duration:reducedMotion?0:.28,delay:reducedMotion?0:index*.045,ease:[.22,.68,0,1]}}
           >
-            <span className="game-card-top"><span>FABLE ORIGINAL</span><i>{String(index+1).padStart(2,'0')}</i></span>
+            <span className="game-card-top"><span>{originalGameLabel}</span><i>{String(index+1).padStart(2,'0')}</i></span>
             <GameArt gameId={game.id}/>
             <span className="game-card-copy">
               <strong>{game.name[language]}</strong>

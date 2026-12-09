@@ -10,7 +10,7 @@ export interface ThemeDefinition {
   readonly glow: string;
 }
 
-// A lively blue foundation with aqua and coral highlights.
+// A vivid ocean-blue foundation with mint and coral highlights.
 export const THEMES: readonly ThemeDefinition[] = [
-  { id: 'aurora', name: 'Festival Blue', background: '#17243B', surface: '#243853', accent: '#47CDBD', accent2: '#FF927B', glow: 'rgba(71,205,189,.2)' },
+  { id: 'aurora', name: 'Ocean Pop', background: '#20365E', surface: '#2D4A76', accent: '#63D9C9', accent2: '#FF8778', glow: 'rgba(99,217,201,.24)' },
 ];

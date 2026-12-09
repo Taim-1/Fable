@@ -515,7 +515,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    </header>
 
    <div className="session-title-row">
-    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
+    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):(language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL')}</span><h1>{game.name[language]}</h1></div>
    </div>
    <GameRulesPanel gameId={game.id} language={language}/>
 

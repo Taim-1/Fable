@@ -314,3 +314,13 @@
 .bottom-nav{border-color:rgba(126,159,196,.24);background:rgba(23,36,59,.92)}.bottom-nav button.active{background:rgba(71,205,189,.16);color:#70E0D1}
 @media(min-width:560px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-card{min-height:290px}.game-art{height:184px;min-height:184px}}
 @media(max-width:390px){.game-art{height:196px;min-height:196px}.game-card{min-height:286px}}
+
+
+/* Custom identity lockup: abstract conversation mark plus the hand-built FABLE wordmark. */
+.brand-lockup .brand-mark{display:block;width:42px;height:42px;flex:0 0 auto;object-fit:contain}
+.brand-lockup .brand-wordmark{display:block;width:126px;height:42px;object-fit:contain}
+.brand-lockup--compact .brand-mark{width:58px;height:58px}
+.brand-lockup--compact .brand-wordmark{width:190px;height:58px}
+.hero-brand .brand-lockup--compact .brand-mark{width:58px;height:58px}
+.hero-brand .brand-lockup--compact .brand-wordmark{width:190px;height:58px}
+@media(max-width:390px){.brand-lockup .brand-wordmark{width:112px}.brand-lockup--compact .brand-wordmark{width:172px}.hero-brand .brand-lockup--compact .brand-wordmark{width:172px}}

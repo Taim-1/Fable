@@ -1,51 +1,55 @@
 # FABLE visual identity
 
-This is the visual source of truth for the current FABLE direction. Do not revive the previous champagne-on-black identity or the former F-shaped play-card mark without explicit product approval.
+This is the current visual direction for FABLE. Treat it as the source of truth for brand and interface work until the product owner selects a different direction.
 
-## Brand idea
+## Brand personality
 
-FABLE is a social party-game collection: expressive, welcoming, energetic, and easy to recognize. It should feel like a great group game night, not a luxury, finance, or corporate product.
+FABLE is a premium social party-game experience. The brand should feel confident, elegant, memorable, warm, and lively. It must not look childish, corporate, royal, or like a luxury hotel.
 
-## Mark and wordmark
+## Logo system
 
-- The symbol is an abstract stack of overlapping conversation cards with a small shared spark.
-- The mark is deliberately not a standalone letter F, crown, royal emblem, or generic play button.
-- Use the dedicated wordmark artwork beside the mark: `/brand/fable-mark.svg` and `/brand/fable-wordmark.svg`.
-- Keep the mark and wordmark together in the app header, home hero, game sessions, and about area.
-- Native Android launcher artwork follows the same card-and-conversation idea.
+- The primary symbol is a custom flowing **F** monogram built from broad rounded strokes and a subtle mint-to-coral ribbon finish.
+- The letter F is intentionally bespoke. Do not revive the old F shape or its old font.
+- No crown, royal decoration, generic play-button mark, or stacked chat-card symbol.
+- Use the dedicated vector assets: `/brand/fable-mark.svg` and `/brand/fable-wordmark.svg`.
+- Pair the symbol and wordmark in app headers, hero areas, game sessions, about screens, promotional art, and native launcher resources.
+- Do not use a default serif luxury font for the FABLE wordmark.
 
-## Color system
+## Color direction
 
 | Role | Color | Hex |
 |---|---|---|
 | Ocean foundation | Deep lively blue | `#20365E` |
+| Launcher blue | Sapphire | `#315DAB` |
 | Surface | Clear blue | `#2D4A76` |
 | Primary accent | Mint / aqua | `#63D9C9` |
 | Secondary accent | Coral | `#FF8778` |
 | Light paper | Soft blue-white | `#EAF3FF` |
 | Supporting blue | Bright sky blue | `#6EA8FF` |
-| Supporting warm highlight | Sunny yellow | `#FFD36E` |
+| Warm highlight | Sunny yellow | `#FFD36E` |
 
-Avoid black-and-gold/champagne styling, purple as the default identity, heavy glass effects, and muddy brown/grey panels. Dark blue can provide contrast, but should not make the experience feel gloomy.
+Do not default to black-and-gold/champagne. Avoid purple as the core palette, muddy brown/grey panels, and excessive glass effects. Use deep blue for contrast, balanced by light surfaces and expressive game colors.
 
-## Game artwork
+## Game imagery
 
-- Every one of the eight approved games has its own original bundled illustration in `public/games/`.
-- Use the 640 × 420 landscape artwork as a large visual surface, not as a tiny icon.
-- On the home catalog, keep the art full-width and prominent inside tall cards.
-- On setup and in-game screens, use the same game-specific art as a large banner so the selected game remains visually identifiable.
-- Keep illustrations expressive and clearly associated with the game. Do not use emoji or generic icon-only tiles as replacements.
-- Art must be bundled locally and remain available offline. Any future photographic assets must have documented redistribution rights and be bundled locally before use.
+- All eight approved games have individual 640 × 420 bundled vector scenes in `public/games/`.
+- Game artwork should be the main visual within each home card, not a tiny decorative icon.
+- Keep the artwork full-width, prominent, and visible in portrait layouts.
+- Repeat the selected game's visual in the setup hero and in-game title banner.
+- Artwork is bundled locally and must remain available offline.
+- Do not replace these illustrations with emoji or generic symbol-only tiles.
+- Future photographic art must have clear redistribution rights and be bundled locally before use.
 
 ## Layout and motion
 
 - Portrait-first, touch-friendly, and readable on smaller Android screens.
-- Game artwork leads; labels and descriptions remain concise and readable.
-- Use restrained motion and respect reduced-motion preferences.
-- Keep clear focus indicators, RTL layout for Arabic, and translated product labels in Arabic, English, French, and Spanish.
+- Use consistent image crops, clear type hierarchy, and concise game labels.
+- Motion should feel smooth and deliberate, and must respect reduced-motion preferences.
+- Arabic must remain correctly RTL; English, French, and Spanish remain LTR.
+- Keep keyboard focus, touch targets, and text contrast accessible.
 
 ## Protected product decisions
 
 - Keep the approved eight-game catalog. Do not add a ninth game without approval.
-- Keep the app offline-first.
-- Do not merge this visual refresh into `main` or remove branches without product approval.
+- Keep the experience offline-first.
+- Do not merge this refresh into `main` or remove branches without product approval.

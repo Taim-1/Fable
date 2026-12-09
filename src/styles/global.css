@@ -205,9 +205,9 @@
 .setting-row>div{display:grid;min-width:0;gap:5px}
 .setting-row strong{color:#F5FAFF;font-size:12px;font-weight:720}
 .setting-row small{color:#9E9A92;font-size:9px;line-height:1.5}
-.setting-row select{max-width:56%;min-height:40px;padding:0 11px;border:1px solid rgba(122,207,195,.28);border-radius:11px;background:#1B1D20;color:#EADCC8;font:inherit;font-size:10px}
+.setting-row select{max-width:56%;min-height:40px;padding:0 11px;border:1px solid rgba(122,207,195,.28);border-radius:11px;background:#263E5E;color:#F4F5F3;font:inherit;font-size:10px}
 .setting-row select:focus-visible,.setting-row button:focus-visible{outline:2px solid var(--app-coral);outline-offset:3px}
-.toggle-switch{position:relative;flex:0 0 46px;width:46px;height:26px;padding:3px;border:1px solid rgba(126,159,196,.2);border-radius:999px;background:#292B2D;cursor:pointer;transition:background .2s,border-color .2s}
+.toggle-switch{position:relative;flex:0 0 46px;width:46px;height:26px;padding:3px;border:1px solid rgba(126,159,196,.2);border-radius:999px;background:#2B4262;cursor:pointer;transition:background .2s,border-color .2s}
 .toggle-switch i{display:block;width:18px;height:18px;border-radius:50%;background:#AAA49A;transition:transform .2s,background .2s}
 .toggle-switch.on{border-color:rgba(122,207,195,.65);background:rgba(122,207,195,.26)}
 .toggle-switch.on i{background:#75DED2;transform:translateX(20px)}
@@ -363,3 +363,7 @@
 .settings-heading h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#F2F4F2}
 .round-icon-button{color:#A8DDD4}.back-button{color:#D4DEE8}
 @media(hover:hover){.game-card:hover{border-color:color-mix(in srgb,var(--game-accent) 48%,#BBD3E0 20%);box-shadow:0 18px 42px rgba(8,20,37,.3),0 0 22px rgba(122,207,195,.08)}}
+
+
+/* Input surfaces share the same deep sapphire background. */
+.setting-row select{background:#263E5E!important;color:#F4F5F3!important;border-color:rgba(185,208,222,.2)!important}

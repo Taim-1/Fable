@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
-<defs><linearGradient id="bg" x1="42" y1="0" x2="610" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#3D78CB"/><stop offset="1" stop-color="#6DB7E3"/></linearGradient><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4F1FF"/></linearGradient><filter id="shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="11"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="640" height="420" rx="28" fill="url(#bg)"/><circle cx="520" cy="76" r="130" fill="#F9D56E" opacity=".26"/><circle cx="87" cy="353" r="130" fill="#7EE5D6" opacity=".2"/><path d="M0 315c134-80 236-74 340 1s203 78 300 18v86H0v-105Z" fill="#285EAA" opacity=".2"/>
-<g filter="url(#shadow)" transform="rotate(-5 310 230)"><rect x="125" y="62" width="340" height="300" rx="38" fill="url(#card)"/><rect x="154" y="91" width="282" height="242" rx="28" fill="#DCEBFF"/><circle cx="296" cy="188" r="73" fill="#F0C3A4"/><path d="M224 183c0-95 145-105 146 0-43-30-101-30-146 0Z" fill="#27466F"/><path d="M197 325c10-90 45-136 99-136s89 46 99 136H197Z" fill="#5ABFAF"/><path d="M247 205l18 0m62 0h18" stroke="#28486E" stroke-width="7" stroke-linecap="round"/><path d="M278 234q18 14 36 0" stroke="#C5797A" stroke-width="6" stroke-linecap="round"/></g>
-<g filter="url(#shadow)" transform="rotate(11 505 145)"><rect x="438" y="38" width="137" height="164" rx="25" fill="#FF8F80"/><circle cx="506" cy="108" r="39" fill="#FFF4E8"/><path d="M506 82v29m0 22v2" stroke="#F07879" stroke-width="10" stroke-linecap="round"/></g>
-<g transform="rotate(-9 116 130)"><rect x="42" y="93" width="118" height="105" rx="22" fill="#FFD36E"/><path d="M82 130l16 16 32-37" stroke="#3B75C9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="527" cy="322" r="41" fill="#79E1D2"/><path d="M511 321h32m-16-16v32" stroke="#247A93" stroke-width="9" stroke-linecap="round"/>
+<defs><linearGradient id="bg" x1="30" y1="0" x2="600" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#49658D"/><stop offset="1" stop-color="#253B5D"/></linearGradient><linearGradient id="card" x1="150" y1="50" x2="480" y2="365" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F6F1"/><stop offset="1" stop-color="#D8E3E5"/></linearGradient><linearGradient id="portrait" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#96CFC5"/><stop offset="1" stop-color="#577F9C"/></linearGradient><filter id="shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".27"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="640" height="420" rx="28" fill="url(#bg)"/><circle cx="500" cy="70" r="124" fill="#8DCFC5" opacity=".12"/><circle cx="118" cy="350" r="140" fill="#E6A097" opacity=".1"/>
+<g filter="url(#shadow)" transform="rotate(-5 315 210)">
+ <rect x="136" y="38" width="344" height="344" rx="28" fill="url(#card)"/>
+ <rect x="162" y="64" width="292" height="292" rx="18" fill="#E7ECEA"/>
+ <rect x="183" y="87" width="250" height="173" rx="14" fill="url(#portrait)"/>
+ <circle cx="309" cy="157" r="43" fill="#DDBBA6"/>
+ <path d="M246 248c7-53 29-82 63-82s56 29 63 82H246Z" fill="#354D6E"/>
+ <path d="M269 154c0-56 81-67 81 0-25-19-56-19-81 0Z" fill="#253B55"/>
+ <rect x="187" y="282" width="174" height="10" rx="5" fill="#647E93" opacity=".45"/>
+ <rect x="187" y="306" width="115" height="8" rx="4" fill="#647E93" opacity=".28"/>
+</g>
+<g filter="url(#shadow)"><circle cx="500" cy="284" r="73" fill="#E5A097"/><path d="M485 255c0-34 30-51 52-35 23 17 13 50-7 66-8 7-12 14-12 24" stroke="#FFF7F2" stroke-width="12" stroke-linecap="round"/><circle cx="519" cy="330" r="7" fill="#FFF7F2"/></g>
+<path d="M87 115c42-25 77-18 100 16" stroke="#A9DCD4" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="92" cy="116" r="9" fill="#E6A097"/>
 </svg>

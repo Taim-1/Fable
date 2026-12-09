@@ -2,15 +2,14 @@
 <defs>
  <linearGradient id="ground" x1="48" y1="28" x2="465" y2="486" gradientUnits="userSpaceOnUse"><stop stop-color="#354F78"/><stop offset=".52" stop-color="#263B5D"/><stop offset="1" stop-color="#172944"/></linearGradient>
  <linearGradient id="pearl" x1="154" y1="76" x2="372" y2="412" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset=".58" stop-color="#E9F0F6"/><stop offset="1" stop-color="#C8D8E6"/></linearGradient>
- <linearGradient id="jade" x1="190" y1="352" x2="392" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#A1E3D8"/><stop offset="1" stop-color="#69C2B8"/></linearGradient>
- <filter id="shadow" x="-25%" y="-25%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="jade" x1="190" y1="352" x2="420" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#A1E3D8"/><stop offset="1" stop-color="#69C2B8"/></linearGradient>
+ <filter id="shadow" x="-25%" y="-25%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect x="14" y="14" width="484" height="484" rx="142" fill="url(#ground)"/>
 <rect x="15" y="15" width="482" height="482" rx="141" stroke="#AFC4D8" stroke-opacity=".17" stroke-width="2"/>
 <circle cx="390" cy="112" r="122" fill="#78CFC4" opacity=".07"/>
-<circle cx="104" cy="406" r="78" fill="#E79B8E" opacity=".075"/>
-<path d="M176 382V153C176 119 197 99 231 99H382C401 99 414 111 414 129C414 147 400 159 382 159H247C233 159 226 166 226 181V222H354C375 222 388 234 388 252C388 270 375 282 354 282H226V382C226 404 215 417 196 417C183 417 176 405 176 382Z" fill="url(#pearl)" filter="url(#shadow)"/>
-<path d="M228 387C276 408 346 396 389 351" stroke="url(#jade)" stroke-width="14" stroke-linecap="round"/>
-<path d="M386 351l-2 30 27-10" fill="#78CFC4"/>
-<circle cx="405" cy="78" r="7" fill="#E79B8E"/>
+<circle cx="104" cy="406" r="78" fill="#E79B8E" opacity=".055"/>
+<path d="M176 385C196 336 204 297 204 253V166C204 128 226 104 264 104H387C411 104 426 119 426 138C426 157 410 172 387 172H275C255 172 246 183 246 203V224H354C377 224 390 238 390 258C390 278 376 292 354 292H246V326C246 358 272 376 306 364C334 355 358 337 384 307" stroke="url(#pearl)" stroke-width="47" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)"/>
+<path d="M301 374C341 367 374 343 396 312" stroke="url(#jade)" stroke-width="13" stroke-linecap="round"/>
+<circle cx="405" cy="78" r="6" fill="#E79B8E"/>
 </svg>

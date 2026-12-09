@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" fill="none">
-<defs><linearGradient id="word" x1="90" y1="20" x2="830" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#6EA8FF"/><stop offset=".48" stop-color="#65D9C9"/><stop offset="1" stop-color="#FF897D"/></linearGradient></defs>
-<text x="450" y="132" text-anchor="middle" fill="url(#word)" font-family="Inter, 'Avenir Next', 'Segoe UI', sans-serif" font-size="128" font-weight="900" letter-spacing="9">FABLE</text>
-<path d="M310 158c88 13 192 13 280 0" stroke="#69D8CA" stroke-width="8" stroke-linecap="round"/>
-<circle cx="600" cy="153" r="7" fill="#FF897D"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 200" fill="none">
+<defs><linearGradient id="letters" x1="62" y1="28" x2="780" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#6EA8FF"/><stop offset=".48" stop-color="#63D9C9"/><stop offset="1" stop-color="#FF8778"/></linearGradient></defs>
+<g stroke="url(#letters)" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M75 154V50Q75 43 84 43H170M82 100H151"/>
+ <path d="M218 154L271 47Q278 34 285 47L338 154M241 110H315"/>
+ <path d="M383 154V44H443Q489 44 489 81Q489 101 465 105Q501 109 501 130Q501 154 455 154H383"/>
+ <path d="M555 45V144Q555 154 565 154H633"/>
+ <path d="M691 45V154M691 45H773M691 100H756M691 154H777"/>
+</g>
+<path d="M278 10l7 16 16 7-16 7-7 16-7-16-16-7 16-7 7-16Z" fill="#FFD36E"/>
+<circle cx="791" cy="158" r="7" fill="#FF8778"/>
 </svg>

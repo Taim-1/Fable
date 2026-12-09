@@ -4,7 +4,7 @@
  font-synthesis: none;
  text-rendering: optimizeLegibility;
  -webkit-font-smoothing: antialiased;
- --app-bg:#20365E; --app-surface:#2D4A76; --app-accent:#63D9C9; --app-gold:#FF8778;
+ --app-bg:#20365E; --app-surface:#2D4A76; --app-accent:#63D9C9; --app-coral:#FF8778;
  --app-glow:rgba(99,217,201,.24); --ink:#F7FBFF; --muted:#C1D2E9; --muted-2:#99B1D0;
  --line:color-mix(in srgb,var(--app-accent) 22%,transparent); --glass:color-mix(in srgb,var(--app-surface) 78%,transparent); --glass-strong:color-mix(in srgb,var(--app-bg) 94%,black);
  --shadow:0 22px 62px rgba(4,12,26,.34);

@@ -26,7 +26,7 @@
 .session-input{width:100%;height:48px;padding:0 13px;border:1px solid rgba(71,205,189,.2);border-radius:13px;background:rgba(17,27,45,.55);color:#F5FAFF;font-size:12px;text-align:center}
 .session-input::placeholder{color:#898989}
 .timed-card{min-height:405px}.timer-dial{display:grid;width:126px;height:126px;align-content:center;justify-items:center;align-self:center;border:1px solid rgba(255,146,123,.5);border-radius:50%;background:radial-gradient(circle,rgba(71,205,189,.12),rgba(23,36,59,.65));box-shadow:0 0 0 8px rgba(71,205,189,.04),0 0 42px rgba(71,205,189,.12),inset 0 0 24px rgba(71,205,189,.08)}
-.timer-dial strong{color:#F3DDBA;font-family:Georgia,serif;font-size:40px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1}.timer-dial small{margin-top:7px;color:#9A9A9A;font-size:8px;letter-spacing:.1em}
+.timer-dial strong{color:#FFD8D0;font-family:Georgia,serif;font-size:40px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1}.timer-dial small{margin-top:7px;color:#9A9A9A;font-size:8px;letter-spacing:.1em}
 .prompt-panel{padding:17px 14px;border:1px solid rgba(71,205,189,.16);border-radius:15px;background:rgba(23,36,59,.45);color:#F7E8D1;font-size:19px;font-weight:750}
 .button-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .secondary-button{min-height:49px;border:1px solid rgba(71,205,189,.18);border-radius:14px;background:rgba(255,255,255,.04);color:#D8D1C5;font-size:11px;font-weight:750;cursor:pointer}
@@ -53,7 +53,7 @@
 .review-row span{display:grid;gap:4px}.review-row strong{font-size:10px}.review-row small{color:#CFC5B6;font-size:10px}.review-row i{color:#FF927B;font-size:8px;font-style:normal}
 .review-row.accepted{border-color:rgba(129,209,169,.38);background:rgba(87,143,113,.08)}
 .score-strip{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);color:#B5ADA1;font-size:10px}
-.score-strip strong{color:#FFD166;font-family:Georgia,serif;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
+.score-strip strong{color:#FF9B83;font-family:Georgia,serif;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
 .result-card{min-height:350px}.result-spark{align-self:center;color:var(--app-gold);font-size:34px;text-shadow:0 0 22px rgba(255,146,123,.55)}
 .session-screen .primary-button{width:100%}
 .session-footer{display:flex;justify-content:space-between;margin:13px 4px 0;color:#858585;font-size:8px;font-weight:650}
@@ -148,7 +148,7 @@
 .round-completion-option--primary{background:linear-gradient(115deg,rgba(71,205,189,.17),rgba(71,205,189,.055))!important}
 .round-completion-option--secondary{background:linear-gradient(115deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important}
 .round-completion-option--fresh{background:linear-gradient(115deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important}
-.round-completion-option:hover{transform:translateY(-1px);border-color:rgba(224,190,135,.55)!important}
+.round-completion-option:hover{transform:translateY(-1px);border-color:rgba(99,217,201,.55)!important}
 .round-completion-option-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(71,205,189,.26);border-radius:11px;color:var(--app-gold);font-size:18px!important}
 .round-completion-option-copy{display:grid;gap:4px;min-width:0}
 .round-completion-option-copy strong{color:var(--ink);font-size:12px;font-weight:900}
@@ -160,7 +160,7 @@
 
 .round-completion-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .round-completion-choice{display:grid;min-height:64px;align-content:center;gap:5px;padding:11px 12px;border:1px solid rgba(71,205,189,.22);border-radius:13px;background:rgba(255,255,255,.035);text-align:start;transition:border-color .2s ease,transform .2s ease}
-.round-completion-choice:hover{border-color:rgba(224,190,135,.55);transform:translateY(-1px)}
+.round-completion-choice:hover{border-color:rgba(99,217,201,.55);transform:translateY(-1px)}
 .round-completion-choice strong{color:var(--ink);font-size:11px;font-weight:850}
 .round-completion-choice small{color:var(--muted);font-size:9px;line-height:1.45}
 @media(max-width:350px){.round-completion-choices{grid-template-columns:1fr}}
@@ -190,12 +190,12 @@
 
 
 
-/* Mafia setup and external moderator — premium charcoal with champagne accents. */
+/* Mafia setup and external moderator use the shared vivid blue, mint and coral palette. */
 .mafia-mode-picker,.mafia-count-panel,.moderator-console{display:grid;gap:11px;margin:16px 0;padding:15px;border:1px solid rgba(71,205,189,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018))}
 .mafia-mode-picker h3,.mafia-count-heading h3{margin:0;color:var(--app-gold);font-size:12px;font-weight:750;letter-spacing:.02em}
 .mafia-mode-card{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);color:var(--text);text-align:start;cursor:pointer;transition:border-color .2s ease,background .2s ease}
-.mafia-mode-card.selected{border-color:rgba(214,174,112,.72);background:rgba(214,174,112,.09);box-shadow:inset 0 0 0 1px rgba(214,174,112,.12)}
-.mafia-mode-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(214,174,112,.25);border-radius:11px;color:var(--app-gold);font-size:21px}
+.mafia-mode-card.selected{border-color:rgba(255,135,120,.68);background:rgba(214,174,112,.09);box-shadow:inset 0 0 0 1px rgba(214,174,112,.12)}
+.mafia-mode-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,135,120,.32);border-radius:11px;color:var(--app-gold);font-size:21px}
 .mafia-mode-card strong,.mafia-mode-card small{display:block}
 .mafia-mode-card strong{font-size:10px;line-height:1.5}
 .mafia-mode-card small{margin-top:3px;color:var(--muted);font-size:9px;line-height:1.6}
@@ -213,7 +213,7 @@
 .mafia-count-panel>p{margin:3px 0 0;color:var(--muted);font-size:9px;line-height:1.6}
 .moderator-console{gap:10px;margin:14px 0;padding:14px;border-color:rgba(214,174,112,.34);background:linear-gradient(150deg,rgba(71,205,189,.11),rgba(72,59,43,.13) 45%,rgba(255,255,255,.025));box-shadow:0 12px 35px rgba(0,0,0,.14)}
 .moderator-console-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.moderator-console-stage{padding:5px 8px;border:1px solid rgba(214,174,112,.25);border-radius:99px;color:var(--app-gold);font-size:9px}
+.moderator-console-stage{padding:5px 8px;border:1px solid rgba(255,135,120,.32);border-radius:99px;color:var(--app-gold);font-size:9px}
 .moderator-console>p{margin:0;color:var(--muted);font-size:9px;line-height:1.65}
 .moderator-console-script{padding:10px 11px;border-inline-start:2px solid var(--app-gold);border-radius:8px;background:rgba(0,0,0,.16);color:var(--text);font-size:10px;line-height:1.7}
 .moderator-console-stats{display:flex;flex-wrap:wrap;gap:6px}
@@ -270,3 +270,14 @@
 .choice.selected{background:rgba(71,205,189,.16);color:#F5FAFF}
 .timer-dial{border-color:rgba(255,146,123,.52);background:radial-gradient(circle,rgba(255,146,123,.14),rgba(23,36,59,.72));box-shadow:0 0 0 8px rgba(255,146,123,.05),0 0 42px rgba(255,146,123,.14),inset 0 0 24px rgba(255,146,123,.08)}
 .timer-dial strong{color:#FFD2C7}.drawing-board{background:radial-gradient(circle at 50% 30%,rgba(71,205,189,.08),transparent 65%),#F8FBFF}
+
+
+/* The current game is introduced by its own large artwork banner. */
+.session-title-row{position:relative;min-height:176px;align-items:flex-end;overflow:hidden;margin:12px 0 15px;padding:20px 19px;border:1px solid rgba(135,184,235,.22);border-radius:23px;background:#2D4A76}
+.session-title-row .game-art{position:absolute;z-index:0;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#2D4A76}
+.session-title-row .game-art img{width:100%;height:100%;object-fit:cover;opacity:.82;filter:saturate(1.12)}
+.session-title-row:after{position:absolute;z-index:1;inset:0;content:"";pointer-events:none;background:linear-gradient(180deg,rgba(22,43,78,.02) 10%,rgba(22,43,78,.28) 48%,rgba(22,43,78,.92) 100%)}
+.session-title-row>div{position:relative;z-index:2;min-width:0;padding-top:56px}
+.session-title-row .eyebrow{color:#8CE8DA}
+.session-title-row h1{color:#FFFFFF;font-size:23px;text-shadow:0 2px 12px rgba(11,26,54,.45)}
+@media(orientation:landscape) and (max-height:560px){.session-title-row{min-height:112px;padding:12px 15px}.session-title-row>div{padding-top:22px}.session-title-row h1{font-size:18px}}

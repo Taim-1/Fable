@@ -745,7 +745,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
         <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
         <span className="session-cycle">{String(round).padStart(2, '0')}</span>
       </header>
-      <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">FABLE STRATEGY</span><h1>{game.name[language]}</h1></div></div>
+      <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">{language==='ar'?'مافيا · استراتيجية':language==='fr'?'MAFIA · STRATÉGIE':language==='es'?'MAFIA · ESTRATEGIA':'MAFIA · STRATEGY'}</span><h1>{game.name[language]}</h1></div></div>
 
       {moderatorMode === 'external' && phase !== 'intro' && <aside className="moderator-console">
         <div className="moderator-console-heading"><span className="eyebrow">{setupCopy.moderatorTitle}</span><span className="moderator-console-stage">{stageLabel} · {round}</span></div>

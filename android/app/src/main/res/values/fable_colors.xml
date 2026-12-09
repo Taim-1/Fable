@@ -4,6 +4,6 @@
     <color name="colorPrimaryDark">#20365E</color>
     <color name="colorAccent">#FF8778</color>
     <color name="fable_background">#20365E</color>
-    <color name="fable_champagne">#FF8778</color>
-    <color name="fable_silver">#6EA8FF</color>
+    <color name="fable_coral">#FF8778</color>
+    <color name="fable_sky">#6EA8FF</color>
 </resources>

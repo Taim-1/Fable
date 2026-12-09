@@ -3,7 +3,7 @@
 Last updated: 1 December 2026
 
 ## Product identity
-FABLE is a premium shared-device party game. Its single, fixed visual identity uses Obsidian #101112, Graphite #1B1D20, Champagne Gold #C9A56A, Soft Silver #B9BCC2, and Warm Ivory #F1E9DC. The logo, game artwork, app cover, launcher icon, and splash screen must stay within this system. Keep glass effects restrained. There are no user-selectable themes, no purple primary palette, and no emoji in place of artwork.
+FABLE is a premium shared-device party game. Its fixed identity uses Midnight Sapphire #1C2D4A, Sapphire Surface #2B4262, Slate Blue #344F78, Pearl #F4F5F3, Soft Jade #7ACFC3, Muted Rose #E5A097, and Cool Mist #C1CAD7. The custom flowing F monogram and editorial FABLE wordmark are defined in public/brand/. Keep the visual language polished and elegant without making it cold or corporate: large original game artwork, clean layouts, controlled depth, subtle shadows, and restrained gradients. Do not use the previous Obsidian/Graphite/Champagne palette, the old F monogram/wordmark, crowns, or royal motifs. There are no user-selectable themes, no purple primary palette, and no emoji in place of artwork.
 
 ## Approved catalogue
 The release contains exactly eight games: Mafia, Outside the Story, Who Am I?, Guess the Word, Charades, Most Likely To, Word Chain, and Draw & Guess. Do not add a ninth game or remove an approved game without an explicit decision.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Language, OrientationMode, Preferences } from '@/domain/types';
 import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
+import { Brand } from '@/app/components/Brand';
 import type { MessageKey } from '@/i18n/messages';
 
 interface Props {
@@ -92,7 +93,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
           <button role="switch" aria-checked={preferences.reducedMotion} className={preferences.reducedMotion ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ reducedMotion: !preferences.reducedMotion })}><i /></button>
         </div>
       </div>
-      <div className="about-card"><img src="/brand/fable-mark.svg" alt="" /><strong>FABLE</strong><span>{copy.tagline}</span><p>{copy.offlineInfo}</p><small>FABLE · VERSION 1.0</small></div>
+      <div className="about-card"><Brand compact className="about-brand"/><span>{copy.tagline}</span><p>{copy.offlineInfo}</p><small>FABLE · VERSION 1.0</small></div>
       {attributions.map(credit => <aside className="data-credit" key={credit.source}>
         <strong>{creditCopy[language].title}</strong>
         <p>{creditCopy[language].description}</p>

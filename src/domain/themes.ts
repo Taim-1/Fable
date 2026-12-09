@@ -10,7 +10,7 @@ export interface ThemeDefinition {
   readonly glow: string;
 }
 
-// A vivid ocean-blue foundation with mint and coral highlights.
+// Deep sapphire, pearl, soft jade and muted rose create a premium social-game identity.
 export const THEMES: readonly ThemeDefinition[] = [
-  { id: 'aurora', name: 'Ocean Pop', background: '#20365E', surface: '#2D4A76', accent: '#63D9C9', accent2: '#FF8778', glow: 'rgba(99,217,201,.24)' },
+  { id: 'aurora', name: 'Sapphire Pearl', background: '#1C2D4A', surface: '#2B4262', accent: '#7ACFC3', accent2: '#E5A097', glow: 'rgba(122,207,195,.2)' },
 ];

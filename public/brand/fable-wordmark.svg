@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" fill="none"><defs><linearGradient id="word" x1="60" y1="0" x2="850" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#70E0D1"/><stop offset=".5" stop-color="#F5FAFF"/><stop offset="1" stop-color="#FF927B"/></linearGradient></defs><text x="450" y="135" text-anchor="middle" fill="url(#word)" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="124" font-weight="900" letter-spacing="13">FABLE</text><path d="M298 164h304" stroke="#47CDBD" stroke-width="8" stroke-linecap="round"/><circle cx="620" cy="164" r="8" fill="#FF927B"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" fill="none">
+<defs><linearGradient id="word" x1="90" y1="20" x2="830" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#6EA8FF"/><stop offset=".48" stop-color="#65D9C9"/><stop offset="1" stop-color="#FF897D"/></linearGradient></defs>
+<text x="450" y="132" text-anchor="middle" fill="url(#word)" font-family="Inter, 'Avenir Next', 'Segoe UI', sans-serif" font-size="128" font-weight="900" letter-spacing="9">FABLE</text>
+<path d="M310 158c88 13 192 13 280 0" stroke="#69D8CA" stroke-width="8" stroke-linecap="round"/>
+<circle cx="600" cy="153" r="7" fill="#FF897D"/>
+</svg>

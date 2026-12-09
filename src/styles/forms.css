@@ -4,10 +4,10 @@
 .setup-game-hero h1{margin:7px 0 5px;font-size:25px;font-weight:780;letter-spacing:-.04em}
 .setup-game-hero p{max-width:330px;margin:0;color:var(--muted);font-size:11px;line-height:1.65}
 .setup-heading{display:flex;align-items:flex-end;justify-content:space-between;margin:0 2px 12px}
-.setup-heading h2{margin:5px 0 0;font-size:19px}.setup-heading>span{color:var(--app-gold);font-size:11px;font-variant-numeric:tabular-nums}
+.setup-heading h2{margin:5px 0 0;font-size:19px}.setup-heading>span{color:var(--app-coral);font-size:11px;font-variant-numeric:tabular-nums}
 .player-editor{padding:14px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--app-surface) 82%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.18)}
 .player-input-row{display:flex;align-items:center;gap:9px;margin:0 0 9px}
-.player-index{width:25px;color:var(--app-gold);font-size:9px;font-weight:850;font-variant-numeric:tabular-nums}
+.player-index{width:25px;color:var(--app-coral);font-size:9px;font-weight:850;font-variant-numeric:tabular-nums}
 .player-input-row input{width:100%;min-width:0;height:45px;padding:0 12px;border:1px solid rgba(230,212,184,.13);border-radius:12px;background:rgba(10,11,12,.55);color:#F1E9DC;font-size:12px}
 .player-input-row input::placeholder{color:#9A958B}
 .player-input-row button{display:grid;width:35px;height:35px;flex:0 0 auto;place-items:center;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.035);color:#D8CCB9;font-size:19px;cursor:pointer}

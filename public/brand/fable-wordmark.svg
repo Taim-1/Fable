@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150">
-  <defs><linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
-    <stop stop-color="#FFF0D4"/><stop offset=".48" stop-color="#D7BC91"/><stop offset="1" stop-color="#C5CCD0"/>
-  </linearGradient></defs>
-  <text x="360" y="104" text-anchor="middle" fill="url(#word)" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="88" font-weight="300" letter-spacing="34">FABLE</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" fill="none"><defs><linearGradient id="word" x1="60" y1="0" x2="850" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#70E0D1"/><stop offset=".5" stop-color="#F5FAFF"/><stop offset="1" stop-color="#FF927B"/></linearGradient></defs><text x="450" y="135" text-anchor="middle" fill="url(#word)" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="124" font-weight="900" letter-spacing="13">FABLE</text><path d="M298 164h304" stroke="#47CDBD" stroke-width="8" stroke-linecap="round"/><circle cx="620" cy="164" r="8" fill="#FF927B"/></svg>

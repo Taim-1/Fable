@@ -67,7 +67,7 @@ export function App():JSX.Element {
   document.documentElement.style.setProperty('--app-bg',theme.background);
   document.documentElement.style.setProperty('--app-surface',theme.surface);
   document.documentElement.style.setProperty('--app-accent',theme.accent);
-  document.documentElement.style.setProperty('--app-gold',theme.accent2);
+  document.documentElement.style.setProperty('--app-coral',theme.accent2);
   document.documentElement.style.setProperty('--app-glow',theme.glow);
   writeStorage('preferences',preferences);
  },[preferences,theme,activeOrientation]);

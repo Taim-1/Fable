@@ -367,3 +367,14 @@
 
 /* Input surfaces share the same deep sapphire background. */
 .setting-row select{background:#263E5E!important;color:#F4F5F3!important;border-color:rgba(185,208,222,.2)!important}
+
+
+/* Final lockup sizing: icon and lettering are separate assets, never forced into squares. */
+.brand-lockup .brand-mark{width:42px;height:42px;flex:0 0 42px}
+.brand-lockup .brand-wordmark{width:126px;height:42px;flex:0 1 126px;object-fit:contain}
+.brand-lockup--compact .brand-mark{width:66px;height:66px;flex-basis:66px}
+.brand-lockup--compact .brand-wordmark{width:206px;height:66px;flex-basis:206px}
+.hero-brand .brand-lockup--compact img.brand-mark{width:66px;height:66px;flex-basis:66px;animation:fable-mark-arrive .72s cubic-bezier(.2,.72,.22,1) both}
+.hero-brand .brand-lockup--compact img.brand-wordmark{width:206px;height:66px;flex-basis:206px;animation:fable-wordmark-arrive .62s .08s cubic-bezier(.2,.72,.22,1) both}
+@media(max-width:390px){.brand-lockup .brand-wordmark{width:112px;flex-basis:112px}.brand-lockup--compact .brand-wordmark{width:180px;flex-basis:180px}.hero-brand .brand-lockup--compact img.brand-wordmark{width:180px;flex-basis:180px}}
+@media(prefers-reduced-motion:reduce){.hero-brand .brand-lockup--compact img.brand-wordmark{animation:none!important}}

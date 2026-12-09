@@ -2,7 +2,7 @@
 
 **One phone. Eight games. Endless stories.**
 
-FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity is a refined dark graphite and champagne-gold experience: elegant metallic details, restrained lighting, large readable controls, and original cinematic artwork for every game.
+FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity combines deep sapphire, pearl, soft jade and muted rose, with a custom flowing F monogram, a refined editorial wordmark, large original artwork for every game, and smooth, carefully balanced interactions.
 
 ## Product principles
 - Portrait and landscape are first-class layouts; settings offer Portrait, Landscape, or Follow device.
@@ -28,7 +28,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 - Scores are session-only and remain available while moving between games and rounds.
 - Scores are held in runtime memory, not written to persistent storage; a fresh app launch starts a new score session.
 - Player names are stored locally and remain available between app launches.
-- Language, orientation, sound and motion preferences are stored locally. FABLE keeps one fixed black-and-gold visual identity, with no theme picker.
+- Language, orientation, sound and motion preferences are stored locally. FABLE keeps one fixed sapphire-and-pearl visual identity, with no theme picker.
 
 ## Outside the Story content target
 - Eight visual categories: food, drinks, places, animals, tools, clothing, sports, and transport, plus an All option that combines the eight packs.
@@ -42,8 +42,9 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 ![FABLE eight-game app feature graphic](public/brand/fable-feature-graphic.svg)
 
 ## Visual direction
-- Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
-- One fixed premium identity: Obsidian / Graphite black, Champagne Gold and subtle Silver; no selectable themes.
+- Fixed palette: Midnight Sapphire #1C2D4A, Sapphire Surface #2B4262, Slate Blue #344F78, Pearl #F4F5F3, Soft Jade #7ACFC3, Muted Rose #E5A097, and Cool Mist #C1CAD7.
+- Use the custom F monogram and FABLE wordmark from `public/brand/`; do not restore the old monogram, old typeface, crown imagery, or black-and-gold styling.
+- One fixed premium identity; no selectable themes.
 - Every screen has a deliberate responsive layout for both portrait and landscape.
 - No emoji in place of artwork or interface icons.
 - No castles, palaces, or crowded fantasy-cosmos scenes.

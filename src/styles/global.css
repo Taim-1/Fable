@@ -324,3 +324,9 @@
 .hero-brand .brand-lockup--compact .brand-mark{width:58px;height:58px}
 .hero-brand .brand-lockup--compact .brand-wordmark{width:190px;height:58px}
 @media(max-width:390px){.brand-lockup .brand-wordmark{width:112px}.brand-lockup--compact .brand-wordmark{width:172px}.hero-brand .brand-lockup--compact .brand-wordmark{width:172px}}
+
+
+/* The settings/about panel reuses the same custom mark + wordmark lockup. */
+.about-card .about-brand{justify-content:center;max-width:100%;margin:0 auto 2px}
+.about-card .about-brand .brand-mark{width:52px;height:52px}
+.about-card .about-brand .brand-wordmark{width:170px;height:52px}

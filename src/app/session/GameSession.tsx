@@ -510,7 +510,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   <section className="session-screen">
    <header className="session-topbar">
     <button className="back-button" onClick={onExit}><span>‹</span>{copy.backGames}</button>
-    <div className="session-brand"><img src="/brand/fable-mark.svg" alt=""/><span>FABLE</span></div>
+    <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
     <span className="session-cycle">{String(cycle).padStart(2,'0')}</span>
    </header>
 

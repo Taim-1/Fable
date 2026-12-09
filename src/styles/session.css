@@ -281,3 +281,9 @@
 .session-title-row .eyebrow{color:#8CE8DA}
 .session-title-row h1{color:#FFFFFF;font-size:23px;text-shadow:0 2px 12px rgba(11,26,54,.45)}
 @media(orientation:landscape) and (max-height:560px){.session-title-row{min-height:112px;padding:12px 15px}.session-title-row>div{padding-top:22px}.session-title-row h1{font-size:18px}}
+
+
+/* Keep the custom mark and wordmark consistent inside every game. */
+.session-brand{gap:7px;letter-spacing:0}
+.session-brand .session-brand-mark{width:31px;height:31px;object-fit:contain}
+.session-brand .session-brand-wordmark{width:94px;height:26px;object-fit:contain}

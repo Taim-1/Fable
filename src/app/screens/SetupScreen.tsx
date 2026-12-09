@@ -31,7 +31,7 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
       <button className="back-button" onClick={onBack}><span>‹</span>{copy.back}</button>
       <div className="setup-game-hero" style={{'--game-accent':game.accent} as React.CSSProperties}>
         <GameArt gameId={game.id}/>
-        <span className="eyebrow">FABLE ORIGINAL GAME</span>
+        <span className="eyebrow">{language==='ar'?'لعبة من FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL GAME'}</span>
         <h1>{game.name[language]}</h1>
         <p>{game.description[language]}</p>
       </div>

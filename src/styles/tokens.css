@@ -4,8 +4,8 @@
  font-synthesis: none;
  text-rendering: optimizeLegibility;
  -webkit-font-smoothing: antialiased;
- --app-bg:#20365E; --app-surface:#2D4A76; --app-accent:#63D9C9; --app-coral:#FF8778;
- --app-glow:rgba(99,217,201,.24); --ink:#F7FBFF; --muted:#C1D2E9; --muted-2:#99B1D0;
+ --app-bg:#1C2D4A; --app-surface:#2B4262; --app-accent:#7ACFC3; --app-coral:#E5A097;
+ --app-glow:rgba(122,207,195,.2); --ink:#F4F5F3; --muted:#C1CAD7; --muted-2:#96A8BE;
  --line:color-mix(in srgb,var(--app-accent) 22%,transparent); --glass:color-mix(in srgb,var(--app-surface) 78%,transparent); --glass-strong:color-mix(in srgb,var(--app-bg) 94%,black);
  --shadow:0 22px 62px rgba(4,12,26,.34);
 }
@@ -16,4 +16,4 @@ button,input,select{font:inherit}
 button{color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--app-accent);outline-offset:3px}
 button:disabled{opacity:.42;cursor:not-allowed!important}
-::selection{background:rgba(99,217,201,.32);color:white}
+::selection{background:rgba(122,207,195,.3);color:white}

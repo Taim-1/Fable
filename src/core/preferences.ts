@@ -1,5 +1,5 @@
 import type { Language, OrientationMode, PerformanceMode, Preferences } from '@/domain/types';
-import { DEFAULT_THEME, isThemeId } from '@/domain/themes';
+import { isThemeId } from '@/domain/themes';
 
 const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
 const orientations: readonly OrientationMode[] = ['portrait', 'landscape', 'auto'];
@@ -21,7 +21,7 @@ export function normalizePreferences(value: unknown, fallback: Preferences): Pre
   const candidate = value as Record<string, unknown>;
   return {
     language: languages.includes(candidate.language as Language) ? candidate.language as Language : fallback.language,
-    theme: isThemeId(candidate.theme) ? candidate.theme : (candidate.theme === 'aurora' ? fallback.theme : fallback.theme),
+    theme: isThemeId(candidate.theme) ? candidate.theme : fallback.theme,
     orientation: orientations.includes(candidate.orientation as OrientationMode) ? candidate.orientation as OrientationMode : fallback.orientation,
     performanceMode: performanceModes.includes(candidate.performanceMode as PerformanceMode)
       ? candidate.performanceMode as PerformanceMode

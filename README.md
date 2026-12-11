@@ -36,6 +36,25 @@ The live application uses the same design system, local game assets, responsive 
 7. **Word Chain** — every valid word continues from the final letter of the previous word.
 8. **Draw & Guess** — local drawing prompts, touch canvas, and group guessing.
 
+## Eight game worlds
+
+Each game has its own bundled portrait artwork. These are the same local assets used by the game catalogue and session headers.
+
+<table>
+  <tr>
+    <td align="center"><img src="public/games/mafia.svg" alt="Mafia artwork" width="112" /><br/><strong>Mafia</strong></td>
+    <td align="center"><img src="public/games/outside.svg" alt="Outside the Story artwork" width="112" /><br/><strong>Outside the Story</strong></td>
+    <td align="center"><img src="public/games/who.svg" alt="Who Am I artwork" width="112" /><br/><strong>Who Am I?</strong></td>
+    <td align="center"><img src="public/games/word.svg" alt="Guess the Word artwork" width="112" /><br/><strong>Guess the Word</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/games/charades.svg" alt="Charades artwork" width="112" /><br/><strong>Charades</strong></td>
+    <td align="center"><img src="public/games/most-likely.svg" alt="Most Likely To artwork" width="112" /><br/><strong>Most Likely To</strong></td>
+    <td align="center"><img src="public/games/word-chain.svg" alt="Word Chain artwork" width="112" /><br/><strong>Word Chain</strong></td>
+    <td align="center"><img src="public/games/draw.svg" alt="Draw and Guess artwork" width="112" /><br/><strong>Draw &amp; Guess</strong></td>
+  </tr>
+</table>
+
 ## Shared world and visual systems
 
 ### Ten real themes

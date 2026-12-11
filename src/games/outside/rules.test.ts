@@ -8,7 +8,7 @@ describe('Outside the Story rules',()=>{
  });
  it('accepts the 20-player limit and rejects larger rosters',()=>{
   expect(selectOutsider(20)).toBeGreaterThanOrEqual(0);
-  expect(selectOutsider(18)).toBeLessThan(20);
+  expect(selectOutsider(20)).toBeLessThan(20);
   expect(()=>selectOutsider(21)).toThrow(RangeError);
   expect(()=>selectOutsider(Number.MAX_SAFE_INTEGER+1)).toThrow(RangeError);
  });

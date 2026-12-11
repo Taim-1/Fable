@@ -9,6 +9,7 @@ import '@/styles/forms.css';
 import '@/styles/session.css';
 import '@/styles/game-art.css';
 import '@/styles/home-refresh.css';
+import '@/styles/home-v3.css';
 
 // Native Android ships every asset inside the APK; only the installable web app uses Cache Storage.
 if (!Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {

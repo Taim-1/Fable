@@ -24,7 +24,14 @@ const orientationDetails: Record<Language, Record<OrientationMode, string>> = {
   es: { portrait:'Mantén todas las pantallas en vertical.', landscape:'Usa FABLE en formato horizontal.', auto:'Sigue automáticamente la orientación del dispositivo.' },
 };
 
-const orientationLabels: Record<Language, Record<OrientationMode, string>> = {\n  ar: { portrait:'عمودي', landscape:'أفقي', auto:'تلقائي' },\n  en: { portrait:'Portrait', landscape:'Landscape', auto:'Auto' },\n  fr: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },\n  es: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },\n};\n\nconst performanceLabels: Record<Language, Record<PerformanceMode, string>> = {
+const orientationLabels: Record<Language, Record<OrientationMode, string>> = {
+  ar: { portrait:'عمودي', landscape:'أفقي', auto:'تلقائي' },
+  en: { portrait:'Portrait', landscape:'Landscape', auto:'Auto' },
+  fr: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },
+  es: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },
+};
+
+const performanceLabels: Record<Language, Record<PerformanceMode, string>> = {
   ar: { automatic:'تلقائي', balanced:'متوازن', 'battery-saver':'توفير البطارية', 'safe-mode':'الوضع الآمن' },
   en: { automatic:'Automatic', balanced:'Balanced', 'battery-saver':'Battery Saver', 'safe-mode':'Safe Mode' },
   fr: { automatic:'Automatique', balanced:'Équilibré', 'battery-saver':'Économie de batterie', 'safe-mode':'Mode sans risque' },

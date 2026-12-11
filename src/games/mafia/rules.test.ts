@@ -25,11 +25,11 @@ import {
 import type { MafiaAssignment } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
 
-const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
+const players: Player[] = Array.from({ length: 20 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
 
 describe('Mafia rules', () => {
   it('keeps the original default role distribution for every supported player count', () => {
-    for (let count = 4; count <= 18; count += 1) {
+    for (let count = 4; count <= 20; count += 1) {
       const defaults = defaultMafiaRoleCounts(count);
       const assignments = assignMafiaRoles(players.slice(0, count), () => 0, defaults);
       expect(assignments).toHaveLength(count);
@@ -70,8 +70,9 @@ describe('Mafia rules', () => {
     expect(() => validateMafiaRoleCounts(8, { regularMafia: 4, silencerMafia: 0, doctors: 0, detectives: 0, snipers: 0, goodLeaders: 0, goodBoys: 0 })).toThrow(RangeError);
   });
 
-  it('rejects a roster above eighteen players', () => {
-    expect(() => validateMafiaRoleCounts(19, defaultMafiaRoleCounts(19))).toThrow(RangeError);
+  it('accepts twenty players and rejects twenty-one', () => {
+    expect(assignMafiaRoles(players.slice(0, 20))).toHaveLength(20);
+    expect(() => validateMafiaRoleCounts(21, defaultMafiaRoleCounts(21))).toThrow(RangeError);
   });
 
   it('allows each living Sniper one shot in the whole match and keeps a skipped shot available', () => {
@@ -112,9 +113,10 @@ describe('Mafia rules', () => {
   });
 
   it('requires Boss revenge to choose a living target after the Boss is out', () => {
-    expect(resolveBossRevengeTarget('boss', 'citizen', ['citizen', 'mafia'])).toBe('citizen');
-    expect(() => resolveBossRevengeTarget('boss', 'unknown', ['citizen', 'mafia'])).toThrow(TypeError);
-    expect(() => resolveBossRevengeTarget('boss', 'citizen', ['boss', 'citizen'])).toThrow(TypeError);
+    expect(resolveBossRevengeTarget('boss', 'citizen', ['citizen', 'mafia'], ['mafia'])).toBe('citizen');
+    expect(() => resolveBossRevengeTarget('boss', 'unknown', ['citizen', 'mafia'], ['mafia'])).toThrow(TypeError);
+    expect(() => resolveBossRevengeTarget('boss', 'citizen', ['boss', 'citizen'], [])).toThrow(TypeError);
+    expect(() => resolveBossRevengeTarget('boss', 'mafia', ['citizen', 'mafia'], ['mafia'])).toThrow(TypeError);
   });
 
   it('lets Good Boy choose a living player or nobody after elimination', () => {

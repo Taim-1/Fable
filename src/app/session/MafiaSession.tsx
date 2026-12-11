@@ -1014,7 +1014,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
             </button>
           ))}
         </div>
-        <button type="button" className="primary-button" disabled={!eliminationTarget} onClick={() => resolvePendingElimination(eliminationTarget)}>{copy.confirm}</button>
+        <button type="button" className="primary-button" disabled={!eliminationTarget} onClick={() => resolvePendingElimination(eliminationTarget)}>{copy.submit}</button>
       </div>}
 
       {phase === 'good-boy-handoff' && <div className="session-card handoff-card">
@@ -1037,7 +1037,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
           ))}
         </div>
         <button type="button" className={eliminationTarget === '' ? 'choice selected' : 'choice'} onClick={() => setEliminationTarget('')}>{setupCopy.goodBoyNobody}</button>
-        <button type="button" className="primary-button" onClick={() => resolvePendingElimination(eliminationTarget || null)}>{copy.confirm}</button>
+        <button type="button" className="primary-button" onClick={() => resolvePendingElimination(eliminationTarget || null)}>{copy.submit}</button>
       </div>}
 
       {phase === 'sniper-handoff' && <div className="session-card handoff-card">

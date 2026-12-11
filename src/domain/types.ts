@@ -16,7 +16,18 @@ export type ThemeId =
   | 'cyberpunk';
 
 export interface Localized { readonly ar: string; readonly en: string; readonly fr: string; readonly es: string; }
-export interface Player { readonly id: string; readonly name: string; }
+export type PlayerStatus = 'waiting' | 'ready' | 'playing' | 'eliminated' | 'silenced';
+export interface Player {
+  readonly id: string;
+  readonly name: string;
+  readonly avatar?: string;
+  readonly isAlive?: boolean;
+  readonly team?: string;
+  readonly role?: string;
+  readonly score?: number;
+  readonly status?: PlayerStatus;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
 export interface GameDefinition {
   readonly id: GameId;
   readonly minPlayers: number;

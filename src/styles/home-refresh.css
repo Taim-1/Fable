@@ -554,3 +554,12 @@
   transition-duration: .01ms !important;
   animation-duration: .01ms !important;
 }
+
+/* Prevent the inherited portrait cover width from leaking into responsive grid cards. */
+.home-v2-card-art .game-art {
+  min-width: 0;
+  max-width: none;
+  flex: 0 0 auto;
+  align-self: stretch;
+}
+.home-v2-card-art .game-art img { object-position: center; }

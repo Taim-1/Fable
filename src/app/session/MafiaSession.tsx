@@ -377,7 +377,6 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const livingSilencers = getLivingRoleIds(roles, alive, 'silencer-mafia');
   const doctors = getLivingRoleIds(roles, alive, 'doctor');
   const detectives = getLivingRoleIds(roles, alive, 'detective');
-  const snipers = getLivingRoleIds(roles, alive, 'sniper');
   const currentSilencerId = livingSilencers[silencerIndex] ?? null;
   const currentDoctorId = doctors[doctorIndex] ?? null;
   const currentDetectiveId = detectives[detectiveIndex] ?? null;

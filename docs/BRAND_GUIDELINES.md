@@ -38,18 +38,22 @@ Use jade for positive interaction and focus states; use muted rose sparingly for
 
 ## Game artwork
 
-Every approved game has its own bundled cover in `public/games/`:
+The eight covers use a dedicated cinematic art direction documented in [`docs/GAME_ART_GUIDE_AR.md`](GAME_ART_GUIDE_AR.md). It is separate from the app's fixed sapphire, pearl, jade and muted-rose interface palette: espresso-black shadows and champagne-metal highlights belong to the artwork only.
 
-- `mafia.svg`
-- `outside.svg`
-- `who.svg`
-- `word.svg`
-- `charades.svg`
-- `most-likely.svg`
-- `word-chain.svg`
-- `draw.svg`
+Every cover must be an individual portrait image with a **3:4** aspect ratio. Keep the lower third visually quieter and darker for a title overlay. Use one dramatic light source, painterly photographic texture, fine film grain, shallow depth of field and soft volumetric haze. Do not place text, letters, numbers, logos or watermarks inside the image. Keep the style consistent across all eight covers and use the exact game-specific descriptions and accent colors in the art guide.
 
-Artwork must remain game-specific, visually rich and large enough to read immediately. The same cover is used on the home card, player setup screen and in-session header. Keep artwork bundled locally so it works offline.
+| Game | Artwork accent |
+| --- | --- |
+| Mafia | `#9A3B2E` |
+| Outside the Story | `#4E7A8C` |
+| Who Am I? | `#C08A4A` |
+| Guess the Word | `#4FA89B` |
+| Charades | `#C4607A` |
+| Most Likely To | `#7C86C9` |
+| Word Chain | `#8FA05A` |
+| Draw & Guess | `#D9A441` |
+
+The same final cover must be used on the home card, player setup screen and in-session header. Keep all finished images bundled locally so the games remain available offline. Do not mix temporary placeholder artwork with the finished set in a release build.
 
 ## Do not use
 

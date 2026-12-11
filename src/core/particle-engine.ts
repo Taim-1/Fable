@@ -410,6 +410,29 @@ export class ParticleEngine {
   private started = false;
   private readonly onResize = (): void => this.resize();
   private readonly onVisibility = (): void => this.syncVisibility();
+  private readonly onWebGLContextLost = (event: Event): void => {
+    event.preventDefault();
+    if (this.disposed || this.renderer.kind !== 'webgl') return;
+
+    // A lost WebGL context cannot recover this renderer reliably. Switch to a
+    // sibling Canvas2D canvas so the original React-owned canvas can stay mounted.
+    this.renderer.destroy();
+    const fallbackCanvas = document.createElement('canvas');
+    fallbackCanvas.className = this.originalCanvas.className;
+    fallbackCanvas.setAttribute('aria-hidden', 'true');
+    fallbackCanvas.dataset.renderer = 'canvas2d';
+    fallbackCanvas.dataset.quality = this.options.profile.renderer;
+    this.originalCanvas.after(fallbackCanvas);
+    this.originalCanvas.style.display = 'none';
+    this.canvas = fallbackCanvas;
+    this.renderer = new Canvas2DParticleRenderer(
+      fallbackCanvas,
+      Math.min(42, this.options.profile.particleCount),
+      this.options.color,
+    );
+    this.resize();
+    if (this.options.reducedMotion) this.renderer.render(0);
+  };
 
   constructor(canvas: HTMLCanvasElement, private readonly options: ParticleEngineOptions) {
     this.canvas = canvas;
@@ -417,6 +440,7 @@ export class ParticleEngine {
     if (options.profile.renderer === 'webgl') {
       try {
         this.renderer = new WebGLWorldRenderer(canvas, options.profile.particleCount, options.color);
+        this.originalCanvas.addEventListener('webglcontextlost', this.onWebGLContextLost);
       } catch {
         // Keep React's original canvas mounted; draw the compatible 2D fallback beside it.
         const fallbackCanvas = document.createElement('canvas');
@@ -484,6 +508,7 @@ export class ParticleEngine {
     if (this.frameId !== null) window.cancelAnimationFrame(this.frameId);
     window.removeEventListener('resize', this.onResize);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    this.originalCanvas.removeEventListener('webglcontextlost', this.onWebGLContextLost);
     this.renderer.destroy();
     if (this.canvas !== this.originalCanvas) {
       this.canvas.remove();

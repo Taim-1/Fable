@@ -23,13 +23,17 @@ describe('FABLE artwork and brand assets', () => {
     expect(images.every(image => image.getAttribute('height') === '800')).toBe(true);
   });
 
-  it('uses the new abstract mark and custom wordmark instead of the former F mark', () => {
+  it('renders one separate F mark and a crisp live-text FABLE wordmark', () => {
     const { container } = render(<Brand compact />);
     const mark = container.querySelector('.brand-mark');
     const wordmark = container.querySelector('.brand-wordmark');
+    const lockup = container.querySelector('.brand-lockup--refresh');
 
     expect(mark?.getAttribute('src')).toBe('/brand/fable-mark.svg');
-    expect(wordmark?.getAttribute('src')).toBe('/brand/fable-wordmark.svg');
-    expect(wordmark?.getAttribute('alt')).toBe('FABLE');
+    expect(container.querySelectorAll('.brand-mark')).toHaveLength(1);
+    expect(wordmark?.tagName).toBe('SPAN');
+    expect(wordmark?.textContent).toBe('FABLE');
+    expect(wordmark?.getAttribute('aria-hidden')).toBe('true');
+    expect(lockup?.getAttribute('aria-label')).toBe('FABLE');
   });
 });

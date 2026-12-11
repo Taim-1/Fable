@@ -27,8 +27,8 @@ export function defaultMafiaRoleCounts(playerCount: number): MafiaRoleCounts {
 }
 
 export function validateMafiaRoleCounts(playerCount: number, counts: MafiaRoleCounts): void {
-  if (!Number.isInteger(playerCount) || playerCount < 4 || playerCount > 18) {
-    throw new RangeError('Mafia requires between four and eighteen players.');
+  if (!Number.isInteger(playerCount) || playerCount < 4 || playerCount > 20) {
+    throw new RangeError('Mafia requires between four and twenty players.');
   }
   const values = [counts.regularMafia, counts.silencerMafia, counts.doctors, counts.detectives, counts.snipers, counts.goodLeaders];
   if (values.some(value => !Number.isSafeInteger(value) || value < 0)) {

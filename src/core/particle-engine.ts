@@ -470,9 +470,9 @@ export class ParticleEngine {
   }
 
   private resize(): void {
-    const bounds = this.canvas.parentElement?.getBoundingClientRect();
-    const width = Math.max(1, bounds?.width ?? window.innerWidth);
-    const height = Math.max(1, bounds?.height ?? window.innerHeight);
+    // This canvas is fixed to the viewport; app content may be much taller than one screen.
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, this.options.profile.maxDpr);
     this.renderer.resize(width, height, dpr);
     if (this.options.reducedMotion) this.renderer.render(0);

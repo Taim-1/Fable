@@ -10,7 +10,15 @@ export interface ThemeDefinition {
   readonly glow: string;
 }
 
-// Deep sapphire, pearl, soft jade and muted rose create a premium social-game identity.
+// FABLE uses a clean ink-and-jade base with a warm coral accent.
 export const THEMES: readonly ThemeDefinition[] = [
-  { id: 'aurora', name: 'Sapphire Pearl', background: '#1C2D4A', surface: '#2B4262', accent: '#7ACFC3', accent2: '#E5A097', glow: 'rgba(122,207,195,.2)' },
+  {
+    id: 'aurora',
+    name: 'Ink & Jade',
+    background: '#101B27',
+    surface: '#1B2A3A',
+    accent: '#72DCC9',
+    accent2: '#FF9875',
+    glow: 'rgba(114,220,201,.16)',
+  },
 ];

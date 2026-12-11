@@ -421,7 +421,7 @@ export class ParticleEngine {
     fallbackCanvas.className = this.originalCanvas.className;
     fallbackCanvas.setAttribute('aria-hidden', 'true');
     fallbackCanvas.dataset.renderer = 'canvas2d';
-    fallbackCanvas.dataset.quality = this.options.profile.renderer;
+    fallbackCanvas.dataset.quality = this.originalCanvas.dataset.quality ?? '';
     this.originalCanvas.after(fallbackCanvas);
     this.originalCanvas.style.display = 'none';
     this.canvas = fallbackCanvas;

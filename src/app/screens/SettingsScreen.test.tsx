@@ -8,9 +8,14 @@ afterEach(cleanup);
 
 const preferences = (language: Language): Preferences => ({
   language,
-  theme: 'aurora',
+  theme: 'nebula',
   orientation: 'auto',
+  performanceMode: 'automatic',
   sound: true,
+  haptics: true,
+  masterVolume: 0.8,
+  musicVolume: 0.24,
+  effectsVolume: 0.72,
   reducedMotion: false,
 });
 

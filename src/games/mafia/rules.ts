@@ -29,8 +29,8 @@ export function defaultMafiaRoleCounts(playerCount: number): MafiaRoleCounts {
 }
 
 export function validateMafiaRoleCounts(playerCount: number, counts: MafiaRoleCounts): void {
-  if (!Number.isInteger(playerCount) || playerCount < 4 || playerCount > 18) {
-    throw new RangeError('Mafia requires between four and eighteen players.');
+  if (!Number.isInteger(playerCount) || playerCount < 4 || playerCount > 20) {
+    throw new RangeError('Mafia requires between four and twenty players.');
   }
   const values = [counts.regularMafia, counts.silencerMafia, counts.doctors, counts.detectives, counts.snipers, counts.goodLeaders, counts.goodBoys];
   if (counts.goodBoys > 1) throw new RangeError('Only one Good Boy may be assigned.');
@@ -192,11 +192,17 @@ export function resolveBossRevengeTarget(
   ownerId: string,
   targetId: string,
   aliveIds: readonly string[],
+  livingMafiaIds: readonly string[],
 ): string {
   const alive = new Set(aliveIds);
   if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+  const mafia = new Set(livingMafiaIds);
+  if (mafia.size !== livingMafiaIds.length || livingMafiaIds.some(id => !alive.has(id))) {
+    throw new TypeError('Every living Mafia member must be a unique living player.');
+  }
   if (alive.has(ownerId)) throw new TypeError('The Boss revenge ability is only available after elimination.');
   if (!alive.has(targetId)) throw new TypeError('Boss revenge must target a living player.');
+  if (mafia.has(targetId)) throw new TypeError('Boss revenge cannot target a Mafia teammate.');
   return targetId;
 }
 

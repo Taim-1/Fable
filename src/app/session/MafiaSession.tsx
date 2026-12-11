@@ -508,7 +508,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     if (ownerIndex < 0 || !claimAction('elimination-' + current.ability, ownerIndex)) return;
 
     const resolvedTarget = current.ability === 'boss-revenge'
-      ? resolveBossRevengeTarget(current.playerId, targetId ?? '', alive)
+      ? resolveBossRevengeTarget(current.playerId, targetId ?? '', alive, livingMafiaIds)
       : resolveGoodBoyChoice(current.playerId, targetId, alive);
     const survivors = resolvedTarget ? alive.filter(id => id !== resolvedTarget) : alive;
     const nextMessage = resolvedTarget
@@ -1008,7 +1008,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
         <h2>{actionPlayerName(currentElimination?.playerId ?? null)}</h2>
         <p>{setupCopy.bossRevengePrompt}</p>
         <div className="choice-list">
-          {activePlayers.map(player => (
+          {activePlayers.filter(player => !isMafiaRole(roleFor(player.id))).map(player => (
             <button key={player.id} type="button" className={eliminationTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setEliminationTarget(player.id)}>
               <span>{player.name}</span><i>{eliminationTarget === player.id ? '✓' : ''}</i>
             </button>

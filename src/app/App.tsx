@@ -188,11 +188,19 @@ export function App():JSX.Element {
  },[session,selected,page]);
 
  return (
-  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)const classes=[...button.classList];
-   const cue=resolveUiSoundCue(classes,button.dataset.sound);
-   playUiSound(preferences.sound,cue,preferences.masterVolume,preferences.effectsVolume);
-   triggerHaptic(preferences.haptics,resolveHapticCue(classes));
-   if(preferences.sound)startThemeAmbience(true,preferences.masterVolume,preferences.musicVolume,theme.id);}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={activeOrientation}>
+  <main
+   onClick={event=>{
+    const target=event.target;
+    if(!(target instanceof Element))return;
+    const button=target.closest('button');
+    if(!button)return;
+    const classes=Array.from(button.classList);
+    const cue=resolveUiSoundCue(classes,button.dataset.sound);
+    playUiSound(preferences.sound,cue,preferences.masterVolume,preferences.effectsVolume);
+    triggerHaptic(preferences.haptics,resolveHapticCue(classes));
+    if(preferences.sound)startThemeAmbience(true,preferences.masterVolume,preferences.musicVolume,theme.id);
+   }}
+   dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={activeOrientation}>
    <div className="app-background-glow"/>
    <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">

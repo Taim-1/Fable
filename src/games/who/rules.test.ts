@@ -9,7 +9,9 @@ describe('Who Am I? rules',()=>{
     expect(selectIdentityPlayer(4,()=>2)).toBe(3);
   });
   it('accepts the full 20-player limit and rejects larger rosters',()=>{
-    expect(selectIdentityPlayer(20)).toBeGreaterThanOrEqual(0);\n    expect(selectIdentityPlayer(20)).toBeLessThan(20);\n    expect(()=>selectIdentityPlayer(21)).toThrow(RangeError);
+    expect(selectIdentityPlayer(20)).toBeGreaterThanOrEqual(0);
+    expect(selectIdentityPlayer(20)).toBeLessThan(20);
+    expect(()=>selectIdentityPlayer(21)).toThrow(RangeError);
     expect(()=>selectIdentityPlayer(Number.MAX_SAFE_INTEGER+1)).toThrow(RangeError);
   });
   it('avoids selecting the same identity player in consecutive rounds',()=>{

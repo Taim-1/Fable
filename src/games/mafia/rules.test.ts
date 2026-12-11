@@ -21,11 +21,11 @@ import {
 import type { MafiaAssignment } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
 
-const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
+const players: Player[] = Array.from({ length: 20 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
 
 describe('Mafia rules', () => {
   it('keeps the original default role distribution for every supported player count', () => {
-    for (let count = 4; count <= 18; count += 1) {
+    for (let count = 4; count <= 20; count += 1) {
       const defaults = defaultMafiaRoleCounts(count);
       const assignments = assignMafiaRoles(players.slice(0, count), () => 0, defaults);
       expect(assignments).toHaveLength(count);
@@ -64,7 +64,7 @@ describe('Mafia rules', () => {
     expect(() => validateMafiaRoleCounts(8, { regularMafia: 4, silencerMafia: 0, doctors: 0, detectives: 0, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
   });
 
-  it('rejects duplicate player IDs', () => {
+  it('rejects a roster above twenty players', () => {\n    expect(() => validateMafiaRoleCounts(21, defaultMafiaRoleCounts(21))).toThrow(RangeError);\n  });\n\n  it('rejects duplicate player IDs', () => {
     expect(() => assignMafiaRoles([{ id: 'same', name: 'One' }, { id: 'same', name: 'Two' }, ...players.slice(2, 4)])).toThrow(TypeError);
   });
 

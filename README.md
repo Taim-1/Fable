@@ -1,92 +1,117 @@
 # FABLE
 
-**One phone. Eight games. Endless stories.**
+**One phone. Eight games. One shared universe.**
 
-FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity combines deep sapphire, pearl, soft jade and muted rose, with a custom flowing F monogram, a refined editorial wordmark, large original artwork for every game, and smooth, carefully balanced interactions.
+FABLE is an offline-first social party-game hub. It combines the cinematic world-building and premium presentation direction from the NIGHTVERSE concept with FABLE's eight-game catalogue, one-device pass-and-play flow, and shared game systems.
+
+## Design previews
+
+The following images show the intended product direction: a cinematic desktop-style home hub and a mobile-first home screen. They are **design previews**, not screenshots from a finished runtime build.
+
+![FABLE cinematic desktop home concept](docs/previews/fable-home-desktop.svg)
+
+<p align="center">
+  <img src="docs/previews/fable-home-mobile.svg" alt="FABLE mobile home concept" width="360" />
+</p>
+
+The live application uses the same design system, local game assets, responsive layout, and theme tokens. The final appearance continues to be verified through browser and Android QA.
 
 ## Product principles
-- Portrait and landscape are first-class layouts; settings offer Portrait, Landscape, or Follow device.
-- Offline gameplay; no account or server required for local play.
-- One shared device, passed privately between players.
-- Eight selected games only. Additional games are not part of the current release.
-- Persistent content history: prompts should not repeat until the available pack is exhausted.
-- Arabic RTL, English, French, and Spanish.
-- Android-first through Capacitor, with a responsive installable web app.
-- No emoji artwork, no palace/castle fantasy backgrounds, no dominant purple palette, and no selectable themes.
 
-## The eight approved games
-1. Mafia — hidden roles, night actions, discussion and elimination.
-2. Outside the Story (برا السالفة) — one outsider, one shared category/topic, deduction and a final guess.
-3. Who Am I? — a hidden identity and yes/no deduction.
-4. Guess the Word — team clue rounds with a timer and scoring.
-5. Charades — silent acting, rotating players and a timer.
-6. Most Likely To — group prompts and player voting.
-7. Word Chain — each new word starts with the final letter of the previous word.
-8. Draw & Guess — private drawing prompt, touch canvas and group guess.
+- **Offline first:** one device, no login, no remote backend or external API required for local game play.
+- **Eight games in one hub:** common player setup, preferences, navigation, audio, haptics, motion, and performance services.
+- **Private pass-and-play:** secret information is revealed only to the intended player.
+- **Cross-game session scores:** points carry between games for the current app session; player names and preferences are stored locally.
+- **Four languages:** Arabic with true RTL direction, English, French, and Spanish.
+- **Cross-platform foundation:** React, TypeScript, Vite, and Capacitor, with an installable PWA and native Android project. The structure remains suitable for iOS and desktop packaging.
 
-## Game-night scores and saved players
-- Scores are session-only and remain available while moving between games and rounds.
-- Scores are held in runtime memory, not written to persistent storage; a fresh app launch starts a new score session.
-- Player names are stored locally and remain available between app launches.
-- Language, orientation, sound and motion preferences are stored locally. FABLE keeps one fixed sapphire-and-pearl visual identity, with no theme picker.
+## The eight games
 
-## Outside the Story content target
-- Eight visual categories: food, drinks, places, animals, tools, clothing, sports, and transport, plus an All option that combines the eight packs.
-- Initial release target: 12,500 globally distinct concepts per category (100,000 concepts total); every concept must include Arabic, English, French, and Spanish labels. The generator must validate every category before publishing a pack.
-- Words must be familiar, simple, age-appropriate, and useful in a party game.
-- The app must persist usage history and avoid repeats until the available category pack is exhausted.
-- **Important:** the curated seed list is intentionally small until the generated pack passes the per-category target and quality checks. Never claim a 12,500-entry pack is included before the JSON files are generated, validated, packaged, and tested. Never pad the library with meaningless combinations or duplicate entries.
+1. **Mafia** — secret roles, night actions, day discussion, votes, elimination, and team victory.
+2. **Outside the Story / برا السالفة** — a shared topic, one or more outsiders, clues, discussion, voting, and a final topic guess.
+3. **Who Am I? / مين أنا؟** — secret identity, yes/no questions, and timed guessing.
+4. **Guess the Word / خمن الكلمة** — local word banks, team turns, a timer, skips, and scoring.
+5. **Charades** — silent acting, rotating players, and timed rounds.
+6. **Most Likely To** — group prompts and player voting.
+7. **Word Chain** — every valid word continues from the final letter of the previous word.
+8. **Draw & Guess** — local drawing prompts, touch canvas, and group guessing.
 
-![FABLE premium app cover](public/brand/fable-app-poster.svg)
+## Shared world and visual systems
 
-![FABLE eight-game app feature graphic](public/brand/fable-feature-graphic.svg)
+### Ten real themes
 
-## Visual direction
-- Fixed palette: Midnight Sapphire #1C2D4A, Sapphire Surface #2B4262, Slate Blue #344F78, Pearl #F4F5F3, Soft Jade #7ACFC3, Muted Rose #E5A097, and Cool Mist #C1CAD7.
-- Use the custom F monogram and FABLE wordmark from `public/brand/`; do not restore the old monogram, old typeface, crown imagery, or black-and-gold styling.
-- See [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) for the logo and app palette, and [`docs/GAME_ART_GUIDE_AR.md`](docs/GAME_ART_GUIDE_AR.md) for the separate 3:4 cinematic artwork brief.
-- One fixed premium identity; no selectable themes.
-- Every screen has a deliberate responsive layout for both portrait and landscape.
-- No emoji in place of artwork or interface icons.
-- No castles, palaces, or crowded fantasy-cosmos scenes.
+Every theme has its own background, surface, accent colors, gradients, glow, borders, and particle tint:
+
+1. Violet Night
+2. Ember
+3. Frost
+4. Nebula
+5. Dark Neon
+6. Royal Gold
+7. Ocean Blue
+8. Crimson
+9. Emerald Forest
+10. Cyberpunk
+
+Theme selection is stored locally and applies to the shared app shell. Game cards keep their own game-specific accent so the games remain distinguishable.
+
+### 3D Canvas and rendering modes
+
+The default world renderer is a **custom WebGL 3D canvas**. It uses perspective, ray/sphere and ray/ring intersections, lighting, a moving view-space world, and depth-based 3D stars. It does not depend on remote textures or a hosted 3D service.
+
+- **Automatic:** selects WebGL and adapts particle count, resolution, and frame rate to the available device profile.
+- **Balanced:** keeps WebGL when supported while reducing particle count and resolution.
+- **Battery Saver:** keeps WebGL when supported with a lower frame rate and fewer particles.
+- **Safe Mode:** uses the Canvas2D fallback.
+- **No WebGL support:** falls back to Canvas2D automatically.
+
+Reduced Motion keeps the interface usable while drawing a static particle frame. The renderer pauses when the document is hidden.
+
+### Shared interaction and audio
+
+- Centralized sound cues for taps, confirmation, navigation, reveal, success, failure, and timer ticks.
+- Local Web Audio ambience with separate master, music, and effects volume controls.
+- Optional vibration feedback where the platform supports it.
+- Shared motion preferences and reduced-motion handling.
+- Timers, player roster, game registry, score tracking, local storage, and validation are kept outside the presentation components.
+
+Audio is synthesized locally; no external audio URLs are required.
+
+## Outside the Story content
+
+The eight content categories are Food, Drinks, Places, Animals, Tools, Clothing, Sports, and Transportation, plus an All option.
+
+The full content target is 12,500 distinct, familiar concepts per category with Arabic, English, French, and Spanish labels. The release build remains gated until the complete packs pass validation. The current curated starter packs must not be described as the finished 100,000-concept library.
 
 ## Development
-- Node.js 20+
-- `npm install`
-- `npm run dev`
-- `npm run typecheck`
-- `npm test`
 
-### QA build (partial content allowed)
-Use this only for previews and debug APKs while the full word library is still being collected:
+Requirements: Node.js 20+, npm 10+, JDK 17 for Android builds, and Android SDK 34.
+
+```bash
+npm install
+npm run dev
+npm run typecheck
+npm test
+```
+
+### QA web build
+
+A QA build accepts the current partial content while the full word bank is being completed:
 
 ```bash
 npm run validate:outside-packs
 npm run build:qa
 ```
 
-A QA build can run with the current curated starter bank and partial source packs. It is **not** a production release and must not be described as the complete content edition.
+### Production build
 
-### Production build (full content required)
-The standard build command refuses to bundle the app until every one of the eight category packs has exactly 12,500 verified entries (100,000 total), all globally unique and localized in Arabic, English, French, and Spanish:
+The production build is intentionally blocked until all eight offline word packs satisfy the content requirements:
 
 ```bash
 npm run build
 ```
 
-## Android
-The native Capacitor Android project is included in `android/`.
-
-**Build requirements:** Node.js 20+, JDK 17, and Android SDK 34.
-
-For production synchronization, which is intentionally content-gated:
-
-```bash
-npm run android:sync
-npm run android:open
-```
-
-To prepare a debug APK for physical-device QA before the full library is ready:
+### Android debug QA
 
 ```bash
 npm run build:qa
@@ -95,15 +120,22 @@ cd android
 ./gradlew assembleDebug
 ```
 
-GitHub Actions also creates a debug QA artifact on relevant pushes. A CI APK proves that the project compiled; it does not prove physical-device gameplay, orientation, or offline behavior.
+A successful CI APK proves that the project compiled. It does not, by itself, prove physical-device gameplay, native orientation, haptics, or offline installation behaviour.
 
-## Structure
-- `src/app`: screens and presentation components
-- `src/core`: persistence, randomization and anti-repeat engine
-- `src/domain`: domain types and game catalogue
-- `src/games`: isolated rules for each game
-- `src/data`: localized offline content packs
-- `src/i18n`: UI strings and direction
-- `src/styles`: design tokens and component styling
-- `public/brand`: FABLE identity assets
-- `public/games`: original game-card illustrations
+## Project structure
+
+- `src/app` — screens, layouts, and shared presentation components
+- `src/core` — player roster, preferences, storage, timers, audio, haptics, device profiles, and the 3D particle/world engine
+- `src/domain` — game catalogue, types, and theme definitions
+- `src/games` — isolated game rules and state transitions
+- `src/data` — bundled localized game data and offline word packs
+- `src/i18n` — Arabic, English, French, and Spanish translations
+- `src/styles` — shared design tokens, game surfaces, and responsive screen styling
+- `public/brand` — FABLE logo and world artwork
+- `public/games` — original game artwork
+- `docs/previews` — product design preview images shown above
+- `android` — Capacitor Android project
+
+## Release status
+
+The app remains under active development. Production readiness requires the full Outside the Story data packs, a clean production build, Android QA, and physical-device verification. The preview images document the intended direction and are not represented as final app screenshots.

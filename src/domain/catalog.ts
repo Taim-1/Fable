@@ -3,19 +3,19 @@ import type { GameDefinition, GameId, Localized } from '@/domain/types';
 const t = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 
 export const GAMES: readonly GameDefinition[] = [
-  { id:'mafia', minPlayers:4, maxPlayers:18, accent:'#FF8F72', icon:'mafia',
+  { id:'mafia', minPlayers:4, maxPlayers:20, accent:'#FF8F72', icon:'mafia',
     name:t('مافيا','Mafia','Mafia','Mafia'),
     tagline:t('أدوار سرية وذكاء وتحالفات','Secret roles, strategy and alliances','Rôles secrets, stratégie et alliances','Roles secretos, estrategia y alianzas'),
     description:t('اكشفوا المافيا قبل أن تسيطر على المدينة.','Find the Mafia before they take over the town.','Trouvez la Mafia avant qu’elle ne prenne la ville.','Descubrid a la Mafia antes de que controle la ciudad.') },
-  { id:'outside', minPlayers:3, maxPlayers:18, accent:'#70DCCB', icon:'outside',
+  { id:'outside', minPlayers:3, maxPlayers:20, accent:'#70DCCB', icon:'outside',
     name:t('برا السالفة','Outside the Story','Hors sujet','Fuera de tema'),
     tagline:t('شخص واحد لا يعرف الموضوع','One player does not know the topic','Une personne ignore le sujet','Una persona desconoce el tema'),
     description:t('تلميحات ذكية وتصويت لكشف اللاعب الغريب.','Clever clues and a vote to find the outsider.','Des indices malins et un vote pour trouver l’intrus.','Pistas ingeniosas y una votación para hallar al infiltrado.') },
-  { id:'who', minPlayers:2, maxPlayers:18, accent:'#8BB9FF', icon:'who',
+  { id:'who', minPlayers:2, maxPlayers:20, accent:'#8BB9FF', icon:'who',
     name:t('مين أنا؟','Who Am I?','Qui suis-je ?','¿Quién soy?'),
     tagline:t('هوية مخفية وأسئلة نعم أو لا','A hidden identity and yes-or-no questions','Une identité cachée et des questions','Una identidad oculta y preguntas'),
     description:t('استنتج هويتك من إجابات المجموعة.','Discover your identity from the group’s answers.','Découvre ton identité grâce aux réponses du groupe.','Descubre tu identidad con las respuestas del grupo.') },
-  { id:'word', minPlayers:4, maxPlayers:18, accent:'#FFD27A', icon:'word',
+  { id:'word', minPlayers:4, maxPlayers:20, accent:'#FFD27A', icon:'word',
     name:t('خمن الكلمة','Guess the Word','Devine le mot','Adivina la palabra'),
     tagline:t('فريقان وشرح سريع وتحديات','Two teams, quick clues and a timer','Deux équipes, des indices et un chrono','Dos equipos, pistas rápidas y tiempo'),
     description:t('اشرحوا الكلمات لفريقكم دون نطقها.','Describe words to your team without saying them.','Fais deviner les mots sans les prononcer.','Describe palabras a tu equipo sin decirlas.') },

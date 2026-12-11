@@ -243,13 +243,15 @@ function parseHexColor(value: string): readonly [number, number, number] {
 
 export class ParticleEngine {
   private renderer: IParticleRenderer;
+  private canvas: HTMLCanvasElement;
   private frameId: number | null = null;
   private lastFrame = 0;
   private startTime = 0;
   private disposed = false;
   private readonly onResize = (): void => this.resize();
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly options: ParticleEngineOptions) {
+  constructor(canvas: HTMLCanvasElement, private readonly options: ParticleEngineOptions) {
+    this.canvas = canvas;
     if (options.profile.renderer === 'webgl') {
       try {
         this.renderer = new WebGLParticleRenderer(canvas, options.profile.particleCount, parseHexColor(options.color));

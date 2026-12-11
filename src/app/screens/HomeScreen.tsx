@@ -237,7 +237,7 @@ export function HomeScreen({
           </span>
         </div>
 
-        <label className="home-v2-search">
+        <div className="home-v2-search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10.8" cy="10.8" r="6.8" />
             <path d="m16 16 5 5" />
@@ -253,7 +253,7 @@ export function HomeScreen({
               ×
             </button>
           )}
-        </label>
+        </div>
 
         <div className="home-v2-game-grid">
           {filtered.map((game, index) => (

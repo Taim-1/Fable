@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Language, OrientationMode, PerformanceMode, Preferences } from '@/domain/types';
 import { THEMES } from '@/domain/themes';
 import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
@@ -23,7 +24,7 @@ const orientationDetails: Record<Language, Record<OrientationMode, string>> = {
   es: { portrait:'Mantén todas las pantallas en vertical.', landscape:'Usa FABLE en formato horizontal.', auto:'Sigue automáticamente la orientación del dispositivo.' },
 };
 
-const performanceLabels: Record<Language, Record<PerformanceMode, string>> = {
+const orientationLabels: Record<Language, Record<OrientationMode, string>> = {\n  ar: { portrait:'عمودي', landscape:'أفقي', auto:'تلقائي' },\n  en: { portrait:'Portrait', landscape:'Landscape', auto:'Auto' },\n  fr: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },\n  es: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },\n};\n\nconst performanceLabels: Record<Language, Record<PerformanceMode, string>> = {
   ar: { automatic:'تلقائي', balanced:'متوازن', 'battery-saver':'توفير البطارية', 'safe-mode':'الوضع الآمن' },
   en: { automatic:'Automatic', balanced:'Balanced', 'battery-saver':'Battery Saver', 'safe-mode':'Safe Mode' },
   fr: { automatic:'Automatique', balanced:'Équilibré', 'battery-saver':'Économie de batterie', 'safe-mode':'Mode sans risque' },
@@ -101,7 +102,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
                 aria-label={theme.name[language]}
                 title={theme.name[language]}
                 onClick={() => onChange({ theme: theme.id })}
-                style={{ '--theme-swatch': theme.accent, '--theme-swatch-2': theme.accent2, '--theme-bg': theme.background } as React.CSSProperties}
+                style={{ '--theme-swatch': theme.accent, '--theme-swatch-2': theme.accent2, '--theme-bg': theme.background } as CSSProperties}
               >
                 <span className="theme-choice-swatch" aria-hidden="true"><i/><b/></span>
                 <small>{theme.name[language]}</small>
@@ -126,7 +127,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
             {(['portrait','landscape','auto'] as const).map(mode=>(
               <button key={mode} type="button" className={preferences.orientation===mode?'orientation-choice selected':'orientation-choice'} aria-pressed={preferences.orientation===mode} onClick={()=>onChange({orientation:mode})}>
                 <span className={'orientation-choice-icon orientation-choice-icon--'+mode} aria-hidden="true"><i/></span>
-                <strong>{language==='ar'?(mode==='portrait'?'عمودي':mode==='landscape'?'أفقي':'تلقائي'):language==='fr'?(mode==='portrait'?'Vertical':mode==='landscape'?'Horizontal':'Auto'):language==='es'?(mode==='portrait'?'Vertical':mode==='landscape'?'Horizontal':'Auto'):(mode==='portrait'?'Portrait':'Landscape' === mode ? 'Landscape' : 'Auto')}</strong>
+                <strong>{orientationLabels[language][mode]}</strong>
                 <small>{mode==='auto'?(language==='ar'?'حسب الجهاز':language==='fr'?'Appareil':language==='es'?'Dispositivo':'Device'):(language==='ar'?'ثابت':language==='fr'?'Fixe':language==='es'?'Fijo':'Fixed')}</small>
                 <span className="orientation-choice-check" aria-hidden="true">{preferences.orientation===mode?'✓':''}</span>
               </button>

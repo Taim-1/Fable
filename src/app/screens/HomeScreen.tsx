@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import type { MotionStyle } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
@@ -113,7 +112,7 @@ export function HomeScreen({
     <motion.section
       className="home-v2"
       dir={rtl ? 'rtl' : 'ltr'}
-      style={{ '--home-glow': theme.glow } as CSSProperties}
+      style={{ '--home-glow': theme.glow } as MotionStyle}
       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reducedMotion ? 0 : .24, ease: [.22, .68, 0, 1] }}

@@ -1,6 +1,6 @@
 import type { Player } from '@/domain/types';
 
-export type MafiaRole = 'mafia-boss' | 'silencer-mafia' | 'mafia' | 'citizen' | 'doctor' | 'detective' | 'sniper' | 'good-leader';
+export type MafiaRole = 'mafia-boss' | 'silencer-mafia' | 'mafia' | 'citizen' | 'doctor' | 'detective' | 'sniper' | 'good-leader' | 'good-boy';
 export interface MafiaAssignment { readonly playerId: string; readonly role: MafiaRole }
 export interface MafiaNightResult {
   readonly eliminatedPlayerId: string | null;
@@ -13,6 +13,7 @@ export interface MafiaRoleCounts {
   readonly detectives: number;
   readonly snipers: number;
   readonly goodLeaders: number;
+  readonly goodBoys: number;
 }
 
 export function defaultMafiaRoleCounts(playerCount: number): MafiaRoleCounts {
@@ -23,6 +24,7 @@ export function defaultMafiaRoleCounts(playerCount: number): MafiaRoleCounts {
     detectives: 1,
     snipers: playerCount >= 7 ? 1 : 0,
     goodLeaders: playerCount >= 9 ? 1 : 0,
+    goodBoys: playerCount >= 8 ? 1 : 0,
   };
 }
 
@@ -30,20 +32,21 @@ export function validateMafiaRoleCounts(playerCount: number, counts: MafiaRoleCo
   if (!Number.isInteger(playerCount) || playerCount < 4 || playerCount > 20) {
     throw new RangeError('Mafia requires between four and twenty players.');
   }
-  const values = [counts.regularMafia, counts.silencerMafia, counts.doctors, counts.detectives, counts.snipers, counts.goodLeaders];
+  const values = [counts.regularMafia, counts.silencerMafia, counts.doctors, counts.detectives, counts.snipers, counts.goodLeaders, counts.goodBoys];
+  if (counts.goodBoys > 1) throw new RangeError('Only one Good Boy may be assigned.');
   if (values.some(value => !Number.isSafeInteger(value) || value < 0)) {
     throw new RangeError('Mafia role counts must be non-negative safe integers.');
   }
   const mafiaCount = 1 + counts.regularMafia + counts.silencerMafia;
   const townCount = playerCount - mafiaCount;
-  const assignedCount = mafiaCount + counts.doctors + counts.detectives + counts.snipers + counts.goodLeaders;
+  const assignedCount = mafiaCount + counts.doctors + counts.detectives + counts.snipers + counts.goodLeaders + counts.goodBoys;
   if (assignedCount > playerCount) {
     throw new RangeError('Configured roles exceed the available player count.');
   }
   if (mafiaCount >= townCount) {
     throw new RangeError('The Mafia team must start smaller than the Town team.');
   }
-  if (townCount - counts.doctors - counts.detectives - counts.snipers - counts.goodLeaders < 1) {
+  if (townCount - counts.doctors - counts.detectives - counts.snipers - counts.goodLeaders - counts.goodBoys < 1) {
     throw new RangeError('At least one Citizen must remain in the role distribution.');
   }
 }
@@ -87,7 +90,8 @@ export function assignMafiaRoles(
     ...Array.from({ length: counts.detectives }, () => 'detective' as const),
     ...Array.from({ length: counts.snipers }, () => 'sniper' as const),
     ...Array.from({ length: counts.goodLeaders }, () => 'good-leader' as const),
-    ...Array.from({ length: players.length - mafiaRoles.length - counts.doctors - counts.detectives - counts.snipers - counts.goodLeaders }, () => 'citizen' as const),
+    ...Array.from({ length: counts.goodBoys }, () => 'good-boy' as const),
+    ...Array.from({ length: players.length - mafiaRoles.length - counts.doctors - counts.detectives - counts.snipers - counts.goodLeaders - counts.goodBoys }, () => 'citizen' as const),
   ];
   const shuffled = shuffle(roles, random);
   return players.map((player, index) => ({ playerId: player.id, role: shuffled[index] ?? 'citizen' }));
@@ -178,6 +182,42 @@ export function determineMafiaWinner(assignments: readonly MafiaAssignment[], al
   const town = livingRoles.length - mafia;
   if (mafia === 0) return 'town';
   if (mafia >= town) return 'mafia';
+  return null;
+}
+
+export type MafiaEliminationAbility = 'boss-revenge' | 'good-boy';
+
+/** Resolves the Boss's mandatory revenge choice against a living player. */
+export function resolveBossRevengeTarget(
+  ownerId: string,
+  targetId: string,
+  aliveIds: readonly string[],
+): string {
+  const alive = new Set(aliveIds);
+  if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+  if (alive.has(ownerId)) throw new TypeError('The Boss revenge ability is only available after elimination.');
+  if (!alive.has(targetId)) throw new TypeError('Boss revenge must target a living player.');
+  return targetId;
+}
+
+/** Good Boy may take one living player out with them, or choose nobody. */
+export function resolveGoodBoyChoice(
+  ownerId: string,
+  targetId: string | null,
+  aliveIds: readonly string[],
+): string | null {
+  const alive = new Set(aliveIds);
+  if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+  if (alive.has(ownerId)) throw new TypeError('Good Boy's choice is only available after elimination.');
+  if (targetId === null) return null;
+  if (!alive.has(targetId)) throw new TypeError('Good Boy must choose a living player or nobody.');
+  return targetId;
+}
+
+/** Resolve which special post-elimination action belongs to the player who just left. */
+export function getMafiaEliminationAbility(role: MafiaRole): MafiaEliminationAbility | null {
+  if (role === 'mafia-boss') return 'boss-revenge';
+  if (role === 'good-boy') return 'good-boy';
   return null;
 }
 

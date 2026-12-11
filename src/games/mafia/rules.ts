@@ -240,6 +240,29 @@ export function resolveTownVote(
   return { winner: playerLeaders[0]!, tied: false, noElimination: false };
 }
 
+/**
+ * Returns living Snipers who have not spent their single shot in this match.
+ * The used list persists between nights; skipping a shot does not consume it.
+ */
+export function getAvailableSniperIds(
+  assignments: readonly MafiaAssignment[],
+  aliveIds: readonly string[],
+  usedSniperIds: readonly string[],
+): readonly string[] {
+  const alive = new Set(aliveIds);
+  if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
+  const assignedSnipers = assignments.filter(item => item.role === 'sniper').map(item => item.playerId);
+  if (new Set(assignedSnipers).size !== assignedSnipers.length) {
+    throw new TypeError('Every Sniper must have one unique player assignment.');
+  }
+  const assigned = new Set(assignedSnipers);
+  const used = new Set(usedSniperIds);
+  if (used.size !== usedSniperIds.length || usedSniperIds.some(id => !assigned.has(id))) {
+    throw new TypeError('Used sniper IDs must identify unique assigned Snipers.');
+  }
+  return assignedSnipers.filter(id => alive.has(id) && !used.has(id));
+}
+
 /** A Sniper removes a Mafia target alone; targeting a town player also removes the Sniper. */
 export function resolveSniperShot(
   sniperId: string,

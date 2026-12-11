@@ -7,6 +7,7 @@ import {
   determineMafiaWinner,
   getLivingRoleIds,
   getNightKillerId,
+  getAvailableSniperIds,
   getTownVoteWeight,
   NO_ELIMINATION_TARGET,
   isMafiaRole,
@@ -345,6 +346,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [investigationLog, setInvestigationLog] = useState<readonly { detectiveId: string; targetId: string }[]>([]);
   const [sniperTarget, setSniperTarget] = useState('');
   const [sniperShots, setSniperShots] = useState<readonly { sniperId: string; targetId: string }[]>([]);
+  const [sniperUsedIds, setSniperUsedIds] = useState<readonly string[]>([]);
+  const [snipersForNight, setSnipersForNight] = useState<readonly string[]>([]);
   const [sniperIndex, setSniperIndex] = useState(0);
   const [revealedGoodLeaderIds, setRevealedGoodLeaderIds] = useState<readonly string[]>([]);
   const [leaderPromptIds, setLeaderPromptIds] = useState<readonly string[]>([]);
@@ -378,7 +381,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const currentSilencerId = livingSilencers[silencerIndex] ?? null;
   const currentDoctorId = doctors[doctorIndex] ?? null;
   const currentDetectiveId = detectives[detectiveIndex] ?? null;
-  const currentSniperId = snipers[sniperIndex] ?? null;
+  const currentSniperId = snipersForNight[sniperIndex] ?? null;
   const eligibleVoterIds = alive.filter(id => roleFor(id) === 'citizen' || roleFor(id) === 'good-leader');
   const currentRole = roleFor(players[roleIndex]?.id ?? '');
   const currentVoter = players.find(player => player.id === eligibleVoterIds[voterIndex]);
@@ -465,6 +468,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setInvestigationLog([]);
     setSniperTarget('');
     setSniperShots([]);
+    setSniperUsedIds([]);
+    setSnipersForNight([]);
     setSniperIndex(0);
     setRevealedGoodLeaderIds([]);
     setLeaderPromptIds([]);
@@ -619,26 +624,30 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const startSnipers = (silencedForDay: readonly string[] = silencedTargets) => {
+    const available = getAvailableSniperIds(roles, alive, sniperUsedIds);
+    setSnipersForNight(available);
     setSniperIndex(0);
     setSniperTarget('');
-    if (snipers.length) setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
+    if (available.length) setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
     else finishNight(mafiaTarget || null, silencedForDay, sniperShots);
   };
 
   const submitSniperShot = () => {
-    if (!currentSniperId || !sniperTarget || !claimAction('sniper', sniperIndex)) return;
+    if (!currentSniperId || !sniperTarget || sniperUsedIds.includes(currentSniperId) || !claimAction('sniper', sniperIndex)) return;
     const next = [...sniperShots, { sniperId: currentSniperId, targetId: sniperTarget }];
     setSniperShots(next);
+    setSniperUsedIds(current => current.includes(currentSniperId) ? current : [...current, currentSniperId]);
     setSniperTarget('');
-    if (sniperIndex < snipers.length - 1) {
+    if (sniperIndex < snipersForNight.length - 1) {
       setSniperIndex(index => index + 1);
       setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
     } else finishNight(mafiaTarget || null, silencedTargets, next);
   };
 
   const skipSniperShot = () => {
-    if (!claimAction('sniper', sniperIndex)) return;
-    if (sniperIndex < snipers.length - 1) {
+    if (!currentSniperId || !claimAction('sniper', sniperIndex)) return;
+    // Skipping a shot leaves this Sniper's one bullet unused for a later night.
+    if (sniperIndex < snipersForNight.length - 1) {
       setSniperIndex(index => index + 1);
       setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
     } else finishNight(mafiaTarget || null, silencedTargets, sniperShots);
@@ -904,12 +913,12 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       </div>}
 
       {phase === 'sniper-handoff' && <div className="session-card handoff-card">
-        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipers.length}</span><p>{copy.pass}</p><strong className="handoff-player">{actionPlayerName(currentSniperId)}</strong><small>{copy.private}</small>
+        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipersForNight.length}</span><p>{copy.pass}</p><strong className="handoff-player">{actionPlayerName(currentSniperId)}</strong><small>{copy.private}</small>
         <button className="primary-button" onClick={() => setPhase('sniper-action')}>{copy.continue}</button>
       </div>}
 
       {phase === 'sniper-action' && <div className="session-card">
-        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipers.length}</span><h2>{actionPlayerName(currentSniperId)}</h2>
+        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipersForNight.length}</span><h2>{actionPlayerName(currentSniperId)}</h2>
         <p>{roleInstructions[language].sniper}</p>
         <div className="choice-list">{activePlayers.filter(player => player.id !== currentSniperId).map(player => <button key={player.id} className={sniperTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setSniperTarget(player.id)}><span>{player.name}</span><i>{sniperTarget === player.id ? '✓' : ''}</i></button>)}</div>
         <button className="primary-button" disabled={!sniperTarget} onClick={submitSniperShot}>{copy.submit}</button>

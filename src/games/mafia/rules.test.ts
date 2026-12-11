@@ -15,6 +15,7 @@ import {
   tallyVotes,
   resolveSniperShot,
   getTownVoteWeight,
+  getAvailableSniperIds,
   NO_ELIMINATION_TARGET,
   validateMafiaRoleCounts,
 } from '@/games/mafia/rules';
@@ -66,6 +67,29 @@ describe('Mafia rules', () => {
 
   it('rejects a roster above twenty players', () => {
     expect(() => validateMafiaRoleCounts(21, defaultMafiaRoleCounts(21))).toThrow(RangeError);
+  });
+
+  it('allows each living Sniper one shot in the whole match and keeps a skipped shot available', () => {
+    const assignments: MafiaAssignment[] = [
+      { playerId: 'sniper-1', role: 'sniper' },
+      { playerId: 'sniper-2', role: 'sniper' },
+      { playerId: 'citizen', role: 'citizen' },
+    ];
+
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'sniper-2', 'citizen'], []))
+      .toEqual(['sniper-1', 'sniper-2']);
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'sniper-2', 'citizen'], ['sniper-1']))
+      .toEqual(['sniper-2']);
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'citizen'], ['sniper-1']))
+      .toEqual([]);
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'sniper-2', 'citizen'], []))
+      .toContain('sniper-1');
+  });
+
+  it('rejects duplicated or unassigned used Sniper IDs', () => {
+    const assignments: MafiaAssignment[] = [{ playerId: 'sniper', role: 'sniper' }];
+    expect(() => getAvailableSniperIds(assignments, ['sniper'], ['sniper', 'sniper'])).toThrow(TypeError);
+    expect(() => getAvailableSniperIds(assignments, ['sniper'], ['unknown'])).toThrow(TypeError);
   });
 
   it('rejects duplicate player IDs', () => {

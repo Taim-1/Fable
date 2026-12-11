@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import type { MotionStyle } from 'framer-motion';
-import type { GameDefinition, Language, Player } from '@/domain/types';
+import type { GameDefinition, Language } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import type { ThemeDefinition } from '@/domain/themes';
 import { Brand } from '@/app/components/Brand';

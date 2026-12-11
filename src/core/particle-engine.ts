@@ -72,7 +72,7 @@ class WebGLParticleRenderer implements IParticleRenderer {
     color: WebGLUniformLocation;
   };
 
-  constructor(private readonly canvas: HTMLCanvasElement, count: number, private readonly color: readonly [number, number, number]) {
+  constructor(private readonly canvas: HTMLCanvasElement, count: number, color: readonly [number, number, number]) {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
     if (!gl) throw new Error('WebGL is not available.');
     this.gl = gl;

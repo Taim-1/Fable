@@ -1,72 +1,86 @@
-# FABLE Visual Identity
+# FABLE × NIGHTVERSE — Visual Identity Guide
 
-## Brand position
+## Product direction
 
-FABLE is a premium social party-game experience built around one shared phone. The interface should feel clear, energetic and considered: friendly enough for a group game night, polished enough to feel like a finished product.
+FABLE is the product name and eight-game platform. The NIGHTVERSE concept contributes the cinematic world, moonlit atmosphere, layered depth, rich artwork cards, and polished game-hub composition. FABLE keeps its social, playful identity and the eight approved games.
 
-## Core direction
+The result should feel like a complete social game universe: mysterious and atmospheric at first glance, friendly and easy to play once the group enters a game.
 
-- A deep ink-blue base, clean pearl text, jade as the primary interaction color and warm coral for small moments of emphasis.
-- A simple geometric F monogram paired with a strong, readable FABLE wordmark.
-- A single consistent brand lockup. Do not duplicate the logo within the same screen.
-- Large, individual game artwork with a consistent illustration language.
-- Clear hierarchy and generous spacing before decoration. Avoid glass-heavy surfaces, excessive glow and unnecessary animation.
+## Visual pillars
 
-## Palette
+- Cinematic night environments with a clear foreground, middle distance, and background.
+- A deep navy/indigo base with theme-aware color accents.
+- Soft light, selective glow, layered glass surfaces, and restrained metallic details.
+- Large original game art; every game has its own visual metaphor and game-specific accent.
+- Readable typography and clear touch targets. Effects must never obscure information or controls.
+- A consistent responsive experience across wide screens and mobile portrait.
 
-| Role | HEX |
-| --- | --- |
-| Ink background | `#101B27` |
-| Deep surface | `#1B2A3A` |
-| Pearl | `#F4F7F2` |
-| Jade | `#72DCC9` |
-| Coral | `#FF9875` |
-| Blue | `#8BB9FF` |
-| Warm yellow | `#FFD27A` |
-| Rose | `#FF9AAF` |
-| Lime | `#D6EE82` |
-| Orange | `#FFB16E` |
+## Brand mark and wordmark
 
-Use jade for primary actions, focus and selected states. Coral is a secondary accent. Other colors belong to individual game artwork and should not be spread across the general interface.
+- Use `public/brand/fable-mark.svg` for the flowing ribbon F.
+- The app wordmark is live text in `src/app/components/Brand.tsx` to avoid font rendering and stretch inconsistencies.
+- Keep the mark and wordmark independently sized.
+- Keep one brand lockup in the home header; do not duplicate large logos across the hero.
+- Keep the logo readable against all ten theme palettes.
 
-## Logo and typography
+## Theme system
 
-- Use `public/brand/fable-mark.svg` for the F monogram.
-- The application wordmark is live text in `src/app/components/Brand.tsx`, not a rasterized image or a serif SVG.
-- Keep the mark and wordmark independently sized; never stretch both into square image boxes.
-- The logo appears once in the home header and in appropriate about/session locations. Do not repeat a second oversized logo in the hero.
-- Use a clean system sans-serif stack with Arabic support. Avoid serif or widely tracked display typography for ordinary UI copy.
+Ten selectable themes must change the shared application environment, not merely one button color:
+
+1. Violet Night
+2. Ember
+3. Frost
+4. Nebula
+5. Dark Neon
+6. Royal Gold
+7. Ocean Blue
+8. Crimson
+9. Emerald Forest
+10. Cyberpunk
+
+Each theme owns its background, surfaces, panel color, primary and secondary accents, glow, atmosphere gradient, borders, text/muted colors, and particle tint. The current theme must also tint the shared WebGL world canvas.
+
+Game card accents remain unique per game so users can distinguish the catalogue even when switching themes.
+
+## 3D world rendering
+
+- The default renderer is a custom WebGL 3D canvas.
+- The world renderer uses perspective rays, illuminated spherical geometry, a ring plane, and depth-based 3D star positions.
+- WebGL is the default in Automatic, Balanced, and Battery Saver modes when supported.
+- Safe Mode and devices without usable WebGL use the Canvas2D fallback.
+- Reduced Motion renders a stable frame without continuous animation.
+- Pause the animation loop while the document is hidden.
+- Keep the renderer local; do not load remote models, textures, shaders, or WebGL libraries at runtime.
+
+## UI surfaces and motion
+
+- Use depth and blur selectively: hero imagery, glass panels, card overlays, and navigation surfaces.
+- Use spring-like transitions for entry and selection, but prefer short feedback for repeated controls.
+- Buttons need pressed, focus-visible, selected, and disabled states.
+- Honor reduced motion throughout shared transitions and ambient effects.
+- Maintain good contrast in every theme, including Arabic text.
 
 ## Game artwork
 
-The eight artworks live in `public/games/` and use a unified flat editorial vector style. Every game has one clear central idea, a dark ink-blue backdrop, and its own restrained accent color.
-
-- Keep every artwork portrait at a 3:4 ratio.
-- Use simple shapes and readable silhouettes that remain clear on a small phone screen.
-- Give each game its own recognizable visual metaphor; do not repeat one generic composition with only a color change.
-- Avoid metallic gold, cinematic smoke, artificial blur, busy scenes, decorative text, watermarks and stock imagery.
-- Keep the same artwork on the home card, player setup and game-session header. Bundle it locally for offline availability.
+The eight artworks live in `public/games/`. Keep a shared editorial illustration language but different subjects, silhouettes, and accents:
 
 | Game | Visual idea | Accent |
 | --- | --- | --- |
-| Mafia | A face-down secret card / watchful eye | `#FF8F72` |
-| Outside the Story | Different paths / one outsider | `#70DCCB` |
-| Who Am I? | A person and a question mark | `#8BB9FF` |
-| Guess the Word | Letter and question tiles | `#FFD27A` |
-| Charades | Two expressive theatrical faces | `#FF9AAF` |
-| Most Likely To | A clear winner among choices | `#D6EE82` |
-| Word Chain | Interlocking links | `#8ABAF5` |
-| Draw & Guess | A sketch sheet and pencil | `#FFB16E` |
+| Mafia | A secret dossier, shadowed card, or watchful eye | Warm coral |
+| Outside the Story | Different paths and one outsider | Jade |
+| Who Am I? | A person and an unknown identity | Periwinkle |
+| Guess the Word | Letter tiles and a question | Warm yellow |
+| Charades | Expressive theatrical faces | Rose |
+| Most Likely To | A clear winning choice | Lime |
+| Word Chain | Interlocking links | Sky blue |
+| Draw & Guess | Sketch surface and pencil | Soft orange |
 
-## Do not use
+Use portrait artwork on mobile and crop carefully in landscape cards. Do not rely on emoji as artwork or use stock imagery as a substitute for the original art direction.
 
-- Crowns, royal crests, palaces or treasure imagery.
-- The previous monogram or the old serif wordmark.
-- Black-and-gold luxury styling or metallic trim.
-- Crowded cinematic scenes, smoky glow effects or plastic 3D graphics.
-- Emoji-led UI, tiny game thumbnails or unnecessary decoration.
-- A generic Material template that replaces FABLE's identity.
+## Avoid
 
-## Product consistency
-
-Keep Arabic RTL and English/French/Spanish LTR. Preserve the eight approved games and their mechanics; visual work must not change game rules or score logic. All decorative motion must respect the reduced-motion preference. Every control must have a clear pressed, selected, disabled and keyboard-focus state where relevant.
+- Generic Material defaults that erase the FABLE identity.
+- Repeating the same image composition with only a different tint.
+- Excessive glass, blur, bloom, or animated particles that compete with the game content.
+- Small text, crowded cards, or controls positioned too close together.
+- A second independent visual system inside an individual game.

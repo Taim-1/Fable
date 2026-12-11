@@ -208,7 +208,7 @@ export function resolveGoodBoyChoice(
 ): string | null {
   const alive = new Set(aliveIds);
   if (alive.size !== aliveIds.length) throw new TypeError('Living player IDs must be unique.');
-  if (alive.has(ownerId)) throw new TypeError('Good Boy's choice is only available after elimination.');
+  if (alive.has(ownerId)) throw new TypeError("Good Boy's choice is only available after elimination.");
   if (targetId === null) return null;
   if (!alive.has(targetId)) throw new TypeError('Good Boy must choose a living player or nobody.');
   return targetId;

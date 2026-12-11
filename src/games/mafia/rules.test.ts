@@ -64,7 +64,11 @@ describe('Mafia rules', () => {
     expect(() => validateMafiaRoleCounts(8, { regularMafia: 4, silencerMafia: 0, doctors: 0, detectives: 0, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
   });
 
-  it('rejects a roster above twenty players', () => {\n    expect(() => validateMafiaRoleCounts(21, defaultMafiaRoleCounts(21))).toThrow(RangeError);\n  });\n\n  it('rejects duplicate player IDs', () => {
+  it('rejects a roster above twenty players', () => {
+    expect(() => validateMafiaRoleCounts(21, defaultMafiaRoleCounts(21))).toThrow(RangeError);
+  });
+
+  it('rejects duplicate player IDs', () => {
     expect(() => assignMafiaRoles([{ id: 'same', name: 'One' }, { id: 'same', name: 'Two' }, ...players.slice(2, 4)])).toThrow(TypeError);
   });
 

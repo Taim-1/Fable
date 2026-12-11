@@ -12,6 +12,7 @@ interface Props {
   readonly onName:(id:string,name:string)=>void;
   readonly onAdd:()=>void;
   readonly onRemove:(id:string)=>void;
+  readonly onMove:(id:string,direction:'up'|'down')=>void;
   readonly onBack:()=>void;
   readonly onStart:(landscapeForDraw:boolean)=>void;
   readonly invalid:boolean;
@@ -23,7 +24,7 @@ const drawOrientationCopy: Record<Language, {title:string;description:string;por
   es: { title:'Diseño del dibujo', description:'Elige el formato solo para esta partida. El resto de la aplicación conserva su ajuste.', portrait:'Vertical', landscape:'Horizontal' },
 };
 
-export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,onBack,onStart,invalid}:Props):JSX.Element {
+export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,onMove,onBack,onStart,invalid}:Props):JSX.Element {
   const [landscapeForDraw,setLandscapeForDraw]=useState(false);
   const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>playerScoreKey(player.name))).size===players.length;
   return (
@@ -56,7 +57,15 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
           <div className="player-input-row" key={player.id}>
             <span className="player-index">{String(index+1).padStart(2,'0')}</span>
             <input value={player.name} onChange={event=>onName(player.id,event.target.value)} maxLength={24} placeholder={copy.name+' '+(index+1)} aria-label={copy.name+' '+(index+1)}/>
-            <button onClick={()=>onRemove(player.id)} disabled={players.length<=game.minPlayers} aria-label={copy.remove}>−</button>
+            <div className="player-row-actions">
+              <button type="button" className="player-order-button" onClick={()=>onMove(player.id,'up')} disabled={index===0} aria-label={copy.moveUp} title={copy.moveUp}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
+              </button>
+              <button type="button" className="player-order-button" onClick={()=>onMove(player.id,'down')} disabled={index===players.length-1} aria-label={copy.moveDown} title={copy.moveDown}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg>
+              </button>
+              <button type="button" className="player-remove-button" onClick={()=>onRemove(player.id)} disabled={players.length<=game.minPlayers} aria-label={copy.remove} title={copy.remove}>−</button>
+            </div>
           </div>
         ))}
         <button className="add-player-button" onClick={onAdd} disabled={players.length>=game.maxPlayers}><span>＋</span>{copy.add}</button>

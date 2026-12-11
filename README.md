@@ -44,7 +44,7 @@ FABLE is a premium, offline-first party game for a group sharing one phone. Its 
 ## Visual direction
 - Fixed palette: Midnight Sapphire #1C2D4A, Sapphire Surface #2B4262, Slate Blue #344F78, Pearl #F4F5F3, Soft Jade #7ACFC3, Muted Rose #E5A097, and Cool Mist #C1CAD7.
 - Use the custom F monogram and FABLE wordmark from `public/brand/`; do not restore the old monogram, old typeface, crown imagery, or black-and-gold styling.
-- See [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) for the current logo, palette, artwork and consistency rules.
+- See [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) for the logo and app palette, and [`docs/GAME_ART_GUIDE_AR.md`](docs/GAME_ART_GUIDE_AR.md) for the separate 3:4 cinematic artwork brief.
 - One fixed premium identity; no selectable themes.
 - Every screen has a deliberate responsive layout for both portrait and landscape.
 - No emoji in place of artwork or interface icons.

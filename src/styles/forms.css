@@ -136,3 +136,22 @@
 .about-card{background:linear-gradient(145deg,rgba(43,66,98,.72),rgba(28,45,74,.76));border-color:rgba(185,208,222,.16)}
 .about-card>span{color:#C9DCDD}.about-card p{color:#AAB8C6}.about-card small{color:#8FCFC5}
 @media(hover:hover){.add-player-button:hover{border-color:rgba(122,207,195,.7);background:rgba(122,207,195,.1)}}
+
+/* Accessible roster reordering controls. */
+.player-row-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.player-row-actions button{
+ display:grid;width:29px;height:29px;flex:0 0 29px;place-items:center;
+ padding:0;border:1px solid var(--app-line,var(--line));border-radius:9px;
+ background:color-mix(in srgb,var(--app-surface) 72%,transparent);
+ color:var(--app-muted,#AAB8C6);font-size:15px;cursor:pointer;
+ transition:transform .15s ease,border-color .15s ease,color .15s ease,background .15s ease;
+}
+.player-row-actions .player-order-button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.player-row-actions .player-remove-button{font-size:20px;color:var(--app-accent2,#E5A097)}
+.player-row-actions button:disabled{opacity:.22;cursor:default}
+.player-row-actions button:not(:disabled):active{transform:scale(.92)}
+.player-row-actions button:focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+@media(hover:hover){
+ .player-row-actions .player-order-button:not(:disabled):hover{border-color:var(--app-accent);color:var(--app-text);background:color-mix(in srgb,var(--app-accent) 12%,transparent)}
+ .player-row-actions .player-remove-button:not(:disabled):hover{border-color:var(--app-accent2);background:color-mix(in srgb,var(--app-accent2) 12%,transparent)}
+}

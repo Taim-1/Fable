@@ -13,7 +13,9 @@ import { resolveScreenOrientation } from '@/core/orientation';
 import { normalizePlayerNames } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
 import { pickSurpriseGame } from '@/core/game-discovery';
-import { playUiSound, resolveUiSoundCue } from '@/core/sound';
+import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
+import { triggerHaptic } from '@/core/haptics';
+import { ParticleField } from '@/app/components/ParticleField';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -97,6 +99,10 @@ export function App():JSX.Element {
  },[activeOrientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
+
+ useEffect(()=>{
+  if(!preferences.sound||preferences.musicVolume<=0)stopThemeAmbience();
+ },[preferences.sound,preferences.musicVolume]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
  const resetTournament=():boolean=>{
   const confirmed=window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?');
@@ -182,8 +188,13 @@ export function App():JSX.Element {
  },[session,selected,page]);
 
  return (
-  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={activeOrientation}>
+  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)const classes=[...button.classList];
+   const cue=resolveUiSoundCue(classes,button.dataset.sound);
+   playUiSound(preferences.sound,cue,preferences.masterVolume,preferences.effectsVolume);
+   triggerHaptic(preferences.haptics,resolveHapticCue(classes));
+   if(preferences.sound)startThemeAmbience(true,preferences.masterVolume,preferences.musicVolume,theme.id);}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={activeOrientation}>
    <div className="app-background-glow"/>
+   <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">
     {session
       ? <SessionLoadBoundary
@@ -200,7 +211,7 @@ export function App():JSX.Element {
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
-          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
+          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
    </div>

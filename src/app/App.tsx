@@ -23,7 +23,7 @@ const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(modu
 
 type Page='home'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
-const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'portrait',sound:true,reducedMotion:false};
+const defaultPreferences:Preferences={language:'ar',theme:'nebula',orientation:'portrait',performanceMode:'automatic',sound:true,haptics:true,masterVolume:.8,musicVolume:.24,effectsVolume:.72,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
  const stored=readStorage<unknown>('player-names',null);
@@ -69,6 +69,13 @@ export function App():JSX.Element {
   document.documentElement.style.setProperty('--app-accent',theme.accent);
   document.documentElement.style.setProperty('--app-coral',theme.accent2);
   document.documentElement.style.setProperty('--app-glow',theme.glow);
+  document.documentElement.style.setProperty('--app-panel',theme.panel);
+  document.documentElement.style.setProperty('--app-line',theme.line);
+  document.documentElement.style.setProperty('--app-text',theme.text);
+  document.documentElement.style.setProperty('--app-muted',theme.muted);
+  document.documentElement.style.setProperty('--app-atmosphere',theme.atmosphere);
+  document.documentElement.style.setProperty('--app-particle',theme.particle);
+  document.documentElement.dataset.performance=preferences.performanceMode;
   writeStorage('preferences',preferences);
  },[preferences,theme,activeOrientation]);
 

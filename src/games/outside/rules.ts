@@ -1,5 +1,5 @@
 export function selectOutsider(playerCount:number,random:()=>number=Math.random,previousIndex:number|null=null):number {
-  if(!Number.isSafeInteger(playerCount)||playerCount<3||playerCount>18)throw new RangeError('Outside the Story requires between three and eighteen players.');
+  if(!Number.isSafeInteger(playerCount)||playerCount<3||playerCount>20)throw new RangeError('Outside the Story requires between three and twenty players.');
   const eligible=Array.from({length:playerCount},(_,index)=>index).filter(index=>index!==previousIndex);
   const sample=random();
   const safeSample=Number.isFinite(sample)?Math.max(0,Math.min(.999999999,sample)):0;

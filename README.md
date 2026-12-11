@@ -102,6 +102,22 @@ The eight content categories are Food, Drinks, Places, Animals, Tools, Clothing,
 
 The full content target is 12,500 distinct, familiar concepts per category with Arabic, English, French, and Spanish labels. The release build remains gated until the complete packs pass validation. The current curated starter packs must not be described as the finished 100,000-concept library.
 
+**Current data checkpoint (not release-complete):** the bundled curated fallback contains 766 raw starter rows before category-pack merging and normalized duplicate filtering. The separately generated Wikidata source manifest currently contains 125 rows, distributed as follows:
+
+| Category | Curated fallback rows | Generated Wikidata rows |
+|---|---:|---:|
+| Food | 106 | 45 |
+| Drinks | 89 | 1 |
+| Places | 108 | 0 |
+| Animals | 104 | 3 |
+| Tools | 120 | 34 |
+| Clothing | 101 | 11 |
+| Sports | 55 | 19 |
+| Transportation | 83 | 12 |
+| **Total** | **766** | **125** |
+
+These are separate source counts, not a claim that the final runtime bank contains 891 unique concepts. The loader filters normalized duplicates when merging packs, and the complete 100,000-entry target remains unmet.
+
 ## Development
 
 Requirements: Node.js 20+, npm 10+, JDK 17 for Android builds, and Android SDK 34.

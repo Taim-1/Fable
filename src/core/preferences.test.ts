@@ -4,15 +4,24 @@ import { normalizePreferences } from '@/core/preferences';
 
 const defaults: Preferences = {
   language: 'ar',
-  theme: 'aurora',
+  theme: 'nebula',
   orientation: 'auto',
+  performanceMode: 'automatic',
   sound: true,
+  haptics: true,
+  masterVolume: 0.8,
+  musicVolume: 0.24,
+  effectsVolume: 0.72,
   reducedMotion: false,
 };
 
 describe('normalizePreferences', () => {
   it('keeps a complete valid preference object', () => {
-    const value: Preferences = { language: 'fr', theme: 'aurora', orientation: 'landscape', sound: false, reducedMotion: true };
+    const value: Preferences = {
+      language: 'fr', theme: 'frost', orientation: 'landscape',
+      performanceMode: 'balanced', sound: false, haptics: false,
+      masterVolume: 0.64, musicVolume: 0.18, effectsVolume: 0.9, reducedMotion: true,
+    };
     expect(normalizePreferences(value, defaults)).toEqual(value);
   });
 
@@ -22,30 +31,53 @@ describe('normalizePreferences', () => {
     expect(normalizePreferences('not-json-shaped-data', defaults)).toEqual(defaults);
   });
 
-  it('repairs unknown language and theme values without discarding valid toggles', () => {
+  it('migrates the former single-theme preference to the new default', () => {
+    const migrated = normalizePreferences({
+      language: 'en', theme: 'aurora', orientation: 'portrait',
+      sound: true, reducedMotion: false,
+    }, defaults);
+    expect(migrated.theme).toBe('nebula');
+    expect(migrated.language).toBe('en');
+    expect(migrated.orientation).toBe('portrait');
+    expect(migrated.performanceMode).toBe('automatic');
+  });
+
+  it('repairs unknown theme, mode and language values without discarding valid settings', () => {
     expect(normalizePreferences({
-      language: 'de', theme: 'purple-palace', orientation: 'auto', sound: false, reducedMotion: true,
+      language: 'de', theme: 'purple-palace', orientation: 'auto',
+      performanceMode: 'ultra', sound: false, haptics: true,
+      masterVolume: 0.4, musicVolume: 0.2, effectsVolume: 0.7, reducedMotion: true,
     }, defaults)).toEqual({
-      language: 'ar', theme: 'aurora', orientation: 'auto', sound: false, reducedMotion: true,
+      ...defaults,
+      sound: false,
+      haptics: true,
+      masterVolume: 0.4,
+      musicVolume: 0.2,
+      effectsVolume: 0.7,
+      reducedMotion: true,
     });
   });
 
-  it('repairs invalid individual fields independently', () => {
+  it('clamps volume values and independently repairs malformed fields', () => {
     expect(normalizePreferences({
-      language: 'en', theme: 'ice', orientation: 'diagonal', sound: 'off', reducedMotion: 0,
+      ...defaults,
+      masterVolume: 3,
+      musicVolume: -1,
+      effectsVolume: Number.NaN,
+      orientation: 'diagonal',
+      haptics: 'vibrate',
     }, defaults)).toEqual({
-      language: 'en', theme: 'aurora', orientation: 'auto', sound: true, reducedMotion: false,
+      ...defaults,
+      masterVolume: 1,
+      musicVolume: 0,
     });
   });
-});
 
-describe('orientation preference migration', () => {
   it.each(['portrait', 'landscape', 'auto'] as const)('accepts %s orientation', orientation => {
     expect(normalizePreferences({ ...defaults, orientation }, defaults).orientation).toBe(orientation);
   });
 
-  it('falls back safely for invalid or missing orientation values', () => {
-    expect(normalizePreferences({ ...defaults, orientation: 'sideways' }, defaults).orientation).toBe('auto');
-    expect(normalizePreferences({ language: 'ar' }, defaults).orientation).toBe('auto');
+  it.each(['automatic', 'balanced', 'battery-saver', 'safe-mode'] as const)('accepts %s performance mode', performanceMode => {
+    expect(normalizePreferences({ ...defaults, performanceMode }, defaults).performanceMode).toBe(performanceMode);
   });
 });

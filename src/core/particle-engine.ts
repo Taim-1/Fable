@@ -101,7 +101,7 @@ class WebGLParticleRenderer implements IParticleRenderer {
       'void main(){',
       '  vec2 uv = gl_PointCoord - vec2(0.5);',
       '  float distanceToCenter = length(uv);',
-      '  float alpha = smoothstep(0.5, 0.06, distanceToCenter) * v_alpha;',
+      '  float alpha = (1.0 - smoothstep(0.06, 0.5, distanceToCenter)) * v_alpha;',
       '  gl_FragColor = vec4(u_color, alpha);',
       '}',
     ].join('\n');

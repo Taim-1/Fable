@@ -1,16 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
-<defs><linearGradient id="bg" x1="30" y1="0" x2="600" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#49658D"/><stop offset="1" stop-color="#253B5D"/></linearGradient><linearGradient id="card" x1="150" y1="50" x2="480" y2="365" gradientUnits="userSpaceOnUse"><stop stop-color="#F7F6F1"/><stop offset="1" stop-color="#D8E3E5"/></linearGradient><linearGradient id="portrait" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#96CFC5"/><stop offset="1" stop-color="#577F9C"/></linearGradient><filter id="shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".27"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="640" height="420" rx="28" fill="url(#bg)"/><circle cx="500" cy="70" r="124" fill="#8DCFC5" opacity=".12"/><circle cx="118" cy="350" r="140" fill="#E6A097" opacity=".1"/>
-<g filter="url(#shadow)" transform="rotate(-5 315 210)">
- <rect x="136" y="38" width="344" height="344" rx="28" fill="url(#card)"/>
- <rect x="162" y="64" width="292" height="292" rx="18" fill="#E7ECEA"/>
- <rect x="183" y="87" width="250" height="173" rx="14" fill="url(#portrait)"/>
- <circle cx="309" cy="157" r="43" fill="#DDBBA6"/>
- <path d="M246 248c7-53 29-82 63-82s56 29 63 82H246Z" fill="#354D6E"/>
- <path d="M269 154c0-56 81-67 81 0-25-19-56-19-81 0Z" fill="#253B55"/>
- <rect x="187" y="282" width="174" height="10" rx="5" fill="#647E93" opacity=".45"/>
- <rect x="187" y="306" width="115" height="8" rx="4" fill="#647E93" opacity=".28"/>
-</g>
-<g filter="url(#shadow)"><circle cx="500" cy="284" r="73" fill="#E5A097"/><path d="M485 255c0-34 30-51 52-35 23 17 13 50-7 66-8 7-12 14-12 24" stroke="#FFF7F2" stroke-width="12" stroke-linecap="round"/><circle cx="519" cy="330" r="7" fill="#FFF7F2"/></g>
-<path d="M87 115c42-25 77-18 100 16" stroke="#A9DCD4" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="92" cy="116" r="9" fill="#E6A097"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none"><defs>
+<linearGradient id="bg" x1="25" y1="0" x2="575" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#332C2B"/><stop offset=".58" stop-color="#22252B"/><stop offset="1" stop-color="#111820"/></linearGradient>
+<radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="translate(300 310) rotate(90) scale(330 300)" gradientUnits="userSpaceOnUse"><stop stop-color="#C08A4A" stop-opacity=".30"/><stop offset="1" stop-color="#C08A4A" stop-opacity="0"/></radialGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF1D8"/><stop offset=".42" stop-color="#C99C67"/><stop offset=".72" stop-color="#E9C99A"/><stop offset="1" stop-color="#72513B"/></linearGradient>
+<linearGradient id="quiet" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#111820" stop-opacity="0"/><stop offset=".38" stop-color="#10151D" stop-opacity=".62"/><stop offset="1" stop-color="#0D1219" stop-opacity=".98"/></linearGradient>
+<filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>
+</defs><rect width="600" height="800" fill="url(#bg)"/><rect width="600" height="800" fill="url(#halo)"/>
+<circle cx="300" cy="327" r="210" fill="#E4C79F" opacity=".10" filter="url(#softGlow)"/>
+<path d="M300 123C205 123 161 200 170 320C178 433 225 514 300 548C375 514 422 433 430 320C439 200 395 123 300 123Z" fill="url(#metal)"/>
+<path d="M300 143C220 143 185 211 192 316C200 414 238 485 300 518C362 485 400 414 408 316C415 211 380 143 300 143Z" fill="#E9E1D2"/>
+<path d="M215 302C232 277 263 267 285 290C268 317 243 326 215 302Z" fill="#27303A"/><path d="M385 302C368 277 337 267 315 290C332 317 357 326 385 302Z" fill="#27303A"/>
+<path d="M300 302L280 381L300 397L320 381L300 302Z" fill="#BDA58A" opacity=".85"/><path d="M263 437C284 453 316 453 337 437" stroke="#8A6A5B" stroke-width="9" stroke-linecap="round"/>
+<path d="M300 112V80" stroke="#E8C99D" stroke-opacity=".56" stroke-width="3"/><circle cx="300" cy="69" r="9" fill="#E3B68A"/><rect width="600" height="800" fill="url(#quiet)"/></svg>

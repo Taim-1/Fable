@@ -29,5 +29,5 @@
         android:strokeLineCap="round"
         android:fillColor="#00000000"
         android:pathData="M65,51 L83,75" />
-    <circle android:fillColor="#FFC49A" android:cx="87" android:cy="82" android:radius="3.5" />
+    <path android:fillColor="#FFC49A" android:pathData="M83.5,82 A3.5,3.5 0 1,0 90.5,82 A3.5,3.5 0 1,0 83.5,82 Z" />
 </vector>

@@ -10,7 +10,7 @@ import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { resolveScreenOrientation } from '@/core/orientation';
-import { normalizePlayerNames } from '@/core/player-roster';
+import { normalizePlayerNames, movePlayerInRoster } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
 import { pickSurpriseGame } from '@/core/game-discovery';
 import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
@@ -147,6 +147,7 @@ export function App():JSX.Element {
    setSavedNames(nextNames);writeStorage('player-names',nextNames);
   }
  };
+ const movePlayer=(id:string,direction:'up'|'down')=>setPlayers(current=>movePlayerInRoster(current,id,direction));
  const startGame=(landscapeForDraw:boolean)=>{
   if(!selected)return;
   const clean=players.map(player=>({...player,name:player.name.trim()}));
@@ -217,7 +218,7 @@ export function App():JSX.Element {
           </Suspense>
         </SessionLoadBoundary>
       : selected
-        ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
+        ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onMove={movePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
           ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>

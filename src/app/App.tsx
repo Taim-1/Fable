@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import type { GameDefinition, OrientationMode, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
-import { THEMES } from '@/domain/themes';
+import { FABLE_THEME } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
@@ -25,7 +25,7 @@ const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(modu
 
 type Page='home'|'settings';
 interface Session {readonly game:GameDefinition;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
-const defaultPreferences:Preferences={language:'ar',theme:'nebula',orientation:'portrait',performanceMode:'automatic',sound:true,haptics:true,masterVolume:.8,musicVolume:.24,effectsVolume:.72,reducedMotion:false};
+const defaultPreferences:Preferences={language:'ar',orientation:'portrait',performanceMode:'automatic',sound:true,haptics:true,masterVolume:.8,musicVolume:.24,effectsVolume:.72,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
  const stored=readStorage<unknown>('player-names',null);
@@ -57,7 +57,7 @@ export function App():JSX.Element {
  // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
  const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
  const lastSurpriseGameId=useRef<string|null>(null);
- const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
+ const theme=FABLE_THEME;
  const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null,session?.landscapeForDraw??false);
  const copy=messages[preferences.language];
 
@@ -201,7 +201,7 @@ export function App():JSX.Element {
     triggerHaptic(preferences.haptics,resolveHapticCue(classes));
     if(preferences.sound)startThemeAmbience(true,preferences.masterVolume,preferences.musicVolume,theme.id);
    }}
-   dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={activeOrientation}>
+   dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={theme.id} data-orientation={activeOrientation}>
    <div className="app-background-glow"/>
    <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">

@@ -4,7 +4,6 @@ import { normalizePreferences } from '@/core/preferences';
 
 const defaults: Preferences = {
   language: 'ar',
-  theme: 'nebula',
   orientation: 'auto',
   performanceMode: 'automatic',
   sound: true,
@@ -18,7 +17,7 @@ const defaults: Preferences = {
 describe('normalizePreferences', () => {
   it('keeps a complete valid preference object', () => {
     const value: Preferences = {
-      language: 'fr', theme: 'frost', orientation: 'landscape',
+      language: 'fr', orientation: 'landscape',
       performanceMode: 'balanced', sound: false, haptics: false,
       masterVolume: 0.64, musicVolume: 0.18, effectsVolume: 0.9, reducedMotion: true,
     };
@@ -31,18 +30,18 @@ describe('normalizePreferences', () => {
     expect(normalizePreferences('not-json-shaped-data', defaults)).toEqual(defaults);
   });
 
-  it('migrates the former single-theme preference to the new default', () => {
+  it('ignores legacy saved theme values while preserving the other preferences', () => {
     const migrated = normalizePreferences({
       language: 'en', theme: 'aurora', orientation: 'portrait',
       sound: true, reducedMotion: false,
     }, defaults);
-    expect(migrated.theme).toBe('nebula');
+    expect(migrated).not.toHaveProperty('theme');
     expect(migrated.language).toBe('en');
     expect(migrated.orientation).toBe('portrait');
     expect(migrated.performanceMode).toBe('automatic');
   });
 
-  it('repairs unknown theme, mode and language values without discarding valid settings', () => {
+  it('repairs invalid language and mode values without discarding valid settings', () => {
     expect(normalizePreferences({
       language: 'de', theme: 'purple-palace', orientation: 'auto',
       performanceMode: 'ultra', sound: false, haptics: true,

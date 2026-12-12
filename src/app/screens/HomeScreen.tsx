@@ -189,7 +189,7 @@ export function HomeScreen({
                 <span className="home-v3-card-shade"/>
                 <span className="home-v3-card-top">
                   <span className="home-v3-game-symbol"><GameSymbol gameId={game.id}/></span>
-                  <span className="home-v3-card-number">{String(activePage * pageSize + index + 1).padStart(2, '0')}</span>
+                  <span className="home-v3-card-number">{String(activePage * 4 + index + 1).padStart(2, '0')}</span>
                 </span>
                 <span className="home-v3-card-content">
                   <strong>{game.name[language]}</strong>

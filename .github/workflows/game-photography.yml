@@ -49,7 +49,7 @@ jobs:
       - name: Install app dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Download genuine photos and validate local JPEG assets
+      - name: Download original-resolution photographs and validate JPEG assets
         run: node scripts/sync-game-photos.mjs
 
       - name: Type check and unit tests
@@ -103,7 +103,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/games/photos public/brand/nightverse-world.jpg android/app/src/main/assets/public
+          git add public/games/photos public/brand/nightverse-world.jpg
           if git diff --cached --quiet; then
             echo "Photographs already match the committed assets."
             exit 0

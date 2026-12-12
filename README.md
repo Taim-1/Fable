@@ -60,7 +60,7 @@ FABLE uses one permanent NightVerse-inspired palette. There is no theme picker.
 | Moon Pearl text | `#F4F5FF` |
 | Cool Mist secondary text | `#B8C4E8` |
 
-The photographs are bundled locally. They are included in the web build and Android package; the app does not fetch game art from a remote image host at runtime. Photo authors, source pages, and license details are recorded in [the photo credits file](public/games/photos/credits.json).
+The photographs are downloaded from their original source JPEGs without resizing, cropping, or quality reduction. They are bundled locally in the web build and Android package; the app does not fetch game art from a remote image host at runtime. Their dimensions, byte sizes, authors, source pages, and license details are recorded in [the photo credits file](public/games/photos/credits.json). We do not add duplicate files, empty files, artificial padding, or unrelated media to inflate the app size.
 
 ## Product principles
 

@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const MAX_PHOTO_BYTES = 48 * 1024 * 1024;
+const MIN_PHOTO_BYTES = 20 * 1024;
 
 const PHOTOS = Object.freeze([
   {
@@ -11,8 +13,7 @@ const PHOTOS = Object.freeze([
     author: 'Taylor Friehl',
     page: 'https://unsplash.com/photos/white-fedora-hat-on-brown-wooden-table-If65fnaArJ0',
     alt: 'A white fedora resting on a wooden table in a dim room.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'outside.jpg',
@@ -20,8 +21,7 @@ const PHOTOS = Object.freeze([
     author: 'Enfocus Collective',
     page: 'https://unsplash.com/photos/person-walking-toward-mountain-lake-mq8yqvy6rtM',
     alt: 'A traveller looking across a mountain lake.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'who.jpg',
@@ -29,8 +29,7 @@ const PHOTOS = Object.freeze([
     author: 'Manish Patel',
     page: 'https://unsplash.com/photos/a-silhouette-of-a-person-standing-in-a-dark-room-EhWapeRklYM',
     alt: 'A person seen as a silhouette in a dramatic beam of light.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'word.jpg',
@@ -38,8 +37,7 @@ const PHOTOS = Object.freeze([
     author: 'Amanda Lawrence',
     page: 'https://unsplash.com/photos/a-notebook-with-a-pen-and-some-crayons-on-a-table-8FIvrakVCps',
     alt: 'A notebook, pen, and drawing materials on a desk.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'charades.jpg',
@@ -47,8 +45,7 @@ const PHOTOS = Object.freeze([
     author: 'JIWON KANG',
     page: 'https://unsplash.com/photos/two-theatrical-masks-hang-near-a-horse-puppet-VrCf2Kv2ixE',
     alt: 'Theatrical masks and stage objects.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'most-likely.jpg',
@@ -56,8 +53,7 @@ const PHOTOS = Object.freeze([
     author: '2H Media',
     page: 'https://unsplash.com/photos/a-man-sitting-at-a-table-playing-a-board-game-7gagNAbWocg',
     alt: 'Friends playing a tabletop game together.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'word-chain.jpg',
@@ -65,8 +61,7 @@ const PHOTOS = Object.freeze([
     author: 'Markus Winkler',
     page: 'https://unsplash.com/photos/a-wooden-table-topped-with-scrabble-tiles-spelling-the-word-queen-tqyb0ZJ2UK8',
     alt: 'Wooden letter tiles scattered across a table.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'draw.jpg',
@@ -74,8 +69,7 @@ const PHOTOS = Object.freeze([
     author: 'Vitaly Gariev',
     page: 'https://unsplash.com/photos/young-woman-drawing-at-a-desk-with-art-supplies-f_vDqj1fZsU',
     alt: 'An artist drawing at a desk with art supplies.',
-    width: 1200,
-    height: 1500,
+    directory: 'public/games/photos',
   },
   {
     file: 'nightverse-world.jpg',
@@ -83,73 +77,141 @@ const PHOTOS = Object.freeze([
     author: 'Stefan Szankowski',
     page: 'https://unsplash.com/photos/castle-illuminated-at-night-with-water-reflection-Eu9pDPPPeJk',
     alt: 'An illuminated castle reflected in dark water at night.',
-    width: 2200,
-    height: 900,
     directory: 'public/brand',
   },
 ]);
 
-function imageUrl(photo) {
-  const params = new URLSearchParams({
-    fit: 'crop',
-    crop: 'entropy',
-    w: String(photo.width),
-    h: String(photo.height),
-    q: '84',
-    fm: 'jpg',
-  });
-  return 'https://images.unsplash.com/' + photo.photoId + '?' + params.toString();
+function originalPhotoUrl(photo) {
+  // No width, height, crop, quality, or format transformation is applied.
+  // This requests the original source image rather than a resized card thumbnail.
+  return 'https://images.unsplash.com/' + photo.photoId;
 }
 
-async function download(photo) {
-  const directory = photo.directory ?? 'public/games/photos';
-  const destination = join(ROOT, directory, photo.file);
+function readJpegDimensions(bytes) {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    throw new Error('Downloaded file is not a JPEG image.');
+  }
+
+  const sofMarkers = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7,
+    0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  ]);
+
+  let offset = 2;
+  while (offset + 4 < bytes.length) {
+    if (bytes[offset] !== 0xff) {
+      offset += 1;
+      continue;
+    }
+
+    while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+    const marker = bytes[offset];
+    offset += 1;
+
+    // Standalone markers do not carry a length field.
+    if (marker === 0xd8 || marker === 0xd9 || marker === 0x01
+      || (marker >= 0xd0 && marker <= 0xd7)) continue;
+
+    if (offset + 2 > bytes.length) break;
+    const segmentLength = bytes.readUInt16BE(offset);
+    if (segmentLength < 2 || offset + segmentLength > bytes.length) break;
+
+    if (sofMarkers.has(marker)) {
+      const height = bytes.readUInt16BE(offset + 3);
+      const width = bytes.readUInt16BE(offset + 5);
+      if (width > 0 && height > 0) return { width, height };
+      break;
+    }
+
+    offset += segmentLength;
+  }
+
+  throw new Error('JPEG dimensions could not be read from the original image.');
+}
+
+async function downloadOriginal(photo) {
+  const destination = join(ROOT, photo.directory, photo.file);
   await mkdir(dirname(destination), { recursive: true });
 
-  const response = await fetch(imageUrl(photo), {
+  const response = await fetch(originalPhotoUrl(photo), {
     headers: {
       'User-Agent': 'FABLE-Offline-Game-Photography/1.0',
       Accept: 'image/jpeg',
     },
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(60_000),
   });
+
   if (!response.ok) {
-    throw new Error(photo.file + ': photo download returned HTTP ' + response.status);
+    throw new Error(photo.file + ': original image download returned HTTP ' + response.status);
   }
 
   const mediaType = (response.headers.get('content-type') ?? '').split(';')[0].trim();
   if (mediaType !== 'image/jpeg' && mediaType !== 'image/jpg') {
-    throw new Error(photo.file + ': expected JPEG, received ' + (mediaType || 'unknown content type'));
+    throw new Error(photo.file + ': expected original JPEG, received ' + (mediaType || 'unknown content type'));
   }
 
   const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length < 20_000 || bytes.length > 4_000_000
-    || bytes[0] !== 0xff || bytes[1] !== 0xd8
+  if (bytes.length < MIN_PHOTO_BYTES || bytes.length > MAX_PHOTO_BYTES
     || bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) {
-    throw new Error(photo.file + ': invalid or implausible JPEG file (' + bytes.length + ' bytes)');
+    throw new Error(photo.file + ': invalid or implausible original JPEG (' + bytes.length + ' bytes)');
   }
 
+  const dimensions = readJpegDimensions(bytes);
   await writeFile(destination, bytes);
-  return { file: directory + '/' + photo.file, bytes: bytes.length };
+
+  return {
+    file: photo.directory + '/' + photo.file,
+    bytes: bytes.length,
+    width: dimensions.width,
+    height: dimensions.height,
+    source: photo.page,
+    author: photo.author,
+  };
 }
 
 export async function syncGamePhotos() {
   const results = [];
   for (const photo of PHOTOS) {
-    results.push(await download(photo));
-    console.log('Verified ' + photo.file + ' (' + results.at(-1).bytes.toLocaleString('en-US') + ' bytes)');
+    const result = await downloadOriginal(photo);
+    results.push(result);
+    console.log(
+      'Downloaded original ' + photo.file + ': ' +
+      result.width + '×' + result.height + ', ' +
+      result.bytes.toLocaleString('en-US') + ' bytes',
+    );
   }
 
   const credits = {
     generatedAt: new Date().toISOString(),
     license: 'Unsplash License',
-    note: 'Photographs are bundled locally in FABLE. They are not loaded from a remote host at runtime.',
-    photos: PHOTOS.map(({ file, author, page, alt }) => ({ file, author, page, alt })),
+    downloadPolicy: 'Original source JPEG bytes; no resizing, cropping, or quality reduction.',
+    note: 'Photographs are bundled locally in FABLE and do not load from remote image hosts at runtime.',
+    photos: PHOTOS.map(photo => ({
+      file: photo.directory + '/' + photo.file,
+      author: photo.author,
+      page: photo.page,
+      alt: photo.alt,
+      originalImageUrl: originalPhotoUrl(photo),
+      dimensions: results.find(item => item.file === photo.directory + '/' + photo.file)
+        ? {
+            width: results.find(item => item.file === photo.directory + '/' + photo.file).width,
+            height: results.find(item => item.file === photo.directory + '/' + photo.file).height,
+          }
+        : null,
+    })),
   };
-  const creditsPath = join(ROOT, 'public/games/photos/credits.json');
-  await writeFile(creditsPath, JSON.stringify(credits, null, 2) + '\n', 'utf8');
 
-  console.log('Bundled and verified ' + results.length + ' real photographic images.');
+  await writeFile(
+    join(ROOT, 'public/games/photos/credits.json'),
+    JSON.stringify(credits, null, 2) + '\n',
+    'utf8',
+  );
+
+  const totalBytes = results.reduce((sum, item) => sum + item.bytes, 0);
+  console.log(
+    'Bundled ' + results.length + ' original photographs; total ' +
+    totalBytes.toLocaleString('en-US') + ' bytes.',
+  );
   return results;
 }
 

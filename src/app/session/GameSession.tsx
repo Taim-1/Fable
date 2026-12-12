@@ -511,7 +511,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
     <GameHero
       gameId={game.id}
       accent={game.accent}
-      eyebrow={game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):(language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL')}
+      eyebrow={game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:(OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]??game.name[language])):(language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL')}
       title={game.name[language]}
       variant="session"
     />

@@ -9,7 +9,7 @@ The result should feel like a complete social game universe: mysterious and atmo
 ## Visual pillars
 
 - Cinematic night environments with a clear foreground, middle distance, and background.
-- A deep navy/indigo base with theme-aware color accents.
+- One fixed Midnight Sapphire base with soft jade and muted rose accents.
 - Soft light, selective glow, layered glass surfaces, and restrained metallic details.
 - Large original game art; every game has its own visual metaphor and game-specific accent.
 - Readable typography and clear touch targets. Effects must never obscure information or controls.
@@ -21,26 +21,23 @@ The result should feel like a complete social game universe: mysterious and atmo
 - The app wordmark is live text in `src/app/components/Brand.tsx` to avoid font rendering and stretch inconsistencies.
 - Keep the mark and wordmark independently sized.
 - Keep one brand lockup in the home header; do not duplicate large logos across the hero.
-- Keep the logo readable against all ten theme palettes.
+- Keep the logo readable against the fixed Midnight Sapphire palette.
 
-## Theme system
+## Fixed FABLE palette
 
-Ten selectable themes must change the shared application environment, not merely one button color:
+FABLE has one permanent visual identity. There is no theme picker and no user-selectable palette.
 
-1. Violet Night
-2. Ember
-3. Frost
-4. Nebula
-5. Dark Neon
-6. Royal Gold
-7. Ocean Blue
-8. Crimson
-9. Emerald Forest
-10. Cyberpunk
+| Role | Token | Hex |
+|---|---|---|
+| Background | Midnight Sapphire | `#1C2D4A` |
+| Surface | Sapphire Surface | `#2B4262` |
+| Panel | Slate Blue | `#344F78` |
+| Primary accent | Soft Jade | `#7ACFC3` |
+| Secondary accent | Muted Rose | `#E5A097` |
+| Main text | Pearl | `#F4F5F3` |
+| Supporting text | Cool Mist | `#C1CAD7` |
 
-Each theme owns its background, surfaces, panel color, primary and secondary accents, glow, atmosphere gradient, borders, text/muted colors, and particle tint. The current theme must also tint the shared WebGL world canvas.
-
-Game card accents remain unique per game so users can distinguish the catalogue even when switching themes.
+The same palette owns the application background, surfaces, highlights, atmospheric gradient, borders, typography, and particle tint. Game card accents remain individually recognizable within this fixed brand system.
 
 ## 3D world rendering
 
@@ -58,7 +55,7 @@ Game card accents remain unique per game so users can distinguish the catalogue 
 - Use spring-like transitions for entry and selection, but prefer short feedback for repeated controls.
 - Buttons need pressed, focus-visible, selected, and disabled states.
 - Honor reduced motion throughout shared transitions and ambient effects.
-- Maintain good contrast in every theme, including Arabic text.
+- Maintain good contrast throughout the fixed palette, including Arabic text.
 
 ## Game artwork
 

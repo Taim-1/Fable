@@ -161,6 +161,7 @@ export function App():JSX.Element {
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
+  // Fade route content only; never transform this parent so fixed FABLE navigation stays viewport-anchored.
   const screenKey=session?`session:${session.game.id}`:selected?`setup:${selected.id}`:page;
 
  useEffect(()=>{

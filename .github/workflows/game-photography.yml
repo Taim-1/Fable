@@ -89,9 +89,11 @@ jobs:
         run: |
           set -euo pipefail
           for image in mafia outside who word charades most-likely word-chain draw; do
-            test -s "dist/games/photos/$image.jpg"
+            test -s "dist/games/photos/$image.webp"
+            test -s "assets/photo-originals/games/$image.jpg"
           done
-          test -s dist/brand/nightverse-world.jpg
+          test -s dist/brand/nightverse-world.webp
+          test -s assets/photo-originals/brand/nightverse-world.jpg
           test -s dist/games/photos/credits.json
           echo "Verified all eight local game photographs and the NightVerse hero in dist/."
 

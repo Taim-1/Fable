@@ -5,7 +5,7 @@ interface BrandProps {
   readonly className?: string;
 }
 
-/** Separate vector mark and live text wordmark keep the logo crisp at all sizes. */
+/** NightVerse lockup used across the FABLE game universe. */
 export function Brand({ compact = false, className = '' }: BrandProps): JSX.Element {
   return (
     <div
@@ -13,10 +13,10 @@ export function Brand({ compact = false, className = '' }: BrandProps): JSX.Elem
         .filter(Boolean)
         .join(' ')}
       role="img"
-      aria-label="FABLE"
+      aria-label="NIGHTVERSE"
     >
-      <img className="brand-mark" src="/brand/fable-mark.svg" alt="" draggable={false} />
-      <span className="brand-wordmark" aria-hidden="true">FABLE</span>
+      <img className="brand-mark" src="/brand/nightverse-mark.svg" alt="" draggable={false} />
+      <span className="brand-wordmark" aria-hidden="true">NIGHTVERSE</span>
     </div>
   );
 }

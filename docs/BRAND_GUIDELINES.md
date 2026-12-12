@@ -15,9 +15,9 @@ FABLE is an offline-first, shared-device party game with eight approved games. I
 
 ## Brand mark and wordmark
 
-- Keep the FABLE name and existing custom F mark.
-- Use the shared `Brand` component in home, setup, session, and about screens.
-- The NightVerse reference supplies the atmosphere and interface layout; it does not rename the product or add an account requirement.
+- Use the NIGHTVERSE monogram and spaced NIGHTVERSE wordmark shown in the approved reference.
+- Use the shared `Brand` component consistently in home, setup, session, and about screens.
+- FABLE remains the repository and game collection identity; NIGHTVERSE is the visible universe brand used by the app shell.
 
 ## Fixed FABLE palette
 

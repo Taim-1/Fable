@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { MotionStyle } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
@@ -74,9 +75,6 @@ function SettingsIcon(): JSX.Element {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="m19.2 14.8.8.6-1.6 2.8-1-.5a6.8 6.8 0 0 1-1.6.9l-.2 1.2H8.5l-.2-1.2a6.8 6.8 0 0 1-1.6-.9l-1 .5-1.6-2.8.8-.6a7 7 0 0 1 0-1.9l-.8-.6 1.6-2.8 1 .5a6.8 6.8 0 0 1 1.6-.9l.2-1.2h7.1l.2 1.2a6.8 6.8 0 0 1 1.6.9l1-.5 1.6 2.8-.8.6a7 7 0 0 1 0 1.9Z"/></svg>;
 }
 
-function SearchIcon(): JSX.Element {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
-}
 
 function UsersIcon(): JSX.Element {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.3a3.5 3.5 0 0 1 0 6.7M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"/></svg>;
@@ -119,12 +117,17 @@ export function HomeScreen({
   reducedMotion,
 }: Props): JSX.Element {
   const rtl = language === 'ar';
+  const [catalogPage, setCatalogPage] = useState(0);
+  const pageSize = 4;
   const filtered = games.filter(game =>
     [game.name[language], game.tagline[language], game.description[language]]
       .join(' ')
       .toLocaleLowerCase(language)
       .includes(query.toLocaleLowerCase(language)),
   );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const activePage = Math.min(catalogPage, pageCount - 1);
+  const visibleGames = filtered.slice(activePage * pageSize, (activePage + 1) * pageSize);
 
   const scrollToGames = (): void => {
     document.getElementById('home-v3-games')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -142,9 +145,11 @@ export function HomeScreen({
       <header className="home-v3-header">
         <Brand />
         <div className="home-v3-header-actions">
-          <span className="home-v3-offline"><i aria-hidden="true"/>{copy.offline}</span>
           <label className="home-v3-language">
-            <span className="home-v3-language-globe" aria-hidden="true">◎</span>
+            <svg className="home-v3-language-globe" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.5 12h17M12 3c2.3 2.5 3.4 5.5 3.4 9S14.3 18.5 12 21M12 3C9.7 5.5 8.6 8.5 8.6 12s1.1 6.5 3.4 9"/>
+            </svg>
             <select
               aria-label={copy.language}
               value={language}
@@ -157,8 +162,11 @@ export function HomeScreen({
             </select>
             <span className="home-v3-language-chevron" aria-hidden="true">⌄</span>
           </label>
-          <button type="button" className="home-v3-settings" onClick={() => onPage('settings')} aria-label={copy.settings} title={copy.settings}>
-            <SettingsIcon/>
+          <button type="button" className="home-v3-profile" onClick={() => onPage('settings')} aria-label={copy.settings} title={copy.settings}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="7.5" r="3.5" fill="currentColor" stroke="none"/>
+              <path d="M5 20c.4-4.1 2.7-6.2 7-6.2s6.6 2.1 7 6.2" fill="currentColor" stroke="none"/>
+            </svg>
           </button>
         </div>
       </header>
@@ -168,24 +176,74 @@ export function HomeScreen({
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>
-          <h1 id="home-v3-title"><span>{copy.heroWelcome}</span><strong>FABLE</strong></h1>
+          <h1 id="home-v3-title"><span>{copy.heroWelcome}</span><strong>NightVerse</strong></h1>
           <p>{copy.heroSubtitle}</p>
-          <button type="button" className="home-v3-cta" onClick={onSurpriseGame}>
-            <span>{copy.chooseRandom}</span>
-            <ArrowIcon/>
-          </button>
-        </div>
-        <div className="home-v3-world-count" aria-hidden="true">
-          <strong>{String(games.length).padStart(2, '0')}</strong>
-          <span>{language === 'ar' ? 'ألعاب' : language === 'fr' ? 'JEUX' : language === 'es' ? 'JUEGOS' : 'GAMES'}</span>
-          <i/>
-        </div>
-        <div className="home-v3-hero-footer">
-          <span><i className="home-v3-live-dot"/>{copy.offline}</span>
-          <span className="home-v3-hero-divider"/>
-          <span>{games.length} {copy.playersLabel === 'players' ? 'ORIGINAL GAMES' : (language === 'ar' ? 'ألعاب أصلية' : language === 'fr' ? 'JEUX ORIGINAUX' : 'JUEGOS ORIGINALES')}</span>
         </div>
       </section>
+
+      <section id="home-v3-games" className="home-v3-catalog" aria-label={copy.games}>
+        <div className="home-v3-game-grid">
+          {visibleGames.map((game, index) => (
+            <motion.button
+              type="button"
+              key={game.id}
+              className="home-v3-game-card game-card"
+              style={{ '--game-accent': game.accent } as MotionStyle}
+              onClick={() => onSelect(game)}
+              aria-label={game.name[language] + '. ' + game.tagline[language]}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileTap={reducedMotion ? undefined : { scale: .985 }}
+              transition={{ duration: reducedMotion ? 0 : .22, delay: reducedMotion ? 0 : Math.min(index * .035, .2) }}
+            >
+              <span className="home-v3-card-art">
+                <GameArt gameId={game.id}/>
+                <span className="home-v3-card-shade"/>
+                <span className="home-v3-card-top">
+                  <span className="home-v3-game-symbol"><GameSymbol gameId={game.id}/></span>
+                  <span className="home-v3-card-number">{String(activePage * pageSize + index + 1).padStart(2, '0')}</span>
+                </span>
+                <span className="home-v3-card-content">
+                  <strong>{game.name[language]}</strong>
+                  <small>{game.description[language]}</small>
+                  <span className="home-v3-card-meta">
+                    <span className="home-v3-player-count"><UsersIcon/>{game.minPlayers}–{game.maxPlayers} {copy.playersLabel}</span>
+                    <span className="home-v3-card-arrow"><ArrowIcon/></span>
+                  </span>
+                </span>
+              </span>
+            </motion.button>
+          ))}
+        </div>
+
+        {filtered.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
+
+        {pageCount > 1 && (
+          <div className="home-v3-pagination" role="group" aria-label={language === 'ar' ? 'صفحات الألعاب' : language === 'fr' ? 'Pages des jeux' : language === 'es' ? 'Páginas de juegos' : 'Game pages'}>
+            {Array.from({ length: pageCount }, (_, index) => (
+              <button
+                type="button"
+                key={index}
+                className={activePage === index ? 'active' : ''}
+                aria-label={language === 'ar' ? `الصفحة ${index + 1}` : language === 'fr' ? `Page ${index + 1}` : language === 'es' ? `Página ${index + 1}` : `Page ${index + 1}`}
+                aria-pressed={activePage === index}
+                onClick={() => setCatalogPage(index)}
+              >
+                <span/>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <footer className="home-v3-footer">
+        <div className="home-v3-footer-message">
+          <span className="home-v3-footer-spark" aria-hidden="true">✦</span>
+          <span><strong>{copy.goodVibes}</strong><small>{copy.goodVibesHint}</small></span>
+          <button type="button" onClick={onSurpriseGame} aria-label={copy.chooseRandom}><ArrowIcon/></button>
+        </div>
+        <p className="home-v3-signature" aria-label="More Than Games">More<br/>Than Games</p>
+      </footer>
 
       {tournament.length > 0 && (
         <section className="home-v3-scores tournament-panel" aria-label={copy.sessionScores}>
@@ -227,75 +285,6 @@ export function HomeScreen({
           </details>
         </section>
       )}
-
-      <section id="home-v3-games" className="home-v3-catalog" aria-labelledby="home-v3-games-title">
-        <div className="home-v3-section-heading">
-          <div>
-            <span className="home-v3-section-kicker">{copy.collectionEyebrow}</span>
-            <h2 id="home-v3-games-title">{copy.games}</h2>
-            <p>{copy.subtitle}</p>
-          </div>
-          <span className="home-v3-count"><strong>{String(filtered.length).padStart(2, '0')}</strong><small>/ {String(games.length).padStart(2, '0')}</small></span>
-        </div>
-
-        <div className="home-v3-search">
-          <SearchIcon/>
-          <input
-            value={query}
-            onChange={event => onQuery(event.target.value)}
-            placeholder={copy.search}
-            aria-label={copy.search}
-          />
-          {query && (
-            <button type="button" onClick={() => onQuery('')} aria-label={language === 'ar' ? 'مسح البحث' : language === 'fr' ? 'Effacer la recherche' : language === 'es' ? 'Borrar búsqueda' : 'Clear search'}>×</button>
-          )}
-        </div>
-
-        <div className="home-v3-game-grid">
-          {filtered.map((game, index) => (
-            <motion.button
-              type="button"
-              key={game.id}
-              className="home-v3-game-card game-card"
-              style={{ '--game-accent': game.accent } as MotionStyle}
-              onClick={() => onSelect(game)}
-              aria-label={game.name[language] + '. ' + game.tagline[language]}
-              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileTap={reducedMotion ? undefined : { scale: .985 }}
-              transition={{ duration: reducedMotion ? 0 : .22, delay: reducedMotion ? 0 : Math.min(index * .035, .2) }}
-            >
-              <span className="home-v3-card-art">
-                <GameArt gameId={game.id}/>
-                <span className="home-v3-card-shade"/>
-                <span className="home-v3-card-top">
-                  <span className="home-v3-game-symbol"><GameSymbol gameId={game.id}/></span>
-                  <span className="home-v3-card-number">{String(index + 1).padStart(2, '0')}</span>
-                </span>
-                <span className="home-v3-card-content">
-                  <strong>{game.name[language]}</strong>
-                  <small>{game.description[language]}</small>
-                  <span className="home-v3-card-meta">
-                    <span className="home-v3-player-count"><UsersIcon/>{game.minPlayers}–{game.maxPlayers} {copy.playersLabel}</span>
-                    <span className="home-v3-card-arrow"><ArrowIcon/></span>
-                  </span>
-                </span>
-              </span>
-            </motion.button>
-          ))}
-        </div>
-
-        {filtered.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
-      </section>
-
-      <footer className="home-v3-footer">
-        <div className="home-v3-footer-message">
-          <span className="home-v3-footer-spark" aria-hidden="true">✦</span>
-          <span><strong>{copy.goodVibes}</strong><small>{copy.goodVibesHint}</small></span>
-          <button type="button" onClick={onSurpriseGame} aria-label={copy.chooseRandom}><ArrowIcon/></button>
-        </div>
-        <p>FABLE <span>·</span> ONE SHARED UNIVERSE</p>
-      </footer>
 
       <nav className="home-v3-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي' : language === 'fr' ? 'Navigation principale' : language === 'es' ? 'Navegación principal' : 'Main navigation'}>
         <button type="button" className="active" aria-current="page" onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}>

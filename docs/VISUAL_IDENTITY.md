@@ -31,9 +31,11 @@ This is one permanent application identity. Do not introduce a theme picker or u
 
 ## Layout
 
-- The home hero places the FABLE wordmark and welcome copy over a wide, atmospheric photographic scene.
-- Desktop shows four photographic game cards in a row when space allows.
-- Tablet and portrait layouts reflow to two columns; small screens preserve readable text and touch targets.
+- The home page follows the supplied NightVerse reference: lockup at top-left; language and circular profile controls at top-right; wide photographic hero with the “PLAY · CONNECT · EXPLORE” eyebrow, “Welcome to NightVerse” title, and one-line promise.
+- Desktop displays four large photographic cards at once. The eight approved games are split into two pages of four, with the two slim pagination indicators directly below the cards.
+- Cards use full-bleed photos with the icon badge, clear title, short description, player count, and circular arrow action in the lower gradient.
+- The bottom composition contains the left invitation pill, centered Home/Games/Settings glass navigation, and the handwritten “More Than Games” signature on the right.
+- Tablet and portrait layouts reflow to two columns while preserving the same photo-led composition and touch targets.
 - Use large rounded cards, thin game-specific accent borders, quiet ambient glow, and a compact translucent navigation surface.
 - Arabic remains RTL; English, French, and Spanish remain LTR.
 - Motion must be smooth, deliberate, and disabled or reduced when the user requests reduced motion.

@@ -1,54 +1,46 @@
 # FABLE visual identity
 
-This is the current visual direction for FABLE. Treat it as the source of truth for brand and interface work until the product owner selects a different direction.
+## Visual direction
 
-## Brand personality
+FABLE uses the cinematic NightVerse visual language shown in the approved reference: a deep midnight-blue world, a large atmospheric night landscape, a restrained violet-blue glow, and individual photographic scenes for every game. It should feel immersive and premium without making play difficult to read.
 
-FABLE is a premium social party-game experience. The brand should feel confident, elegant, memorable, warm, and lively. It must not look childish, corporate, royal, or like a luxury hotel.
-
-## Logo system
-
-- The primary symbol is a custom flowing **F** monogram built from broad rounded strokes and a subtle mint-to-coral ribbon finish.
-- The letter F is intentionally bespoke. Do not revive the old F shape or its old font.
-- No crown, royal decoration, generic play-button mark, or stacked chat-card symbol.
-- Use the dedicated vector assets: `/brand/fable-mark.svg` and `/brand/fable-wordmark.svg`.
-- Pair the symbol and wordmark in app headers, hero areas, game sessions, about screens, promotional art, and native launcher resources.
-- Do not use a default serif luxury font for the FABLE wordmark.
-
-## Color direction
+## Fixed palette
 
 | Role | Color | Hex |
 |---|---|---|
-| Background | Midnight Sapphire | `#1C2D4A` |
-| Surface | Sapphire Surface | `#2B4262` |
-| Panel | Slate Blue | `#344F78` |
-| Primary accent | Soft Jade | `#7ACFC3` |
-| Secondary accent | Muted Rose | `#E5A097` |
-| Main text | Pearl | `#F4F5F3` |
-| Supporting text | Cool Mist | `#C1CAD7` |
+| Background | Deep Night | `#080F22` |
+| Surface | Midnight Blue | `#121F3D` |
+| Panel | Night Sapphire | `#1C2C50` |
+| Primary accent | Luminous Blue | `#8EA4FF` |
+| Secondary accent | Soft Violet | `#C99DFF` |
+| Main text | Moon Pearl | `#F4F5FF` |
+| Supporting text | Cool Mist | `#B8C4E8` |
 
-This is FABLE's one fixed palette; do not add a user-selectable theme system. Avoid purple as the core palette, black-and-gold/champagne, muddy brown/grey panels, and excessive glass effects. Use the approved sapphire, jade, rose, pearl, and cool-mist tokens consistently.
+This is one permanent application identity. Do not introduce a theme picker or unrelated palettes. Each game's card may use its own restrained accent, while the overall world stays dark blue and cinematic.
 
-## Game imagery
+## Photography
 
-- All eight approved games have individual 640 × 420 bundled vector scenes in `public/games/`.
-- Game artwork should be the main visual within each home card, not a tiny decorative icon.
-- Keep the artwork full-width, prominent, and visible in portrait layouts.
-- Repeat the selected game's visual in the setup hero and in-game title banner.
-- Artwork is bundled locally and must remain available offline.
-- Do not replace these illustrations with emoji or generic symbol-only tiles.
-- Future photographic art must have clear redistribution rights and be bundled locally before use.
+- Every approved game has its own real photographic image, bundled as a local JPG under `public/games/photos/`.
+- Game cards use the photograph as a full-bleed background with a dark bottom gradient, clear title, short description, player count, and a visible action affordance.
+- The same image is reused on the game's setup and live-session screens to keep each game visually recognizable.
+- The home hero uses a real night-time castle-and-water photograph, cropped as a wide cinematic panorama.
+- Images must be downloaded and packaged locally; no screen may depend on a live third-party image URL.
+- `public/games/photos/credits.json` records the photographers, source pages, and license for each photograph.
+- Keep the original images intact as photographs. Do not replace them with SVG drawings, generated gradients pretending to be imagery, emoji, or generic icons.
+- Use subtle dark overlays only to protect text contrast; do not heavily tint or blur the photographs.
 
-## Layout and motion
+## Layout
 
-- Portrait-first, touch-friendly, and readable on smaller Android screens.
-- Use consistent image crops, clear type hierarchy, and concise game labels.
-- Motion should feel smooth and deliberate, and must respect reduced-motion preferences.
-- Arabic must remain correctly RTL; English, French, and Spanish remain LTR.
-- Keep keyboard focus, touch targets, and text contrast accessible.
+- The home hero places the FABLE wordmark and welcome copy over a wide, atmospheric photographic scene.
+- Desktop shows four photographic game cards in a row when space allows.
+- Tablet and portrait layouts reflow to two columns; small screens preserve readable text and touch targets.
+- Use large rounded cards, thin game-specific accent borders, quiet ambient glow, and a compact translucent navigation surface.
+- Arabic remains RTL; English, French, and Spanish remain LTR.
+- Motion must be smooth, deliberate, and disabled or reduced when the user requests reduced motion.
 
-## Protected product decisions
+## Brand and product constraints
 
-- Keep the approved eight-game catalog. Do not add a ninth game without approval.
-- Keep the experience offline-first.
-- Do not merge this refresh into `main` or remove branches without product approval.
+- Keep the FABLE product name and the eight approved games.
+- The NightVerse screenshot is a visual direction, not a request to rename FABLE or copy its unrelated account/profile features.
+- Keep FABLE offline-first. Images are local release assets and must be included in the offline cache and Android package.
+- Keep the app readable and quick on mid-range and lower-end Android devices.

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#72DCC9</color>
-    <color name="colorPrimaryDark">#101B27</color>
-    <color name="colorAccent">#FF9875</color>
-    <color name="fable_background">#101B27</color>
-    <color name="fable_coral">#FF9875</color>
-    <color name="fable_sky">#8BB9FF</color>
+    <color name="colorPrimary">#8EA4FF</color>
+    <color name="colorPrimaryDark">#080F22</color>
+    <color name="colorAccent">#C99DFF</color>
+    <color name="fable_background">#080F22</color>
+    <color name="fable_coral">#C99DFF</color>
+    <color name="fable_sky">#8EA4FF</color>
 </resources>

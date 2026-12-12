@@ -1,0 +1,113 @@
+name: FABLE real-photo assets and Android QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/sync-game-photos.mjs'
+      - 'src/app/components/GameArt.tsx'
+      - 'src/app/screens/HomeScreen.tsx'
+      - 'src/styles/home-v3.css'
+      - 'src/styles/tokens.css'
+      - 'src/domain/themes.ts'
+      - 'src/domain/themes.test.ts'
+      - 'docs/VISUAL_IDENTITY.md'
+      - 'docs/BRAND_GUIDELINES.md'
+      - 'docs/PRODUCT_DECISIONS.md'
+      - 'public/manifest.webmanifest'
+      - 'index.html'
+      - '.github/workflows/game-photography.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: fable-real-photo-assets-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  photos-and-android-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Download genuine photos and validate local JPEG assets
+        run: node scripts/sync-game-photos.mjs
+
+      - name: Type check and unit tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Validate bundled offline word packs
+        run: npm run validate:outside-packs
+
+      - name: Build offline web app with local photography
+        run: npm run build:qa
+
+      - name: Verify hero and every game photograph are in the offline build
+        shell: bash
+        run: |
+          set -euo pipefail
+          for image in mafia outside who word charades most-likely word-chain draw; do
+            test -s "dist/games/photos/$image.jpg"
+          done
+          test -s dist/brand/nightverse-world.jpg
+          test -s dist/games/photos/credits.json
+          echo "Verified all eight local game photographs and the NightVerse hero in dist/."
+
+      - name: Synchronize and build Android QA APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Inspect Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          stat -c 'APK size: %s bytes' "$APK"
+          sha256sum "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FABLE-Android-DEBUG-QA-REAL-PHOTOS
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit verified photographs into main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/games/photos public/brand/nightverse-world.jpg
+          if git diff --cached --quiet; then
+            echo "Photographs already match the committed assets."
+            exit 0
+          fi
+          git commit -m "Bundle licensed NightVerse photography for all FABLE games [skip ci]"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

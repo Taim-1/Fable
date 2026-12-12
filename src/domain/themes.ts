@@ -1,7 +1,7 @@
 import type { Localized } from '@/domain/types';
 
 export interface ThemeDefinition {
-  readonly id: 'midnightSapphire';
+  readonly id: 'nightverse';
   readonly name: Localized;
   readonly background: string;
   readonly surface: string;
@@ -16,24 +16,24 @@ export interface ThemeDefinition {
   readonly particle: string;
 }
 
-/** One fixed product palette shared by every FABLE screen and the world renderer. */
+/** One permanent cinematic NightVerse palette, used across all eight game worlds. */
 export const FABLE_THEME: ThemeDefinition = Object.freeze({
-  id: 'midnightSapphire',
+  id: 'nightverse',
   name: {
-    ar: 'ياقوت منتصف الليل',
-    en: 'Midnight Sapphire',
-    fr: 'Saphir de minuit',
-    es: 'Zafiro de medianoche',
+    ar: 'ليل نايت فيرس',
+    en: 'NightVerse',
+    fr: 'NightVerse',
+    es: 'NightVerse',
   },
-  background: '#1C2D4A',
-  surface: '#2B4262',
-  panel: '#344F78',
-  accent: '#7ACFC3',
-  accent2: '#E5A097',
-  glow: 'rgba(122,207,195,.18)',
-  atmosphere: 'linear-gradient(135deg,#344F78 0%,#2B4262 52%,#1C2D4A 100%)',
-  line: 'rgba(193,202,215,.2)',
-  text: '#F4F5F3',
-  muted: '#C1CAD7',
-  particle: '#7ACFC3',
+  background: '#080F22',
+  surface: '#121F3D',
+  panel: '#1C2C50',
+  accent: '#8EA4FF',
+  accent2: '#C99DFF',
+  glow: 'rgba(135,145,255,.18)',
+  atmosphere: 'linear-gradient(145deg,#17264C 0%,#101C3B 48%,#070D20 100%)',
+  line: 'rgba(159,174,255,.2)',
+  text: '#F4F5FF',
+  muted: '#B8C4E8',
+  particle: '#A99AFF',
 });

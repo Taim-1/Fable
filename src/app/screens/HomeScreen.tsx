@@ -164,7 +164,7 @@ export function HomeScreen({
       </header>
 
       <section className="home-v3-hero" aria-labelledby="home-v3-title">
-        <img className="home-v3-world" src="/brand/fable-world.svg" alt="" aria-hidden="true" loading="eager" decoding="async"/>
+        <img className="home-v3-world" src="/brand/nightverse-world.jpg" alt="" aria-hidden="true" loading="eager" decoding="async"/>
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>
@@ -272,13 +272,13 @@ export function HomeScreen({
                   <span className="home-v3-game-symbol"><GameSymbol gameId={game.id}/></span>
                   <span className="home-v3-card-number">{String(index + 1).padStart(2, '0')}</span>
                 </span>
-              </span>
-              <span className="home-v3-card-content">
-                <strong>{game.name[language]}</strong>
-                <small>{game.description[language]}</small>
-                <span className="home-v3-card-meta">
-                  <span className="home-v3-player-count"><UsersIcon/>{game.minPlayers}–{game.maxPlayers} {copy.playersLabel}</span>
-                  <span className="home-v3-card-arrow"><ArrowIcon/></span>
+                <span className="home-v3-card-content">
+                  <strong>{game.name[language]}</strong>
+                  <small>{game.description[language]}</small>
+                  <span className="home-v3-card-meta">
+                    <span className="home-v3-player-count"><UsersIcon/>{game.minPlayers}–{game.maxPlayers} {copy.playersLabel}</span>
+                    <span className="home-v3-card-arrow"><ArrowIcon/></span>
+                  </span>
                 </span>
               </span>
             </motion.button>

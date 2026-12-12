@@ -1,8 +1,30 @@
 import type { JSX } from 'react';
 import type { GameId } from '@/domain/types';
-interface Props { readonly gameId:GameId; readonly className?:string }
-export function GameArt({gameId,className=''}:Props):JSX.Element {
-  return <span className={['game-art',`game-art--${gameId}`,className].filter(Boolean).join(' ')} aria-hidden="true">
-    <img src={`/games/${gameId}.svg`} alt="" width={600} height={800} loading="lazy" decoding="async" draggable="false"/>
-  </span>;
+
+interface Props {
+  readonly gameId: GameId;
+  readonly className?: string;
+}
+
+/**
+ * Each approved game uses a locally bundled, licensed photograph.
+ * The same source image is reused in catalogue, setup and live-session views.
+ */
+export function GameArt({ gameId, className = '' }: Props): JSX.Element {
+  return (
+    <span
+      className={['game-art', `game-art--${gameId}`, className].filter(Boolean).join(' ')}
+      aria-hidden="true"
+    >
+      <img
+        src={`/games/photos/${gameId}.jpg`}
+        alt=""
+        width={1200}
+        height={1500}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+      />
+    </span>
+  );
 }

@@ -2,82 +2,73 @@
 
 ## Product direction
 
-FABLE is the product name and eight-game platform. The NIGHTVERSE concept contributes the cinematic world, moonlit atmosphere, layered depth, rich artwork cards, and polished game-hub composition. FABLE keeps its social, playful identity and the eight approved games.
-
-The result should feel like a complete social game universe: mysterious and atmospheric at first glance, friendly and easy to play once the group enters a game.
+FABLE is an offline-first, shared-device party game with eight approved games. Its presentation follows the supplied NightVerse reference: an atmospheric midnight landscape, a deep navy interface, softly illuminated violet-blue accents, and large real-photo cards. The brand remains FABLE.
 
 ## Visual pillars
 
-- Cinematic night environments with a clear foreground, middle distance, and background.
-- One fixed Midnight Sapphire base with soft jade and muted rose accents.
-- Soft light, selective glow, layered glass surfaces, and restrained metallic details.
-- Large original game art; every game has its own visual metaphor and game-specific accent.
-- Readable typography and clear touch targets. Effects must never obscure information or controls.
-- A consistent responsive experience across wide screens and mobile portrait.
+- Photographic, cinematic night environments with clear depth.
+- Deep navy backgrounds and layered blue surfaces.
+- Selective violet and cool-blue highlights, with a different restrained accent for each game.
+- Full-bleed, genuine photographs for game cards rather than vector scenes or emoji.
+- Strong text contrast, generous spacing, and large touch targets.
+- Responsive layout that feels composed on both wide and narrow screens.
 
 ## Brand mark and wordmark
 
-- Use `public/brand/fable-mark.svg` for the flowing ribbon F.
-- The app wordmark is live text in `src/app/components/Brand.tsx` to avoid font rendering and stretch inconsistencies.
-- Keep the mark and wordmark independently sized.
-- Keep one brand lockup in the home header; do not duplicate large logos across the hero.
-- Keep the logo readable against the fixed Midnight Sapphire palette.
+- Keep the FABLE name and existing custom F mark.
+- Use the shared `Brand` component in home, setup, session, and about screens.
+- The NightVerse reference supplies the atmosphere and interface layout; it does not rename the product or add an account requirement.
 
 ## Fixed FABLE palette
 
-FABLE has one permanent visual identity. There is no theme picker and no user-selectable palette.
-
 | Role | Token | Hex |
 |---|---|---|
-| Background | Midnight Sapphire | `#1C2D4A` |
-| Surface | Sapphire Surface | `#2B4262` |
-| Panel | Slate Blue | `#344F78` |
-| Primary accent | Soft Jade | `#7ACFC3` |
-| Secondary accent | Muted Rose | `#E5A097` |
-| Main text | Pearl | `#F4F5F3` |
-| Supporting text | Cool Mist | `#C1CAD7` |
+| Background | Deep Night | `#080F22` |
+| Surface | Midnight Blue | `#121F3D` |
+| Panel | Night Sapphire | `#1C2C50` |
+| Primary accent | Luminous Blue | `#8EA4FF` |
+| Secondary accent | Soft Violet | `#C99DFF` |
+| Main text | Moon Pearl | `#F4F5FF` |
+| Supporting text | Cool Mist | `#B8C4E8` |
 
-The same palette owns the application background, surfaces, highlights, atmospheric gradient, borders, typography, and particle tint. Game card accents remain individually recognizable within this fixed brand system.
+FABLE has one permanent palette; no user-selectable theme system. Game accents are permitted for their own photographic cards and must not fragment the overall night-world identity.
 
-## 3D world rendering
+## Photography rules
 
-- The default renderer is a custom WebGL 3D canvas.
-- The world renderer uses perspective rays, illuminated spherical geometry, a ring plane, and depth-based 3D star positions.
-- WebGL is the default in Automatic, Balanced, and Battery Saver modes when supported.
-- Safe Mode and devices without usable WebGL use the Canvas2D fallback.
-- Reduced Motion renders a stable frame without continuous animation.
-- Pause the animation loop while the document is hidden.
-- Keep the renderer local; do not load remote models, textures, shaders, or WebGL libraries at runtime.
+- All eight game photographs are separate, genuine photographic assets in `public/games/photos/`.
+- Keep the original photograph as the main card image. Use only a restrained bottom shade behind the game title and metadata.
+- Reuse the exact same local photo on home, setup, and session surfaces for continuity.
+- The hero background is a genuine night photograph, not an SVG illustration.
+- Keep the source page, photographer, and license in `public/games/photos/credits.json`.
+- Never load photographs from a live remote URL at runtime; include all images in the PWA precache and Android package.
+- Do not use generated art, hand-drawn SVGs, gradients, or icons as substitutes for required photographic scenes.
 
-## UI surfaces and motion
+## Game imagery accents
 
-- Use depth and blur selectively: hero imagery, glass panels, card overlays, and navigation surfaces.
-- Use spring-like transitions for entry and selection, but prefer short feedback for repeated controls.
-- Buttons need pressed, focus-visible, selected, and disabled states.
-- Honor reduced motion throughout shared transitions and ambient effects.
-- Maintain good contrast throughout the fixed palette, including Arabic text.
+Each game has its own photograph and subtle accent:
 
-## Game artwork
+| Game | Photo direction |
+|---|---|
+| Mafia | A fedora on a wooden table in a dim room |
+| Outside the Story | A lone traveller beside a dramatic mountain lake |
+| Who Am I? | A mysterious human silhouette in a beam of light |
+| Guess the Word | A notebook, pen, and drawing materials |
+| Charades | Theatrical masks and stage objects |
+| Most Likely To | Friends playing a tabletop game together |
+| Word Chain | Wooden letter tiles on a table |
+| Draw & Guess | A person drawing at a desk with art supplies |
 
-The eight artworks live in `public/games/`. Keep a shared editorial illustration language but different subjects, silhouettes, and accents:
+## Motion, accessibility, and layout
 
-| Game | Visual idea | Accent |
-| --- | --- | --- |
-| Mafia | A secret dossier, shadowed card, or watchful eye | Warm coral |
-| Outside the Story | Different paths and one outsider | Jade |
-| Who Am I? | A person and an unknown identity | Periwinkle |
-| Guess the Word | Letter tiles and a question | Warm yellow |
-| Charades | Expressive theatrical faces | Rose |
-| Most Likely To | A clear winning choice | Lime |
-| Word Chain | Interlocking links | Sky blue |
-| Draw & Guess | Sketch surface and pencil | Soft orange |
+- Keep cards responsive, with four columns on wide desktop and two columns on tablets and phones.
+- Use the same image in game setup and in the active session.
+- Preserve Arabic RTL and English/French/Spanish LTR.
+- Use accessible contrast, visible focus, and comfortable touch target sizes.
+- Respect reduced-motion and pause ambient effects when the app is backgrounded.
+- Avoid excessive glass, bloom, blur, and animation that competes with the photograph or gameplay.
 
-Use portrait artwork on mobile and crop carefully in landscape cards. Do not rely on emoji as artwork or use stock imagery as a substitute for the original art direction.
+## Protected product decisions
 
-## Avoid
-
-- Generic Material defaults that erase the FABLE identity.
-- Repeating the same image composition with only a different tint.
-- Excessive glass, blur, bloom, or animated particles that compete with the game content.
-- Small text, crowded cards, or controls positioned too close together.
-- A second independent visual system inside an individual game.
+- Keep the approved eight-game catalogue.
+- Keep the experience offline-first and local; no account or external backend is required for play.
+- Do not remove branches or change product rules as part of visual work.

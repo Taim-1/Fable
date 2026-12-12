@@ -4,8 +4,8 @@
   "description": "One phone. Eight games. Endless stories.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101B27",
-  "theme_color": "#101B27",
+  "background_color": "#080F22",
+  "theme_color": "#080F22",
   "icons": [
     { "src": "/brand/fable-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

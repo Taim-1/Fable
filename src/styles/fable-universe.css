@@ -275,3 +275,68 @@
     inset: 43% 9px auto;
   }
 }
+
+
+/* Photo cards use the reference's full-bleed image and bottom-aligned copy. */
+.home-v3-hero {
+  margin-bottom: 0;
+}
+.home-v3-card-top {
+  inset-inline-start: 26px;
+}
+.home-v3-card-content {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 14px 26px 17px;
+  gap: 8px;
+  background: linear-gradient(180deg, transparent 0%, rgba(5,10,25,.48) 22%, rgba(5,10,25,.9) 100%);
+}
+.home-v3-card-content > strong {
+  font-size: clamp(18px, 1.55vw, 23px);
+  font-weight: 740;
+  line-height: 1.16;
+}
+.home-v3-card-content > small {
+  min-height: 40px;
+  font-size: clamp(11px, .95vw, 13px);
+  line-height: 1.48;
+}
+.home-v3-card-meta {
+  margin-top: 2px;
+}
+.home-v3-player-count {
+  gap: 8px;
+  font-size: 11px;
+}
+.home-v3-player-count svg {
+  width: 19px;
+  height: 19px;
+}
+.home-v3-card-arrow {
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+}
+.home-v3-card-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 1050px) {
+  .home-v3-card-top { inset-inline-start: 14px; }
+  .home-v3-card-content { padding: 12px 14px 14px; }
+  .home-v3-card-content > strong { font-size: clamp(16px, 2vw, 20px); }
+  .home-v3-card-content > small { min-height: 38px; font-size: 11px; }
+  .home-v3-player-count { font-size: 10px; }
+  .home-v3-card-arrow { width: 42px; height: 42px; flex-basis: 42px; }
+}
+@media (max-width: 760px) {
+  .home-v3-card-top { inset-inline-start: 9px; }
+  .home-v3-card-content { padding: 10px 9px 10px; gap: 5px; }
+  .home-v3-card-content > strong { font-size: 12px; }
+  .home-v3-card-content > small { min-height: 34px; font-size: 8px; }
+  .home-v3-player-count { font-size: 7px; }
+  .home-v3-player-count svg { width: 14px; height: 14px; }
+  .home-v3-card-arrow { width: 32px; height: 32px; flex-basis: 32px; }
+  .home-v3-card-arrow svg { width: 15px; height: 15px; }
+}

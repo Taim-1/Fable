@@ -9,13 +9,15 @@
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build && node scripts/generate-offline-cache.mjs",
+    "build": "npm run validate:outside-packs:full && npm run build:qa",
+    "build:qa": "tsc -b && vite build && node scripts/generate-offline-cache.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "validate:outside-packs": "node scripts/validate-outside-packs.mjs"
+    "validate:outside-packs": "node scripts/validate-outside-packs.mjs",
+    "validate:outside-packs:full": "node scripts/validate-outside-packs.mjs --require-full"
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",
@@ -24,7 +26,8 @@
     "framer-motion": "11.18.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "@capacitor/screen-orientation": "6.0.4"
+    "@capacitor/screen-orientation": "6.0.4",
+    "@capacitor/haptics": "6.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "6.2.1",

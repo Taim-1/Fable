@@ -1,88 +1,163 @@
 # FABLE
 
-**One phone. Eight games. Endless stories.**
+**One phone. Eight games. One shared universe.**
 
-FABLE is a premium, offline-first party game for a group sharing one phone. Its visual identity is a refined dark graphite and champagne-gold experience: elegant metallic details, restrained lighting, large readable controls, and original cinematic artwork for every game.
+FABLE is an offline-first social party-game hub. It combines the cinematic world-building and premium presentation direction from the NIGHTVERSE concept with FABLE's eight-game catalogue, one-device pass-and-play flow, and shared game systems.
+
+## Design previews
+
+The following images show the intended product direction: a cinematic desktop-style home hub and a mobile-first home screen. They are **design previews**, not screenshots from a finished runtime build.
+
+![FABLE cinematic desktop home concept](docs/previews/fable-home-desktop.svg)
+
+<p align="center">
+  <img src="docs/previews/fable-home-mobile.svg" alt="FABLE mobile home concept" width="360" />
+</p>
+
+The live application uses the same design system, local game assets, responsive layout, and theme tokens. The final appearance continues to be verified through browser and Android QA.
 
 ## Product principles
-- Portrait and landscape are first-class layouts; settings offer Portrait, Landscape, or Follow device.
-- Offline gameplay; no account or server required for local play.
-- One shared device, passed privately between players.
-- Eight selected games only. Additional games are not part of the current release.
-- Persistent content history: prompts should not repeat until the available pack is exhausted.
-- Arabic RTL, English, French, and Spanish.
-- Android-first through Capacitor, with a responsive installable web app.
-- No emoji artwork, no palace/castle fantasy backgrounds, no dominant purple palette, and no selectable themes.
 
-## The eight approved games
-1. Mafia — hidden roles, night actions, discussion and elimination.
-2. Outside the Story (برا السالفة) — one outsider, one shared category/topic, deduction and a final guess.
-3. Who Am I? — a hidden identity and yes/no deduction.
-4. Guess the Word — team clue rounds with a timer and scoring.
-5. Charades — silent acting, rotating players and a timer.
-6. Most Likely To — group prompts and player voting.
-7. Word Chain — each new word starts with the final letter of the previous word.
-8. Draw & Guess — private drawing prompt, touch canvas and group guess.
+- **Offline first:** one device, no login, no remote backend or external API required for local game play.
+- **Eight games in one hub:** common player setup, a fixed FABLE visual identity, navigation, audio, haptics, motion, and performance services.
+- **Private pass-and-play:** secret information is revealed only to the intended player.
+- **Cross-game session scores:** points carry between games for the current app session; player names and preferences are stored locally.
+- **Four languages:** Arabic with true RTL direction, English, French, and Spanish.
+- **Cross-platform foundation:** React, TypeScript, Vite, and Capacitor, with an installable PWA and native Android project. The structure remains suitable for iOS and desktop packaging.
 
-## Game-night scores and saved players
-- Scores are session-only and remain available while moving between games and rounds.
-- Scores are held in runtime memory, not written to persistent storage; a fresh app launch starts a new score session.
-- Player names are stored locally and remain available between app launches.
-- Language, orientation, sound and motion preferences are stored locally. FABLE keeps one fixed black-and-gold visual identity, with no theme picker.
+## The eight games
 
-## Outside the Story content target
-- Eight visual categories: food, drinks, places, animals, tools, clothing, sports, and transport, plus an All option that combines the eight packs.
-- Initial release target: 12,500 globally distinct concepts per category (100,000 concepts total); every concept must include Arabic, English, French, and Spanish labels. The generator must validate every category before publishing a pack.
-- Words must be familiar, simple, age-appropriate, and useful in a party game.
-- The app must persist usage history and avoid repeats until the available category pack is exhausted.
-- **Important:** the curated seed list is intentionally small until the generated pack passes the per-category target and quality checks. Never claim a 12,500-entry pack is included before the JSON files are generated, validated, packaged, and tested. Never pad the library with meaningless combinations or duplicate entries.
+1. **Mafia** — secret roles, night actions, day discussion, votes, elimination, and team victory.
+2. **Outside the Story / برا السالفة** — a shared topic, one or more outsiders, clues, discussion, voting, and a final topic guess.
+3. **Who Am I? / مين أنا؟** — secret identity, yes/no questions, and timed guessing.
+4. **Guess the Word / خمن الكلمة** — local word banks, team turns, a timer, skips, and scoring.
+5. **Charades** — silent acting, rotating players, and timed rounds.
+6. **Most Likely To** — group prompts and player voting.
+7. **Word Chain** — every valid word continues from the final letter of the previous word.
+8. **Draw & Guess** — local drawing prompts, touch canvas, and group guessing.
 
-![FABLE premium app cover](public/brand/fable-app-poster.svg)
+## Eight game worlds
 
-![FABLE eight-game app feature graphic](public/brand/fable-feature-graphic.svg)
+Each game has its own bundled portrait artwork. These are the same local assets used by the game catalogue and session headers.
 
-## Visual direction
-- Default: Obsidian / Graphite black with Champagne Gold and subtle Silver.
-- One fixed premium identity: Obsidian / Graphite black, Champagne Gold and subtle Silver; no selectable themes.
-- Every screen has a deliberate responsive layout for both portrait and landscape.
-- No emoji in place of artwork or interface icons.
-- No castles, palaces, or crowded fantasy-cosmos scenes.
+<table>
+  <tr>
+    <td align="center"><img src="public/games/mafia.svg" alt="Mafia artwork" width="112" /><br/><strong>Mafia</strong></td>
+    <td align="center"><img src="public/games/outside.svg" alt="Outside the Story artwork" width="112" /><br/><strong>Outside the Story</strong></td>
+    <td align="center"><img src="public/games/who.svg" alt="Who Am I artwork" width="112" /><br/><strong>Who Am I?</strong></td>
+    <td align="center"><img src="public/games/word.svg" alt="Guess the Word artwork" width="112" /><br/><strong>Guess the Word</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/games/charades.svg" alt="Charades artwork" width="112" /><br/><strong>Charades</strong></td>
+    <td align="center"><img src="public/games/most-likely.svg" alt="Most Likely To artwork" width="112" /><br/><strong>Most Likely To</strong></td>
+    <td align="center"><img src="public/games/word-chain.svg" alt="Word Chain artwork" width="112" /><br/><strong>Word Chain</strong></td>
+    <td align="center"><img src="public/games/draw.svg" alt="Draw and Guess artwork" width="112" /><br/><strong>Draw &amp; Guess</strong></td>
+  </tr>
+</table>
+
+## Shared world and visual systems
+
+### Fixed FABLE identity
+
+FABLE uses one permanent Midnight Sapphire palette; players cannot switch themes. Deep sapphire provides depth, soft jade and muted rose distinguish primary and secondary accents, and pearl with cool mist preserve readability. The same palette is applied to the app shell and the shared world renderer.
+
+### 3D Canvas and rendering modes
+
+The default world renderer is a **custom WebGL 3D canvas**. It uses perspective, ray/sphere and ray/ring intersections, lighting, a moving view-space world, and depth-based 3D stars. It does not depend on remote textures or a hosted 3D service.
+
+- **Automatic:** selects WebGL and adapts particle count, resolution, and frame rate to the available device profile.
+- **Balanced:** keeps WebGL when supported while reducing particle count and resolution.
+- **Battery Saver:** keeps WebGL when supported with a lower frame rate and fewer particles.
+- **Safe Mode:** uses the Canvas2D fallback.
+- **No WebGL support:** falls back to Canvas2D automatically.
+
+Reduced Motion keeps the interface usable while drawing a static particle frame. The renderer pauses when the document is hidden.
+
+### Shared interaction and audio
+
+- Centralized sound cues for taps, confirmation, navigation, reveal, success, failure, and timer ticks.
+- Local Web Audio ambience with separate master, music, and effects volume controls.
+- Optional vibration feedback where the platform supports it.
+- Shared motion preferences and reduced-motion handling.
+- Timers, player roster, game registry, score tracking, local storage, and validation are kept outside the presentation components.
+
+Audio is synthesized locally; no external audio URLs are required.
+
+## Outside the Story content
+
+The eight content categories are Food, Drinks, Places, Animals, Tools, Clothing, Sports, and Transportation, plus an All option.
+
+The full content target is 12,500 distinct, familiar concepts per category with Arabic, English, French, and Spanish labels. The release build remains gated until the complete packs pass validation. The current curated starter packs must not be described as the finished 100,000-concept library.
+
+**Current data checkpoint (not release-complete):** the bundled curated fallback contains 766 raw starter rows before category-pack merging and normalized duplicate filtering. The separately generated Wikidata source manifest currently contains 125 rows, distributed as follows:
+
+| Category | Curated fallback rows | Generated Wikidata rows |
+|---|---:|---:|
+| Food | 106 | 45 |
+| Drinks | 89 | 1 |
+| Places | 108 | 0 |
+| Animals | 104 | 3 |
+| Tools | 120 | 34 |
+| Clothing | 101 | 11 |
+| Sports | 55 | 19 |
+| Transportation | 83 | 12 |
+| **Total** | **766** | **125** |
+
+These are separate source counts, not a claim that the final runtime bank contains 891 unique concepts. The loader filters normalized duplicates when merging packs, and the complete 100,000-entry target remains unmet.
 
 ## Development
-- Node.js 20+
-- `npm install`
-- `npm run dev`
-- `npm run typecheck`
-- `npm test`
-- `npm run build`
 
-## Android
-The native Capacitor Android project is included in `android/`.
-
-**Build requirements:** Node.js 20+, JDK 17, and Android SDK 34.
+Requirements: Node.js 20+, npm 10+, JDK 17 for Android builds, and Android SDK 34.
 
 ```bash
 npm install
-npm run android:sync
-npm run android:open
+npm run dev
+npm run typecheck
+npm test
 ```
 
-To verify a local debug build:
+### QA web build
+
+A QA build accepts the current partial content while the full word bank is being completed:
 
 ```bash
+npm run validate:outside-packs
+npm run build:qa
+```
+
+### Production build
+
+The production build is intentionally blocked until all eight offline word packs satisfy the content requirements:
+
+```bash
+npm run build
+```
+
+### Android debug QA
+
+```bash
+npm run build:qa
+npx cap sync android
 cd android
 ./gradlew assembleDebug
 ```
 
-GitHub Actions also creates/synchronizes the native project and runs `assembleDebug` on pushes to the feature branch. Generated Gradle/build output and machine-local SDK paths are ignored; the native source project is tracked.
+A successful CI APK proves that the project compiled. It does not, by itself, prove physical-device gameplay, native orientation, haptics, or offline installation behaviour.
 
-## Structure
-- `src/app`: screens and presentation components
-- `src/core`: persistence, randomization and anti-repeat engine
-- `src/domain`: domain types and game catalogue
-- `src/games`: isolated rules for each game
-- `src/data`: localized offline content packs
-- `src/i18n`: UI strings and direction
-- `src/styles`: design tokens and component styling
-- `public/brand`: FABLE identity assets
-- `public/games`: original game-card illustrations
+## Project structure
+
+- `src/app` — screens, layouts, and shared presentation components
+- `src/core` — player roster, preferences, storage, timers, audio, haptics, device profiles, and the 3D particle/world engine
+- `src/domain` — game catalogue, types, and fixed visual identity tokens
+- `src/games` — isolated game rules and state transitions
+- `src/data` — bundled localized game data and offline word packs
+- `src/i18n` — Arabic, English, French, and Spanish translations
+- `src/styles` — shared design tokens, game surfaces, and responsive screen styling
+- `public/brand` — FABLE logo and world artwork
+- `public/games` — original game artwork
+- `docs/previews` — product design preview images shown above
+- `android` — Capacitor Android project
+
+## Release status
+
+The app remains under active development. Production readiness requires the full Outside the Story data packs, a clean production build, Android QA, and physical-device verification. The preview images document the intended direction and are not represented as final app screenshots.

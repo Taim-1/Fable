@@ -1,9 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { OUTSIDE_CATEGORIES, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MIN_SITELINKS, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, OUTSIDE_TARGET_PER_CATEGORY, validateOutsidePacks } from './validate-outside-packs.mjs';
 
-const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const requiredContentFiles = [
+  'manifest.json',
+  ...OUTSIDE_CATEGORIES.map(category => category + '.json'),
+];
 
 async function collect(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -16,54 +20,80 @@ async function collect(directory) {
   return files;
 }
 
-const files = (await collect(root)).sort();
-if (!files.some(file => relative(root, file) === 'index.html')) {
-  throw new Error('Offline cache generation failed: dist/index.html is missing.');
+export function validateOfflineContentIndex(manifest, datasets, targetPerCategory = OUTSIDE_TARGET_PER_CATEGORY) {
+  const maximumTotal = targetPerCategory * OUTSIDE_CATEGORIES.length;
+  const minimumPerCategory = manifest?.minimumPerCategory;
+  const validCounts = manifest?.counts
+    && OUTSIDE_CATEGORIES.every(category =>
+      Number.isSafeInteger(manifest.counts[category])
+      && manifest.counts[category] >= minimumPerCategory
+      && manifest.counts[category] <= targetPerCategory,
+    )
+    && Object.keys(manifest.counts).length === OUTSIDE_CATEGORIES.length;
+
+  if (!manifest || manifest.schema !== 1
+    || manifest.total !== OUTSIDE_CATEGORIES.reduce((sum, category) => sum + (manifest.counts?.[category] ?? 0), 0)
+    || manifest.targetTotal !== maximumTotal
+    || manifest.targetPerCategory !== targetPerCategory
+    || !Number.isSafeInteger(minimumPerCategory)
+    || minimumPerCategory < 0
+    || minimumPerCategory > targetPerCategory
+    || !validCounts
+    || manifest.minimumSitelinks !== OUTSIDE_MIN_SITELINKS
+    || !manifest.minimumSitelinksByCategory
+    || OUTSIDE_CATEGORIES.some(category => manifest.minimumSitelinksByCategory[category] !== OUTSIDE_MIN_SITELINKS_BY_CATEGORY[category])
+    || Object.keys(manifest.minimumSitelinksByCategory).length !== OUTSIDE_CATEGORIES.length
+    || manifest.total < minimumPerCategory * OUTSIDE_CATEGORIES.length
+    || manifest.total > maximumTotal) {
+    throw new Error('Offline release blocked: the manifest does not declare eight complete quality-filtered word packs.');
+  }
+
+  for (const category of OUTSIDE_CATEGORIES) {
+    const data = datasets.get(category);
+    const expectedCount = manifest.counts[category];
+    if (!data || data.schema !== 1 || data.category !== category
+      || data.count !== expectedCount
+      || !Array.isArray(data.items)
+      || data.items.length !== expectedCount
+      || data.generatedAt !== manifest.generatedAt
+      || data.source !== manifest.source) {
+      throw new Error('Offline release blocked: the ' + category + ' pack is missing, incomplete, or from a different generation.');
+    }
+  }
+  return manifest.total;
 }
 
-// Large Outside the Story packs are fetched and cached per category, not during first launch.
-const relativePaths = files.map(file => relative(root, file).split(sep).join('/'));
-const shellFiles = files.filter((_, index) => !relativePaths[index].startsWith('content/outside/'));
-const contentFiles = files.filter((_, index) => relativePaths[index].startsWith('content/outside/'));
-const shellPaths = relativePaths.filter(path => !path.startsWith('content/outside/'));
-const contentPaths = relativePaths.filter(path => path.startsWith('content/outside/'));
-const precache = [...new Set(['/', ...shellPaths.map(path => '/' + path)])];
-
-async function fingerprint(fileList, pathList) {
-  const entries = await Promise.all(fileList.map(async (file, index) => {
-    const bytes = await readFile(file);
-    return pathList[index] + ':' + createHash('sha256').update(bytes).digest('hex');
-  }));
-  return createHash('sha256').update(entries.join('\n')).digest('hex').slice(0, 12);
-}
-
-// Shell updates and content-pack updates have separate cache lifecycles.
-const shellRevision = await fingerprint(shellFiles, shellPaths);
-const contentRevision = await fingerprint(contentFiles, contentPaths);
-
-const worker = `const CACHE_NAME = 'fable-shell-${shellRevision}';
-const CONTENT_CACHE_NAME = 'fable-content-${contentRevision}';
-const PRECACHE_URLS = ${JSON.stringify(precache, null, 2)};
+export function createServiceWorker({ shellRevision, contentRevision, shellUrls, contentUrls }) {
+  return `const SHELL_CACHE = 'fable-shell-${shellRevision}';
+const CONTENT_CACHE = 'fable-content-${contentRevision}';
+const SHELL_URLS = ${JSON.stringify(shellUrls, null, 2)};
+const CONTENT_URLS = ${JSON.stringify(contentUrls, null, 2)};
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    // The application shell, all eight source packs, and curated fallback seeds
+    // are stored before this worker can activate. No first-use network download is needed.
+    const shell = await caches.open(SHELL_CACHE);
+    const content = await caches.open(CONTENT_CACHE);
+    await Promise.all([
+      shell.addAll(SHELL_URLS),
+      content.addAll(CONTENT_URLS),
+    ]);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(key =>
-          (key.startsWith('fable-shell-') && key !== CACHE_NAME)
-          || (key.startsWith('fable-content-') && key !== CONTENT_CACHE_NAME)
-        ).map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key =>
+        (key.startsWith('fable-shell-') && key !== SHELL_CACHE)
+        || (key.startsWith('fable-content-') && key !== CONTENT_CACHE)
+      )
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
@@ -71,57 +101,97 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  // FABLE never sends app data to a third-party host.
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith('/content/outside/')) {
     event.respondWith((async () => {
-      const cache = await caches.open(CONTENT_CACHE_NAME);
+      const cache = await caches.open(CONTENT_CACHE);
       const cached = await cache.match(request);
-      if (cached) return cached;
-      try {
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
-        return response;
-      } catch {
-        return new Response('This category pack has not been downloaded yet.', {
-          status: 503,
-          statusText: 'Offline content unavailable'
-        });
-      }
+      return cached || new Response('This word pack is not bundled in this release.', {
+        status: 503,
+        statusText: 'Offline content unavailable',
+      });
     })());
     return;
   }
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          void caches.open(CACHE_NAME).then(cache => cache.put('/', copy));
-        }
-        return response;
-      }).catch(async () => {
-        const cached = await caches.match(request);
-        return cached || caches.match('/index.html');
-      })
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          void caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      }).catch(() => caches.match('/index.html'));
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (request.mode === 'navigate') {
+      const appShell = await cache.match('/index.html') || await cache.match('/');
+      if (appShell) return appShell;
+    }
+    return new Response('This application asset is not available in the offline package.', {
+      status: 503,
+      statusText: 'Offline asset unavailable',
+    });
+  })());
 });
 `;
+}
 
-await writeFile(join(root, 'sw.js'), worker, 'utf8');
-console.log(`FABLE offline shell ${shellRevision}: precached ${precache.length} shell files; content revision ${contentRevision} is cached per category and retained across shell-only updates.`);
+export async function main() {
+  const root = fileURLToPath(new URL('../dist/', import.meta.url));
+  // Validate source packs including global IDs and four-language duplicate labels.
+  // Low-volume categories intentionally use the curated, bundled FABLE seed bank.
+  const verified = await validateOutsidePacks();
+  if (verified.total < 1) {
+    throw new Error('Offline release blocked: no quality-filtered source concepts were verified.');
+  }
+
+  const files = (await collect(root)).sort();
+  if (!files.some(file => relative(root, file) === 'index.html')) {
+    throw new Error('Offline cache generation failed: dist/index.html is missing.');
+  }
+
+  const relativePaths = files.map(file => relative(root, file).split(sep).join('/'));
+  const shellFiles = files.filter((_, index) => !relativePaths[index].startsWith('content/outside/'));
+  const contentFiles = files.filter((_, index) => relativePaths[index].startsWith('content/outside/'));
+  const shellPaths = relativePaths.filter(path => !path.startsWith('content/outside/'));
+  const contentPaths = relativePaths.filter(path => path.startsWith('content/outside/'));
+
+  const actualContent = new Set(contentPaths.map(path => path.replace('content/outside/', '')));
+  if (actualContent.size !== requiredContentFiles.length
+    || requiredContentFiles.some(path => !actualContent.has(path))) {
+    throw new Error('Offline cache generation failed: dist must contain the manifest and all eight category pack files.');
+  }
+
+  const datasets = new Map();
+  for (const category of OUTSIDE_CATEGORIES) {
+    datasets.set(category, JSON.parse(await readFile(join(root, 'content', 'outside', category + '.json'), 'utf8')));
+  }
+  const manifest = JSON.parse(await readFile(join(root, 'content', 'outside', 'manifest.json'), 'utf8'));
+  validateOfflineContentIndex(manifest, datasets);
+
+  const shellUrls = [...new Set(['/', ...shellPaths.map(path => '/' + path)])];
+  const contentUrls = contentPaths.map(path => '/' + path);
+
+  async function fingerprint(fileList, pathList) {
+    const entries = await Promise.all(fileList.map(async (file, index) => {
+      const bytes = await readFile(file);
+      return pathList[index] + ':' + createHash('sha256').update(bytes).digest('hex');
+    }));
+    return createHash('sha256').update(entries.join('\n')).digest('hex').slice(0, 12);
+  }
+
+  const shellRevision = await fingerprint(shellFiles, shellPaths);
+  const contentRevision = await fingerprint(contentFiles, contentPaths);
+  const worker = createServiceWorker({ shellRevision, contentRevision, shellUrls, contentUrls });
+  await writeFile(join(root, 'sw.js'), worker, 'utf8');
+
+  console.log(
+    'FABLE 100% offline build ' + shellRevision +
+    ': precached ' + shellUrls.length + ' shell assets and ' + contentUrls.length +
+    ' content files (' + verified.total.toLocaleString('en-US') + ' curated localized concepts).',
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

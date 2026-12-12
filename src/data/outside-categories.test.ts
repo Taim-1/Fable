@@ -10,7 +10,9 @@ describe('Outside the Story category library',()=>{
  });
  it('assigns every available topic to exactly one of the eight categories',()=>{
   const bank=getContentBank('outside','ar');
-  expect(bank.length).toBe(158);
+  const extraIds = new Set(OUTSIDE_EXTRA_ITEMS.map(item => item.id));
+  expect(bank.length).toBeGreaterThanOrEqual(OUTSIDE_EXTRA_ITEMS.length + 20);
+  expect(bank.filter(item => extraIds.has(item.id))).toHaveLength(OUTSIDE_EXTRA_ITEMS.length);
   for(const category of OUTSIDE_CATEGORIES){
    const entries=bank.filter(item=>item.value.category===category.id);
    expect(entries.length).toBeGreaterThanOrEqual(18);
@@ -18,6 +20,15 @@ describe('Outside the Story category library',()=>{
     for(const language of ['ar','en','fr','es'] as const)expect(entry.value.title[language].trim()).not.toBe('');
    }
   }
+ });
+
+
+ it('keeps food internally grouped while exposing only the single Food category',()=>{
+  const foods=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category==='food');
+  const groups=new Set(foods.map(item=>item.value.subcategory));
+  expect(groups).toEqual(new Set(['main-dishes','quick-meals','bakery','desserts','soups-salads','snacks']));
+  expect(foods.every(item=>typeof item.value.subcategory==='string')).toBe(true);
+  expect(OUTSIDE_CATEGORIES.filter(item=>item.id==='food')).toHaveLength(1);
  });
 
  it('keeps visible category words unique in every supported language',()=>{
@@ -32,6 +43,15 @@ describe('Outside the Story category library',()=>{
     const labels=entries.map(item=>normalize(item.value.title[language]));
     expect(new Set(labels).size,category.id+' / '+language).toBe(labels.length);
    }
+  }
+ });
+ it('keeps the sports starter words familiar and clear',()=>{
+  const sports=OUTSIDE_EXTRA_ITEMS.filter(item=>item.value.category==='sports').map(item=>item.value.title.en);
+  for(const name of ['Football','Basketball','Tennis','Swimming','Wrestling','Weightlifting','Athletics','Horse riding']) {
+   expect(sports).toContain(name);
+  }
+  for(const name of ['Surfing','Rowing','Rock climbing','Fencing','Skateboarding']) {
+   expect(sports).not.toContain(name);
   }
  });
  it('provides a useful localized starter bank for every non-place category',()=>{

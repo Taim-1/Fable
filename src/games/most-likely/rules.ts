@@ -21,3 +21,13 @@ export function tallyMostLikelyVotes(votes:readonly number[],playerCount:number)
     winners:counts.flatMap((count,index)=>count===votesForWinner&&votesForWinner>0?[index]:[]),
   };
 }
+
+
+/** Outside the Story forbids self-votes; Most Likely To explicitly allows them. */
+export function isVoteTargetDisabled(
+  gameId: string,
+  voterIndex: number,
+  targetIndex: number,
+): boolean {
+  return gameId === 'outside' && voterIndex === targetIndex;
+}

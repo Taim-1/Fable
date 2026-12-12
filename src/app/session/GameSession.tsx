@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
+import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';
 import { UniquePool } from '@/core/unique-pool';
 import { OutsideAllPool } from '@/core/outside-all-pool';
 import { getContentBank } from '@/data/content';
-import { getOutsideSelectionPackStatus, getOutsideStarterBank, loadOutsideSelectionBank, releaseOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
+import { getOutsideSelectionPackStatus, getOutsideStarterBank, loadOutsideCategoryBank, loadOutsideSelectionBank, releaseOutsideCategoryBank, type OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { messages } from '@/i18n/messages';
 import { selectOutsider, resolveOutsiderVote, isOutsideGuessCorrect } from '@/games/outside/rules';
 import { selectIdentityPlayer, evaluateIdentityGuess, advanceIdentityHandoff } from '@/games/who/rules';
 import { scoreCharade } from '@/games/charades/rules';
 import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games/draw/rules';
-import { tallyMostLikelyVotes } from '@/games/most-likely/rules';
-import { validateNextWord } from '@/games/word-chain/rules';
+import { isVoteTargetDisabled, tallyMostLikelyVotes } from '@/games/most-likely/rules';
+import { isRetryableChainInput, validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
 import { GameArt } from '@/app/components/GameArt';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
@@ -196,6 +197,14 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  const [charadesStreaks,setCharadesStreaks]=useState<Readonly<Record<string,number>>>({});
  const [timer,setTimer]=useState(game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useState(false);
+ const timerDeadline=useRef<number|null>(null);
+ const timerRemainingRef=useRef(timer);
+ const timedResultHandled=useRef(false);
+ const voteSubmissionPending=useRef(false);
+ const guessSubmissionPending=useRef(false);
+ const drawingResultHandled=useRef(false);
+ const identityAnswerHandledQuestion=useRef<number|null>(null);
+ const chainSubmissionKey=useRef<string|null>(null);
  const [chainWords,setChainWords]=useState<readonly string[]>([]);
  const [error,setError]=useState('');
  const [result,setResult]=useState('');
@@ -222,8 +231,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    setRoundNumber(value=>advanceRound?value+1:1);
    if(game.id==='outside'){const next=selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
-   setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);setGuess('');setAnswer('');
-   setScore(0);setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -240,7 +249,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   }
   if(selectedCategory==='all'){
    outsideAllPoolRef.current?.dispose();
-   const allPool=new OutsideAllPool({batchSize:12,cacheSize:2});
+   const allPool=new OutsideAllPool({batchSize:12,cacheSize:2,loadCategory:(category)=>loadOutsideCategoryBank(category,language)});
    outsideAllPoolRef.current=allPool;
    setOutsideCategoryBank([]);
    setOutsidePackStatus(getOutsideSelectionPackStatus('all'));
@@ -254,7 +263,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   outsideAllPoolRef.current=null;
   let active=true;
   setOutsidePackStatus('loading');
-  void loadOutsideSelectionBank(selectedCategory).then(items=>{
+  void loadOutsideSelectionBank(selectedCategory,language).then(items=>{
    if(active){
     setOutsideCategoryBank(items);
     setOutsidePackStatus(getOutsideSelectionPackStatus(selectedCategory));
@@ -282,24 +291,45 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   const handleVisibilityChange=()=>{
    if(document.visibilityState==='hidden'){
     timerWasActiveBeforeBackground.current=timerActive;
-    if(timerActive)setTimerActive(false);
+    if(timerActive){
+     const deadline=timerDeadline.current;
+     if(deadline!==null){const remaining=getCountdownRemaining(deadline,Date.now());timerRemainingRef.current=remaining;setTimer(remaining);}
+     timerDeadline.current=null;
+     setTimerActive(false);
+    }
     return;
    }
    if(timerWasActiveBeforeBackground.current){
     timerWasActiveBeforeBackground.current=false;
+    timerDeadline.current=createCountdownDeadline(timerRemainingRef.current,Date.now());
     setTimerActive(true);
    }
   };
   document.addEventListener('visibilitychange',handleVisibilityChange);
   return ()=>document.removeEventListener('visibilitychange',handleVisibilityChange);
- },[timerActive]);
+ },[timerActive,timer]);
+ useEffect(()=>{timerRemainingRef.current=timer;},[timer]);
  useEffect(()=>{
-  if(!timerActive||timer<=0)return;
-  const id=window.setTimeout(()=>setTimer(value=>Math.max(0,value-1)),1000);
+  if(!timerActive){timerDeadline.current=null;return;}
+  if(timer<=0)return;
+  if(timerDeadline.current===null)timerDeadline.current=createCountdownDeadline(timer,Date.now());
+  const deadline=timerDeadline.current;
+  let id:number;
+  const tick=()=>{
+   const remaining=getCountdownRemaining(deadline,Date.now());
+   timerRemainingRef.current=remaining;
+   setTimer(remaining);
+   if(remaining>0){
+    const untilNextSecond=(deadline-Date.now())-(remaining-1)*1000;
+    id=window.setTimeout(tick,Math.max(25,untilNextSecond));
+   }
+  };
+  id=window.setTimeout(tick,Math.max(25,(deadline-Date.now())-(timer-1)*1000));
   return ()=>window.clearTimeout(id);
  },[timer,timerActive]);
  useEffect(()=>{
-  if(!timerActive||timer!==0)return;
+  if(!timerActive||timer!==0||timedResultHandled.current)return;
+  timedResultHandled.current=true;
   setTimerActive(false);
   if(game.id==='draw'){
    setPhase('draw-review');
@@ -318,7 +348,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
-  if(game.id==='most-likely'){setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
+  if(game.id==='most-likely'){voteSubmissionPending.current=false;setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
   if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
   setPhase('handoff');
  };
@@ -327,6 +357,7 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setPhase('reveal');
  };
  const revealNext=()=>{
+  if(game.id==='word'||game.id==='charades'||game.id==='draw')timedResultHandled.current=false;
   if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
   if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
   if(game.id==='who'){
@@ -341,11 +372,13 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  };
 
  const startDiscussionVote=()=>{
+  voteSubmissionPending.current=false;
   setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');
  };
 
  const castVote=()=>{
-  if(voteChoice===null)return;
+  if(voteChoice===null||voteSubmissionPending.current)return;
+  voteSubmissionPending.current=true;
   const next=[...votes,voteChoice];setVotes(next);setVoteChoice(null);
   if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
   if(game.id==='outside'){
@@ -371,6 +404,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  };
 
  const submitGuess=()=>{
+  if(guessSubmissionPending.current)return;
+  guessSubmissionPending.current=true;
   const correct=game.id==='outside'
    ? isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
    : evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
@@ -384,6 +419,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setIdentityCurrentQuestion(question);setIdentityQuestion('');setPhase('who-answer');
  };
  const answerIdentityQuestion=(yes:boolean)=>{
+  if(identityAnswerHandledQuestion.current===identityQuestionCount)return;
+  identityAnswerHandledQuestion.current=identityQuestionCount;
   setIdentityResponse(yes);setIdentityQuestionCount(count=>count+1);setPhase('who-response');
  };
  const continueIdentityQuestions=()=>{
@@ -391,6 +428,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
  };
 
  const submitTimedResult=(correct:boolean)=>{
+  if(timedResultHandled.current)return;
+  timedResultHandled.current=true;
   setTimerActive(false);
   const charadeOutcome=game.id==='charades'
    ?scoreCharade(correct,charadesStreaks[currentPlayer.id]??0)
@@ -434,9 +473,17 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
 
  const submitChainWord=()=>{
   const value=answer.trim();
+  if(!value){setError(copy.enterWord);return;}
+  const submissionKey=`${roundNumber}:${chainWords.length}:${playerIndex}`;
+  if(chainSubmissionKey.current===submissionKey)return;
   const previous=chainWords[chainWords.length-1]??'';
   const validation=validateNextWord(value,previous,chainWords,language);
-  if(validation==='empty'){setError(copy.enterWord);return;}
+  if(isRetryableChainInput(validation)){
+   setError(validation==='empty'?copy.enterWord:validation==='letters-only'?copy.lettersOnly:copy.oneWordOnly);
+   return;
+  }
+  // Lock this turn only after retryable input validation has passed.
+  chainSubmissionKey.current=submissionKey;
   if(validation!=='valid'){
    setResult(validation==='multiple-words'
     ?copy.oneWordOnly
@@ -449,6 +496,8 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   setPlayerIndex(index=>(index+1)%players.length);
  };
  const completeDrawing=(guessed:boolean)=>{
+  if(drawingResultHandled.current)return;
+  drawingResultHandled.current=true;
   const outcome=scoreDrawing(guessed);
   setScore(value=>value+outcome.points);if(guessed)onAward(currentPlayer.name,outcome.points,'draw');setResult(guessed?copy.correct:copy.no);setPhase('result');
  };
@@ -461,12 +510,12 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   <section className="session-screen">
    <header className="session-topbar">
     <button className="back-button" onClick={onExit}><span>‹</span>{copy.backGames}</button>
-    <div className="session-brand"><img src="/brand/fable-mark.svg" alt=""/><span>FABLE</span></div>
+    <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
     <span className="session-cycle">{String(cycle).padStart(2,'0')}</span>
    </header>
 
    <div className="session-title-row">
-    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):'FABLE ORIGINAL'}</span><h1>{game.name[language]}</h1></div>
+    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):(language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL')}</span><h1>{game.name[language]}</h1></div>
    </div>
    <GameRulesPanel gameId={game.id} language={language}/>
 
@@ -539,13 +588,13 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
    {phase==='vote-handoff'&&<div className="session-card handoff-card">
     <span className="step-label">{copy.vote} · {voteIndex+1}/{players.length}</span><p>{copy.pass}</p>
     <strong className="handoff-player">{voter.name}</strong><small>{copy.private}</small>
-    <button className="primary-button" onClick={()=>setPhase('vote')}>{copy.continue} <span>↗</span></button>
+    <button className="primary-button" onClick={()=>{voteSubmissionPending.current=false;setPhase('vote')}}>{copy.continue} <span>↗</span></button>
    </div>}
 
    {phase==='vote'&&<div className="session-card">
     <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}</p>
     <div className="choice-list">{players.map((person,index)=>(
-     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={voteIndex===index} onClick={()=>setVoteChoice(index)}>
+     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={isVoteTargetDisabled(game.id,voteIndex,index)} onClick={()=>setVoteChoice(index)}>
       <span>{person.name}</span><i>{voteChoice===index?'✓':''}</i>
      </button>
     ))}</div>

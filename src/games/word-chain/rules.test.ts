@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeChainWord, validateNextWord } from '@/games/word-chain/rules';
+import { isRetryableChainInput, normalizeChainWord, validateNextWord } from '@/games/word-chain/rules';
 
 describe('Word Chain rules', () => {
   it('accepts a word beginning with the previous final letter', () => {
@@ -19,6 +19,15 @@ describe('Word Chain rules', () => {
     expect(validateNextWord('هلال', 'مدرسة', ['مدرسة'], 'ar')).toBe('valid');
     expect(validateNextWord('ياسمين', 'فتى', ['فتى'], 'ar')).toBe('valid');
   });
+  it('keeps malformed formatting retryable without consuming the turn', () => {
+    expect(isRetryableChainInput('empty')).toBe(true);
+    expect(isRetryableChainInput('letters-only')).toBe(true);
+    expect(isRetryableChainInput('multiple-words')).toBe(true);
+    expect(isRetryableChainInput('wrong-letter')).toBe(false);
+    expect(isRetryableChainInput('duplicate')).toBe(false);
+    expect(isRetryableChainInput('valid')).toBe(false);
+  });
+
   it('rejects more than one word in a single turn', () => {
     expect(validateNextWord('ice cream', 'apple', ['apple'], 'en')).toBe('multiple-words');
     expect(validateNextWord('  pomme verte  ', 'pomme', ['pomme'], 'fr')).toBe('multiple-words');
@@ -28,4 +37,23 @@ describe('Word Chain rules', () => {
     expect(validateNextWord('  ', 'apple', ['apple'], 'en')).toBe('empty');
     expect(validateNextWord('!!!', 'apple', ['apple'], 'en')).toBe('empty');
   });
+  it('rejects numbers and mixed alphanumeric entries instead of accepting them as words', () => {
+    expect(validateNextWord('123', 'apple', [], 'en')).toBe('letters-only');
+    expect(validateNextWord('e2', 'apple', [], 'en')).toBe('letters-only');
+    expect(validateNextWord('٣abc', 'مدرسة', [], 'ar')).toBe('letters-only');
+  });
+
+  it('ignores accents when matching French and Spanish starting letters', () => {
+    expect(normalizeChainWord('Éléphant', 'fr')).toBe('elephant');
+    expect(normalizeChainWord('CAFÉ', 'fr')).toBe('cafe');
+    expect(validateNextWord('école', 'café', [], 'fr')).toBe('valid');
+    expect(validateNextWord('árbol', 'sofá', [], 'es')).toBe('valid');
+  });
+
+  it('normalizes Arabic hamza forms so common words can continue the chain', () => {
+    expect(normalizeChainWord('ماء', 'ar')).toBe('ماا');
+    expect(validateNextWord('أمل', 'ماء', [], 'ar')).toBe('valid');
+    expect(validateNextWord('إبرة', 'سماء', [], 'ar')).toBe('valid');
+  });
+
 });

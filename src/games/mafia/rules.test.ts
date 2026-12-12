@@ -15,17 +15,21 @@ import {
   tallyVotes,
   resolveSniperShot,
   getTownVoteWeight,
+  getAvailableSniperIds,
+  getMafiaEliminationAbility,
+  resolveBossRevengeTarget,
+  resolveGoodBoyChoice,
   NO_ELIMINATION_TARGET,
   validateMafiaRoleCounts,
 } from '@/games/mafia/rules';
 import type { MafiaAssignment } from '@/games/mafia/rules';
 import type { Player } from '@/domain/types';
 
-const players: Player[] = Array.from({ length: 18 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
+const players: Player[] = Array.from({ length: 20 }, (_, index) => ({ id: 'p' + (index + 1), name: 'Player ' + (index + 1) }));
 
 describe('Mafia rules', () => {
   it('keeps the original default role distribution for every supported player count', () => {
-    for (let count = 4; count <= 18; count += 1) {
+    for (let count = 4; count <= 20; count += 1) {
       const defaults = defaultMafiaRoleCounts(count);
       const assignments = assignMafiaRoles(players.slice(0, count), () => 0, defaults);
       expect(assignments).toHaveLength(count);
@@ -38,12 +42,13 @@ describe('Mafia rules', () => {
       expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
       expect(assignments.filter(item => item.role === 'sniper')).toHaveLength(count >= 7 ? 1 : 0);
       expect(assignments.filter(item => item.role === 'good-leader')).toHaveLength(count >= 9 ? 1 : 0);
+      expect(assignments.filter(item => item.role === 'good-boy')).toHaveLength(count >= 8 ? 1 : 0);
       expect(assignments.filter(item => item.role === 'citizen').length).toBeGreaterThanOrEqual(1);
     }
   });
 
   it('supports custom counts for every configurable role and fills remaining seats with Citizens', () => {
-    const counts = { regularMafia: 2, silencerMafia: 1, doctors: 2, detectives: 1, snipers: 1, goodLeaders: 1 };
+    const counts = { regularMafia: 2, silencerMafia: 1, doctors: 2, detectives: 1, snipers: 1, goodLeaders: 1, goodBoys: 1 };
     validateMafiaRoleCounts(12, counts);
     const assignments = assignMafiaRoles(players.slice(0, 12), () => 0, counts);
     expect(assignments.filter(item => item.role === 'mafia-boss')).toHaveLength(1);
@@ -53,15 +58,72 @@ describe('Mafia rules', () => {
     expect(assignments.filter(item => item.role === 'detective')).toHaveLength(1);
     expect(assignments.filter(item => item.role === 'sniper')).toHaveLength(1);
     expect(assignments.filter(item => item.role === 'good-leader')).toHaveLength(1);
-    expect(assignments.filter(item => item.role === 'citizen')).toHaveLength(3);
+    expect(assignments.filter(item => item.role === 'good-boy')).toHaveLength(1);
+    expect(assignments.filter(item => item.role === 'citizen')).toHaveLength(2);
   });
 
   it('rejects invalid custom distributions, over-allocation, and a Mafia majority at game start', () => {
-    expect(() => validateMafiaRoleCounts(4, { regularMafia: 1, silencerMafia: 1, doctors: 1, detectives: 1, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
-    expect(() => validateMafiaRoleCounts(8, { regularMafia: 2, silencerMafia: 0, doctors: 3, detectives: 2, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
-    expect(() => validateMafiaRoleCounts(8, { regularMafia: -1, silencerMafia: 0, doctors: 1, detectives: 1, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
-    expect(() => validateMafiaRoleCounts(8, { regularMafia: 0.5, silencerMafia: 0, doctors: 1, detectives: 1, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
-    expect(() => validateMafiaRoleCounts(8, { regularMafia: 4, silencerMafia: 0, doctors: 0, detectives: 0, snipers: 0, goodLeaders: 0 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(4, { regularMafia: 1, silencerMafia: 1, doctors: 1, detectives: 1, snipers: 0, goodLeaders: 0, goodBoys: 0 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: 2, silencerMafia: 0, doctors: 3, detectives: 2, snipers: 0, goodLeaders: 0, goodBoys: 0 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: -1, silencerMafia: 0, doctors: 1, detectives: 1, snipers: 0, goodLeaders: 0, goodBoys: 0 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: 0.5, silencerMafia: 0, doctors: 1, detectives: 1, snipers: 0, goodLeaders: 0, goodBoys: 0 })).toThrow(RangeError);
+    expect(() => validateMafiaRoleCounts(8, { regularMafia: 4, silencerMafia: 0, doctors: 0, detectives: 0, snipers: 0, goodLeaders: 0, goodBoys: 0 })).toThrow(RangeError);
+  });
+
+  it('accepts twenty players and rejects twenty-one', () => {
+    expect(assignMafiaRoles(players.slice(0, 20))).toHaveLength(20);
+    expect(() => validateMafiaRoleCounts(21, defaultMafiaRoleCounts(21))).toThrow(RangeError);
+  });
+
+  it('allows each living Sniper one shot in the whole match and keeps a skipped shot available', () => {
+    const assignments: MafiaAssignment[] = [
+      { playerId: 'sniper-1', role: 'sniper' },
+      { playerId: 'sniper-2', role: 'sniper' },
+      { playerId: 'citizen', role: 'citizen' },
+    ];
+
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'sniper-2', 'citizen'], []))
+      .toEqual(['sniper-1', 'sniper-2']);
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'sniper-2', 'citizen'], ['sniper-1']))
+      .toEqual(['sniper-2']);
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'citizen'], ['sniper-1']))
+      .toEqual([]);
+    expect(getAvailableSniperIds(assignments, ['sniper-1', 'sniper-2', 'citizen'], []))
+      .toContain('sniper-1');
+  });
+
+  it('rejects duplicated or unassigned used Sniper IDs', () => {
+    const assignments: MafiaAssignment[] = [{ playerId: 'sniper', role: 'sniper' }];
+    expect(() => getAvailableSniperIds(assignments, ['sniper'], ['sniper', 'sniper'])).toThrow(TypeError);
+    expect(() => getAvailableSniperIds(assignments, ['sniper'], ['unknown'])).toThrow(TypeError);
+  });
+
+  it('assigns Good Boy as a town role and keeps Mafia win counting correct', () => {
+    const assignments: MafiaAssignment[] = [
+      { playerId: 'boss', role: 'mafia-boss' },
+      { playerId: 'good-boy', role: 'good-boy' },
+      { playerId: 'citizen-1', role: 'citizen' },
+      { playerId: 'citizen-2', role: 'citizen' },
+    ];
+    expect(isMafiaRole('good-boy')).toBe(false);
+    expect(determineMafiaWinner(assignments, ['boss', 'good-boy', 'citizen-1', 'citizen-2'])).toBeNull();
+    expect(getMafiaEliminationAbility('good-boy')).toBe('good-boy');
+    expect(getMafiaEliminationAbility('mafia-boss')).toBe('boss-revenge');
+    expect(getMafiaEliminationAbility('doctor')).toBeNull();
+  });
+
+  it('requires Boss revenge to choose a living target after the Boss is out', () => {
+    expect(resolveBossRevengeTarget('boss', 'citizen', ['citizen', 'mafia'], ['mafia'])).toBe('citizen');
+    expect(() => resolveBossRevengeTarget('boss', 'unknown', ['citizen', 'mafia'], ['mafia'])).toThrow(TypeError);
+    expect(() => resolveBossRevengeTarget('boss', 'citizen', ['boss', 'citizen'], [])).toThrow(TypeError);
+    expect(() => resolveBossRevengeTarget('boss', 'mafia', ['citizen', 'mafia'], ['mafia'])).toThrow(TypeError);
+  });
+
+  it('lets Good Boy choose a living player or nobody after elimination', () => {
+    expect(resolveGoodBoyChoice('good-boy', 'citizen', ['citizen', 'mafia'])).toBe('citizen');
+    expect(resolveGoodBoyChoice('good-boy', null, ['citizen', 'mafia'])).toBeNull();
+    expect(() => resolveGoodBoyChoice('good-boy', 'unknown', ['citizen', 'mafia'])).toThrow(TypeError);
+    expect(() => resolveGoodBoyChoice('good-boy', 'citizen', ['good-boy', 'citizen'])).toThrow(TypeError);
   });
 
   it('rejects duplicate player IDs', () => {

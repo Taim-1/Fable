@@ -7,6 +7,10 @@ import {
   determineMafiaWinner,
   getLivingRoleIds,
   getNightKillerId,
+  getAvailableSniperIds,
+  getMafiaEliminationAbility,
+  resolveBossRevengeTarget,
+  resolveGoodBoyChoice,
   getTownVoteWeight,
   NO_ELIMINATION_TARGET,
   isMafiaRole,
@@ -18,6 +22,7 @@ import {
   validateMafiaRoleCounts,
   type MafiaRole,
   type MafiaRoleCounts,
+  type MafiaEliminationAbility,
 } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';
 import { GameArt } from '@/app/components/GameArt';
@@ -31,6 +36,7 @@ type Phase =
   | 'doctor-handoff' | 'doctor-action'
   | 'detective-handoff' | 'detective-action' | 'detective-result'
   | 'sniper-handoff' | 'sniper-action' | 'leader-handoff' | 'leader-reveal'
+  | 'boss-revenge-handoff' | 'boss-revenge-action' | 'good-boy-handoff' | 'good-boy-action'
   | 'day-report' | 'day-discussion' | 'vote-handoff' | 'vote' | 'vote-result' | 'result';
 type ModeratorMode = 'pass' | 'external';
 type RoleCountKey = keyof MafiaRoleCounts;
@@ -55,6 +61,7 @@ const roleText: Record<Language, Record<MafiaRole, string>> = {
     detective: 'محقق',
     sniper: 'قنّاص',
     'good-leader': 'القائد الجيد',
+    'good-boy': 'الولد الطيب',
   },
   en: {
     'mafia-boss': 'Mafia Boss',
@@ -65,6 +72,7 @@ const roleText: Record<Language, Record<MafiaRole, string>> = {
     detective: 'Detective',
     sniper: 'Sniper',
     'good-leader': 'Good Leader',
+    'good-boy': 'Good Boy',
   },
   fr: {
     'mafia-boss': 'Chef de la Mafia',
@@ -75,6 +83,7 @@ const roleText: Record<Language, Record<MafiaRole, string>> = {
     detective: 'Détective',
     sniper: 'Tireur d’élite',
     'good-leader': 'Bon chef',
+    'good-boy': 'Gentil garçon',
   },
   es: {
     'mafia-boss': 'Jefe de la Mafia',
@@ -85,12 +94,13 @@ const roleText: Record<Language, Record<MafiaRole, string>> = {
     detective: 'Detective',
     sniper: 'Francotirador',
     'good-leader': 'Buen líder',
+    'good-boy': 'Buen chico',
   },
 };
 
 const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
   ar: {
-    'mafia-boss': 'أنت صاحب قرار القتل الوحيد ما دمت حياً. اختر لاعباً من خارج المافيا كل ليلة.',
+    'mafia-boss': 'أنت صاحب قرار القتل الوحيد ما دمت حياً، وتملك انتقاماً أخيراً إذا خرجت من اللعبة: تختار لاعباً حياً ليخرج معك. اختر لاعباً من خارج المافيا كل ليلة.',
     'silencer-mafia': 'بعد اختيار القتل، اختر لاعباً حياً واحداً ليُمنع من الكلام في النهار التالي. يمكنك اختيار أي لاعب حي، بما في ذلك عضو من المافيا أو نفسك. وإذا تولت مافيا التسكيت صلاحية القتل، يبقى اختيار القتل منفصلاً عن اختيار التسكيت.',
     mafia: 'لا تختار القتل ما دام شيخ المافيا حياً. إذا خرج الشيخ من اللعبة، يختار التطبيق عضواً من المافيا العادية بالتناوب ليتولى القتل في تلك الليلة. وإذا خرجت المافيا العادية كلها، تنتقل الصلاحية إلى مافيا التسكيت.',
     citizen: 'راقبوا الأحداث واستخدموا النقاش والتصويت لكشف أفراد المافيا.',
@@ -98,9 +108,10 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     detective: 'افحص لاعباً حياً آخر لتعرف دوره سراً.',
     sniper: 'يمكنك اختيار لاعب حي واحد لإطلاق طلقة عليه ليلاً أو الامتناع. إذا أصبت مافيا يخرج الهدف وحده؛ وإذا أصبت بريئاً تخرج أنت والهدف.',
     'good-leader': 'إذا حصلت على أصوات في تصويت النهار، يمكنك كشف هويتك. عند كشفها يصبح صوتك بثلاثة أصوات.',
+    'good-boy': 'إذا خرجت من اللعبة، اختر لاعباً حياً ليخرج معك، أو اختر ألا تأخذ أحداً.',
   },
   en: {
-    'mafia-boss': 'You are the only night killer while alive. Choose one non-Mafia player each night.',
+    'mafia-boss': 'You are the only night killer while alive. If eliminated, you get one final revenge choice to take a living player out with you. Choose one non-Mafia player each night.',
     'silencer-mafia': 'After the night kill is selected, choose one living player who cannot speak during the next day. The target may be any living player, including a Mafia member or yourself. When Silencer Mafia takes over kill duty, its kill choice remains separate from its silence choice.',
     mafia: 'Do not choose a kill while the Boss is alive. Once the Boss is out, the app rotates the kill choice among living regular Mafia members each night. If they are all eliminated, the Silencer Mafia takes over.',
     citizen: 'Watch what happens and use discussion and voting to uncover the Mafia.',
@@ -108,9 +119,10 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     detective: 'Secretly inspect another living player to learn their role.',
     sniper: 'You may choose one living player to shoot at night or skip your shot. If you hit Mafia, only the target is eliminated; if you hit an innocent player, both you and the target are eliminated.',
     'good-leader': 'If you receive votes during the daytime ballot, you may reveal your identity. Once revealed, your vote counts as three votes.',
+    'good-boy': 'If you are eliminated, choose one living player to leave with you, or choose nobody.',
   },
   fr: {
-    'mafia-boss': 'Tu es le seul à choisir la victime tant que tu es en vie. Choisis chaque nuit une personne hors de la Mafia.',
+    'mafia-boss': 'Tu es le seul à choisir la victime tant que tu es en vie. Si tu es éliminé, tu disposes d’un dernier choix de revanche pour faire sortir une personne vivante avec toi.',
     'silencer-mafia': 'Après le choix du meurtre, choisis une personne vivante qui ne pourra pas parler le lendemain. La cible peut être mafieuse ou être le Mafieux silencieux lui-même. Si la Mafia silencieuse reprend le meurtre, le choix de la victime reste séparé du choix de la personne réduite au silence.',
     mafia: 'Ne choisis aucune victime tant que le Chef de la Mafia est vivant. Après son élimination, l’application fait tourner le choix du meurtre entre les Mafieux ordinaires encore en vie. S’ils sont tous éliminés, le Mafieux silencieux prend le relais.',
     citizen: 'Observez les événements et utilisez la discussion et le vote pour démasquer la Mafia.',
@@ -118,9 +130,10 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     detective: 'Examine secrètement une autre personne vivante pour découvrir son rôle.',
     sniper: 'Tu peux choisir une personne vivante à viser la nuit ou ne pas tirer. Si tu touches un membre de la Mafia, seule cette personne est éliminée ; si tu touches un innocent, vous êtes tous les deux éliminés.',
     'good-leader': 'Si tu reçois des voix pendant le vote du jour, tu peux révéler ton identité. Une fois révélée, ta voix compte triple.',
+    'good-boy': 'Si tu es éliminé, choisis une personne vivante qui part avec toi, ou ne choisis personne.',
   },
   es: {
-    'mafia-boss': 'Eres quien elige a la víctima mientras sigas vivo. Cada noche elige a una persona que no sea de la Mafia.',
+    'mafia-boss': 'Eres quien elige a la víctima mientras sigas vivo. Si te eliminan, tienes una última oportunidad de venganza para sacar contigo a una persona viva.',
     'silencer-mafia': 'Después de elegir el asesinato, elige a una persona viva que no podrá hablar al día siguiente. El objetivo puede ser alguien de la Mafia o el propio Silenciador. Cuando la Mafia Silenciadora asume el asesinato, la elección de la víctima es independiente de la elección de a quién silenciar.',
     mafia: 'No elijas a quién eliminar mientras el Jefe siga vivo. Cuando quede eliminado, la aplicación alterna la elección del asesinato entre los miembros vivos de la Mafia normal. Si todos quedan eliminados, la Mafia Silenciadora toma el relevo.',
     citizen: 'Observad lo ocurrido y usad el debate y la votación para descubrir a la Mafia.',
@@ -128,6 +141,7 @@ const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     detective: 'Investiga en secreto a otra persona viva para conocer su rol.',
     sniper: 'Puedes elegir a una persona viva para disparar por la noche o no disparar. Si aciertas a alguien de la Mafia, solo esa persona queda eliminada; si aciertas a una persona inocente, ambos quedáis eliminados.',
     'good-leader': 'Si recibes votos durante la votación diurna, puedes revelar tu identidad. Al revelarla, tu voto cuenta como tres.',
+    'good-boy': 'Si te eliminan, elige a una persona viva para que salga contigo, o no elijas a nadie.',
   },
 };
 
@@ -158,6 +172,9 @@ const modeCopy: Record<Language, {
   goodLeaderPrompt: string;
   goodLeaderReveal: string;
   goodLeaderKeepSecret: string;
+  bossRevengePrompt: string;
+  goodBoyPrompt: string;
+  goodBoyNobody: string;
   sniperSkip: string;
   voteResultScript: string;
   resultScript: string;
@@ -178,7 +195,7 @@ const modeCopy: Record<Language, {
     countTitle: 'توزيع الأدوار',
     bossFixed: 'شيخ المافيا: 1 (ثابت)',
     autoCitizens: 'المواطنون: يُحسب عددهم تلقائياً من اللاعبين المتبقين.',
-    roles: { regularMafia: 'مافيا عادية', silencerMafia: 'مافيا التسكيت', doctors: 'المسعفون', detectives: 'المحققون', snipers: 'القنّاصون', goodLeaders: 'القادة الجيدون' },
+    roles: { regularMafia: 'مافيا عادية', silencerMafia: 'مافيا التسكيت', doctors: 'المسعفون', detectives: 'المحققون', snipers: 'القنّاصون', goodLeaders: 'القادة الجيدون', goodBoys: 'الولد الطيب' },
     moderatorTitle: 'لوحة الحكم الخارجي',
     moderatorBody: 'أنت الحكم: اقرأ التعليمات بصوت واضح، اطلب من اللاعبين إغماض أعينهم ليلاً، وسجّل اختيارات الأدوار وأصوات النهار. هذه اللوحة تعرض كل الأدوار والحالة الحالية.',
     roleSetupScript: 'قبل بدء اللعب، استخدم قائمة الأدوار الظاهرة أمامك وأخبر كل لاعب بدوره على انفراد من دون أن يسمع الآخرون. أبقِ شاشة الحكم معك، ولا تعرضها على اللاعبين. بعد أن يعرف الجميع أدوارهم، أعلن بدء الليل.',
@@ -201,7 +218,7 @@ const modeCopy: Record<Language, {
     investigationLabel: 'التحقيقات',
     voteLogLabel: 'أصوات النهار',
     invalidRoles: 'توزيع الأدوار غير صالح لهذا العدد من اللاعبين. خفّضوا بعض الأدوار أو أضيفوا لاعبين.',
-    noElimination: 'اختار المواطنون عدم إقصاء أحد هذا النهار.', goodLeaderPrompt: 'لقد حصلت على أصوات. هل تريد كشف هويتك؟', goodLeaderReveal: 'اكشف هويتك واجعل صوتك بثلاثة أصوات', goodLeaderKeepSecret: 'أبقِ هويتك سرية', sniperSkip: 'تخطّي إطلاق النار',
+    noElimination: 'اختار المواطنون عدم إقصاء أحد هذا النهار.', goodLeaderPrompt: 'لقد حصلت على أصوات. هل تريد كشف هويتك؟', goodLeaderReveal: 'اكشف هويتك واجعل صوتك بثلاثة أصوات', goodLeaderKeepSecret: 'أبقِ هويتك سرية', bossRevengePrompt: 'لقد خرج شيخ المافيا. اختر لاعباً حياً لينتقم منه قبل انتهاء دوره.', goodBoyPrompt: 'لقد خرج الولد الطيب. اختر لاعباً حياً ليخرج معك، أو لا تأخذ أحداً.', goodBoyNobody: 'لا أحد، سأخرج وحدي', sniperSkip: 'تخطّي إطلاق النار',
   },
   en: {
     title: 'Game moderator',
@@ -212,7 +229,7 @@ const modeCopy: Record<Language, {
     countTitle: 'Role distribution',
     bossFixed: 'Mafia Boss: 1 (fixed)',
     autoCitizens: 'Citizens: automatically fill all remaining player slots.',
-    roles: { regularMafia: 'Regular Mafia', silencerMafia: 'Silencer Mafia', doctors: 'Doctors', detectives: 'Detectives', snipers: 'Snipers', goodLeaders: 'Good Leaders' },
+    roles: { regularMafia: 'Regular Mafia', silencerMafia: 'Silencer Mafia', doctors: 'Doctors', detectives: 'Detectives', snipers: 'Snipers', goodLeaders: 'Good Leaders', goodBoys: 'Good Boy' },
     moderatorTitle: 'External moderator console',
     moderatorBody: 'You are the moderator. Read prompts aloud, ask everyone to close their eyes at night, and record role actions and daytime votes. This board shows every role and the current game state.',
     roleSetupScript: 'Before the first night, use the role list on your board to tell each player their role privately. Keep this moderator screen with you and do not show it to the players. Once everyone knows their role, announce the night.',
@@ -235,7 +252,7 @@ const modeCopy: Record<Language, {
     investigationLabel: 'Investigations',
     voteLogLabel: 'Day votes',
     invalidRoles: 'This role distribution does not fit the player count. Lower some role counts or add players.',
-    noElimination: 'The Citizens chose not to eliminate anyone today.', goodLeaderPrompt: 'You received votes. Would you like to reveal your identity?', goodLeaderReveal: 'Reveal your identity; your vote counts as three', goodLeaderKeepSecret: 'Keep your identity secret', sniperSkip: 'Skip the shot',
+    noElimination: 'The Citizens chose not to eliminate anyone today.', goodLeaderPrompt: 'You received votes. Would you like to reveal your identity?', goodLeaderReveal: 'Reveal your identity; your vote counts as three', goodLeaderKeepSecret: 'Keep your identity secret', bossRevengePrompt: 'The Mafia Boss has been eliminated. Choose one living player for the revenge action.', goodBoyPrompt: 'Good Boy has been eliminated. Choose one living player to leave with you, or choose nobody.', goodBoyNobody: 'Nobody — I leave alone', sniperSkip: 'Skip the shot',
   },
   fr: {
     title: 'Mode arbitre',
@@ -246,7 +263,7 @@ const modeCopy: Record<Language, {
     countTitle: 'Répartition des rôles',
     bossFixed: 'Chef de la Mafia : 1 (fixe)',
     autoCitizens: 'Citoyens : remplissent automatiquement les places restantes.',
-    roles: { regularMafia: 'Mafieux ordinaires', silencerMafia: 'Mafieux silencieux', doctors: 'Médecins', detectives: 'Détectives', snipers: 'Tireurs d’élite', goodLeaders: 'Bons chefs' },
+    roles: { regularMafia: 'Mafieux ordinaires', silencerMafia: 'Mafieux silencieux', doctors: 'Médecins', detectives: 'Détectives', snipers: 'Tireurs d’élite', goodLeaders: 'Bons chefs', goodBoys: 'Gentil garçon' },
     moderatorTitle: 'Console de l’arbitre externe',
     moderatorBody: 'Vous êtes l’arbitre. Lisez les consignes à voix haute, demandez à chacun de fermer les yeux la nuit et enregistrez les actions et les votes. Ce tableau affiche tous les rôles et l’état de la partie.',
     roleSetupScript: 'Avant la première nuit, utilisez la liste des rôles affichée sur votre console pour communiquer son rôle à chaque joueur en privé. Gardez cet écran avec vous et ne le montrez pas aux joueurs. Lorsque chacun connaît son rôle, annoncez la nuit.',
@@ -269,7 +286,7 @@ const modeCopy: Record<Language, {
     investigationLabel: 'Enquêtes',
     voteLogLabel: 'Votes du jour',
     invalidRoles: 'Cette répartition ne convient pas au nombre de joueurs. Réduisez certains rôles ou ajoutez des joueurs.',
-    noElimination: 'Les citoyens ont choisi de n’éliminer personne aujourd’hui.', goodLeaderPrompt: 'Tu as reçu des voix. Veux-tu révéler ton identité ?', goodLeaderReveal: 'Révéler ton identité ; ton vote comptera triple', goodLeaderKeepSecret: 'Garder ton identité secrète', sniperSkip: 'Ne pas tirer',
+    noElimination: 'Les citoyens ont choisi de n’éliminer personne aujourd’hui.', goodLeaderPrompt: 'Tu as reçu des voix. Veux-tu révéler ton identité ?', goodLeaderReveal: 'Révéler ton identité ; ton vote comptera triple', goodLeaderKeepSecret: 'Garder ton identité secrète', bossRevengePrompt: 'Le Chef de la Mafia est éliminé. Choisis une personne vivante pour sa revanche.', goodBoyPrompt: 'Le Gentil garçon est éliminé. Choisis une personne vivante qui part avec toi, ou personne.', goodBoyNobody: 'Personne, je pars seul', sniperSkip: 'Ne pas tirer',
   },
   es: {
     title: 'Modo de moderación',
@@ -280,7 +297,7 @@ const modeCopy: Record<Language, {
     countTitle: 'Distribución de roles',
     bossFixed: 'Jefe de la Mafia: 1 (fijo)',
     autoCitizens: 'Ciudadanos: ocupan automáticamente los puestos restantes.',
-    roles: { regularMafia: 'Mafia normal', silencerMafia: 'Mafia Silenciadora', doctors: 'Médicos', detectives: 'Detectives', snipers: 'Francotiradores', goodLeaders: 'Buenos líderes' },
+    roles: { regularMafia: 'Mafia normal', silencerMafia: 'Mafia Silenciadora', doctors: 'Médicos', detectives: 'Detectives', snipers: 'Francotiradores', goodLeaders: 'Buenos líderes', goodBoys: 'Buen chico' },
     moderatorTitle: 'Panel del moderador externo',
     moderatorBody: 'Eres el moderador. Lee las instrucciones en voz alta, pide a todos que cierren los ojos por la noche y registra las acciones y los votos. Este panel muestra todos los roles y el estado actual.',
     roleSetupScript: 'Antes de la primera noche, usa la lista de roles del panel para comunicar en privado a cada jugador cuál es su rol. Mantén esta pantalla contigo y no la muestres al grupo. Cuando todos conozcan su rol, anuncia el comienzo de la noche.',
@@ -303,7 +320,7 @@ const modeCopy: Record<Language, {
     investigationLabel: 'Investigaciones',
     voteLogLabel: 'Votos del día',
     invalidRoles: 'Esta distribución no encaja con el número de jugadores. Reduce algunos roles o añade jugadores.',
-    noElimination: 'Los ciudadanos han decidido no eliminar a nadie hoy.', goodLeaderPrompt: 'Has recibido votos. ¿Quieres revelar tu identidad?', goodLeaderReveal: 'Revelar tu identidad; tu voto contará como tres', goodLeaderKeepSecret: 'Mantener tu identidad en secreto', sniperSkip: 'No disparar',
+    noElimination: 'Los ciudadanos han decidido no eliminar a nadie hoy.', goodLeaderPrompt: 'Has recibido votos. ¿Quieres revelar tu identidad?', goodLeaderReveal: 'Revelar tu identidad; tu voto contará como tres', goodLeaderKeepSecret: 'Mantener tu identidad en secreto', bossRevengePrompt: 'El Jefe de la Mafia ha sido eliminado. Elige a una persona viva para la venganza.', goodBoyPrompt: 'El Buen Chico ha sido eliminado. Elige a una persona viva que salga contigo, o a nadie.', goodBoyNobody: 'Nadie, salgo solo', sniperSkip: 'No disparar',
   },
 };
 
@@ -319,6 +336,8 @@ function moderatorPrompt(language: Language, phase: Phase, fallback: string): st
   if (phase === 'day-report' || phase === 'day-discussion') return copy.dayScript;
   if (phase === 'vote-handoff' || phase === 'vote') return copy.voteScript;
   if (phase === 'vote-result') return copy.voteResultScript;
+  if (phase === 'boss-revenge-handoff' || phase === 'boss-revenge-action') return copy.bossRevengePrompt;
+  if (phase === 'good-boy-handoff' || phase === 'good-boy-action') return copy.goodBoyPrompt;
   if (phase === 'leader-handoff' || phase === 'leader-reveal') return copy.goodLeaderPrompt;
   if (phase === 'result') return copy.resultScript;
   return fallback;
@@ -345,11 +364,17 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [investigationLog, setInvestigationLog] = useState<readonly { detectiveId: string; targetId: string }[]>([]);
   const [sniperTarget, setSniperTarget] = useState('');
   const [sniperShots, setSniperShots] = useState<readonly { sniperId: string; targetId: string }[]>([]);
+  const [sniperUsedIds, setSniperUsedIds] = useState<readonly string[]>([]);
+  const [snipersForNight, setSnipersForNight] = useState<readonly string[]>([]);
   const [sniperIndex, setSniperIndex] = useState(0);
   const [revealedGoodLeaderIds, setRevealedGoodLeaderIds] = useState<readonly string[]>([]);
   const [leaderPromptIds, setLeaderPromptIds] = useState<readonly string[]>([]);
   const [leaderPromptIndex, setLeaderPromptIndex] = useState(0);
   const [pendingLeaderVote, setPendingLeaderVote] = useState<{ voterIds: readonly string[]; targetIds: readonly string[] } | null>(null);
+  const [pendingEliminations, setPendingEliminations] = useState<readonly { playerId: string; ability: MafiaEliminationAbility }[]>([]);
+  const [eliminationTarget, setEliminationTarget] = useState('');
+  const [eliminationMessage, setEliminationMessage] = useState('');
+  const [eliminationContinuation, setEliminationContinuation] = useState<'day-report' | 'vote-result'>('day-report');
   const [dayResult, setDayResult] = useState('');
   const [winner, setWinner] = useState<'mafia' | 'town' | null>(null);
   const [voterIndex, setVoterIndex] = useState(0);
@@ -358,6 +383,14 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const [voteVoters, setVoteVoters] = useState<readonly string[]>([]);
   const [round, setRound] = useState(1);
   const tournamentAwarded = useRef(false);
+  const actionClaims = useRef(new Set<string>());
+  const claimAction = (action: string, index = 0): boolean => {
+    const key = `${matchNumber}:${round}:${action}:${index}`;
+    if (actionClaims.current.has(key)) return false;
+    actionClaims.current.add(key);
+    return true;
+  };
+  const lastVoteSubmittedBy = useRef<string | null>(null);
 
   const roleFor = (id: string): MafiaRole => roles.find(item => item.playerId === id)?.role ?? 'citizen';
   const mafiaAssignments = roles.filter(item => isMafiaRole(item.role));
@@ -366,17 +399,17 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const livingSilencers = getLivingRoleIds(roles, alive, 'silencer-mafia');
   const doctors = getLivingRoleIds(roles, alive, 'doctor');
   const detectives = getLivingRoleIds(roles, alive, 'detective');
-  const snipers = getLivingRoleIds(roles, alive, 'sniper');
   const currentSilencerId = livingSilencers[silencerIndex] ?? null;
   const currentDoctorId = doctors[doctorIndex] ?? null;
   const currentDetectiveId = detectives[detectiveIndex] ?? null;
-  const currentSniperId = snipers[sniperIndex] ?? null;
+  const currentSniperId = snipersForNight[sniperIndex] ?? null;
   const eligibleVoterIds = alive.filter(id => roleFor(id) === 'citizen' || roleFor(id) === 'good-leader');
   const currentRole = roleFor(players[roleIndex]?.id ?? '');
   const currentVoter = players.find(player => player.id === eligibleVoterIds[voterIndex]);
+  const currentElimination = pendingEliminations[0] ?? null;
   const activePlayers = players.filter(player => alive.includes(player.id));
   const silencedPlayers = activePlayers.filter(player => silencedTargets.includes(player.id));
-  const citizenCount = players.length - 1 - roleCounts.regularMafia - roleCounts.silencerMafia - roleCounts.doctors - roleCounts.detectives - roleCounts.snipers - roleCounts.goodLeaders;
+  const citizenCount = players.length - 1 - roleCounts.regularMafia - roleCounts.silencerMafia - roleCounts.doctors - roleCounts.detectives - roleCounts.snipers - roleCounts.goodLeaders - roleCounts.goodBoys;
   const roleConfigurationValid = (() => {
     try {
       validateMafiaRoleCounts(players.length, roleCounts);
@@ -426,20 +459,84 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       .forEach(player => onAward(player.name, 3, 'mafia'));
   };
 
-  const finishResult = (nextAlive: readonly string[], message: string) => {
-    setAlive(nextAlive);
+  const finishAfterEliminationAbilities = (
+    survivors: readonly string[],
+    message: string,
+    continuation: 'day-report' | 'vote-result',
+  ) => {
+    setAlive(survivors);
     setDayResult(message);
-    const outcome = determineMafiaWinner(roles, nextAlive);
+    const outcome = determineMafiaWinner(roles, survivors);
     if (outcome) {
       setWinner(outcome);
-      awardMafiaWinner(outcome, nextAlive);
+      awardMafiaWinner(outcome, survivors);
       setPhase('result');
     } else {
-      setPhase('day-report');
+      setPhase(continuation);
     }
   };
 
+  const beginEliminationResolution = (
+    survivors: readonly string[],
+    eliminatedIds: readonly string[],
+    message: string,
+    continuation: 'day-report' | 'vote-result',
+  ) => {
+    setAlive(survivors);
+    setEliminationMessage(message);
+    setEliminationContinuation(continuation);
+    setEliminationTarget('');
+    const queue = eliminatedIds.flatMap(playerId => {
+      const ability = getMafiaEliminationAbility(roleFor(playerId));
+      return ability ? [{ playerId, ability }] : [];
+    });
+    setPendingEliminations(queue);
+    if (queue.length) {
+      const first = queue[0]!;
+      const handoff: Phase = first.ability === 'boss-revenge' ? 'boss-revenge-handoff' : 'good-boy-handoff';
+      const action: Phase = first.ability === 'boss-revenge' ? 'boss-revenge-action' : 'good-boy-action';
+      setPhase(phaseForAction(handoff, action));
+    } else {
+      finishAfterEliminationAbilities(survivors, message, continuation);
+    }
+  };
+
+  const resolvePendingElimination = (targetId: string | null) => {
+    const current = pendingEliminations[0];
+    if (!current) return;
+    const ownerIndex = players.findIndex(player => player.id === current.playerId);
+    if (ownerIndex < 0 || !claimAction('elimination-' + current.ability, ownerIndex)) return;
+
+    const resolvedTarget = current.ability === 'boss-revenge'
+      ? resolveBossRevengeTarget(current.playerId, targetId ?? '', alive, livingMafiaIds)
+      : resolveGoodBoyChoice(current.playerId, targetId, alive);
+    const survivors = resolvedTarget ? alive.filter(id => id !== resolvedTarget) : alive;
+    const nextMessage = resolvedTarget
+      ? [eliminationMessage, actionPlayerName(resolvedTarget) + ' · ' + copy.eliminated + ' · ' + roleText[language][roleFor(resolvedTarget)]].filter(Boolean).join(' · ')
+      : eliminationMessage;
+    const remaining = [...pendingEliminations.slice(1)];
+    if (resolvedTarget) {
+      const chainedAbility = getMafiaEliminationAbility(roleFor(resolvedTarget));
+      if (chainedAbility) remaining.push({ playerId: resolvedTarget, ability: chainedAbility });
+    }
+
+    setAlive(survivors);
+    setEliminationMessage(nextMessage);
+    setEliminationTarget('');
+    setPendingEliminations(remaining);
+    if (remaining.length) {
+      const next = remaining[0]!;
+      const handoff: Phase = next.ability === 'boss-revenge' ? 'boss-revenge-handoff' : 'good-boy-handoff';
+      const action: Phase = next.ability === 'boss-revenge' ? 'boss-revenge-action' : 'good-boy-action';
+      setPhase(phaseForAction(handoff, action));
+      return;
+    }
+    setPendingEliminations([]);
+    finishAfterEliminationAbilities(survivors, nextMessage, eliminationContinuation);
+  };
+
   const resetMatch = () => {
+    actionClaims.current.clear();
     tournamentAwarded.current = false;
     setMatchNumber(value => value + 1);
     setPhase('intro');
@@ -456,11 +553,17 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     setInvestigationLog([]);
     setSniperTarget('');
     setSniperShots([]);
+    setSniperUsedIds([]);
+    setSnipersForNight([]);
     setSniperIndex(0);
     setRevealedGoodLeaderIds([]);
     setLeaderPromptIds([]);
     setLeaderPromptIndex(0);
     setPendingLeaderVote(null);
+    setPendingEliminations([]);
+    setEliminationTarget('');
+    setEliminationMessage('');
+    setEliminationContinuation('day-report');
     setDayResult('');
     setWinner(null);
     setVoterIndex(0);
@@ -517,7 +620,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
           es: 'Silenciados: ',
         }[language]) + activeSilenced.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')
       : '';
-    finishResult(nextAlive, [killedText, silenceText].filter(Boolean).join(' · '));
+    beginEliminationResolution(nextAlive, removedPlayers, [killedText, silenceText].filter(Boolean).join(' · '), 'day-report');
   };
 
   const startDetectives = (silencedForDay: readonly string[] = silencedTargets) => {
@@ -542,14 +645,14 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const chooseMafiaTarget = () => {
-    if (!mafiaTarget || !nightKillerId) return;
+    if (!mafiaTarget || !nightKillerId || !claimAction('mafia-kill')) return;
     resolveMafiaActionTarget(mafiaTarget, alive, livingMafiaIds);
     setSilencedTargets([]);
     startSilencers([]);
   };
 
   const chooseSilencerTarget = () => {
-    if (!silencerTarget || !currentSilencerId) return;
+    if (!silencerTarget || !currentSilencerId || !claimAction('silencer', silencerIndex)) return;
     const target = resolveSilencerTarget(silencerTarget, silencedTargets, alive, livingMafiaIds);
     const nextTargets = [...silencedTargets, target];
     setSilencedTargets(nextTargets);
@@ -563,7 +666,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const submitDoctorTarget = () => {
-    if (!doctorTargets[doctorIndex] || !currentDoctorId) return;
+    if (!doctorTargets[doctorIndex] || !currentDoctorId || !claimAction('doctor', doctorIndex)) return;
     if (doctorIndex < doctors.length - 1) {
       setDoctorIndex(index => index + 1);
       setPhase(phaseForAction('doctor-handoff', 'doctor-action'));
@@ -578,6 +681,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const closeInvestigation = () => {
+    if (!claimAction('detective', detectiveIndex)) return;
     if (currentDetectiveId && detectiveTarget) setInvestigationLog(current => [...current, { detectiveId: currentDetectiveId, targetId: detectiveTarget }]);
     if (detectiveIndex < detectives.length - 1) {
       setDetectiveIndex(index => index + 1);
@@ -609,25 +713,30 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const startSnipers = (silencedForDay: readonly string[] = silencedTargets) => {
+    const available = getAvailableSniperIds(roles, alive, sniperUsedIds);
+    setSnipersForNight(available);
     setSniperIndex(0);
     setSniperTarget('');
-    if (snipers.length) setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
+    if (available.length) setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
     else finishNight(mafiaTarget || null, silencedForDay, sniperShots);
   };
 
   const submitSniperShot = () => {
-    if (!currentSniperId || !sniperTarget) return;
+    if (!currentSniperId || !sniperTarget || sniperUsedIds.includes(currentSniperId) || !claimAction('sniper', sniperIndex)) return;
     const next = [...sniperShots, { sniperId: currentSniperId, targetId: sniperTarget }];
     setSniperShots(next);
+    setSniperUsedIds(current => current.includes(currentSniperId) ? current : [...current, currentSniperId]);
     setSniperTarget('');
-    if (sniperIndex < snipers.length - 1) {
+    if (sniperIndex < snipersForNight.length - 1) {
       setSniperIndex(index => index + 1);
       setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
     } else finishNight(mafiaTarget || null, silencedTargets, next);
   };
 
   const skipSniperShot = () => {
-    if (sniperIndex < snipers.length - 1) {
+    if (!currentSniperId || !claimAction('sniper', sniperIndex)) return;
+    // Skipping a shot leaves this Sniper's one bullet unused for a later night.
+    if (sniperIndex < snipersForNight.length - 1) {
       setSniperIndex(index => index + 1);
       setPhase(phaseForAction('sniper-handoff', 'sniper-action'));
     } else finishNight(mafiaTarget || null, silencedTargets, sniperShots);
@@ -647,17 +756,11 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       : removed
         ? `${actionPlayerName(removed)} · ${copy.eliminated} · ${roleText[language][roleFor(removed)]}`
         : copy.tie;
-    setDayResult(text);
-    setAlive(nextAlive);
-    const outcome = determineMafiaWinner(roles, nextAlive);
-    if (outcome) {
-      setWinner(outcome);
-      awardMafiaWinner(outcome, nextAlive);
-      setPhase('result');
-    } else setPhase('vote-result');
+    beginEliminationResolution(nextAlive, removed ? [removed] : [], text, 'vote-result');
   };
 
   const startVote = () => {
+    lastVoteSubmittedBy.current = null;
     setVotes([]);
     setVoteVoters([]);
     setVoterIndex(0);
@@ -674,7 +777,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const castVote = () => {
     const voterId = eligibleVoterIds[voterIndex];
-    if (!voteTarget || !voterId) return;
+    if (!voteTarget || !voterId || lastVoteSubmittedBy.current === voterId) return;
+    lastVoteSubmittedBy.current = voterId;
     const nextTargets = [...votes, voteTarget];
     const nextVoters = [...voteVoters, voterId];
     setVotes(nextTargets);
@@ -701,6 +805,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const completeGoodLeaderPrompt = (reveal: boolean) => {
+    if (!claimAction('leader-prompt', leaderPromptIndex)) return;
     const leaderId = leaderPromptIds[leaderPromptIndex];
     const nextRevealed = reveal && leaderId
       ? [...new Set([...revealedGoodLeaderIds, leaderId])]
@@ -728,10 +833,10 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
     <section className="session-screen mafia-session">
       <header className="session-topbar">
         <button className="back-button" onClick={onExit}><span>‹</span>{copy.backGames}</button>
-        <div className="session-brand"><img src="/brand/fable-mark.svg" alt=""/><span>FABLE</span></div>
+        <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
         <span className="session-cycle">{String(round).padStart(2, '0')}</span>
       </header>
-      <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">FABLE STRATEGY</span><h1>{game.name[language]}</h1></div></div>
+      <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">{language==='ar'?'مافيا · استراتيجية':language==='fr'?'MAFIA · STRATÉGIE':language==='es'?'MAFIA · ESTRATEGIA':'MAFIA · STRATEGY'}</span><h1>{game.name[language]}</h1></div></div>
 
       {moderatorMode === 'external' && phase !== 'intro' && <aside className="moderator-console">
         <div className="moderator-console-heading"><span className="eyebrow">{setupCopy.moderatorTitle}</span><span className="moderator-console-stage">{stageLabel} · {round}</span></div>
@@ -784,6 +889,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
             ['detectives', 'detective'],
             ['snipers', 'sniper'],
             ['goodLeaders', 'good-leader'],
+            ['goodBoys', 'good-boy'],
           ] as const).map(([key]) => <div className="mafia-count-row" key={key}>
             <span>{setupCopy.roles[key]}</span>
             <div className="mafia-count-control">
@@ -889,13 +995,58 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
         <button className="primary-button" onClick={startVote}>{copy.vote} <span>↗</span></button>
       </div>}
 
+      {phase === 'boss-revenge-handoff' && <div className="session-card handoff-card">
+        <span className="eyebrow">{roleText[language]['mafia-boss']} · {copy.result}</span>
+        <p>{copy.pass}</p>
+        <strong className="handoff-player">{actionPlayerName(currentElimination?.playerId ?? null)}</strong>
+        <small>{copy.private}</small>
+        <button className="primary-button" onClick={() => setPhase('boss-revenge-action')}>{copy.continue}</button>
+      </div>}
+
+      {phase === 'boss-revenge-action' && <div className="session-card">
+        <span className="eyebrow">{roleText[language]['mafia-boss']}</span>
+        <h2>{actionPlayerName(currentElimination?.playerId ?? null)}</h2>
+        <p>{setupCopy.bossRevengePrompt}</p>
+        <div className="choice-list">
+          {activePlayers.filter(player => !isMafiaRole(roleFor(player.id))).map(player => (
+            <button key={player.id} type="button" className={eliminationTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setEliminationTarget(player.id)}>
+              <span>{player.name}</span><i>{eliminationTarget === player.id ? '✓' : ''}</i>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="primary-button" disabled={!eliminationTarget} onClick={() => resolvePendingElimination(eliminationTarget)}>{copy.submit}</button>
+      </div>}
+
+      {phase === 'good-boy-handoff' && <div className="session-card handoff-card">
+        <span className="eyebrow">{roleText[language]['good-boy']} · {copy.result}</span>
+        <p>{copy.pass}</p>
+        <strong className="handoff-player">{actionPlayerName(currentElimination?.playerId ?? null)}</strong>
+        <small>{copy.private}</small>
+        <button className="primary-button" onClick={() => setPhase('good-boy-action')}>{copy.continue}</button>
+      </div>}
+
+      {phase === 'good-boy-action' && <div className="session-card">
+        <span className="eyebrow">{roleText[language]['good-boy']}</span>
+        <h2>{actionPlayerName(currentElimination?.playerId ?? null)}</h2>
+        <p>{setupCopy.goodBoyPrompt}</p>
+        <div className="choice-list">
+          {activePlayers.map(player => (
+            <button key={player.id} type="button" className={eliminationTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setEliminationTarget(player.id)}>
+              <span>{player.name}</span><i>{eliminationTarget === player.id ? '✓' : ''}</i>
+            </button>
+          ))}
+        </div>
+        <button type="button" className={eliminationTarget === '' ? 'choice selected' : 'choice'} onClick={() => setEliminationTarget('')}>{setupCopy.goodBoyNobody}</button>
+        <button type="button" className="primary-button" onClick={() => resolvePendingElimination(eliminationTarget || null)}>{copy.submit}</button>
+      </div>}
+
       {phase === 'sniper-handoff' && <div className="session-card handoff-card">
-        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipers.length}</span><p>{copy.pass}</p><strong className="handoff-player">{actionPlayerName(currentSniperId)}</strong><small>{copy.private}</small>
+        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipersForNight.length}</span><p>{copy.pass}</p><strong className="handoff-player">{actionPlayerName(currentSniperId)}</strong><small>{copy.private}</small>
         <button className="primary-button" onClick={() => setPhase('sniper-action')}>{copy.continue}</button>
       </div>}
 
       {phase === 'sniper-action' && <div className="session-card">
-        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipers.length}</span><h2>{actionPlayerName(currentSniperId)}</h2>
+        <span className="eyebrow">{roleText[language].sniper} · {sniperIndex + 1}/{snipersForNight.length}</span><h2>{actionPlayerName(currentSniperId)}</h2>
         <p>{roleInstructions[language].sniper}</p>
         <div className="choice-list">{activePlayers.filter(player => player.id !== currentSniperId).map(player => <button key={player.id} className={sniperTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setSniperTarget(player.id)}><span>{player.name}</span><i>{sniperTarget === player.id ? '✓' : ''}</i></button>)}</div>
         <button className="primary-button" disabled={!sniperTarget} onClick={submitSniperShot}>{copy.submit}</button>

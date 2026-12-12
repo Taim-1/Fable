@@ -1,20 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
- <defs>
-  <linearGradient id="bg" x1="32" y1="16" x2="480" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#25282B"/><stop offset=".48" stop-color="#111315"/><stop offset="1" stop-color="#080A0C"/></linearGradient>
-  <linearGradient id="gold" x1="115" y1="64" x2="400" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1D8"/><stop offset=".2" stop-color="#EAD0A0"/><stop offset=".46" stop-color="#C9A56A"/><stop offset=".7" stop-color="#A97943"/><stop offset=".87" stop-color="#E8CEA0"/><stop offset="1" stop-color="#9E7648"/></linearGradient>
-  <linearGradient id="light" x1="145" y1="82" x2="355" y2="318" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8EA" stop-opacity=".95"/><stop offset=".45" stop-color="#F3DDB7" stop-opacity=".25"/><stop offset="1" stop-color="#9C7242" stop-opacity=".15"/></linearGradient>
-  <radialGradient id="sheen" cx="50%" cy="5%" r="85%"><stop stop-color="#C9A56A" stop-opacity=".14"/><stop offset="1" stop-color="#C9A56A" stop-opacity="0"/></radialGradient>
-  <filter id="glow" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>
- <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)"/>
- <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#sheen)"/>
- <rect x="19" y="19" width="474" height="474" rx="111" fill="none" stroke="#D8BB8A" stroke-opacity=".34" stroke-width="2"/>
- <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="#6E4E2F" opacity=".55" filter="url(#glow)"/>
- <path d="M111 250 C125 174 172 122 241 111 C299 102 358 88 392 54 C387 108 358 145 307 161 C260 176 210 172 179 202 C157 223 145 251 127 280 C116 270 109 261 111 250Z" fill="url(#gold)"/>
- <path d="M132 235 C151 178 189 145 245 137 C303 129 352 112 384 75 C376 114 350 139 305 153 C250 170 208 165 176 196 C156 215 145 240 132 260 C127 251 128 242 132 235Z" fill="url(#light)" opacity=".6"/>
- <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="#5E432A" opacity=".55" filter="url(#glow)"/>
- <path d="M123 329 C150 274 184 237 238 223 C286 210 346 212 386 174 C376 220 348 252 300 269 C254 286 202 281 171 315 C151 336 140 362 127 388 C116 369 115 347 123 329Z" fill="url(#gold)"/>
- <path d="M144 319 C170 277 199 250 245 239 C292 228 345 229 376 194 C365 229 341 252 299 266 C253 282 208 278 174 309 C158 324 146 346 134 367 C134 348 137 333 144 319Z" fill="url(#light)" opacity=".55"/>
- <path d="M160 177 C179 146 211 132 245 127" stroke="#FFF7E7" stroke-opacity=".56" stroke-width="3" stroke-linecap="round"/>
- <path d="M161 294 C185 263 214 249 247 243" stroke="#FFF7E7" stroke-opacity=".42" stroke-width="2.5" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="tile" x1="62" y1="30" x2="446" y2="482" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22254B"/><stop offset=".56" stop-color="#16233D"/><stop offset="1" stop-color="#0D172C"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="142" y1="386" x2="407" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6EDAE4"/><stop offset=".48" stop-color="#B0A0FF"/><stop offset="1" stop-color="#F3A5DA"/>
+    </linearGradient>
+    <filter id="glow" x="30" y="0" width="460" height="512" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect x="18" y="18" width="476" height="476" rx="142" fill="url(#tile)"/>
+  <circle cx="352" cy="146" r="124" fill="#8D83E9" opacity=".11"/>
+  <path d="M154 383V168C154 128 181 100 222 100H384C421 100 443 121 443 153C443 185 420 207 382 207H258C221 207 201 227 201 260" stroke="url(#ribbon)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" opacity=".28" filter="url(#glow)"/>
+  <path d="M154 383V168C154 128 181 100 222 100H384C421 100 443 121 443 153C443 185 420 207 382 207H258C221 207 201 227 201 260" stroke="url(#ribbon)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M158 267H352C389 267 411 288 411 320C411 352 388 373 351 373H158" stroke="url(#ribbon)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M154 383L203 340" stroke="#EDEBFF" stroke-width="8" stroke-linecap="round" opacity=".55"/>
 </svg>

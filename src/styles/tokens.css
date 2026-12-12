@@ -1,19 +1,42 @@
 :root {
- color-scheme: dark;
- font-family: "Inter","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;
- font-synthesis: none;
- text-rendering: optimizeLegibility;
- -webkit-font-smoothing: antialiased;
- --app-bg:#101112; --app-surface:#1B1D20; --app-accent:#C9A56A; --app-gold:#E6D4B8;
- --app-glow:rgba(201,165,106,.16); --ink:#F1E9DC; --muted:#AAA49B; --muted-2:#77736D;
- --line:color-mix(in srgb,var(--app-gold) 16%,transparent); --glass:color-mix(in srgb,var(--app-surface) 78%,transparent); --glass-strong:color-mix(in srgb,var(--app-bg) 94%,black);
- --shadow:0 22px 62px rgba(0,0,0,.36);
+  color-scheme: dark;
+  font-family: "Inter", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --app-bg: #101B27;
+  --app-surface: #1B2A3A;
+  --app-accent: #72DCC9;
+  --app-coral: #FF9875;
+  --app-glow: rgba(114,220,201,.16);
+  --ink: #F4F7F2;
+  --muted: #B5C0C9;
+  --muted-2: #8797A5;
+  --line: rgba(180,205,212,.18);
+  --glass: rgba(27,42,58,.82);
+  --glass-strong: #142231;
+  --shadow: 0 18px 48px rgba(0,0,0,.26);
 }
-*{box-sizing:border-box}
-html{min-width:320px;min-height:100%;scroll-behavior:smooth;background:var(--app-bg)}
-body{margin:0;min-width:320px;min-height:100vh;background:var(--app-bg);color:var(--ink)}
-button,input,select{font:inherit}
-button{color:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--app-gold);outline-offset:3px}
-button:disabled{opacity:.42;cursor:not-allowed!important}
-::selection{background:rgba(201,165,106,.3);color:white}
+
+* { box-sizing: border-box; }
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background: var(--app-bg);
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--ink);
+}
+button, input, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
+}
+button:disabled { opacity: .42; cursor: not-allowed !important; }
+::selection { background: rgba(114,220,201,.3); color: #fff; }

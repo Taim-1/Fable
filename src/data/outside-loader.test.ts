@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentCard, ContentItem, Localized } from '@/domain/types';
-import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, releaseOutsideCategoryBank } from '@/data/outside-loader';
+import { getOutsideCategoryPackStatus, getOutsideSelectionPackStatus, getOutsideStarterBank, isOutsideAllBankComplete, isOutsideDataset, loadOutsideAttributions, parseOutsideAttributions, loadOutsideCategoryBank, loadOutsideSelectionBank, mergeOutsideCategoryBank, mergeOutsideCategoryPacks, OUTSIDE_TARGET_PER_CATEGORY, OUTSIDE_MIN_PER_CATEGORY, OUTSIDE_MAX_RUNTIME_ENTRIES, releaseOutsideCategoryBank } from '@/data/outside-loader';
 
 const localized = (ar: string, en: string, fr: string, es: string): Localized => ({ ar, en, fr, es });
 const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
@@ -11,6 +11,49 @@ const item = (id: string, title: Localized): ContentItem<ContentCard> => ({
     prompt: localized('كلمة من التصنيف', 'A category word', 'Un mot de catégorie', 'Una palabra de categoría'),
     category: 'food',
   },
+});
+
+describe('Outside source attribution', () => {
+  const validCredit = {
+    source: 'Audiala Places',
+    license: 'CC BY 4.0',
+    repository: 'https://github.com/audiala/open-data',
+    pinnedCommit: '642436da66ccd372c858adc863aea49ca85b0999',
+    text: 'Data by Audiala — audiala.com',
+  };
+
+  it('accepts only the known source, license, repository and immutable commit format', () => {
+    expect(parseOutsideAttributions([validCredit])).toEqual([validCredit]);
+    expect(parseOutsideAttributions([
+      validCredit,
+      { ...validCredit, license: 'CC0' },
+      { ...validCredit, repository: 'https://example.com/fake' },
+      { ...validCredit, pinnedCommit: 'main' },
+      { ...validCredit, text: 'No credit' },
+    ])).toEqual([validCredit]);
+    expect(parseOutsideAttributions(null)).toEqual([]);
+  });
+
+  it('loads credit only from a valid Places pack', async () => {
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => ({ category: 'places', attributions: [validCredit] }),
+    }) as Response);
+    try {
+      await expect(loadOutsideAttributions()).resolves.toEqual([validCredit]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not display guessed credits when the pack is absent or offline', async () => {
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    try {
+      await expect(loadOutsideAttributions()).resolves.toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('Outside category merging', () => {
@@ -128,10 +171,13 @@ describe('Outside category merging', () => {
 
 
 describe('All selection completion threshold', () => {
-  it('requires exactly one hundred thousand globally unique concepts', () => {
-    expect(isOutsideAllBankComplete(100_000)).toBe(true);
-    expect(isOutsideAllBankComplete(99_999)).toBe(false);
-    expect(isOutsideAllBankComplete(100_001)).toBe(false);
+  it('requires all eight 12,500-entry source packs before reporting the full library ready', () => {
+    const fullLibraryTotal = OUTSIDE_TARGET_PER_CATEGORY * 8;
+    expect(isOutsideAllBankComplete(OUTSIDE_MIN_PER_CATEGORY * 8)).toBe(false);
+    expect(isOutsideAllBankComplete(fullLibraryTotal - 1)).toBe(false);
+    expect(isOutsideAllBankComplete(fullLibraryTotal)).toBe(true);
+    expect(isOutsideAllBankComplete(OUTSIDE_MAX_RUNTIME_ENTRIES)).toBe(true);
+    expect(isOutsideAllBankComplete(OUTSIDE_MAX_RUNTIME_ENTRIES + 1)).toBe(false);
     expect(isOutsideAllBankComplete(Number.NaN)).toBe(false);
   });
 });
@@ -161,6 +207,108 @@ describe('offline All selection', () => {
   });
 });
 
+describe('minimum curated playable bank', () => {
+  const categories = ['food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport'] as const;
+  const languages = ['ar', 'en', 'fr', 'es'] as const;
+
+  it.each(categories)('%s has at least fifteen reviewed fallback words in every supported language', category => {
+    for (const language of languages) {
+      const bank = getOutsideStarterBank(category, language);
+      expect(bank.length).toBeGreaterThanOrEqual(15);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Food starter bank', () => {
+  it('contains at least one hundred widely recognizable food words in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('food', language);
+      expect(bank.length).toBeGreaterThanOrEqual(100);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Drinks starter bank', () => {
+  it('contains at least eighty-five familiar non-alcoholic drinks in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('drinks', language);
+      expect(bank.length).toBeGreaterThanOrEqual(85);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Places starter bank', () => {
+  it('contains at least one hundred recognizable public and natural places in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('places', language);
+      expect(bank.length).toBeGreaterThanOrEqual(100);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Animals starter bank', () => {
+  it('contains at least one hundred familiar animals in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('animals', language);
+      expect(bank.length).toBeGreaterThanOrEqual(100);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Tools starter bank', () => {
+  it('contains at least one hundred fifteen everyday household and school items in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('tools', language);
+      expect(bank.length).toBeGreaterThanOrEqual(115);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Clothing starter bank', () => {
+  it('contains at least one hundred familiar garments and accessories in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('clothing', language);
+      expect(bank.length).toBeGreaterThanOrEqual(100);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Sports starter bank', () => {
+  it('contains at least fifty-five familiar sports and activities in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('sports', language);
+      expect(bank.length).toBeGreaterThanOrEqual(55);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
+describe('completed Transport starter bank', () => {
+  it('contains at least eighty familiar everyday transport types in all four languages', () => {
+    for (const language of ['ar', 'en', 'fr', 'es'] as const) {
+      const bank = getOutsideStarterBank('transport', language);
+      expect(bank.length).toBeGreaterThanOrEqual(80);
+      expect(bank.every(entry => entry.value.title[language].trim().length > 1)).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
+    }
+  });
+});
+
 describe('Outside starter fallback', () => {
   it('returns a complete, de-duplicated starter bank for All across all eight categories', () => {
     const bank = getOutsideStarterBank('all', 'ar');
@@ -181,7 +329,115 @@ describe('Outside starter fallback', () => {
 });
 
 describe('full category pack loading', () => {
-  it('uses the validated remote pack as the exact canonical category bank', async () => {
+  it('uses the curated familiar fallback when a source pack has fewer than ten words', async () => {
+    releaseOutsideCategoryBank('drinks');
+    const dataset = {
+      schema: 1,
+      category: 'drinks',
+      count: 1,
+      prompt: 'A drink word',
+      items: [['wd-Q42', 'ماء', 'Water', 'Eau', 'Agua']],
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('drinks');
+      expect(bank.length).toBeGreaterThan(10);
+      expect(bank.some(entry => entry.id === 'drinks-coffee')).toBe(true);
+      expect(getOutsideCategoryPackStatus('drinks')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('drinks');
+    }
+  });
+
+  it('uses the curated clothing words when the source pack has fewer than fifteen entries', async () => {
+    releaseOutsideCategoryBank('clothing');
+    const dataset = {
+      schema: 1,
+      category: 'clothing',
+      count: 11,
+      prompt: 'A clothing word',
+      items: Array.from({ length: 11 }, (_, index) => [
+        'wd-Q' + (40000 + index),
+        'قطعة ' + index,
+        'Clothing item ' + index,
+        'Vêtement ' + index,
+        'Prenda ' + index,
+      ]),
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('clothing');
+      expect(bank.length).toBeGreaterThan(10);
+      expect(bank.some(entry => entry.id === 'clothing-shirt')).toBe(true);
+      expect(getOutsideCategoryPackStatus('clothing')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('clothing');
+    }
+  });
+
+  it('uses the curated clothing words when the source pack is empty', async () => {
+    releaseOutsideCategoryBank('clothing');
+    const dataset = {
+      schema: 1,
+      category: 'clothing',
+      count: 0,
+      prompt: 'A clothing word',
+      items: [],
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('clothing');
+      expect(bank.length).toBeGreaterThan(10);
+      expect(bank.some(entry => entry.id === 'clothing-shirt')).toBe(true);
+      expect(getOutsideCategoryPackStatus('clothing')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('clothing');
+    }
+  });
+
+  it('keeps partial remote entries playable without reporting the source pack as complete', async () => {
+    releaseOutsideCategoryBank('drinks');
+    const dataset = {
+      schema: 1,
+      category: 'drinks',
+      count: 20,
+      prompt: 'A drink word',
+      items: Array.from({ length: 20 }, (_, index) => [
+        'wd-Q' + (50000 + index),
+        'مشروب ' + index,
+        'Drink ' + index,
+        'Boisson ' + index,
+        'Bebida ' + index,
+      ]),
+    };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => dataset,
+    }) as Response);
+    try {
+      const bank = await loadOutsideCategoryBank('drinks');
+      expect(bank.some(entry => entry.id === 'wd-Q50000')).toBe(true);
+      expect(bank.some(entry => entry.id === 'drinks-coffee')).toBe(true);
+      expect(getOutsideCategoryPackStatus('drinks')).toBe('starter');
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('drinks');
+    }
+  });
+
+  it('adds familiar curated words alongside the validated remote category pack', async () => {
     const dataset = {
       schema: 1,
       category: 'food',
@@ -202,9 +458,13 @@ describe('full category pack loading', () => {
 
     try {
       const bank = await loadOutsideCategoryBank('food');
-      expect(bank).toHaveLength(OUTSIDE_TARGET_PER_CATEGORY);
-      expect(bank[0]?.id).toBe('wd-Q1');
+      const curated = getOutsideStarterBank('food', 'ar');
+      expect(bank).toHaveLength(OUTSIDE_TARGET_PER_CATEGORY + curated.length);
+      expect(bank[0]?.id).toBe(curated[0]?.id);
+      expect(bank.some(entry => entry.id === 'wd-Q1')).toBe(true);
       expect(bank[bank.length - 1]?.id).toBe('wd-Q12500');
+      expect(bank.some(entry => entry.id === 'food-falafel')).toBe(true);
+      expect(new Set(bank.map(entry => entry.id)).size).toBe(bank.length);
       expect(getOutsideCategoryPackStatus('food')).toBe('complete');
     } finally {
       vi.unstubAllGlobals();
@@ -231,11 +491,44 @@ describe('Outside category pack validation', () => {
     expect(isOutsideDataset(fullPack(), 'food')).toBe(true);
   });
 
-  it('rejects a pack that has fewer entries even when its own count matches', () => {
+  it('rejects a pack whose item list is shorter than its declared count', () => {
     const incomplete = fullPack();
     incomplete.items.pop();
-    incomplete.count = incomplete.items.length;
     expect(isOutsideDataset(incomplete, 'food')).toBe(false);
+  });
+
+  it('accepts a smaller pack when it meets the quality floor and declares its exact size', () => {
+    const smaller = {
+      schema: 1,
+      category: 'food',
+      count: 50,
+      prompt: 'A food word',
+      items: Array.from({ length: 50 }, (_, index) => [
+        'wd-Q' + (20000 + index),
+        'طعام جديد ' + index,
+        'Common food ' + index,
+        'Aliment courant ' + index,
+        'Comida común ' + index,
+      ]),
+    };
+    expect(isOutsideDataset(smaller, 'food')).toBe(true);
+  });
+
+  it('rejects a smaller pack below the minimum quality floor', () => {
+    const tooSmall = {
+      schema: 1,
+      category: 'food',
+      count: OUTSIDE_MIN_PER_CATEGORY - 1,
+      prompt: 'A food word',
+      items: Array.from({ length: OUTSIDE_MIN_PER_CATEGORY - 1 }, (_, index) => [
+        'wd-Q' + (30000 + index),
+        'طعام ' + index,
+        'Food ' + index,
+        'Aliment ' + index,
+        'Comida ' + index,
+      ]),
+    };
+    expect(isOutsideDataset(tooSmall, 'food')).toBe(false);
   });
 
   it('rejects a pack whose manifest count does not match the actual list', () => {
@@ -280,5 +573,36 @@ describe('Outside category pack validation', () => {
     const malformed = fullPack();
     malformed.items[0][2] = 'A'.repeat(65);
     expect(isOutsideDataset(malformed, 'food')).toBe(false);
+  });
+});
+
+describe('Outside language-aware fallback', () => {
+  it('keeps the selected language when a remote category pack is unavailable', async () => {
+    releaseOutsideCategoryBank('food');
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    try {
+      const bank = await loadOutsideCategoryBank('food', 'en');
+      expect(bank.length).toBeGreaterThan(0);
+      expect(bank.every(entry => entry.value.title.en.trim().length > 1)).toBe(true);
+      expect(bank[0]?.value.title.en).not.toBe(bank[0]?.value.title.ar);
+    } finally {
+      vi.unstubAllGlobals();
+      releaseOutsideCategoryBank('food');
+    }
+  });
+
+  it('loads All starter content in the selected language when every remote pack is unavailable', async () => {
+    const categories = ['animals', 'clothing', 'drinks', 'food', 'places', 'sports', 'tools', 'transport'] as const;
+    categories.forEach(releaseOutsideCategoryBank);
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    try {
+      const bank = await loadOutsideSelectionBank('all', 'fr');
+      expect(bank.length).toBeGreaterThan(0);
+      expect(bank.every(entry => entry.value.title.fr.trim().length > 1)).toBe(true);
+      expect(bank[0]?.value.title.fr).not.toBe(bank[0]?.value.title.ar);
+    } finally {
+      vi.unstubAllGlobals();
+      categories.forEach(releaseOutsideCategoryBank);
+    }
   });
 });

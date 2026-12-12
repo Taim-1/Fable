@@ -29,8 +29,10 @@ describe('GameRulesPanel', () => {
   it('shows the localized Mafia role and voting rules', () => {
     render(<GameRulesPanel gameId="mafia" language="ar" />);
     fireEvent.click(screen.getByText('قواعد اللعبة'));
-    expect(screen.getByText(/يختار كل قنّاص حي طلقة واحدة/)).toBeTruthy();
+    expect(screen.getByText(/يملك كل قنّاص رصاصة واحدة طوال المباراة/)).toBeTruthy();
     expect(screen.getByText(/إذا تلقى القائد الجيد تصويتاً ضده/)).toBeTruthy();
+    expect(screen.getByText(/إذا خرج شيخ المافيا من اللعبة/)).toBeTruthy();
+    expect(screen.getByText(/إذا خرج الولد الطيب/)).toBeTruthy();
     expect(screen.getByText(/في النهار يصوّت المواطنون والقائد الجيد فقط/)).toBeTruthy();
     expect(screen.getByText(/يمكن أن يكون الهدف من المافيا أو أن يكون عضو التسكيت نفسه/)).toBeTruthy();
   });

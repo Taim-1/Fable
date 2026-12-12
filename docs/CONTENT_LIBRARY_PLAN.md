@@ -49,12 +49,28 @@ Build the library through a reproducible content-pack pipeline:
 - Report actual validated counts in developer tooling only.
 - Never pad a category with meaningless combinations, repeated strings, or fabricated variants to reach the target.
 
-The current builder targets 12,500 entries per category using Wikidata structured data. It collects both named instances and category subclasses, uses bounded cursor pages, and can resume older checkpoints while rescanning roots after a query-revision change. It requires review of category relevance and localization quality: missing Arabic, English, French, or Spanish labels must exclude the entry; English fallback and fabricated translations are not accepted.
+The current builder targets 12,500 entries per category using Wikidata structured data. It collects named instances and category subclasses with bounded cursor pages. For Places, it also uses the pinned Audiala open-data catalogue (33,289 curated points of interest across 93 countries; CC BY 4.0) as a candidate source. English, French, and Spanish labels come from the Audiala record; the Arabic label must be fetched as a canonical Wikidata label. Candidates without canonical Wikidata labels in Arabic, English, French, and Spanish, an allowed place class, or at least 50 Wikimedia sitelinks are excluded. The pinned Audiala source is processed before broader Wikidata place roots. The source revision and required attribution are recorded in the generated manifest. All eight categories currently use a minimum of 50 Wikimedia sitelinks to widen source coverage while retaining the four-language canonical-label and category-quality filters.
 
 ## Current repository status
 
-The repository contains 158 curated starter entries across the eight categories (18 place entries and 20 entries in each of the other seven categories), localized in Arabic, English, French, and Spanish. These starter entries are not the 12,500-entry packs.
+The curated, offline starter bank contains **766 distinct concepts** across the eight categories, localized in Arabic, English, French, and Spanish:
 
-The nine-option picker (eight categories plus All), category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The GitHub Actions workflow and resumable builder are configured to collect and validate 12,500 fully localized entries per category, then run typecheck, tests, and the production build before committing generated offline packs.
+| Category | Curated starter concepts |
+| --- | ---: |
+| Food | 106 |
+| Drinks | 89 |
+| Places | 108 |
+| Animals | 104 |
+| Tools | 120 |
+| Clothing | 101 |
+| Sports | 55 |
+| Transport | 83 |
+| **Total** | **766** |
 
-Do not claim the 100,000-entry library is complete until all eight generated JSON packs and their manifest exist in the repository, each category has exactly 12,500 distinct validated entries, and the packaged app has passed verification.
+The committed Wikidata source packs still contain **125 source-backed entries**: Food 45, Drinks 1, Places 0, Animals 3, Tools 34, Clothing 11, Sports 19, and Transport 12. The expanded resumable checkpoint now contains **12,704 source-backed concepts**: Food 45, Drinks 5, Places 12,500, Animals 69, Tools 34, Clothing 11, Sports 28, and Transport 12. The Places bank has reached its 12,500-item checkpoint ceiling, but the other seven categories remain incomplete; the collector therefore has not produced a complete validated 100,000-item library and has not committed these checkpoint rows as app packs. The Audiala Places source is now prioritized ahead of broader settlement classes and its four final labels are fetched from canonical Wikidata; its accepted count will only be reported after the next successful collection checkpoint. Source-backed entries and curated entries are reported separately because the runtime merges them and removes overlaps.
+
+The nine-option picker (eight categories plus All), category artwork, per-category persistent usage history, and anti-repeat tests are implemented. The resumable builder and validators require all eight source packs to reach exactly 12,500 globally unique, fully localized entries before a full-library manifest can be published. Partial source packs remain playable alongside curated starters but are labelled as starter content, never as complete.
+
+The current app-quality workflow verifies TypeScript and unit tests and keeps the production release build gated until the full source pack validation succeeds. Android debug builds are CI artifacts, not evidence of physical-device testing or a signed store release.
+
+Do not claim the 100,000-entry library is complete until all eight generated JSON packs and their manifest exist in the repository, each category has exactly 12,500 distinct validated entries, the packaged app has passed verification, and real-device offline/gameplay checks have been completed.

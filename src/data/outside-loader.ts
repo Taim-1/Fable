@@ -2,23 +2,38 @@ import type { ContentCard, ContentItem, Language, Localized } from '@/domain/typ
 import { getContentBank } from '@/data/content';
 import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 
+export interface OutsideSourceAttribution {
+  readonly source: string;
+  readonly license: string;
+  readonly repository: string;
+  readonly pinnedCommit: string;
+  readonly text: string;
+}
+
 interface OutsideDataset {
   readonly schema: 1;
   readonly category: OutsideCategoryId;
   readonly count: number;
   readonly prompt: string;
   readonly items: readonly (readonly [string, string, string, string, string])[];
+  readonly attributions?: readonly OutsideSourceAttribution[];
 }
 
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
+export const OUTSIDE_MIN_PER_CATEGORY = 15;
+export const OUTSIDE_MAX_RUNTIME_ENTRIES =
+  OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length + getContentBank('outside', 'ar').length;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
-const cache = new Map<OutsideCategoryId, Promise<readonly ContentItem<ContentCard>[]>>();
+const cache = new Map<string, Promise<readonly ContentItem<ContentCard>[]>>();
 const packStatus = new Map<OutsideCategoryId, OutsideCategoryPackStatus>();
+const packSourceCounts = new Map<OutsideCategoryId, number>();
 let allSelectionStatus: OutsideCategoryPackStatus = 'loading';
 
 export function isOutsideAllBankComplete(count: number): boolean {
-  return Number.isSafeInteger(count) && count === OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length;
+  return Number.isSafeInteger(count)
+    && count >= OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length
+    && count <= OUTSIDE_MAX_RUNTIME_ENTRIES;
 }
 
 export function getOutsideCategoryPackStatus(category: OutsideCategoryId): OutsideCategoryPackStatus {
@@ -26,7 +41,7 @@ export function getOutsideCategoryPackStatus(category: OutsideCategoryId): Outsi
 }
 
 export function releaseOutsideCategoryBank(category: OutsideCategoryId): void {
-  cache.delete(category);
+  for (const language of ['ar', 'en', 'fr', 'es'] as const) cache.delete(category + ':' + language);
 }
 
 export function setOutsideAllSelectionStatus(status: OutsideCategoryPackStatus): void {
@@ -55,13 +70,53 @@ const fallbackPrompts: Record<Language, string> = {
   es: 'Una palabra de esta categoría',
 };
 
+const AUDIALA_ATTRIBUTION_TEXT = 'Data by Audiala — audiala.com';
+const AUDIALA_REPOSITORY = 'https://github.com/audiala/open-data';
+
+export function parseOutsideAttributions(value: unknown): readonly OutsideSourceAttribution[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is OutsideSourceAttribution => {
+    if (typeof entry !== 'object' || entry === null) return false;
+    const item = entry as Partial<OutsideSourceAttribution>;
+    return item.source === 'Audiala Places'
+      && item.license === 'CC BY 4.0'
+      && item.repository === AUDIALA_REPOSITORY
+      && typeof item.pinnedCommit === 'string'
+      && /^[0-9a-f]{40}$/u.test(item.pinnedCommit)
+      && item.text === AUDIALA_ATTRIBUTION_TEXT;
+  }).map(entry => ({
+    source: entry.source,
+    license: entry.license,
+    repository: entry.repository,
+    pinnedCommit: entry.pinnedCommit,
+    text: entry.text,
+  }));
+}
+
+/** Load only trusted credits recorded in the generated Places pack; offline failures return no credits. */
+export async function loadOutsideAttributions(): Promise<readonly OutsideSourceAttribution[]> {
+  try {
+    const response = await fetch('/content/outside/places.json', { cache: 'no-cache' });
+    if (!response.ok) return [];
+    const data: unknown = await response.json();
+    if (typeof data !== 'object' || data === null) return [];
+    const record = data as { category?: unknown; attributions?: unknown };
+    if (record.category !== 'places') return [];
+    return parseOutsideAttributions(record.attributions);
+  } catch {
+    return [];
+  }
+}
+
 export function isOutsideDataset(value: unknown, category: OutsideCategoryId): value is OutsideDataset {
   if (typeof value !== 'object' || value === null) return false;
   const data = value as Partial<OutsideDataset>;
   if (data.schema !== 1
     || data.category !== category
+    || typeof data.count !== 'number'
     || !Number.isSafeInteger(data.count)
-    || data.count !== OUTSIDE_TARGET_PER_CATEGORY
+    || data.count < OUTSIDE_MIN_PER_CATEGORY
+    || data.count > OUTSIDE_TARGET_PER_CATEGORY
     || data.count !== data.items?.length
     || typeof data.prompt !== 'string'
     || !data.prompt.trim()
@@ -156,7 +211,7 @@ export async function mergeOutsideCategoryPacks(
   return accumulator.finish();
 }
 
-async function load(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
+async function load(category: OutsideCategoryId, language: Language): Promise<readonly ContentItem<ContentCard>[]> {
   const controller = new AbortController();
   const timeoutId = globalThis.setTimeout(() => controller.abort(), 30_000);
   let raw: unknown;
@@ -171,6 +226,9 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     globalThis.clearTimeout(timeoutId);
   }
   if (!isOutsideDataset(raw, category)) throw new Error('Outside category data has an unsupported schema.');
+  // Partial source packs can supplement the curated words but are not labelled complete.
+  packStatus.set(category, raw.count === OUTSIDE_TARGET_PER_CATEGORY ? 'complete' : 'starter');
+  packSourceCounts.set(category, raw.count);
 
   const seen = new Set<string>();
   const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
@@ -213,59 +271,64 @@ async function load(category: OutsideCategoryId): Promise<readonly ContentItem<C
     throw new Error('Outside category data count does not match its manifest.');
   }
 
-  // A validated full pack is the canonical 12,500-entry category.
-  // Curated starter rows are only a fallback when a full pack cannot be loaded;
-  // merging them here could silently push the bank above target or shrink it on label collisions.
-  return remote;
+  // Put FABLE's carefully curated, familiar words first, then add the source
+  // entries that do not repeat any visible label in any supported language.
+  // This keeps everyday Syrian/Arabic vocabulary in the mix even when the
+  // verified source pack is much larger.
+  return mergeOutsideCategoryBank(getOutsideStarterBank(category, language), remote);
 }
-export function loadOutsideCategoryBank(category: OutsideCategoryId): Promise<readonly ContentItem<ContentCard>[]> {
-  const existing = cache.get(category);
+export function loadOutsideCategoryBank(category: OutsideCategoryId, language: Language = 'ar'): Promise<readonly ContentItem<ContentCard>[]> {
+  const cacheKey = category + ':' + language;
+  const existing = cache.get(cacheKey);
   if (existing) return existing;
 
   packStatus.set(category, 'loading');
-  const pending = load(category).then(items => {
-    packStatus.set(category, 'complete');
-    return items;
-  }).catch(() => {
+  packSourceCounts.set(category, 0);
+  const pending = load(category, language).then(items => items).catch(() => {
     // Keep the curated fallback usable offline, but report that the full validated pack is unavailable.
     packStatus.set(category, 'starter');
-    cache.delete(category);
-    return getContentBank('outside', 'ar').filter(item => item.value.category === category);
+    packSourceCounts.set(category, 0);
+    cache.delete(cacheKey);
+    return getOutsideStarterBank(category, language);
   });
-  cache.set(category, pending);
+  cache.set(cacheKey, pending);
   return pending;
 }
 
 
-async function* iterateOutsidePacks(): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
+async function* iterateOutsidePacks(language: Language): AsyncIterableIterator<Iterable<ContentItem<ContentCard>>> {
   for (const category of OUTSIDE_CATEGORIES) {
     try {
       // Load one category at a time so eight 12.5k packs are never retained together.
-      yield await loadOutsideCategoryBank(category.id);
+      yield await loadOutsideCategoryBank(category.id, language);
     } finally {
       // The service worker keeps downloaded packs offline; release the in-memory promise cache
       // after the All bank has consumed this category.
-      cache.delete(category.id);
+      cache.delete(category.id + ':' + language);
     }
   }
 }
 
-export async function loadOutsideSelectionBank(selection: OutsideSelectionId): Promise<readonly ContentItem<ContentCard>[]> {
-  if (selection !== 'all') return loadOutsideCategoryBank(selection);
+export async function loadOutsideSelectionBank(selection: OutsideSelectionId, language: Language = 'ar'): Promise<readonly ContentItem<ContentCard>[]> {
+  if (selection !== 'all') return loadOutsideCategoryBank(selection, language);
 
   allSelectionStatus = 'loading';
   try {
-    const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks());
+    const merged = await mergeOutsideCategoryPacks([], iterateOutsidePacks(language));
     const categoriesComplete = OUTSIDE_CATEGORIES.every(category =>
       getOutsideCategoryPackStatus(category.id) === 'complete',
     );
-    allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(merged.length)
+    const sourceTotal = OUTSIDE_CATEGORIES.reduce(
+      (total, category) => total + (packSourceCounts.get(category.id) ?? 0),
+      0,
+    );
+    allSelectionStatus = categoriesComplete && isOutsideAllBankComplete(sourceTotal)
       ? 'complete'
       : 'starter';
     return merged;
   } catch {
     // All must never strand the player on an endless loading screen.
     allSelectionStatus = 'starter';
-    return getOutsideStarterBank('all', 'ar');
+    return getOutsideStarterBank('all', language);
   }
 }

@@ -1,17 +1,21 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import type { GameDefinition, OrientationMode, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
-import { THEMES } from '@/domain/themes';
+import { FABLE_THEME } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
-import { normalizePlayerNames } from '@/core/player-roster';
+import { resolveScreenOrientation } from '@/core/orientation';
+import { normalizePlayerNames, movePlayerInRoster } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
-import { playUiSound, resolveUiSoundCue } from '@/core/sound';
+import { pickSurpriseGame } from '@/core/game-discovery';
+import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
+import { triggerHaptic } from '@/core/haptics';
+import { ParticleField } from '@/app/components/ParticleField';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -20,8 +24,8 @@ import { SessionLoadBoundary } from '@/app/components/SessionLoadBoundary';
 const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(module => ({ default: module.GameSession })));
 
 type Page='home'|'settings';
-interface Session {readonly game:GameDefinition;readonly players:readonly Player[]}
-const defaultPreferences:Preferences={language:'ar',theme:'aurora',orientation:'auto',sound:true,reducedMotion:false};
+interface Session {readonly game:GameDefinition;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
+const defaultPreferences:Preferences={language:'ar',orientation:'portrait',performanceMode:'automatic',sound:true,haptics:true,masterVolume:.8,musicVolume:.24,effectsVolume:.72,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
  const stored=readStorage<unknown>('player-names',null);
@@ -52,28 +56,53 @@ export function App():JSX.Element {
  const [savedNames,setSavedNames]=useState<string[]>(loadSavedPlayerNames);
  // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
  const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
- const theme=useMemo(()=>THEMES.find(item=>item.id===preferences.theme)??THEMES[0]!,[preferences.theme]);
+ const lastSurpriseGameId=useRef<string|null>(null);
+ const theme=FABLE_THEME;
+ const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null,session?.landscapeForDraw??false);
  const copy=messages[preferences.language];
 
  useEffect(()=>{
   document.documentElement.lang=preferences.language;
   document.documentElement.dir=preferences.language==='ar'?'rtl':'ltr';
   document.documentElement.style.colorScheme='dark';
-  document.documentElement.dataset.orientation=preferences.orientation;
+  document.documentElement.dataset.orientation=activeOrientation;
   document.documentElement.style.setProperty('--app-bg',theme.background);
   document.documentElement.style.setProperty('--app-surface',theme.surface);
   document.documentElement.style.setProperty('--app-accent',theme.accent);
-  document.documentElement.style.setProperty('--app-gold',theme.accent2);
+  document.documentElement.style.setProperty('--app-coral',theme.accent2);
   document.documentElement.style.setProperty('--app-glow',theme.glow);
+  document.documentElement.style.setProperty('--app-panel',theme.panel);
+  document.documentElement.style.setProperty('--app-line',theme.line);
+  document.documentElement.style.setProperty('--app-text',theme.text);
+  document.documentElement.style.setProperty('--app-muted',theme.muted);
+  document.documentElement.style.setProperty('--app-atmosphere',theme.atmosphere);
+  document.documentElement.style.setProperty('--app-particle',theme.particle);
+  document.documentElement.dataset.performance=preferences.performanceMode;
   writeStorage('preferences',preferences);
- },[preferences,theme]);
+ },[preferences,theme,activeOrientation]);
 
  useEffect(()=>{
-  if(!Capacitor.isNativePlatform())return;
-  void scheduleOrientation(preferences.orientation).catch(()=>undefined);
- },[preferences.orientation]);
+  if(Capacitor.isNativePlatform()){
+   void scheduleOrientation(activeOrientation).catch(()=>undefined);
+   return;
+  }
+  const orientation=window.screen?.orientation as unknown as {
+   lock?: (mode:OrientationMode)=>Promise<void>;
+   unlock?: ()=>void;
+  }|undefined;
+  if(!orientation)return;
+  if(activeOrientation==='auto'){
+   orientation.unlock?.();
+   return;
+  }
+  if(orientation.lock)void orientation.lock(activeOrientation).catch(()=>undefined);
+ },[activeOrientation]);
 
  useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
+
+ useEffect(()=>{
+  if(!preferences.sound||preferences.musicVolume<=0)stopThemeAmbience();
+ },[preferences.sound,preferences.musicVolume]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
  const resetTournament=():boolean=>{
   const confirmed=window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?');
@@ -89,6 +118,12 @@ export function App():JSX.Element {
   const playerCount=Math.max(game.minPlayers,returningPlayers.length);
   setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>makePlayer(index,returningPlayers[index]??'')));
   setInvalid(false);setQuery('');
+ };
+ const launchSurpriseGame=()=>{
+  const game=pickSurpriseGame(GAMES,lastSurpriseGameId.current);
+  if(!game)return;
+  lastSurpriseGameId.current=game.id;
+  chooseGame(game);
  };
  const updatePlayer=(id:string,name:string)=>{
   const previous=players.find(player=>player.id===id);
@@ -112,7 +147,8 @@ export function App():JSX.Element {
    setSavedNames(nextNames);writeStorage('player-names',nextNames);
   }
  };
- const startGame=()=>{
+ const movePlayer=(id:string,direction:'up'|'down')=>setPlayers(current=>movePlayerInRoster(current,id,direction));
+ const startGame=(landscapeForDraw:boolean)=>{
   if(!selected)return;
   const clean=players.map(player=>({...player,name:player.name.trim()}));
   const names=clean.map(player=>playerScoreKey(player.name));
@@ -120,7 +156,7 @@ export function App():JSX.Element {
   setInvalid(!valid);
   if(!valid)return;
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
-  setSession({game:selected,players:clean});
+  setSession({game:selected,players:clean,landscapeForDraw:selected.id==='draw'&&landscapeForDraw});
   setSelected(null);setPage('home');
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
@@ -153,8 +189,21 @@ export function App():JSX.Element {
  },[session,selected,page]);
 
  return (
-  <main onClick={event=>{const target=event.target;if(target instanceof Element){const button=target.closest("button");if(button)playUiSound(preferences.sound,resolveUiSoundCue([...button.classList],button.dataset.sound));}}} dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={preferences.theme} data-orientation={preferences.orientation}>
+  <main
+   onClick={event=>{
+    const target=event.target;
+    if(!(target instanceof Element))return;
+    const button=target.closest('button');
+    if(!button)return;
+    const classes=Array.from(button.classList);
+    const cue=resolveUiSoundCue(classes,button.dataset.sound);
+    playUiSound(preferences.sound,cue,preferences.masterVolume,preferences.effectsVolume);
+    triggerHaptic(preferences.haptics,resolveHapticCue(classes));
+    if(preferences.sound)startThemeAmbience(true,preferences.masterVolume,preferences.musicVolume,theme.id);
+   }}
+   dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={theme.id} data-orientation={activeOrientation}>
    <div className="app-background-glow"/>
+   <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">
     {session
       ? <SessionLoadBoundary
@@ -169,9 +218,9 @@ export function App():JSX.Element {
           </Suspense>
         </SessionLoadBoundary>
       : selected
-        ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
+        ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onMove={movePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
-          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
+          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
    </div>

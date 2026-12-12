@@ -1,9 +1,9 @@
 # FABLE — Product and engineering decisions
 
-Last updated: 1 December 2026
+Last updated: 9 December 2026
 
 ## Product identity
-FABLE is a premium shared-device party game. Its single, fixed visual identity uses Obsidian #101112, Graphite #1B1D20, Champagne Gold #C9A56A, Soft Silver #B9BCC2, and Warm Ivory #F1E9DC. The logo, game artwork, app cover, launcher icon, and splash screen must stay within this system. Keep glass effects restrained. There are no user-selectable themes, no purple primary palette, and no emoji in place of artwork.
+FABLE is a premium shared-device party game. Its fixed identity uses Midnight Sapphire #1C2D4A, Sapphire Surface #2B4262, Slate Blue #344F78, Pearl #F4F5F3, Soft Jade #7ACFC3, Muted Rose #E5A097, and Cool Mist #C1CAD7. The custom flowing F monogram and editorial FABLE wordmark are defined in public/brand/. Keep the visual language polished and elegant without making it cold or corporate: large original game artwork, clean layouts, controlled depth, subtle shadows, and restrained gradients. Do not use the previous Obsidian/Graphite/Champagne palette, the old F monogram/wordmark, crowns, or royal motifs. There are no user-selectable themes, no purple primary palette, and no emoji in place of artwork.
 
 ## Approved catalogue
 The release contains exactly eight games: Mafia, Outside the Story, Who Am I?, Guess the Word, Charades, Most Likely To, Word Chain, and Draw & Guess. Do not add a ninth game or remove an approved game without an explicit decision.
@@ -35,3 +35,8 @@ Prefer lightweight SVG artwork and optimized assets, lazy-load below-the-fold ga
 
 ## Android and release honesty
 The native package ID is com.fable.party, and the Android app label is FABLE. Android source belongs in android/. Debug and Release build checks are not a signed store release. Do not claim an APK/AAB is distributed unless a release artifact is actually produced and attached. Do not call the project complete until the full offline content library is generated and validated and real-device orientation/gameplay checks are done.
+
+## Competitive product strategy
+FABLE uses successful party-game products as research references for interaction patterns, not as content sources or templates to clone. Heads Up!-style private handoff and fast prompt reveal inform Charades, Who Am I?, and Guess the Word. Taboo-style restricted clues may become an optional original rule inside Guess the Word only after a reviewed four-language forbidden-word bank exists. Psych!-style social reveals inform Outside the Story and Mafia pacing. Jackbox-style round summaries and game-night transitions inform the shared session shell. Do not add games beyond the approved eight, copy proprietary decks/artwork/branding, or require companion apps or network access during play.
+
+The home screen may offer a no-repeat surprise entry point that selects only from the approved catalogue. The shared platform should standardize private handoff, timer lifecycle, prompt metadata, scoring events, round completion, accessibility, localization, and offline-first loading. These are product-level foundations; game-specific rules remain authoritative and must not be flattened into one generic ruleset.

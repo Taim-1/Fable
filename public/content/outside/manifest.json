@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "source": "Wikidata structured data (CC0)",
+  "generatedAt": "2026-12-04T09:00:52.301Z",
+  "targetPerCategory": 12500,
+  "minimumPerCategory": 0,
+  "targetTotal": 100000,
+  "total": 125,
+  "counts": {
+    "food": 45,
+    "drinks": 1,
+    "places": 0,
+    "animals": 3,
+    "tools": 34,
+    "clothing": 11,
+    "sports": 19,
+    "transport": 12
+  },
+  "languages": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+  ],
+  "uniqueWithinEachCategory": true,
+  "uniqueAcrossAllCategories": true,
+  "categoryOverlapAllowed": false,
+  "minimumSitelinks": 50,
+  "minimumSitelinksByCategory": {
+    "food": 50,
+    "drinks": 50,
+    "places": 50,
+    "animals": 50,
+    "tools": 50,
+    "clothing": 50,
+    "sports": 50,
+    "transport": 50
+  },
+  "canonicalLabelsOnly": true,
+  "notes": [
+    "Every row has a stable Wikidata item identifier; duplicate visible labels are removed globally across all eight categories in every supported language.",
+    "Every entry must have distinct canonical labels in Arabic, English, French, and Spanish. Entries missing any supported language are excluded instead of using aliases or English fallbacks.",
+    "All categories require at least 50 Wikimedia sitelinks; entries still need canonical labels in four languages and strict category validation.",
+    "Categories with fewer than ten vetted source entries use the curated multilingual FABLE starter bank at runtime instead of padding the pack with unfamiliar terms.",
+    "Regional low-recognition food entries such as معصوب are excluded.",
+    "Alcoholic beverage descendants are excluded.",
+    "Human descendants are excluded from animal collection; alcoholic beverage descendants are excluded from drinks.",
+    "Weapon descendants are excluded from tools and transport.",
+    "Human entities and non-animal taxonomic group labels are excluded from the animal pack; clothing, musical instruments and weapon-related objects are excluded from tools; leagues and gambling terms are excluded from sports; orbital objects and model-specific spacecraft/aircraft entries are excluded from transport."
+  ]
+}

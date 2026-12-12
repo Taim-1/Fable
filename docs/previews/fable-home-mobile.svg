@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="1120" viewBox="0 0 520 1120" fill="none">
+<defs>
+ <linearGradient id="bg" x1="20" y1="0" x2="500" y2="1120" gradientUnits="userSpaceOnUse"><stop stop-color="#081226"/><stop offset=".46" stop-color="#1A254A"/><stop offset="1" stop-color="#080D1C"/></linearGradient>
+ <linearGradient id="hero" x1="35" y1="105" x2="470" y2="460" gradientUnits="userSpaceOnUse"><stop stop-color="#16203F"/><stop offset=".58" stop-color="#43416F"/><stop offset="1" stop-color="#AD81A7"/></linearGradient>
+ <linearGradient id="ribbon" x1="20" y1="20" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#72DDE5"/><stop offset=".5" stop-color="#B3A0FF"/><stop offset="1" stop-color="#F2A5D8"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="20"/></filter>
+</defs>
+<rect width="520" height="1120" rx="42" fill="#050914"/>
+<rect x="9" y="9" width="502" height="1102" rx="35" fill="url(#bg)" stroke="#B6B6D8" stroke-opacity=".27"/>
+<!-- status bar -->
+<text x="34" y="37" fill="#E4E5F8" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">9:41</text>
+<g stroke="#D9D9F0" stroke-width="1.5" stroke-linecap="round"><path d="M424 31h9m-6-3h6m-3-3v3"/><path d="M444 26h12v10h-12z"/><path d="M459 29h3v4h-3"/></g>
+<!-- header -->
+<g transform="translate(30 55)">
+ <rect width="43" height="43" rx="14" fill="#1C294A" stroke="#A49AF0" stroke-opacity=".5"/>
+ <path d="M13 33V14c0-3 2-5 5-5h13M13 21h16" stroke="url(#ribbon)" stroke-width="4.4" stroke-linecap="round"/>
+ <text x="55" y="22" fill="#F8F6FF" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="3">FABLE</text>
+ <text x="56" y="37" fill="#ADB9DF" font-family="Inter,Arial,sans-serif" font-size="7" letter-spacing="2">ONE SHARED UNIVERSE</text>
+ <rect x="365" y="2" width="58" height="38" rx="19" fill="#182542" stroke="#8995C2" stroke-opacity=".4"/>
+ <text x="394" y="26" text-anchor="middle" fill="#ECEBFF" font-family="Inter,Arial,sans-serif" font-size="10">EN⌄</text>
+ <circle cx="455" cy="21" r="20" fill="#8D91C8" fill-opacity=".18" stroke="#C6CAEF" stroke-opacity=".35"/>
+ <circle cx="455" cy="16" r="5" fill="#D7DDF8"/><path d="M444 32c1-7 4-10 11-10s10 3 11 10" fill="#D7DDF8"/>
+</g>
+<!-- hero scene -->
+<rect x="25" y="122" width="470" height="315" rx="24" fill="url(#hero)"/>
+<circle cx="380" cy="205" r="116" fill="#C1A3E6" opacity=".24" filter="url(#glow)"/>
+<circle cx="376" cy="188" r="68" fill="#ECE1FA" opacity=".9"/>
+<circle cx="401" cy="165" r="65" fill="#484574"/>
+<path d="M25 333 85 286 136 314 200 245 264 322 327 277 387 334 435 272 495 318V437H25V333Z" fill="#354368" opacity=".78"/>
+<path d="M25 362 92 306 145 339 209 267 278 353 333 303 392 362 454 315 495 343V437H25V362Z" fill="#202E4C"/>
+<path d="M295 351V300l19-20v-40l17 40v45h15v-78l21-21 18 33v64l15-14 18 25v38H295Z" fill="#191C37"/>
+<path d="M25 357c90-15 155 17 241 6s160-16 229-5v79H25v-80Z" fill="#26365B" opacity=".85"/>
+<g stroke="#DABBD9" opacity=".3" stroke-linecap="round"><path d="M75 390h115"/><path d="M275 401h150"/></g>
+<text x="50" y="178" fill="#C9B6FF" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="800" letter-spacing="2.2">PLAY · CONNECT · EXPLORE</text>
+<text x="50" y="232" fill="#FAF8FF" font-family="Inter,Arial,sans-serif" font-size="31" font-weight="450">Welcome to</text>
+<text x="50" y="276" fill="#B9ACFF" font-family="Inter,Arial,sans-serif" font-size="45" font-weight="850">FABLE</text>
+<text x="50" y="305" fill="#E7E5F6" font-family="Inter,Arial,sans-serif" font-size="10.5">Eight games. One universe.</text>
+<rect x="50" y="325" width="150" height="38" rx="19" fill="#8C83E5" fill-opacity=".25" stroke="#B2A6FF" stroke-opacity=".6"/>
+<text x="65" y="349" fill="#FBFAFF" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">Choose a game</text><path d="M180 344h10m-5-5 5 5-5 5" stroke="#F8F6FF" stroke-width="1.4" stroke-linecap="round"/>
+<!-- catalogue -->
+<text x="32" y="479" fill="#B7A7FF" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="800" letter-spacing="2.2">GAME NIGHT STARTS HERE</text>
+<text x="32" y="514" fill="#F8F6FF" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="800">Choose your world</text>
+<text x="482" y="511" text-anchor="end" fill="#AEB8D5" font-family="Inter,Arial,sans-serif" font-size="10">08 games</text>
+<!-- first card -->
+<g>
+ <rect x="30" y="535" width="220" height="210" rx="17" fill="#1D293F" stroke="#FF9A7F" stroke-opacity=".55"/>
+ <rect x="30" y="535" width="220" height="120" rx="17" fill="#513D39"/>
+ <circle cx="140" cy="585" r="55" fill="#F3A17F" opacity=".13"/>
+ <path d="M87 620c5-23 23-38 53-38s48 15 53 38H87Z" fill="#E8DFD6"/>
+ <path d="M96 580c7-21 22-32 44-32s37 11 44 32l-10 7h-68l-10-7Z" fill="#161A2B"/>
+ <circle cx="54" cy="558" r="14" fill="#192337" stroke="#FF9A7F"/><path d="M46 564c2-6 5-8 8-8s6 2 8 8m-14-11 3-5h7l3 5" stroke="#FFC0A7" stroke-width="1.1"/>
+ <text x="46" y="686" fill="#FBF8F6" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="800">Mafia</text>
+ <text x="46" y="708" fill="#C6C7D7" font-family="Inter,Arial,sans-serif" font-size="9">Trust no one. Everyone has a secret.</text>
+ <text x="46" y="730" fill="#E3BDD0" font-family="Inter,Arial,sans-serif" font-size="8">4–20 PLAYERS</text>
+</g>
+<!-- second card -->
+<g>
+ <rect x="270" y="535" width="220" height="210" rx="17" fill="#1D293F" stroke="#83CBF8" stroke-opacity=".55"/>
+ <rect x="270" y="535" width="220" height="120" rx="17" fill="#586989"/>
+ <path d="M270 632 322 568l38 35 45-54 85 80v26H270Z" fill="#A8B6D7" opacity=".75"/>
+ <path d="M270 637 322 588l38 29 45-47 85 64v21H270Z" fill="#243958"/>
+ <circle cx="294" cy="558" r="14" fill="#192337" stroke="#83CBF8"/><circle cx="294" cy="558" r="7" stroke="#D1EDFF"/><path d="m289 563 10-10" stroke="#D1EDFF"/>
+ <text x="286" y="686" fill="#F8FBFF" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="800">Outside the Story</text>
+ <text x="286" y="708" fill="#C9D7E9" font-family="Inter,Arial,sans-serif" font-size="9">Find the outsider. Trust your clues.</text>
+ <text x="286" y="730" fill="#B5D9F1" font-family="Inter,Arial,sans-serif" font-size="8">3–20 PLAYERS</text>
+</g>
+<!-- small card lower partially visible -->
+<g>
+ <rect x="30" y="765" width="220" height="185" rx="17" fill="#1D293F" stroke="#B59AFF" stroke-opacity=".55"/>
+ <rect x="30" y="765" width="220" height="105" rx="17" fill="#4B456C"/>
+ <rect x="84" y="787" width="116" height="65" rx="9" transform="rotate(-8 84 787)" fill="#EEEAF8"/>
+ <text x="141" y="836" text-anchor="middle" fill="#37324F" font-family="Georgia,serif" font-size="38">?</text>
+ <text x="46" y="904" fill="#F9F6FF" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="800">Who Am I?</text>
+ <text x="46" y="929" fill="#D1C8EC" font-family="Inter,Arial,sans-serif" font-size="8">2–20 PLAYERS</text>
+</g>
+<g>
+ <rect x="270" y="765" width="220" height="185" rx="17" fill="#1D293F" stroke="#78DFD4" stroke-opacity=".55"/>
+ <rect x="270" y="765" width="220" height="105" rx="17" fill="#5A514F"/>
+ <rect x="320" y="786" width="123" height="68" rx="7" fill="#EDE1CA" transform="rotate(-4 320 786)"/>
+ <path d="M331 811h97m-97 15h79" stroke="#9C8D89" stroke-opacity=".55" stroke-width="2"/>
+ <path d="m405 783 26 70" stroke="#263144" stroke-width="5" stroke-linecap="round"/>
+ <text x="286" y="904" fill="#F4FFFC" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="800">Guess the Word</text>
+ <text x="286" y="929" fill="#C7E9E2" font-family="Inter,Arial,sans-serif" font-size="8">4–20 PLAYERS</text>
+</g>
+<!-- floating bottom nav -->
+<rect x="90" y="978" width="340" height="74" rx="28" fill="#111B35" stroke="#A4A5D5" stroke-opacity=".58"/>
+<rect x="111" y="987" width="91" height="55" rx="17" fill="#8E82E8" fill-opacity=".2"/>
+<path d="m153 1002 12-10 12 10v17h-9v-9h-6v9h-9Z" fill="#C5B5FF"/>
+<text x="165" y="1037" text-anchor="middle" fill="#EAE4FF" font-family="Inter,Arial,sans-serif" font-size="8">HOME</text>
+<path d="M270 1000h19l7 6v12l-7 6h-19l-7-6v-12l7-6Z" stroke="#ADB9DB" stroke-width="1.3"/><text x="280" y="1037" text-anchor="middle" fill="#ADB9DB" font-family="Inter,Arial,sans-serif" font-size="8">GAMES</text>
+<circle cx="375" cy="1008" r="10" stroke="#ADB9DB" stroke-width="1.4"/><path d="M375 994v-5m0 38v-5m-14-14h-5m38 0h-5" stroke="#ADB9DB" stroke-width="1.4"/><text x="375" y="1037" text-anchor="middle" fill="#ADB9DB" font-family="Inter,Arial,sans-serif" font-size="8">SETTINGS</text>
+</svg>

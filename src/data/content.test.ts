@@ -26,6 +26,31 @@ describe('localized offline content packs',()=>{
       }
     }
   });
+  it('provides a healthy starter set for every non-Mafia game', () => {
+    expect(getContentBank('word','ar').length).toBeGreaterThanOrEqual(40);
+    expect(getContentBank('who','ar').length).toBeGreaterThanOrEqual(40);
+    expect(getContentBank('charades','ar').length).toBeGreaterThanOrEqual(35);
+    expect(getContentBank('draw','ar').length).toBeGreaterThanOrEqual(35);
+    expect(getContentBank('most-likely','ar').length).toBeGreaterThanOrEqual(35);
+    expect(getContentBank('word-chain','ar').length).toBeGreaterThanOrEqual(45);
+  });
+
+  it('keeps the expanded starter counts available in every supported language', () => {
+    const minimums: Partial<Record<GameId, number>> = {
+      word: 40,
+      who: 40,
+      charades: 35,
+      draw: 35,
+      'most-likely': 35,
+      'word-chain': 45,
+    };
+    for (const language of languages) {
+      for (const [game, minimum] of Object.entries(minimums) as [GameId, number][]) {
+        expect(getContentBank(game, language).length, game + ':' + language).toBeGreaterThanOrEqual(minimum);
+      }
+    }
+  });
+
   it('keeps every approved game playable across repeated content cycles',async()=>{
     for(const game of games){
       if(game==='mafia')continue;
@@ -37,6 +62,33 @@ describe('localized offline content packs',()=>{
       expect(final?.cycle,game).toBe(2);
       expect(final?.startedNewCycle,game).toBe(true);
       expect(final?.item.id,game).not.toBe(draws[draws.length-2]?.item.id);
+    }
+  });
+
+  it('keeps the Places fallback focused on familiar everyday places',()=>{
+    const names=getContentBank('outside','ar')
+      .filter(item=>item.value.category==='places')
+      .map(item=>item.value.title.ar);
+    for(const commonPlace of ['البيت','المدرسة','المستشفى','المطعم','السوق','الحديقة العامة','المطار']) {
+      expect(names).toContain(commonPlace);
+    }
+    expect(names).not.toContain('ميناء فضائي');
+    expect(names).not.toContain('القبة السماوية');
+  });
+
+  it('keeps starter labels globally unique across all Outside the Story categories',()=>{
+    const normalize=(value:string,language:Language)=>{
+      let label=value.normalize('NFKC').toLocaleLowerCase(language).normalize('NFD')
+        .replace(/[\u064B-\u065F\u0670\u0640]/gu,'')
+        .replace(/\p{M}/gu,'')
+        .replace(/[أإآ]/g,'ا')
+        .replace(/ى/g,'ي');
+      if(language==='ar')label=label.replace(/ة/g,'ه');
+      return label.replace(/[\s\p{P}\p{S}]+/gu,'');
+    };
+    for(const language of languages){
+      const labels=getContentBank('outside',language).map(item=>normalize(item.value.title[language],language));
+      expect(new Set(labels).size,language).toBe(labels.length);
     }
   });
 

@@ -7,7 +7,7 @@ import { Brand } from '@/app/components/Brand';
 afterEach(cleanup);
 
 describe('FABLE artwork and brand assets', () => {
-  it('maps every approved game to a bundled 3:4 portrait cover', () => {
+  it('maps every approved game to a bundled real photographic cover', () => {
     const { container } = render(
       <>
         {GAMES.map(game => <GameArt key={game.id} gameId={game.id} />)}
@@ -17,10 +17,10 @@ describe('FABLE artwork and brand assets', () => {
     const images = Array.from(container.querySelectorAll('img'));
     expect(images).toHaveLength(8);
     expect(images.map(image => image.getAttribute('src'))).toEqual(
-      GAMES.map(game => `/games/${game.id}.svg`),
+      GAMES.map(game => `/games/photos/${game.id}.jpg`),
     );
-    expect(images.every(image => image.getAttribute('width') === '600')).toBe(true);
-    expect(images.every(image => image.getAttribute('height') === '800')).toBe(true);
+    expect(images.every(image => image.getAttribute('width') === '1200')).toBe(true);
+    expect(images.every(image => image.getAttribute('height') === '1500')).toBe(true);
   });
 
   it('renders one separate F mark and a crisp live-text FABLE wordmark', () => {

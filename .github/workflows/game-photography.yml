@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/sync-game-photos.mjs'
       - 'src/app/components/GameArt.tsx'
+      - 'src/app/components/GameArt.test.tsx'
       - 'src/app/screens/HomeScreen.tsx'
       - 'src/styles/home-v3.css'
       - 'src/styles/tokens.css'

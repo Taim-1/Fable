@@ -23,7 +23,7 @@ describe('FABLE shared visual system', () => {
       const hero = container.querySelector('.fable-game-hero');
       const image = hero?.querySelector('img');
       expect(hero?.classList.contains('fable-game-hero--session')).toBe(true);
-      expect(image?.getAttribute('src')).toBe(`/games/photos/${game.id}.jpg`);
+      expect(image?.getAttribute('src')).toBe(`/games/photos/${game.id}.webp`);
       expect(image?.getAttribute('loading')).toBe('eager');
       unmount();
     }

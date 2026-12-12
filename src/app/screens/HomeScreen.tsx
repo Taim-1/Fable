@@ -195,7 +195,7 @@ export function HomeScreen({
                 </span>
                 <span className="home-v3-card-content">
                   <strong>{game.name[language]}</strong>
-                  <small>{game.description[language]}</small>
+                  <small>{game.tagline[language]}</small>
                   <span className="home-v3-card-meta">
                     <span className="home-v3-player-count"><UsersIcon/>{game.minPlayers}–{game.maxPlayers} {copy.playersLabel}</span>
                     <span className="home-v3-card-arrow"><ArrowIcon/></span>

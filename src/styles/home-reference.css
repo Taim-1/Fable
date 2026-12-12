@@ -172,3 +172,7 @@
 }
 .fable-app.reduced-motion .fable-route-transition,
 .fable-app.reduced-motion .home-reference .home-v3-game-grid { animation:none!important; }
+
+
+/* Do not allocate a separate GPU compositing layer for every static photo card. */
+.home-reference .home-v3-game-card { will-change: auto; }

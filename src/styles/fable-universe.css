@@ -170,3 +170,78 @@
   .session-screen .session-card { min-height:255px; }
 }
 @media (prefers-reduced-motion:reduce) { .fable-topbar-back,.fable-game-hero > .game-art img { transition:none!important; } }
+
+
+/* Home screen: match the supplied FABLE reference, not the older card template. */
+.home-v3-header .brand-lockup--refresh { gap: 14px; }
+.home-v3-header .brand-lockup--refresh .brand-mark {
+  width: 76px;
+  height: 58px;
+  flex: 0 0 76px;
+  filter: drop-shadow(0 0 14px rgba(139,91,255,.64));
+}
+.home-v3-header .brand-lockup--refresh .brand-wordmark {
+  color: #F1F1FF;
+  font-size: 27px;
+  font-weight: 480;
+  letter-spacing: .36em;
+}
+.home-v3-hero {
+  min-height: 398px;
+}
+.home-v3-world {
+  filter: saturate(.84) contrast(1.08) brightness(.82);
+}
+.home-v3-world-shade {
+  background:
+    linear-gradient(112deg, rgba(27,45,105,.34), rgba(112,76,157,.18)),
+    radial-gradient(ellipse at 77% 36%, rgba(161,134,234,.2), transparent 42%),
+    linear-gradient(90deg, rgba(6,13,31,.94) 0%, rgba(7,14,34,.72) 30%, rgba(7,14,34,.12) 67%, rgba(7,14,34,.08) 100%),
+    linear-gradient(0deg, #080F22 0%, rgba(8,15,34,.08) 37%, rgba(8,15,34,.16) 100%);
+}
+.home-v3-game-card { aspect-ratio: .815 / 1; }
+.home-v3-card-top {
+  inset: auto 14px 42%;
+  direction: ltr;
+  justify-content: flex-start;
+}
+.home-v3-card-number { display: none !important; }
+.home-v3-game-symbol {
+  width: 56px;
+  height: 56px;
+}
+.home-v3-game-symbol svg {
+  width: 27px;
+  height: 27px;
+}
+.home-v3-pagination {
+  min-height: 21px;
+  margin: 48px auto -15px;
+}
+.home-v3-nav {
+  width: min(456px, calc(100% - 32px));
+  inset-block-end: 80px;
+  min-height: 84px;
+}
+@media (max-width: 760px) {
+  .home-v3-header .brand-lockup--refresh { gap: 7px; }
+  .home-v3-header .brand-lockup--refresh .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .home-v3-header .brand-lockup--refresh .brand-wordmark {
+    font-size: 14px;
+    letter-spacing: .25em;
+  }
+  .home-v3-game-card { aspect-ratio: .76 / 1; }
+  .home-v3-card-top { inset: auto 9px 42%; }
+  .home-v3-game-symbol { width: 33px; height: 33px; }
+  .home-v3-game-symbol svg { width: 19px; height: 19px; }
+  .home-v3-pagination { margin: 24px auto -8px; }
+  .home-v3-nav {
+    width: min(430px, calc(100% - 24px));
+    min-height: 67px;
+    inset-block-end: calc(env(safe-area-inset-bottom) + 10px);
+  }
+}

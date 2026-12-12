@@ -1,4 +1,4 @@
-const CACHE = 'fable-shell-v2';
+const CACHE = 'fable-shell-v3';
 const CORE = [
   '/',
   '/index.html',

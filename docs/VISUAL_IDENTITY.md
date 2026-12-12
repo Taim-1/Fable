@@ -19,16 +19,15 @@ FABLE is a premium social party-game experience. The brand should feel confident
 
 | Role | Color | Hex |
 |---|---|---|
-| Ocean foundation | Deep lively blue | `#20365E` |
-| Launcher blue | Sapphire | `#315DAB` |
-| Surface | Clear blue | `#2D4A76` |
-| Primary accent | Mint / aqua | `#63D9C9` |
-| Secondary accent | Coral | `#FF8778` |
-| Light paper | Soft blue-white | `#EAF3FF` |
-| Supporting blue | Bright sky blue | `#6EA8FF` |
-| Warm highlight | Sunny yellow | `#FFD36E` |
+| Background | Midnight Sapphire | `#1C2D4A` |
+| Surface | Sapphire Surface | `#2B4262` |
+| Panel | Slate Blue | `#344F78` |
+| Primary accent | Soft Jade | `#7ACFC3` |
+| Secondary accent | Muted Rose | `#E5A097` |
+| Main text | Pearl | `#F4F5F3` |
+| Supporting text | Cool Mist | `#C1CAD7` |
 
-Do not default to black-and-gold/champagne. Avoid purple as the core palette, muddy brown/grey panels, and excessive glass effects. Use deep blue for contrast, balanced by light surfaces and expressive game colors.
+This is FABLE's one fixed palette; do not add a user-selectable theme system. Avoid purple as the core palette, black-and-gold/champagne, muddy brown/grey panels, and excessive glass effects. Use the approved sapphire, jade, rose, pearl, and cool-mist tokens consistently.
 
 ## Game imagery
 

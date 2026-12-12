@@ -6,7 +6,7 @@ import { Brand } from '@/app/components/Brand';
 
 afterEach(cleanup);
 
-describe('NightVerse artwork and brand assets', () => {
+describe('FABLE photography and brand assets', () => {
   it('maps every approved game to a bundled real photographic cover', () => {
     const { container } = render(
       <>
@@ -23,16 +23,16 @@ describe('NightVerse artwork and brand assets', () => {
     expect(images.every(image => image.getAttribute('height') === '1500')).toBe(true);
   });
 
-  it('renders the NightVerse mark and spaced live-text wordmark', () => {
+  it('renders the FABLE purple mark and spaced live-text wordmark', () => {
     const { container } = render(<Brand compact />);
     const mark = container.querySelector('.brand-mark');
     const wordmark = container.querySelector('.brand-wordmark');
     const lockup = container.querySelector('.brand-lockup--refresh');
 
-    expect(mark?.getAttribute('src')).toBe('/brand/nightverse-mark.svg');
+    expect(mark?.getAttribute('src')).toBe('/brand/fable-brand-symbol.svg');
     expect(container.querySelectorAll('.brand-mark')).toHaveLength(1);
     expect(wordmark?.tagName).toBe('SPAN');
-    expect(wordmark?.textContent).toBe('NIGHTVERSE');
+    expect(wordmark?.textContent).toBe('FABLE');
     expect(wordmark?.getAttribute('aria-hidden')).toBe('true');
     expect(lockup?.getAttribute('aria-label')).toBe('NIGHTVERSE');
   });

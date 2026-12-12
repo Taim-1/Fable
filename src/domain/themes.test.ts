@@ -4,10 +4,10 @@ import type { Language } from '@/domain/types';
 
 const languages: readonly Language[] = ['ar', 'en', 'fr', 'es'];
 
-describe('FABLE fixed NightVerse identity', () => {
-  it('uses one permanent cinematic NightVerse identity', () => {
+describe('FABLE fixed visual identity', () => {
+  it('uses one permanent cinematic FABLE identity', () => {
     expect(FABLE_THEME.id).toBe('nightverse');
-    expect(FABLE_THEME.name.en).toBe('NightVerse');
+    expect(FABLE_THEME.name.en).toBe('FABLE');
   });
 
   it('provides a localized identity name in all supported languages', () => {

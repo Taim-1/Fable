@@ -17,10 +17,10 @@ describe('FABLE photography and brand assets', () => {
     const images = Array.from(container.querySelectorAll('img'));
     expect(images).toHaveLength(8);
     expect(images.map(image => image.getAttribute('src'))).toEqual(
-      GAMES.map(game => `/games/photos/${game.id}.jpg`),
+      GAMES.map(game => `/games/photos/${game.id}.webp`),
     );
-    expect(images.every(image => image.getAttribute('width') === '1200')).toBe(true);
-    expect(images.every(image => image.getAttribute('height') === '1500')).toBe(true);
+    expect(images.every(image => image.getAttribute('loading') === 'lazy')).toBe(true);
+    expect(images.every(image => image.getAttribute('decoding') === 'async')).toBe(true);
   });
 
   it('renders the FABLE purple mark and spaced live-text wordmark', () => {

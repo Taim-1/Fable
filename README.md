@@ -18,16 +18,16 @@ The home catalogue shows four games at a time. The two slim page indicators swit
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="public/games/photos/mafia.jpg" alt="Mafia — fedora on a wooden table" width="100%" /><br/><strong>Mafia</strong><br/>4–20 players</td>
-    <td align="center" width="25%"><img src="public/games/photos/outside.jpg" alt="Outside the Story — traveller by a mountain lake" width="100%" /><br/><strong>Outside the Story</strong><br/>3–20 players</td>
-    <td align="center" width="25%"><img src="public/games/photos/who.jpg" alt="Who Am I? — mysterious silhouette" width="100%" /><br/><strong>Who Am I?</strong><br/>2–20 players</td>
-    <td align="center" width="25%"><img src="public/games/photos/word.jpg" alt="Guess the Word — notebook and writing tools" width="100%" /><br/><strong>Guess the Word</strong><br/>4–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/mafia.webp" alt="Mafia — fedora on a wooden table" width="100%" /><br/><strong>Mafia</strong><br/>4–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/outside.webp" alt="Outside the Story — traveller by a mountain lake" width="100%" /><br/><strong>Outside the Story</strong><br/>3–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/who.webp" alt="Who Am I? — mysterious silhouette" width="100%" /><br/><strong>Who Am I?</strong><br/>2–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/word.webp" alt="Guess the Word — notebook and writing tools" width="100%" /><br/><strong>Guess the Word</strong><br/>4–20 players</td>
   </tr>
   <tr>
-    <td align="center"><img src="public/games/photos/charades.jpg" alt="Charades — theatrical masks" width="100%" /><br/><strong>Charades</strong></td>
-    <td align="center"><img src="public/games/photos/most-likely.jpg" alt="Most Likely To — friends playing a tabletop game" width="100%" /><br/><strong>Most Likely To</strong></td>
-    <td align="center"><img src="public/games/photos/word-chain.jpg" alt="Word Chain — wooden letter tiles" width="100%" /><br/><strong>Word Chain</strong></td>
-    <td align="center"><img src="public/games/photos/draw.jpg" alt="Draw & Guess — artist working at a desk" width="100%" /><br/><strong>Draw &amp; Guess</strong></td>
+    <td align="center"><img src="public/games/photos/charades.webp" alt="Charades — theatrical masks" width="100%" /><br/><strong>Charades</strong></td>
+    <td align="center"><img src="public/games/photos/most-likely.webp" alt="Most Likely To — friends playing a tabletop game" width="100%" /><br/><strong>Most Likely To</strong></td>
+    <td align="center"><img src="public/games/photos/word-chain.webp" alt="Word Chain — wooden letter tiles" width="100%" /><br/><strong>Word Chain</strong></td>
+    <td align="center"><img src="public/games/photos/draw.webp" alt="Draw & Guess — artist working at a desk" width="100%" /><br/><strong>Draw &amp; Guess</strong></td>
   </tr>
 </table>
 
@@ -59,9 +59,9 @@ The app uses the FABLE purple F monogram and spaced FABLE wordmark. The home her
 
 ### Original photographs and offline use
 
-All eight game photographs and the home-world photograph are bundled locally. They are genuine photographs, not emoji, vector scenes, generated gradients, or placeholder illustrations. Original source JPEG bytes are retained without resizing, cropping, or quality reduction. Photographer, source page, dimensions, and licence details are recorded in [photo credits](public/games/photos/credits.json).
+All eight game photographs and the home-world photograph are genuine photographs. Untouched full-resolution JPEG masters are archived in `assets/photo-originals/` at their original source quality. The app bundles local 1600px WebP display copies in `public/games/photos/` and `public/brand/`; they use a no-crop `fit=max` conversion so phones do not decode multi-megapixel masters just to draw small cards. Photographer, source page, original dimensions, display variant, and licence details are recorded in [photo credits](public/games/photos/credits.json).
 
-The PWA service worker precaches the home world and all eight game photographs. The Android package includes the same local assets; no game card depends on a third-party image host at runtime.
+The PWA service worker precaches the home world and all eight local WebP display photographs. The Android package includes the same display assets; no game card depends on a third-party image host at runtime. Full-resolution JPEG masters remain in the Git repository for future artwork/export use and are not decoded or duplicated inside the APK.
 
 We do not add duplicate photographs, unrelated videos, empty files, artificial padding, or other filler to increase package size. Each asset must serve the actual game experience.
 
@@ -128,7 +128,8 @@ A debug APK is for testing, not a signed store release. A successful CI build co
 - `src/i18n` — Arabic, English, French, and Spanish translations
 - `src/styles` — shared tokens and responsive styling
 - `public/brand` — FABLE mark, wordmark, and local home-world photograph
-- `public/games/photos` — eight original game photographs and their credits
+- `assets/photo-originals` — untouched full-resolution JPEG photo masters
+- `public/games/photos` — optimized local WebP game covers and their credits
 - `android` — Capacitor Android project
 - `docs` — product decisions, brand guidance, and development notes
 

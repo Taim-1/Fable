@@ -10,6 +10,7 @@ import '@/styles/session.css';
 import '@/styles/game-art.css';
 import '@/styles/home-v3.css';
 import '@/styles/fable-universe.css';
+import '@/styles/home-reference.css';
 
 // Native Android ships every asset inside the APK; only the installable web app uses Cache Storage.
 if (!Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {

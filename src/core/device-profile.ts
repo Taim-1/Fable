@@ -68,6 +68,12 @@ export function resolvePerformanceProfile(
   if (mode === 'balanced') {
     return { renderer, particleCount: 78, maxDpr: 1.35, frameRate: 40, parallax: .35, blur: 4 };
   }
+  if (device.coarsePointer) {
+    // Keep the cinematic atmosphere on one frame for touch devices.
+    // Reserve GPU time for card transitions, image decoding and gameplay.
+    return { renderer, particleCount: 30, maxDpr: 1, frameRate: 0, parallax: 0, blur: 0 };
+  }
+
   return compactDevice
     ? { renderer, particleCount: 46, maxDpr: 1.15, frameRate: 30, parallax: .2, blur: 3 }
     : { renderer, particleCount: 145, maxDpr: 1.7, frameRate: 50, parallax: .55, blur: 7 };

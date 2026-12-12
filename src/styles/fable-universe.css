@@ -12,7 +12,7 @@
   background:
     linear-gradient(180deg, rgba(4,9,24,.18) 0%, rgba(5,11,28,.5) 35%, #080F22 78%),
     linear-gradient(90deg, rgba(5,10,27,.64), rgba(5,10,27,.12) 65%, rgba(5,10,27,.38)),
-    url('/brand/nightverse-world.jpg') center 13% / cover no-repeat;
+    url('/brand/nightverse-world.webp') center 13% / cover no-repeat;
 }
 .fable-app[data-screen="setup"],
 .fable-app[data-screen="settings"],

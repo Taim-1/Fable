@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { MotionStyle } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
@@ -115,20 +115,24 @@ export function HomeScreen({
 }: Props): JSX.Element {
   const rtl = language === 'ar';
   const [catalogPage, setCatalogPage] = useState(0);
+  const [catalogDirection, setCatalogDirection] = useState<1 | -1>(1);
   const { pageCount, activePage, items: visibleGames } = paginateGames(games, catalogPage, 4);
+
+  const changeCatalogPage = (nextPage: number): void => {
+    if (nextPage === activePage) return;
+    setCatalogDirection(nextPage > activePage ? 1 : -1);
+    setCatalogPage(nextPage);
+  };
 
   const scrollToGames = (): void => {
     document.getElementById('home-v3-games')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
-    <motion.section
-      className="home-screen-v3"
+    <section
+      className="home-screen-v3 home-reference"
       dir={rtl ? 'rtl' : 'ltr'}
       style={{ '--home-glow': theme.glow, '--home-accent': theme.accent } as MotionStyle}
-      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reducedMotion ? 0 : .3, ease: [.22, .68, 0, 1] }}
     >
       <header className="home-v3-header">
         <Brand />
@@ -160,7 +164,7 @@ export function HomeScreen({
       </header>
 
       <section className="home-v3-hero" aria-labelledby="home-v3-title">
-        <img className="home-v3-world" src="/brand/nightverse-world.jpg" alt="" aria-hidden="true" loading="eager" decoding="async"/>
+        <img className="home-v3-world" src="/brand/nightverse-world.webp" alt="" aria-hidden="true" loading="eager" decoding="async"/>
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>
@@ -170,7 +174,21 @@ export function HomeScreen({
       </section>
 
       <section id="home-v3-games" className="home-v3-catalog" aria-label={copy.games}>
-        <div className="home-v3-game-grid">
+        <AnimatePresence initial={false} mode="wait" custom={catalogDirection}>
+          <motion.div
+            key={activePage}
+            className="home-v3-game-grid"
+            custom={catalogDirection}
+            variants={{
+              enter: (direction: number) => ({ opacity: 0, x: direction * 18 }),
+              center: { opacity: 1, x: 0 },
+              exit: (direction: number) => ({ opacity: 0, x: direction * -18 }),
+            }}
+            initial={reducedMotion ? false : "enter"}
+            animate="center"
+            exit={reducedMotion ? undefined : "exit"}
+            transition={{ duration: reducedMotion ? 0 : .24, ease: [.22, .68, 0, 1] }}
+          >
           {visibleGames.map((game, index) => (
             <motion.button
               type="button"
@@ -179,13 +197,10 @@ export function HomeScreen({
               style={{ '--game-accent': game.accent } as MotionStyle}
               onClick={() => onSelect(game)}
               aria-label={game.name[language] + '. ' + game.tagline[language]}
-              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileTap={reducedMotion ? undefined : { scale: .985 }}
-              transition={{ duration: reducedMotion ? 0 : .22, delay: reducedMotion ? 0 : Math.min(index * .035, .2) }}
+              whileTap={reducedMotion ? undefined : { scale: .99 }}
             >
               <span className="home-v3-card-art">
-                <GameArt gameId={game.id}/>
+                <GameArt gameId={game.id} priority/>
                 <span className="home-v3-card-shade"/>
                 <span className="home-v3-card-top">
                   <span className="home-v3-game-symbol"><GameSymbol gameId={game.id}/></span>
@@ -202,9 +217,8 @@ export function HomeScreen({
               </span>
             </motion.button>
           ))}
-        </div>
-
-        {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
+          </motion.div>
+        </AnimatePresence>        {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
 
         {pageCount > 1 && (
           <div className="home-v3-pagination" role="group" aria-label={language === 'ar' ? 'صفحات الألعاب' : language === 'fr' ? 'Pages des jeux' : language === 'es' ? 'Páginas de juegos' : 'Game pages'}>
@@ -215,7 +229,7 @@ export function HomeScreen({
                 className={activePage === index ? 'active' : ''}
                 aria-label={language === 'ar' ? `الصفحة ${index + 1}` : language === 'fr' ? `Page ${index + 1}` : language === 'es' ? `Página ${index + 1}` : `Page ${index + 1}`}
                 aria-pressed={activePage === index}
-                onClick={() => setCatalogPage(index)}
+                onClick={() => changeCatalogPage(index)}
               >
                 <span/>
               </button>
@@ -288,6 +302,6 @@ export function HomeScreen({
           <small>{copy.settings}</small>
         </button>
       </nav>
-    </motion.section>
+    </section>
   );
 }

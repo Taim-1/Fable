@@ -40,13 +40,13 @@ There is one permanent application identity and no selectable theme system. Game
 
 ## Photography
 
-- Every approved game has its own genuine photograph in `public/games/photos/`.
-- Use the photograph as the full-bleed card background; apply only a restrained lower shade for text readability.
-- Use the same game photograph in its setup and active-session surfaces.
-- Keep the home-world photograph local in the app package.
-- Keep source page, photographer, dimensions, and licence information in `public/games/photos/credits.json`.
-- Preserve original source JPEG bytes. Do not resize, crop, over-compress, blur, recolour heavily, or replace photographs with vector scenes, gradients, emoji, or generic icons.
-- Precache all nine photographs for offline use. The app must not request a third-party image URL at runtime.
+- Every approved game has its own genuine photograph; untouched full-resolution JPEG masters live in `assets/photo-originals/`.
+- The app uses local 1600px WebP display copies in `public/games/photos/` and `public/brand/`. Conversion uses `fit=max` and does not crop the photograph.
+- Use the same game photograph in its home card, setup hero, and live-session hero.
+- Keep the home-world display image local in the app package.
+- Keep source page, photographer, original dimensions, display variant, and licence information in `public/games/photos/credits.json`.
+- Never resize, crop, or modify the archived original JPEG masters. Display variants exist only to avoid decoding multi-megapixel source files for small phone cards.
+- Precache all nine display photographs for offline use. The app must not request a third-party image URL at runtime.
 
 ## Interaction and accessibility
 

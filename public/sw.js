@@ -1,19 +1,19 @@
-const CACHE = 'fable-shell-v3';
+const CACHE = 'fable-shell-v4';
 const CORE = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/brand/fable-mark.svg',
   '/brand/fable-brand-symbol.svg',
-  '/brand/nightverse-world.jpg',
-  '/games/photos/mafia.jpg',
-  '/games/photos/outside.jpg',
-  '/games/photos/who.jpg',
-  '/games/photos/word.jpg',
-  '/games/photos/charades.jpg',
-  '/games/photos/most-likely.jpg',
-  '/games/photos/word-chain.jpg',
-  '/games/photos/draw.jpg'
+  '/brand/nightverse-world.webp',
+  '/games/photos/mafia.webp',
+  '/games/photos/outside.webp',
+  '/games/photos/who.webp',
+  '/games/photos/word.webp',
+  '/games/photos/charades.webp',
+  '/games/photos/most-likely.webp',
+  '/games/photos/word-chain.webp',
+  '/games/photos/draw.webp'
 ];
 
 self.addEventListener('install', event => {

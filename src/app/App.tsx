@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
@@ -160,6 +161,7 @@ export function App():JSX.Element {
  };
  const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
+  const screenKey=session?`session:${session.game.id}`:selected?`setup:${selected.id}`:page;
 
  useEffect(()=>{
   if(!Capacitor.isNativePlatform())return;
@@ -204,6 +206,15 @@ export function App():JSX.Element {
    <div className="app-background-glow"/>
    <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">
+    <AnimatePresence initial={false} mode="wait">
+     <motion.div
+      key={screenKey}
+      className="fable-route-transition"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: preferences.reducedMotion ? 0 : .16, ease: "easeOut" }}
+     >
     {session
       ? <SessionLoadBoundary
           key={session.game.id}
@@ -222,6 +233,8 @@ export function App():JSX.Element {
           ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
+     </motion.div>
+    </AnimatePresence>
    </div>
   </main>
  );

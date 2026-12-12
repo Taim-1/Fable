@@ -7,10 +7,7 @@ interface Props {
   readonly priority?: boolean;
 }
 
-/**
- * Each approved game uses a locally bundled, licensed photograph.
- * The same source image is reused in catalogue, setup and live-session views.
- */
+/** Local WebP display copy; untouched full-resolution JPEG master stays archived outside public/. */
 export function GameArt({ gameId, className = '', priority = false }: Props): JSX.Element {
   return (
     <span
@@ -18,12 +15,11 @@ export function GameArt({ gameId, className = '', priority = false }: Props): JS
       aria-hidden="true"
     >
       <img
-        src={`/games/photos/${gameId}.jpg`}
+        src={`/games/photos/${gameId}.webp`}
         alt=""
-        width={1200}
-        height={1500}
-        loading={priority ? "eager" : "lazy"}
+        loading={priority ? 'eager' : 'lazy'}
         decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
         draggable={false}
       />
     </span>

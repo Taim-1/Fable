@@ -602,7 +602,8 @@
   position: absolute;
   z-index: 20;
   top: 24px;
-  inset-inline: clamp(24px, 4.5vw, 70px);
+  inset-inline-start: 10px;
+  inset-inline-end: -14px;
   min-height: 54px;
   padding: 0;
 }
@@ -657,9 +658,10 @@
 .home-v3-profile svg { width: 27px; height: 27px; }
 
 .home-v3-hero {
-  min-height: 405px;
+  width: 100vw;
+  min-height: 398px;
   align-items: flex-start;
-  margin: 0 calc(clamp(14px,3vw,42px)*-1) 7px;
+  margin: 0 calc(50% - 50vw) 7px;
   padding: 137px clamp(26px,8vw,130px) 28px;
   border: 0;
   border-radius: 0;
@@ -846,7 +848,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin: 4px clamp(12px, 1.3vw, 20px) 0;
+  margin: 4px 10px 0 10px;
   min-height: 73px;
 }
 .home-v3-footer-message {
@@ -894,6 +896,7 @@
 
 .home-v3-nav {
   width: min(466px, calc(100% - 32px));
+  inset-block-end: 46px;
   min-height: 84px;
   padding: 8px 16px;
   border-color: rgba(183,194,255,.2);
@@ -915,7 +918,7 @@
 .home-v3-nav button small { font-size: 10px; color: rgba(221,226,255,.76); }
 
 @media (min-width: 1240px) {
-  .home-v3-hero { min-height: 405px; }
+  .home-v3-hero { min-height: 398px; }
   .home-v3-game-card { aspect-ratio: .80 / 1; }
 }
 @media (max-width: 1050px) {
@@ -941,8 +944,9 @@
   .home-v3-profile { width: 38px; height: 38px; }
   .home-v3-profile svg { width: 22px; height: 22px; }
   .home-v3-hero {
+    width: 100vw;
     min-height: 325px;
-    margin-inline: -15px;
+    margin-inline: calc(50% - 50vw);
     margin-bottom: 12px;
     padding: 112px 23px 23px;
   }
@@ -974,7 +978,7 @@
   .home-v3-footer-message small { font-size: 7px; }
   .home-v3-footer-message button { width: 24px; height: 24px; flex-basis: 24px; }
   .home-v3-signature { margin: 0; font-size: 16px; }
-  .home-v3-nav { width: min(430px, calc(100% - 24px)); min-height: 67px; bottom: calc(env(safe-area-inset-bottom) + 10px); }
+  .home-v3-nav { width: min(430px, calc(100% - 24px)); min-height: 67px; inset-block-end: calc(env(safe-area-inset-bottom) + 10px); }
   .home-v3-nav button { min-width: 73px; gap: 4px; padding: 6px 9px; }
   .home-v3-nav button svg { width: 21px; height: 21px; }
   .home-v3-nav button small { font-size: 8px; }

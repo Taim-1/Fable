@@ -1,5 +1,5 @@
 #root{min-height:100vh}
-.fable-app{position:relative;min-height:100vh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% -10%,var(--app-glow),transparent 44%),linear-gradient(180deg,color-mix(in srgb,var(--app-bg) 78%,var(--app-surface)) 0%,var(--app-bg) 48%,color-mix(in srgb,var(--app-bg) 82%,black) 100%)}
+.fable-app{position:relative;min-height:100svh;overflow-x:clip;overflow-y:visible;isolation:isolate;background:radial-gradient(ellipse at 50% -10%,var(--app-glow),transparent 44%),linear-gradient(180deg,color-mix(in srgb,var(--app-bg) 78%,var(--app-surface)) 0%,var(--app-bg) 48%,color-mix(in srgb,var(--app-bg) 82%,black) 100%)}
 .app-background-glow{position:fixed;z-index:-1;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(circle at 4% 20%,var(--app-glow),transparent 22%),radial-gradient(circle at 94% 78%,color-mix(in srgb,var(--app-accent) 10%,transparent),transparent 20%)}
 .app-frame{position:relative;width:min(100%,640px);min-height:100vh;margin:0 auto;padding:max(15px,env(safe-area-inset-top)) 18px calc(108px + env(safe-area-inset-bottom))}
 .ui-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

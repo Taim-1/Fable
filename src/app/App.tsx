@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
@@ -16,7 +15,6 @@ import { resolveNativeBackAction } from '@/core/navigation';
 import { pickSurpriseGame } from '@/core/game-discovery';
 import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
 import { triggerHaptic } from '@/core/haptics';
-import { ParticleField } from '@/app/components/ParticleField';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -205,17 +203,8 @@ export function App():JSX.Element {
    }}
    dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={theme.id} data-orientation={activeOrientation} data-screen={session ? "session" : selected ? "setup" : page}>
    <div className="app-background-glow"/>
-   <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">
-    <AnimatePresence initial={false} mode="wait">
-     <motion.div
-      key={screenKey}
-      className="fable-route-transition"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: preferences.reducedMotion ? 0 : .16, ease: "easeOut" }}
-     >
+    <div key={screenKey} className="fable-route-transition">
     {session
       ? <SessionLoadBoundary
           key={session.game.id}
@@ -234,8 +223,7 @@ export function App():JSX.Element {
           ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
-     </motion.div>
-    </AnimatePresence>
+    </div>
    </div>
   </main>
  );

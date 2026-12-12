@@ -1,6 +1,4 @@
 import { useState, type CSSProperties } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import type { MotionStyle } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import type { ThemeDefinition } from '@/domain/themes';
@@ -164,7 +162,7 @@ export function HomeScreen({
       </header>
 
       <section className="home-v3-hero" aria-labelledby="home-v3-title">
-        <img className="home-v3-world" src="/brand/nightverse-world.webp" alt="" aria-hidden="true" loading="eager" decoding="async"/>
+        <img className="home-v3-world" src="/brand/nightverse-world.webp" alt="" aria-hidden="true" loading="eager" decoding="async" fetchPriority="high"/>
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>
@@ -174,30 +172,19 @@ export function HomeScreen({
       </section>
 
       <section id="home-v3-games" className="home-v3-catalog" aria-label={copy.games}>
-        <AnimatePresence initial={false} mode="wait" custom={catalogDirection}>
-          <motion.div
-            key={activePage}
-            className="home-v3-game-grid"
-            custom={catalogDirection}
-            variants={{
-              enter: (direction: number) => ({ opacity: 0, x: direction * 18 }),
-              center: { opacity: 1, x: 0 },
-              exit: (direction: number) => ({ opacity: 0, x: direction * -18 }),
-            }}
-            initial={reducedMotion ? false : "enter"}
-            animate="center"
-            exit={reducedMotion ? undefined : "exit"}
-            transition={{ duration: reducedMotion ? 0 : .24, ease: [.22, .68, 0, 1] }}
-          >
+        <div
+          key={activePage}
+          className="home-v3-game-grid"
+          style={{ '--catalog-enter-x': ((rtl ? -1 : 1) * catalogDirection * 12) + 'px' } as unknown as CSSProperties}
+        >
           {visibleGames.map((game, index) => (
-            <motion.button
+            <button
               type="button"
               key={game.id}
               className="home-v3-game-card game-card"
-              style={{ '--game-accent': game.accent } as MotionStyle}
+              style={{ '--game-accent': game.accent } as unknown as CSSProperties}
               onClick={() => onSelect(game)}
               aria-label={game.name[language] + '. ' + game.tagline[language]}
-              whileTap={reducedMotion ? undefined : { scale: .99 }}
             >
               <span className="home-v3-card-art">
                 <GameArt gameId={game.id} priority/>
@@ -215,10 +202,9 @@ export function HomeScreen({
                   </span>
                 </span>
               </span>
-            </motion.button>
+            </button>
           ))}
-          </motion.div>
-        </AnimatePresence>
+        </div>
 
         {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
 
@@ -260,13 +246,7 @@ export function HomeScreen({
           </div>
           <div className="home-v3-score-list">
             {tournament.map((player, index) => (
-              <motion.div
-                key={player.playerName}
-                className="home-v3-score-row"
-                initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reducedMotion ? 0 : .18, delay: reducedMotion ? 0 : Math.min(index * .025, .14) }}
-              >
+              <div key={player.playerName} className="home-v3-score-row">
                 <span className="home-v3-score-rank">{String(index + 1).padStart(2, '0')}</span>
                 <span className="home-v3-score-player">
                   <strong>{player.playerName}</strong>
@@ -280,7 +260,7 @@ export function HomeScreen({
                   </small>
                 </span>
                 <b>{player.total}</b>
-              </motion.div>
+              </div>
             ))}
           </div>
           <details className="home-v3-score-rules">

@@ -107,7 +107,6 @@ export function HomeScreen({
   copy,
   theme,
   query,
-  onQuery,
   onSelect,
   onSurpriseGame,
   onLanguageChange,

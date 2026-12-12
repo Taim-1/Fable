@@ -1,106 +1,205 @@
 {
-  "generatedAt": "2026-12-12T18:40:06.160Z",
+  "generatedAt": "2026-12-12T19:48:26.866Z",
   "license": "Unsplash License",
-  "downloadPolicy": "Original source JPEG bytes; no resizing, cropping, or quality reduction.",
-  "note": "Photographs are bundled locally in FABLE and do not load from remote image hosts at runtime.",
+  "downloadPolicy": "Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP fit=max display copies (quality 88, no crop) to reduce mobile decoding and memory use.",
+  "note": "Only local WebP display files are packaged in the APK. Original JPEG masters remain archived in the repository. No photo is loaded from a remote server during app use.",
   "photos": [
     {
-      "file": "public/games/photos/mafia.jpg",
+      "originalFile": "assets/photo-originals/games/mafia.jpg",
+      "appFile": "public/games/photos/mafia.webp",
       "author": "Taylor Friehl",
       "page": "https://unsplash.com/photos/white-fedora-hat-on-brown-wooden-table-If65fnaArJ0",
       "alt": "A white fedora resting on a wooden table in a dim room.",
       "originalImageUrl": "https://images.unsplash.com/photo-1608135516706-9abbd8f272be",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1608135516706-9abbd8f272be?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 5472,
         "height": 3078
+      },
+      "originalBytes": 4925252,
+      "displayBytes": 280100,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/outside.jpg",
+      "originalFile": "assets/photo-originals/games/outside.jpg",
+      "appFile": "public/games/photos/outside.webp",
       "author": "Enfocus Collective",
       "page": "https://unsplash.com/photos/person-walking-toward-mountain-lake-mq8yqvy6rtM",
       "alt": "A traveller looking across a mountain lake.",
       "originalImageUrl": "https://images.unsplash.com/photo-1790874772637-7e5558978cce",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1790874772637-7e5558978cce?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 4000,
         "height": 2710
+      },
+      "originalBytes": 3620141,
+      "displayBytes": 706206,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/who.jpg",
+      "originalFile": "assets/photo-originals/games/who.jpg",
+      "appFile": "public/games/photos/who.webp",
       "author": "Manish Patel",
       "page": "https://unsplash.com/photos/a-silhouette-of-a-person-standing-in-a-dark-room-EhWapeRklYM",
       "alt": "A person seen as a silhouette in a dramatic beam of light.",
       "originalImageUrl": "https://images.unsplash.com/photo-1669264626541-149174eefe34",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1669264626541-149174eefe34?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 3760,
         "height": 2490
+      },
+      "originalBytes": 453007,
+      "displayBytes": 64770,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/word.jpg",
+      "originalFile": "assets/photo-originals/games/word.jpg",
+      "appFile": "public/games/photos/word.webp",
       "author": "Amanda Lawrence",
       "page": "https://unsplash.com/photos/a-notebook-with-a-pen-and-some-crayons-on-a-table-8FIvrakVCps",
       "alt": "A notebook, pen, and drawing materials on a desk.",
       "originalImageUrl": "https://images.unsplash.com/photo-1729565833871-1dd048527140",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1729565833871-1dd048527140?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 2880,
         "height": 1920
+      },
+      "originalBytes": 335980,
+      "displayBytes": 96966,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/charades.jpg",
+      "originalFile": "assets/photo-originals/games/charades.jpg",
+      "appFile": "public/games/photos/charades.webp",
       "author": "JIWON KANG",
       "page": "https://unsplash.com/photos/two-theatrical-masks-hang-near-a-horse-puppet-VrCf2Kv2ixE",
       "alt": "Theatrical masks and stage objects.",
       "originalImageUrl": "https://images.unsplash.com/photo-1771760564125-f5430486dc1a",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1771760564125-f5430486dc1a?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 4096,
         "height": 4096
+      },
+      "originalBytes": 1060056,
+      "displayBytes": 185374,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/most-likely.jpg",
+      "originalFile": "assets/photo-originals/games/most-likely.jpg",
+      "appFile": "public/games/photos/most-likely.webp",
       "author": "2H Media",
       "page": "https://unsplash.com/photos/a-man-sitting-at-a-table-playing-a-board-game-7gagNAbWocg",
       "alt": "Friends playing a tabletop game together.",
       "originalImageUrl": "https://images.unsplash.com/photo-1676385816437-51db716d18b2",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1676385816437-51db716d18b2?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 4240,
         "height": 2384
+      },
+      "originalBytes": 633239,
+      "displayBytes": 168848,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/word-chain.jpg",
+      "originalFile": "assets/photo-originals/games/word-chain.jpg",
+      "appFile": "public/games/photos/word-chain.webp",
       "author": "Markus Winkler",
       "page": "https://unsplash.com/photos/a-wooden-table-topped-with-scrabble-tiles-spelling-the-word-queen-tqyb0ZJ2UK8",
       "alt": "Wooden letter tiles scattered across a table.",
       "originalImageUrl": "https://images.unsplash.com/photo-1597742200001-778e51937acc",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1597742200001-778e51937acc?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 5184,
         "height": 3888
+      },
+      "originalBytes": 3861472,
+      "displayBytes": 364362,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/games/photos/draw.jpg",
+      "originalFile": "assets/photo-originals/games/draw.jpg",
+      "appFile": "public/games/photos/draw.webp",
       "author": "Vitaly Gariev",
       "page": "https://unsplash.com/photos/young-woman-drawing-at-a-desk-with-art-supplies-f_vDqj1fZsU",
       "alt": "An artist drawing at a desk with art supplies.",
       "originalImageUrl": "https://images.unsplash.com/photo-1758521232879-db3fe1cba509",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1758521232879-db3fe1cba509?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 3840,
         "height": 2160
+      },
+      "originalBytes": 753525,
+      "displayBytes": 158378,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     },
     {
-      "file": "public/brand/nightverse-world.jpg",
+      "originalFile": "assets/photo-originals/brand/nightverse-world.jpg",
+      "appFile": "public/brand/nightverse-world.webp",
       "author": "Stefan Szankowski",
       "page": "https://unsplash.com/photos/castle-illuminated-at-night-with-water-reflection-Eu9pDPPPeJk",
       "alt": "An illuminated castle reflected in dark water at night.",
       "originalImageUrl": "https://images.unsplash.com/photo-1762637582207-9b5d35ea7f4f",
-      "dimensions": {
+      "displayImageUrl": "https://images.unsplash.com/photo-1762637582207-9b5d35ea7f4f?fit=max&w=1600&q=88&fm=webp",
+      "originalDimensions": {
         "width": 7247,
         "height": 4836
+      },
+      "originalBytes": 3228536,
+      "displayBytes": 106722,
+      "displayVariant": {
+        "format": "WebP",
+        "maxWidth": 1600,
+        "quality": 88,
+        "fit": "max",
+        "cropped": false
       }
     }
   ]

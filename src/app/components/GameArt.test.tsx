@@ -34,6 +34,6 @@ describe('FABLE photography and brand assets', () => {
     expect(wordmark?.tagName).toBe('SPAN');
     expect(wordmark?.textContent).toBe('FABLE');
     expect(wordmark?.getAttribute('aria-hidden')).toBe('true');
-    expect(lockup?.getAttribute('aria-label')).toBe('NIGHTVERSE');
+    expect(lockup?.getAttribute('aria-label')).toBe('FABLE');
   });
 });

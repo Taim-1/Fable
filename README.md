@@ -19,7 +19,7 @@ The live application uses the same design system, local game assets, responsive 
 ## Product principles
 
 - **Offline first:** one device, no login, no remote backend or external API required for local game play.
-- **Eight games in one hub:** common player setup, preferences, navigation, audio, haptics, motion, and performance services.
+- **Eight games in one hub:** common player setup, a fixed FABLE visual identity, navigation, audio, haptics, motion, and performance services.
 - **Private pass-and-play:** secret information is revealed only to the intended player.
 - **Cross-game session scores:** points carry between games for the current app session; player names and preferences are stored locally.
 - **Four languages:** Arabic with true RTL direction, English, French, and Spanish.
@@ -57,22 +57,9 @@ Each game has its own bundled portrait artwork. These are the same local assets 
 
 ## Shared world and visual systems
 
-### Ten real themes
+### Fixed FABLE identity
 
-Every theme has its own background, surface, accent colors, gradients, glow, borders, and particle tint:
-
-1. Violet Night
-2. Ember
-3. Frost
-4. Nebula
-5. Dark Neon
-6. Royal Gold
-7. Ocean Blue
-8. Crimson
-9. Emerald Forest
-10. Cyberpunk
-
-Theme selection is stored locally and applies to the shared app shell. Game cards keep their own game-specific accent so the games remain distinguishable.
+FABLE uses one permanent Midnight Sapphire palette; players cannot switch themes. Deep sapphire provides depth, soft jade and muted rose distinguish primary and secondary accents, and pearl with cool mist preserve readability. The same palette is applied to the app shell and the shared world renderer.
 
 ### 3D Canvas and rendering modes
 
@@ -161,7 +148,7 @@ A successful CI APK proves that the project compiled. It does not, by itself, pr
 
 - `src/app` — screens, layouts, and shared presentation components
 - `src/core` — player roster, preferences, storage, timers, audio, haptics, device profiles, and the 3D particle/world engine
-- `src/domain` — game catalogue, types, and theme definitions
+- `src/domain` — game catalogue, types, and fixed visual identity tokens
 - `src/games` — isolated game rules and state transitions
 - `src/data` — bundled localized game data and offline word packs
 - `src/i18n` — Arabic, English, French, and Spanish translations

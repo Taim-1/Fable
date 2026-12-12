@@ -245,3 +245,33 @@
     inset-block-end: calc(env(safe-area-inset-bottom) + 10px);
   }
 }
+
+
+/* Final desktop geometry from the supplied FABLE landing reference. */
+@media (min-width: 1051px) {
+  .home-v3-catalog {
+    width: min(1350px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 0;
+  }
+  .home-v3-card-top {
+    inset: 43% 14px auto;
+  }
+  .home-v3-nav {
+    inset-block-end: 46px;
+  }
+  .home-v3-footer {
+    width: min(1368px, calc(100% - 80px));
+    margin: 4px auto 0;
+  }
+}
+@media (max-width: 1050px) {
+  .home-v3-card-top {
+    inset: 43% 10px auto;
+  }
+}
+@media (max-width: 760px) {
+  .home-v3-card-top {
+    inset: 43% 9px auto;
+  }
+}

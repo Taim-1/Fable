@@ -48,7 +48,6 @@ function scheduleOrientation(mode:OrientationMode):Promise<void> {
 export function App():JSX.Element {
  const [preferences,setPreferences]=useState<Preferences>(()=>normalizePreferences(readStorage<unknown>('preferences',defaultPreferences),defaultPreferences));
  const [page,setPage]=useState<Page>('home');
- const [query,setQuery]=useState('');
  const [selected,setSelected]=useState<GameDefinition|null>(null);
  const [players,setPlayers]=useState<Player[]>([]);
  const [invalid,setInvalid]=useState(false);
@@ -117,7 +116,7 @@ export function App():JSX.Element {
   const returningPlayers=savedNames.slice(0,game.maxPlayers);
   const playerCount=Math.max(game.minPlayers,returningPlayers.length);
   setSelected(game);setPlayers(Array.from({length:playerCount},(_,index)=>makePlayer(index,returningPlayers[index]??'')));
-  setInvalid(false);setQuery('');
+  setInvalid(false);
  };
  const launchSurpriseGame=()=>{
   const game=pickSurpriseGame(GAMES,lastSurpriseGameId.current);
@@ -220,7 +219,7 @@ export function App():JSX.Element {
       : selected
         ? <SetupScreen game={selected} players={players} language={preferences.language} copy={copy} onName={updatePlayer} onAdd={addPlayer} onRemove={removePlayer} onMove={movePlayer} onBack={()=>setSelected(null)} onStart={startGame} invalid={invalid}/>
         : page==='home'
-          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} query={query} onQuery={setQuery} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
+          ? <HomeScreen games={GAMES} language={preferences.language} copy={copy} theme={theme} onSelect={chooseGame} onSurpriseGame={launchSurpriseGame} onLanguageChange={(language)=>updatePreferences({language})} onPage={openPage} tournament={rankTournament(tournament)} onResetTournament={resetTournament} reducedMotion={preferences.reducedMotion}/>
           : <SettingsScreen preferences={preferences} copy={copy} onChange={updatePreferences} onBack={()=>openPage('home')}/>
     }
    </div>

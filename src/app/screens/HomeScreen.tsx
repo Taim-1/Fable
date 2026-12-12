@@ -6,6 +6,7 @@ import type { PlayerTournamentScore } from '@/core/tournament';
 import type { ThemeDefinition } from '@/domain/themes';
 import { Brand } from '@/app/components/Brand';
 import { GameArt } from '@/app/components/GameArt';
+import { paginateGames } from '@/app/screens/home-pagination';
 import type { MessageKey } from '@/i18n/messages';
 
 interface Props {
@@ -13,8 +14,6 @@ interface Props {
   readonly language: Language;
   readonly copy: Record<MessageKey, string>;
   readonly theme: ThemeDefinition;
-  readonly query: string;
-  readonly onQuery: (value: string) => void;
   readonly onSelect: (game: GameDefinition) => void;
   readonly onSurpriseGame: () => void;
   readonly onLanguageChange?: (language: Language) => void;
@@ -106,7 +105,6 @@ export function HomeScreen({
   language,
   copy,
   theme,
-  query,
   onSelect,
   onSurpriseGame,
   onLanguageChange,
@@ -117,16 +115,7 @@ export function HomeScreen({
 }: Props): JSX.Element {
   const rtl = language === 'ar';
   const [catalogPage, setCatalogPage] = useState(0);
-  const pageSize = 4;
-  const filtered = games.filter(game =>
-    [game.name[language], game.tagline[language], game.description[language]]
-      .join(' ')
-      .toLocaleLowerCase(language)
-      .includes(query.toLocaleLowerCase(language)),
-  );
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const activePage = Math.min(catalogPage, pageCount - 1);
-  const visibleGames = filtered.slice(activePage * pageSize, (activePage + 1) * pageSize);
+  const { pageCount, activePage, items: visibleGames } = paginateGames(games, catalogPage, 4);
 
   const scrollToGames = (): void => {
     document.getElementById('home-v3-games')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -215,7 +204,7 @@ export function HomeScreen({
           ))}
         </div>
 
-        {filtered.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
+        {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
 
         {pageCount > 1 && (
           <div className="home-v3-pagination" role="group" aria-label={language === 'ar' ? 'صفحات الألعاب' : language === 'fr' ? 'Pages des jeux' : language === 'es' ? 'Páginas de juegos' : 'Game pages'}>

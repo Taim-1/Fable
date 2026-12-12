@@ -8,7 +8,6 @@ afterEach(cleanup);
 
 const preferences = (language: Language): Preferences => ({
   language,
-  theme: 'nebula',
   orientation: 'auto',
   performanceMode: 'automatic',
   sound: true,
@@ -66,22 +65,17 @@ describe('SettingsScreen orientation', () => {
     expect(screen.getByText('FABLE · ' + label)).toBeTruthy();
   });
 
-  it('exposes all ten localized themes and changes the selected theme', () => {
-    const onChange = vi.fn();
+  it('keeps the FABLE visual identity fixed without a theme selector', () => {
     render(
       <SettingsScreen
         preferences={preferences('en')}
         copy={messages.en}
-        onChange={onChange}
+        onChange={vi.fn()}
         onBack={vi.fn()}
       />,
     );
 
-    const themeGroup = screen.getByRole('group', { name: messages.en.theme });
-    const themeButtons = within(themeGroup).getAllByRole('button');
-    expect(themeButtons).toHaveLength(10);
-    fireEvent.click(within(themeGroup).getByRole('button', { name: 'Frost' }));
-    expect(onChange).toHaveBeenCalledWith({ theme: 'frost' });
+    expect(screen.queryByRole('group', { name: messages.en.theme })).toBeNull();
   });
 
   it('shows the Audiala source credit only when trusted place-pack metadata is present', async () => {

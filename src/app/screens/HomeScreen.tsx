@@ -218,7 +218,9 @@ export function HomeScreen({
             </motion.button>
           ))}
           </motion.div>
-        </AnimatePresence>        {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
+        </AnimatePresence>
+
+        {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
 
         {pageCount > 1 && (
           <div className="home-v3-pagination" role="group" aria-label={language === 'ar' ? 'صفحات الألعاب' : language === 'fr' ? 'Pages des jeux' : language === 'es' ? 'Páginas de juegos' : 'Game pages'}>

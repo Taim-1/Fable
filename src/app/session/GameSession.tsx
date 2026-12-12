@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';
@@ -14,7 +14,8 @@ import { appendDrawingHistory, scoreDrawing, selectDrawingPlayer } from '@/games
 import { isVoteTargetDisabled, tallyMostLikelyVotes } from '@/games/most-likely/rules';
 import { isRetryableChainInput, validateNextWord } from '@/games/word-chain/rules';
 import { OUTSIDE_CATEGORIES, type OutsideSelectionId } from '@/data/outside-categories';
-import { GameArt } from '@/app/components/GameArt';
+import { FableTopBar } from '@/app/components/FableTopBar';
+import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { MafiaSession } from '@/app/session/MafiaSession';
@@ -501,23 +502,20 @@ function StandardGameSession({game,players,language,onExit,onAward,tournament,on
   const outcome=scoreDrawing(guessed);
   setScore(value=>value+outcome.points);if(guessed)onAward(currentPlayer.name,outcome.points,'draw');setResult(guessed?copy.correct:copy.no);setPhase('result');
  };
-
- const art=<GameArt gameId={game.id}/>;
  const title=challenge?.title[language]??game.name[language];
  const outsiderText=language==='ar'?'أنت برا السالفة':language==='fr'?'Tu es l’intrus':language==='es'?'Eres el infiltrado':'You are the outsider';
  
  return (
-  <section className="session-screen">
-   <header className="session-topbar">
-    <button className="back-button" onClick={onExit}><span>‹</span>{copy.backGames}</button>
-    <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
-    <span className="session-cycle">{String(cycle).padStart(2,'0')}</span>
-   </header>
-
-   <div className="session-title-row">
-    {art}<div><span className="eyebrow">{game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):(language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL')}</span><h1>{game.name[language]}</h1></div>
-   </div>
-   <GameRulesPanel gameId={game.id} language={language}/>
+  <section className="session-screen" style={{ '--game-accent': game.accent } as CSSProperties}>
+    <FableTopBar backLabel={copy.backGames} onBack={onExit} meta={String(cycle).padStart(2,'0')} />
+    <GameHero
+      gameId={game.id}
+      accent={game.accent}
+      eyebrow={game.id==='outside'&&selectedCategory?(selectedCategory==='all'?copy.allCategories:OUTSIDE_CATEGORIES.find(item=>item.id===selectedCategory)?.title[language]):(language==='ar'?'من ألعاب FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL')}
+      title={game.name[language]}
+      variant="session"
+    />
+    <GameRulesPanel gameId={game.id} language={language}/>
 
    {phase==='category-select'&&<div className="session-card category-select-card">
     <span className="eyebrow">{copy.category} · 9</span><h2>{copy.chooseCategory}</h2>

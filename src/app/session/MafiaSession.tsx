@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import {
@@ -25,7 +25,8 @@ import {
   type MafiaEliminationAbility,
 } from '@/games/mafia/rules';
 import { messages } from '@/i18n/messages';
-import { GameArt } from '@/app/components/GameArt';
+import { FableTopBar } from '@/app/components/FableTopBar';
+import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 
@@ -830,13 +831,15 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
       : copy.day;
 
   return (
-    <section className="session-screen mafia-session">
-      <header className="session-topbar">
-        <button className="back-button" onClick={onExit}><span>‹</span>{copy.backGames}</button>
-        <div className="session-brand"><img className="session-brand-mark" src="/brand/fable-mark.svg" alt=""/><img className="session-brand-wordmark" src="/brand/fable-wordmark.svg" alt="FABLE"/></div>
-        <span className="session-cycle">{String(round).padStart(2, '0')}</span>
-      </header>
-      <div className="session-title-row"><GameArt gameId={game.id}/><div><span className="eyebrow">{language==='ar'?'مافيا · استراتيجية':language==='fr'?'MAFIA · STRATÉGIE':language==='es'?'MAFIA · ESTRATEGIA':'MAFIA · STRATEGY'}</span><h1>{game.name[language]}</h1></div></div>
+    <section className="session-screen mafia-session" style={{ '--game-accent': game.accent } as CSSProperties}>
+      <FableTopBar backLabel={copy.backGames} onBack={onExit} meta={String(round).padStart(2, '0')} />
+      <GameHero
+        gameId={game.id}
+        accent={game.accent}
+        eyebrow={language==='ar'?'مافيا · استراتيجية':language==='fr'?'MAFIA · STRATÉGIE':language==='es'?'MAFIA · ESTRATEGIA':'MAFIA · STRATEGY'}
+        title={game.name[language]}
+        variant="session"
+      />
 
       {moderatorMode === 'external' && phase !== 'intro' && <aside className="moderator-console">
         <div className="moderator-console-heading"><span className="eyebrow">{setupCopy.moderatorTitle}</span><span className="moderator-console-stage">{stageLabel} · {round}</span></div>

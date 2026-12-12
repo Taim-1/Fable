@@ -44,3 +44,8 @@ Images remain local and precached for offline use. Credits and licence metadata 
 ## Responsive and accessible behavior
 
 Desktop keeps four cards visible per page. Tablet and portrait layouts reflow to two columns without changing the product identity. Arabic uses RTL; English, French, and Spanish use LTR. Keep contrast readable, hit targets comfortable, animation deliberate, and reduced-motion behavior respected.
+
+
+## All-game consistency
+
+The screenshot reference defines the entire product identity, not only the landing page. Every screen uses the FABLE lockup and purple monogram; setup and live-game screens reuse the selected game's own real photographic cover in a full-bleed banner; settings and gameplay retain the same moonlit world ambience; and all action panels use the same deep sapphire surfaces, fine violet-blue borders, and restrained purple highlights. Each game's content and mechanics remain distinct, while its framing, typography, photo treatment, and interaction surfaces remain recognizably FABLE.

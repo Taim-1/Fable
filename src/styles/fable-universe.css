@@ -1,0 +1,172 @@
+/* FABLE unified universe — the approved home reference governs every screen. */
+:root {
+  --fable-violet: #9B92FF;
+  --fable-soft-violet: #C99DFF;
+  --fable-luminous: #8EA4FF;
+  --fable-night: #080F22;
+}
+.fable-app[data-screen="setup"] .app-background-glow,
+.fable-app[data-screen="settings"] .app-background-glow,
+.fable-app[data-screen="session"] .app-background-glow {
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgba(4,9,24,.18) 0%, rgba(5,11,28,.5) 35%, #080F22 78%),
+    linear-gradient(90deg, rgba(5,10,27,.64), rgba(5,10,27,.12) 65%, rgba(5,10,27,.38)),
+    url('/brand/nightverse-world.jpg') center 13% / cover no-repeat;
+}
+.fable-app[data-screen="setup"],
+.fable-app[data-screen="settings"],
+.fable-app[data-screen="session"] { background: #080F22; }
+.fable-app[data-screen="setup"] .app-frame,
+.fable-app[data-screen="settings"] .app-frame,
+.fable-app[data-screen="session"] .app-frame { isolation: isolate; }
+
+.fable-topbar {
+  position: relative; z-index: 4; display: flex; min-height: 58px;
+  align-items: center; justify-content: space-between; gap: 14px;
+  margin: 0 0 15px; padding: 2px 1px;
+}
+.fable-topbar .brand-lockup--refresh { gap: 10px; }
+.fable-topbar .brand-lockup--refresh .brand-mark { width: 43px; height: 39px; flex-basis: 43px; }
+.fable-topbar .brand-lockup--refresh .brand-wordmark { font-size: 18px; letter-spacing: .31em; }
+.fable-topbar-actions { display: flex; align-items: center; gap: 9px; }
+.fable-topbar-meta {
+  display: grid; width: 37px; height: 37px; flex: 0 0 37px; place-items: center;
+  border: 1px solid rgba(183,171,255,.25); border-radius: 50%;
+  background: rgba(30,39,80,.54); color: #D7D0FF; font-size: 10px;
+  font-weight: 800; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 0 18px rgba(144,116,255,.1);
+}
+.fable-topbar-back {
+  display: inline-flex; min-height: 39px; align-items: center; justify-content: center;
+  gap: 9px; padding: 0 13px; border: 1px solid rgba(177,184,255,.2);
+  border-radius: 999px; background: linear-gradient(145deg,rgba(30,40,83,.82),rgba(13,22,50,.82));
+  color: #E3E5FF; font-size: 10px; font-weight: 700; cursor: pointer;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 9px 24px rgba(0,0,0,.17);
+  backdrop-filter: blur(16px);
+}
+.fable-topbar-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:dir(rtl) .fable-topbar-back svg { transform: rotate(180deg); }
+.fable-topbar-back:active { transform: translateY(1px); }
+
+.fable-game-hero {
+  position: relative; isolation: isolate; display: flex; width: 100%; min-height: 212px;
+  align-items: flex-end; overflow: hidden; margin: 8px 0 16px; padding: 0;
+  border: 1px solid color-mix(in srgb,var(--game-accent,var(--fable-violet)) 56%,rgba(192,198,255,.25));
+  border-radius: 23px; background: #101A37;
+  box-shadow: 0 19px 42px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.12);
+}
+.fable-game-hero > .game-art {
+  position: absolute; z-index: 0; inset: 0; display: block; width: 100%; max-width: none;
+  height: 100%; min-width: 0; min-height: 0; aspect-ratio: auto;
+  border: 0; border-radius: inherit; background: #101A37;
+}
+.fable-game-hero > .game-art img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 43%;
+  filter: saturate(.94) contrast(1.06); transform: scale(1.005);
+}
+.fable-game-hero-shade {
+  position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg,rgba(5,9,24,.02) 10%,rgba(5,9,24,.12) 43%,rgba(5,9,24,.89) 100%),
+              linear-gradient(90deg,rgba(5,9,24,.24),transparent 74%);
+}
+.fable-game-hero-copy { position: relative; z-index: 2; display: grid; width: 100%; gap: 7px; padding: 20px 21px 19px; }
+.fable-game-hero-copy .eyebrow { color: #C9BDFF; font-size: 8px; letter-spacing: .19em; }
+.fable-game-hero-copy h1 { margin: 0; color: #F7F6FF; font-size: clamp(22px,4vw,29px); font-weight: 780; line-height: 1.13; letter-spacing: -.035em; text-shadow: 0 3px 16px rgba(0,0,0,.48); }
+.fable-game-hero-copy p { max-width: 58ch; margin: 0; color: rgba(232,234,255,.87); font-size: 10px; line-height: 1.62; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.fable-game-hero--setup { min-height: 258px; }
+.fable-game-hero--session { min-height: 184px; margin-top: 6px; }
+.fable-game-hero--session .fable-game-hero-copy { padding-block: 18px 17px; }
+
+.setup-screen,.settings-screen,.session-screen { position: relative; z-index: 1; }
+.setup-screen { max-width: 900px; margin: 0 auto; }
+.settings-screen { max-width: 820px; margin: 0 auto; }
+.session-screen { max-width: 980px; margin: 0 auto; }
+.setup-heading { margin-top: 6px; }
+.setup-heading h2,.settings-heading h1,.session-card h2 { color: #F5F4FF; }
+.setup-heading > span { color: #C6B8FF; }
+.settings-heading { margin: 12px 3px 20px; }
+.settings-heading .eyebrow,.settings-heading > span { color: #C6B8FF; }
+.settings-heading h1 { font-family: Inter,"Noto Sans Arabic",sans-serif; font-size: clamp(25px,4vw,33px); font-weight: 760; letter-spacing: -.035em; }
+.settings-heading p { color: #B9C2E6; }
+.player-editor,.settings-card,.draw-orientation-panel,.mafia-mode-picker,.mafia-count-panel,.moderator-console,.game-rules-panel,.session-card {
+  border-color: rgba(174,180,255,.19);
+  background: radial-gradient(ellipse at 50% 0%,rgba(142,130,255,.09),transparent 62%),
+              linear-gradient(145deg,rgba(25,37,76,.91),rgba(9,17,40,.94));
+  box-shadow: 0 16px 38px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.055);
+}
+.session-card { border-radius: 22px; }
+.session-card h2 { font-weight: 760; }
+.session-card > p { color: #BBC5E8; }
+.session-emblem { border-color: rgba(173,151,255,.36); background: rgba(144,119,255,.12); color: #C3B6FF; box-shadow: 0 0 24px rgba(135,112,255,.13); }
+.private-content { border-color: rgba(177,160,255,.32); background: linear-gradient(145deg,rgba(135,113,255,.16),rgba(15,26,58,.88)); color: #F5F2FF; box-shadow: inset 0 1px rgba(255,255,255,.06), 0 0 34px rgba(129,105,255,.1); }
+.session-input,.player-input-row input,.setting-row select { border-color: rgba(169,179,255,.25); background-color: rgba(8,15,37,.66); color: #F5F3FF; }
+.session-input::placeholder,.player-input-row input::placeholder { color: #929CC4; }
+.score-strip,.review-row,.prompt-panel,.choice { border-color: rgba(172,180,255,.2); background-color: rgba(25,36,75,.66); color: #E8E8FF; }
+.choice.selected { border-color: rgba(172,151,255,.72); background: rgba(142,117,255,.19); color: #FBF9FF; box-shadow: inset 0 0 0 1px rgba(177,160,255,.16),0 0 18px rgba(138,116,255,.1); }
+.score-strip strong,.step-label,.session-cycle { color: #C6B8FF; }
+.session-footer { border-top-color: rgba(174,180,255,.14); color: #AEB9E2; }
+.session-screen .primary-button,.setup-launch {
+  border: 1px solid rgba(206,192,255,.35); background: linear-gradient(120deg,#B8A3FF,#8F78FA 56%,#6352C9);
+  color: #11162D; box-shadow: 0 10px 28px rgba(123,100,245,.22),inset 0 1px rgba(255,255,255,.42); font-weight: 850;
+}
+.session-screen .secondary-button,.setup-screen .secondary-button { border-color: rgba(175,166,255,.25); background: rgba(24,34,72,.72); color: #E8E5FF; }
+.session-screen .primary-button:disabled,.setup-screen .primary-button:disabled { opacity: .4; }
+.settings-card { overflow: hidden; border-radius: 20px; }
+.settings-card .setting-row { border-bottom-color: rgba(174,180,255,.11); }
+.settings-card .setting-row strong { color: #F1F0FF; }
+.settings-card .setting-row small { color: #AEB9E2; }
+.orientation-choice { border-color: rgba(174,180,255,.18); background: rgba(11,20,48,.65); color: #EAE9FF; }
+.orientation-choice.selected { border-color: rgba(180,160,255,.65); background: rgba(139,115,255,.15); box-shadow: inset 0 0 0 1px rgba(180,160,255,.12); }
+.about-card--nightverse { border-color: rgba(174,180,255,.2); background: linear-gradient(145deg,rgba(31,42,86,.84),rgba(9,17,40,.92)); }
+.game-rules-panel { border-radius: 16px; }
+.game-rules-panel > summary { color: #DDD7FF; }
+.game-rules-content { color: #BEC7E8; }
+.game-rules-content strong { color: #C7B9FF; }
+.outside-category-card,.mafia-mode-card { border-color: rgba(174,180,255,.17); background: rgba(14,23,53,.7); color: #F0EEFF; }
+.outside-category-card--all,.mafia-mode-card.selected { border-color: rgba(175,157,255,.54); background: rgba(139,116,255,.12); }
+.mafia-mode-picker h3,.mafia-count-heading h3 { color: #C7B9FF; }
+.mafia-mode-icon,.mafia-count-row.fixed strong,.mafia-count-row.citizens strong,.mafia-count-control strong { color: #C7B9FF; }
+.mafia-mode-icon { border-color: rgba(174,160,255,.35); }
+.mafia-count-row { border-bottom-color: rgba(174,180,255,.1); color: #E9E8FF; }
+.moderator-console { border-color: rgba(174,160,255,.24); background: linear-gradient(145deg,rgba(30,39,82,.94),rgba(10,19,43,.95)); }
+.moderator-console-script { border-inline-start-color: #B5A2FF; }
+.moderator-console-stage { color: #D1C7FF; border-color: rgba(174,160,255,.32); }
+.moderator-action-log > div { border-color: rgba(174,180,255,.14); }
+.moderator-action-log strong { color: #C6B8FF; }
+.validation-message { color: #F0A6BB; }
+@media (min-width:1240px) { .fable-game-hero--setup { min-height:290px; } .fable-game-hero--session { min-height:205px; } }
+@media (max-width:760px) {
+  .fable-topbar { min-height:49px; margin-bottom:12px; gap:8px; }
+  .fable-topbar .brand-lockup--refresh { gap:7px; }
+  .fable-topbar .brand-lockup--refresh .brand-mark { width:35px; height:32px; flex-basis:35px; }
+  .fable-topbar .brand-lockup--refresh .brand-wordmark { font-size:14px; letter-spacing:.25em; }
+  .fable-topbar-actions { gap:6px; }
+  .fable-topbar-meta { width:32px; height:32px; flex-basis:32px; font-size:9px; }
+  .fable-topbar-back { min-height:35px; gap:6px; padding-inline:10px; font-size:9px; }
+  .fable-topbar-back svg { width:14px; height:14px; }
+  .fable-game-hero { min-height:205px; margin-block:7px 13px; border-radius:19px; }
+  .fable-game-hero--setup { min-height:235px; }
+  .fable-game-hero--session { min-height:165px; }
+  .fable-game-hero-copy { gap:6px; padding:15px 15px 14px; }
+  .fable-game-hero-copy h1 { font-size:22px; }
+  .fable-game-hero-copy p { font-size:9px; }
+  .settings-heading { margin:7px 2px 14px; }
+  .session-card { border-radius:19px; padding-inline:16px; }
+}
+@media (max-width:370px) {
+  .fable-topbar .brand-lockup--refresh .brand-wordmark { font-size:12px; letter-spacing:.19em; }
+  .fable-topbar-back { padding-inline:8px; }
+  .fable-game-hero--setup { min-height:218px; }
+  .session-card { padding-inline:13px; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .fable-topbar { min-height:40px; margin-bottom:7px; }
+  .fable-game-hero--setup { min-height:142px; }
+  .fable-game-hero--session { min-height:125px; }
+  .fable-game-hero-copy { gap:3px; padding:9px 15px; }
+  .fable-game-hero-copy h1 { font-size:18px; }
+  .fable-game-hero-copy p { font-size:8px; }
+  .session-screen .session-card { min-height:255px; }
+}
+@media (prefers-reduced-motion:reduce) { .fable-topbar-back,.fable-game-hero > .game-art img { transition:none!important; } }

@@ -55,3 +55,17 @@ There is one permanent application identity and no selectable theme system. Game
 - Keep motion subtle and respect reduced-motion preferences.
 - Preserve Arabic RTL and English/French/Spanish LTR.
 - Do not add a sign-in feature, unrelated screens, extra games, or visual elements absent from the approved product decisions.
+
+
+## One identity across every screen
+
+The approved home-screen reference is not a home-only theme. It defines the shared FABLE visual system for all eight games and every supporting screen:
+
+- One FABLE top bar, purple F monogram, spaced wordmark, back control, and optional round indicator appear in setup, settings, and live games.
+- Setup and live play use the same full-bleed photographic game cover, bottom title treatment, soft violet-blue border, and dark readability gradient. A game's photo is the same local original in the home card, setup cover, and live-session cover.
+- The moonlit world photograph remains the ambient background of setup, settings, and game sessions, fading to deep night below the content.
+- Player setup, role handoffs, vote choices, timers, drawing, moderator console, rules, and results use the same deep-night surfaces, subtle violet glass, fine illuminated borders, and quiet motion.
+- Settings uses the same top bar and ambient world, without introducing a second brand or unrelated color system.
+- Arabic, English, French, and Spanish preserve correct direction, spacing, and readable text contrast.
+
+No screen may revert to a separate mint/coral identity, an unrelated logo, or a flat generic template.

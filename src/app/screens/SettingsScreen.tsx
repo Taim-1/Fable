@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Language, OrientationMode, PerformanceMode, Preferences } from '@/domain/types';
 import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
 import { Brand } from '@/app/components/Brand';
+import { FableTopBar } from '@/app/components/FableTopBar';
 import type { MessageKey } from '@/i18n/messages';
 
 interface Props {
@@ -79,7 +80,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
 
   return (
     <section className="settings-screen settings-screen--cinematic" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      <button className="back-button" type="button" onClick={onBack}><span aria-hidden="true">‹</span>{copy.back}</button>
+      <FableTopBar backLabel={copy.back} onBack={onBack} />
 
       <div className="settings-heading settings-heading--cinematic">
         <span className="eyebrow">FABLE · {experienceLabels[language]}</span>

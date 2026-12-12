@@ -10,7 +10,7 @@ FABLE is an offline-first party-game collection for friends sharing one device. 
   <img src="docs/previews/fable-approved-home-reference.webp" alt="Approved FABLE home screen reference with the purple F mark, moonlit castle landscape, four photographic game cards, pagination, and glass navigation" width="100%" />
 </p>
 
-The reference is the visual source of truth. The product name remains **FABLE** everywhere.
+The reference is the visual source of truth. The product name remains **FABLE** everywhere. Its layout, purple mark, moonlit backdrop, photographic game covers, typography, borders, and violet-blue lighting are reused across game setup, live rounds, results, and settings. Each game retains its own relevant real photograph, but every screen belongs to the same FABLE universe.
 
 ## The eight games
 
@@ -55,7 +55,7 @@ FABLE has one permanent cinematic identity. There is no theme picker and no sepa
 | Main text | `#F4F5FF` |
 | Supporting text | `#B8C4E8` |
 
-The app uses the FABLE purple F monogram and spaced FABLE wordmark. The home hero is a real night photograph. Every approved game has its own real photographic image as a full-bleed card background, with a restrained dark gradient behind its text. Wider screens show four cards in one row; narrow layouts reflow to two columns while preserving the same identity and two-page catalogue.
+The app uses the FABLE purple F monogram and spaced FABLE wordmark. The home hero is a real night photograph. Every approved game has its own real photographic image as a full-bleed card background, with a restrained dark gradient behind its text. The same full-bleed treatment is reused in each game's setup and live-session header; the shared FABLE top bar and moonlit world backdrop are used in setup, settings, and gameplay. Game panels, private handoffs, timers, voting choices, score cards, and moderator tools share the same deep-night glass surfaces and violet-blue highlight system. Wider screens show four cards in one row; narrow layouts reflow to two columns while preserving the same identity and two-page catalogue.
 
 ### Original photographs and offline use
 

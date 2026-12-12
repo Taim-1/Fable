@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import { playerScoreKey } from '@/core/tournament';
 import type { MessageKey } from '@/i18n/messages';
-import { GameArt } from '@/app/components/GameArt';
+import { FableTopBar } from '@/app/components/FableTopBar';
+import { GameHero } from '@/app/components/GameHero';
 
 interface Props {
   readonly game:GameDefinition;
@@ -29,13 +30,15 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
   const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>playerScoreKey(player.name))).size===players.length;
   return (
     <section className="setup-screen">
-      <button className="back-button" onClick={onBack}><span>‹</span>{copy.back}</button>
-      <div className="setup-game-hero" style={{'--game-accent':game.accent} as React.CSSProperties}>
-        <GameArt gameId={game.id}/>
-        <span className="eyebrow">{language==='ar'?'لعبة من FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL GAME'}</span>
-        <h1>{game.name[language]}</h1>
-        <p>{game.description[language]}</p>
-      </div>
+      <FableTopBar backLabel={copy.back} onBack={onBack} />
+      <GameHero
+        gameId={game.id}
+        accent={game.accent}
+        eyebrow={language==='ar'?'لعبة من FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL GAME'}
+        title={game.name[language]}
+        description={game.description[language]}
+        variant="setup"
+      />
 
       {game.id==='draw'&&<section className="draw-orientation-panel" aria-label={drawOrientationCopy[language].title}>
         <div className="draw-orientation-heading">

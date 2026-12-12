@@ -200,7 +200,7 @@ export function App():JSX.Element {
     triggerHaptic(preferences.haptics,resolveHapticCue(classes));
     if(preferences.sound)startThemeAmbience(true,preferences.masterVolume,preferences.musicVolume,theme.id);
    }}
-   dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={theme.id} data-orientation={activeOrientation}>
+   dir={preferences.language === "ar" ? "rtl" : "ltr"} className={preferences.reducedMotion?'fable-app reduced-motion':'fable-app'} data-theme={theme.id} data-orientation={activeOrientation} data-screen={session ? "session" : selected ? "setup" : page}>
    <div className="app-background-glow"/>
    <ParticleField color={theme.particle} mode={preferences.performanceMode} reducedMotion={preferences.reducedMotion}/>
    <div className="app-frame">

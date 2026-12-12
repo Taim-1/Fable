@@ -20,7 +20,7 @@ export interface ThemeDefinition {
 export const FABLE_THEME: ThemeDefinition = Object.freeze({
   id: 'nightverse',
   name: {
-    ar: 'أجواء FABLE',
+    ar: 'ليل نايت فيرس',
     en: 'FABLE',
     fr: 'FABLE',
     es: 'FABLE',

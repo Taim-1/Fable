@@ -52,6 +52,21 @@ jobs:
       - name: Download original-resolution photographs and validate JPEG assets
         run: node scripts/sync-game-photos.mjs
 
+      - name: Save original photographs to main immediately
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/games/photos public/brand/nightverse-world.jpg
+          if git diff --cached --quiet; then
+            echo "Original photographs are already committed."
+            exit 0
+          fi
+          git commit -m "Bundle original-resolution NightVerse photographs for FABLE"
+          git push origin HEAD:main
+
+
       - name: Type check and unit tests
         run: |
           npm run typecheck
@@ -97,16 +112,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Commit verified photographs into main
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/games/photos public/brand/nightverse-world.jpg
-          if git diff --cached --quiet; then
-            echo "Photographs already match the committed assets."
-            exit 0
-          fi
-          git commit -m "Bundle licensed NightVerse photography for all FABLE games [skip ci]"
-          git push origin HEAD:main

@@ -103,12 +103,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/games/photos public/brand/nightverse-world.jpg
+          git add public/games/photos public/brand/nightverse-world.jpg android/app/src/main/assets/public
           if git diff --cached --quiet; then
             echo "Photographs already match the committed assets."
             exit 0
           fi
           git commit -m "Bundle licensed NightVerse photography for all FABLE games [skip ci]"
-          git fetch origin main
-          git rebase origin/main
           git push origin HEAD:main

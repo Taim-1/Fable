@@ -1013,3 +1013,19 @@
 }
 .brand-lockup--refresh.brand-lockup--compact .brand-wordmark { font-size: 19px; }
 .home-v3-hero h1 strong { text-transform: none; }
+
+
+/* Match the approved card composition: game badges sit above the title,
+   not at the top edge of the photograph; numeric labels are not part of the reference. */
+.home-v3-card-top {
+  inset: auto 14px 47.5%;
+}
+.home-v3-card-number {
+  display: none;
+}
+@media (max-width: 760px) {
+  .home-v3-card-top {
+    inset-inline: 9px;
+    inset-block-end: 47%;
+  }
+}

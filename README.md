@@ -1,14 +1,14 @@
-# FABLE
+# NIGHTVERSE
 
 **Eight games. One phone. One unforgettable night.**
 
-FABLE is an offline-first party-game collection for friends sharing one device. It brings eight games together in one cinematic world, with private pass-and-play turns, shared game-night scoring, and support for Arabic, English, French, and Spanish.
+NIGHTVERSE is an offline-first party-game collection for friends sharing one device. It brings eight games together in one cinematic world, with private pass-and-play turns, shared game-night scoring, and support for Arabic, English, French, and Spanish.
 
 <p align="center">
-  <img src="public/brand/nightverse-world.jpg" alt="NightVerse castle and moonlit water — the FABLE home atmosphere" width="100%" />
+  <img src="public/brand/nightverse-world.jpg" alt="NightVerse castle and moonlit water — the NIGHTVERSE home atmosphere" width="100%" />
 </p>
 
-## The FABLE world
+## The NIGHTVERSE world
 
 The visual direction follows the NightVerse reference: a deep midnight-blue world, a moonlit landscape, soft blue-violet light, atmospheric depth, and large photographic game cards.
 
@@ -48,7 +48,7 @@ The visual direction follows the NightVerse reference: a deep midnight-blue worl
 
 ## Fixed visual identity
 
-FABLE uses one permanent NightVerse-inspired palette. There is no theme picker.
+NIGHTVERSE uses one permanent NightVerse-inspired palette. There is no theme picker.
 
 | Role | Color |
 |---|---|
@@ -127,13 +127,13 @@ The debug APK is for testing, not a signed store release. A successful CI build 
 - `src/data` — bundled localized game data and offline word packs
 - `src/i18n` — Arabic, English, French, and Spanish translations
 - `src/styles` — shared tokens and responsive styling
-- `public/brand` — FABLE brand assets and the photographic home hero
+- `public/brand` — NIGHTVERSE brand assets and the photographic home hero
 - `public/games/photos` — eight local game photographs and their credits
 - `android` — Capacitor Android project
 - `docs` — product decisions, brand guidance, and development notes
 
 ## Current status
 
-FABLE is under active development. TypeScript checks, unit tests, the QA web build, and Android debug compilation run in GitHub Actions. The complete multilingual word library, production build, and physical-device verification remain release requirements.
+NIGHTVERSE is under active development. TypeScript checks, unit tests, the QA web build, and Android debug compilation run in GitHub Actions. The complete multilingual word library, production build, and physical-device verification remain release requirements.
 
 [View the repository](https://github.com/Taim-1/Fable) · [View GitHub Actions](https://github.com/Taim-1/Fable/actions)

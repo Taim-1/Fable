@@ -1,12 +1,12 @@
 {
-  "name": "FABLE",
-  "short_name": "FABLE",
-  "description": "One phone. Eight games. Endless stories.",
+  "name": "NIGHTVERSE",
+  "short_name": "NIGHTVERSE",
+  "description": "Eight games. Endless moments. Same universe.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#080F22",
   "theme_color": "#080F22",
   "icons": [
-    { "src": "/brand/fable-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/brand/nightverse-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

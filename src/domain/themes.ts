@@ -16,14 +16,14 @@ export interface ThemeDefinition {
   readonly particle: string;
 }
 
-/** One permanent cinematic NightVerse palette, used across all eight game worlds. */
+/** One permanent FABLE palette, used across all eight game worlds. */
 export const FABLE_THEME: ThemeDefinition = Object.freeze({
   id: 'nightverse',
   name: {
     ar: 'ليل نايت فيرس',
-    en: 'NightVerse',
-    fr: 'NightVerse',
-    es: 'NightVerse',
+    en: 'FABLE',
+    fr: 'FABLE',
+    es: 'FABLE',
   },
   background: '#080F22',
   surface: '#121F3D',

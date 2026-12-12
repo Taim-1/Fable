@@ -567,7 +567,7 @@
 }
 
 
-/* Exact NightVerse landing composition from the approved reference image. */
+/* Exact FABLE landing composition from the user's approved reference image. */
 .brand-lockup--refresh { gap: 12px; }
 .brand-lockup--refresh .brand-mark {
   width: 43px;
@@ -996,3 +996,20 @@
   .home-v3-pagination button span { transition: none; }
   .home-v3-profile { transition: none; }
 }
+
+
+/* FABLE signature lockup: keep the purple monogram clean and unmistakable. */
+.brand-lockup--refresh { gap: 13px; }
+.brand-lockup--refresh .brand-mark {
+  width: 54px; height: 44px; flex: 0 0 54px; object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(139,91,255,.62));
+}
+.brand-lockup--refresh .brand-wordmark {
+  color: #F1F1FF; font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 22px; font-weight: 480; letter-spacing: .34em; line-height: 1;
+}
+.brand-lockup--refresh.brand-lockup--compact .brand-mark {
+  width: 46px; height: 40px; flex-basis: 46px;
+}
+.brand-lockup--refresh.brand-lockup--compact .brand-wordmark { font-size: 19px; }
+.home-v3-hero h1 strong { text-transform: none; }

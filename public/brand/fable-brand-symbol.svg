@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72" fill="none" role="img" aria-labelledby="title">
+  <title id="title">FABLE purple F monogram</title>
+  <defs>
+    <linearGradient id="f" x1="20" y1="8" x2="72" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9A7FF"/><stop offset=".48" stop-color="#9865FF"/><stop offset="1" stop-color="#542BDE"/>
+    </linearGradient>
+    <filter id="glow" x="-35%" y="-45%" width="170%" height="190%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path d="M12 61 26 9h62L74 25H42l-3 10h34L57 49H34l-3 12H12Z" fill="#8858FF" opacity=".58" filter="url(#glow)"/>
+  <path d="M12 61 26 9h62L74 25H42l-3 10h34L57 49H34l-3 12H12Z" fill="url(#f)"/>
+  <path d="M27 9h61l-7 9H35l-3 7h-9L26 9Z" fill="#E0D1FF" opacity=".42"/>
+</svg>

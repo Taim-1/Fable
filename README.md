@@ -1,91 +1,93 @@
-# NIGHTVERSE
+# FABLE
 
-**Eight games. One phone. One unforgettable night.**
+**One phone. Eight games. Endless moments.**
 
-NIGHTVERSE is an offline-first party-game collection for friends sharing one device. It brings eight games together in one cinematic world, with private pass-and-play turns, shared game-night scoring, and support for Arabic, English, French, and Spanish.
+FABLE is an offline-first party-game collection for friends sharing one device. The home screen follows the approved reference below: the purple F mark, cinematic moonlit world, four large photographic game cards per page, two-page browsing, the invitation pill, and centered glass navigation.
+
+## Approved FABLE home screen
 
 <p align="center">
-  <img src="public/brand/nightverse-world.jpg" alt="NightVerse castle and moonlit water — the NIGHTVERSE home atmosphere" width="100%" />
+  <img src="docs/previews/fable-approved-home-reference.webp" alt="Approved FABLE home screen reference with the purple F mark, moonlit castle landscape, four photographic game cards, pagination, and glass navigation" width="100%" />
 </p>
 
-## The NIGHTVERSE world
+The reference is the visual source of truth. The product name remains **FABLE** everywhere.
 
-The visual direction follows the NightVerse reference: a deep midnight-blue world, a moonlit landscape, soft blue-violet light, atmospheric depth, and large photographic game cards.
+## The eight games
 
-- One permanent visual identity throughout the app.
-- Real photographic scenes for all eight games — not emoji, icon drawings, or SVG substitutes.
-- Full-bleed images with a subtle dark text gradient, rounded corners, and restrained glow.
-- A distinct photographic scene and accent for every game.
-- Responsive layout for phones, tablets, and desktop.
-- Arabic right-to-left layout; English, French, and Spanish left-to-right.
-- Reduced-motion support and effects that pause when the app is in the background.
-
-### The eight games
+The home catalogue shows four games at a time. The two slim page indicators switch between the first and second groups of four.
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="public/games/photos/mafia.jpg" alt="Mafia — a fedora in a dim room" width="100%" /><br/><strong>Mafia</strong><br/>4–20 players</td>
-    <td align="center" width="25%"><img src="public/games/photos/outside.jpg" alt="Outside the Story — a traveller at a mountain lake" width="100%" /><br/><strong>Outside the Story</strong><br/>3–20 players</td>
-    <td align="center" width="25%"><img src="public/games/photos/who.jpg" alt="Who Am I — a mysterious silhouette" width="100%" /><br/><strong>Who Am I?</strong><br/>2–20 players</td>
-    <td align="center" width="25%"><img src="public/games/photos/word.jpg" alt="Guess the Word — a notebook and drawing materials" width="100%" /><br/><strong>Guess the Word</strong><br/>4–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/mafia.jpg" alt="Mafia — fedora on a wooden table" width="100%" /><br/><strong>Mafia</strong><br/>4–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/outside.jpg" alt="Outside the Story — traveller by a mountain lake" width="100%" /><br/><strong>Outside the Story</strong><br/>3–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/who.jpg" alt="Who Am I? — mysterious silhouette" width="100%" /><br/><strong>Who Am I?</strong><br/>2–20 players</td>
+    <td align="center" width="25%"><img src="public/games/photos/word.jpg" alt="Guess the Word — notebook and writing tools" width="100%" /><br/><strong>Guess the Word</strong><br/>4–20 players</td>
   </tr>
   <tr>
     <td align="center"><img src="public/games/photos/charades.jpg" alt="Charades — theatrical masks" width="100%" /><br/><strong>Charades</strong></td>
     <td align="center"><img src="public/games/photos/most-likely.jpg" alt="Most Likely To — friends playing a tabletop game" width="100%" /><br/><strong>Most Likely To</strong></td>
     <td align="center"><img src="public/games/photos/word-chain.jpg" alt="Word Chain — wooden letter tiles" width="100%" /><br/><strong>Word Chain</strong></td>
-    <td align="center"><img src="public/games/photos/draw.jpg" alt="Draw and Guess — an artist at a desk" width="100%" /><br/><strong>Draw &amp; Guess</strong></td>
+    <td align="center"><img src="public/games/photos/draw.jpg" alt="Draw & Guess — artist working at a desk" width="100%" /><br/><strong>Draw &amp; Guess</strong></td>
   </tr>
 </table>
 
 1. **Mafia** — secret roles, night actions, discussion, voting, and team victory.
-2. **Outside the Story / برا السالفة** — a shared topic, hidden outsider, clues, discussion, voting, and a final guess.
-3. **Who Am I? / مين أنا؟** — a hidden identity, five yes/no questions, and a final guess.
-4. **Guess the Word / خمن الكلمة** — local word packs, team turns, a timer, and scoring.
-5. **Charades** — silent acting and timed rounds.
-6. **Most Likely To** — group prompts and private votes.
-7. **Word Chain** — continue from the final letter of the previous word.
-8. **Draw & Guess** — local drawing prompts, a touch canvas, and group guessing.
+2. **Outside the Story / برا السالفة** — a shared secret word, a hidden outsider, clues, discussion, voting, and one final guess.
+3. **Who Am I? / مين أنا؟** — one hidden identity, exactly five yes-or-no questions, and a final guess.
+4. **Guess the Word / خمن الكلمة** — alternating team turns, a 45-second timer, and personal and team scoring.
+5. **Charades** — silent acting, 60-second turns, and a capped correct-answer streak.
+6. **Most Likely To** — private group votes and points for a sole top-voted player.
+7. **Word Chain** — continue a chain with a valid, unused word beginning with the previous word's final letter.
+8. **Draw & Guess** — private drawing prompts, a touch canvas, and group guessing.
 
 ## Fixed visual identity
 
-NIGHTVERSE uses one permanent NightVerse-inspired palette. There is no theme picker.
+FABLE has one permanent cinematic identity. There is no theme picker and no separate palette for each screen.
 
 | Role | Color |
 |---|---|
 | Deep Night background | `#080F22` |
 | Midnight Blue surface | `#121F3D` |
 | Night Sapphire panel | `#1C2C50` |
-| Luminous Blue accent | `#8EA4FF` |
-| Soft Violet accent | `#C99DFF` |
-| Moon Pearl text | `#F4F5FF` |
-| Cool Mist secondary text | `#B8C4E8` |
+| Luminous Blue highlight | `#8EA4FF` |
+| FABLE violet | `#9B92FF` |
+| Soft Violet light | `#C99DFF` |
+| Main text | `#F4F5FF` |
+| Supporting text | `#B8C4E8` |
 
-The photographs are downloaded from their original source JPEGs without resizing, cropping, or quality reduction. They are bundled locally in the web build and Android package; the app does not fetch game art from a remote image host at runtime. Their dimensions, byte sizes, authors, source pages, and license details are recorded in [the photo credits file](public/games/photos/credits.json). We do not add duplicate files, empty files, artificial padding, or unrelated media to inflate the app size.
+The app uses the FABLE purple F monogram and spaced FABLE wordmark. The home hero is a real night photograph. Every approved game has its own real photographic image as a full-bleed card background, with a restrained dark gradient behind its text. Wider screens show four cards in one row; narrow layouts reflow to two columns while preserving the same identity and two-page catalogue.
+
+### Original photographs and offline use
+
+All eight game photographs and the home-world photograph are bundled locally. They are genuine photographs, not emoji, vector scenes, generated gradients, or placeholder illustrations. Original source JPEG bytes are retained without resizing, cropping, or quality reduction. Photographer, source page, dimensions, and licence details are recorded in [photo credits](public/games/photos/credits.json).
+
+The PWA service worker precaches the home world and all eight game photographs. The Android package includes the same local assets; no game card depends on a third-party image host at runtime.
+
+We do not add duplicate photographs, unrelated videos, empty files, artificial padding, or other filler to increase package size. Each asset must serve the actual game experience.
 
 ## Product principles
 
 - **Offline-first:** local play does not require an account, remote backend, or external API.
 - **One-device pass-and-play:** private information is revealed to the intended player.
-- **Game-night scoring:** scores carry between games during the current app session.
-- **Local preferences:** player names and preferences are stored on the device.
-- **Four languages:** Arabic, English, French, and Spanish.
-- **Accessible motion:** reduced-motion preferences are respected.
-- **Android and web:** React, TypeScript, Vite, and Capacitor power the installable PWA and Android app.
-
-## Shared world and interaction systems
-
-- Custom WebGL world renderer with a Canvas2D fallback.
-- Automatic, Balanced, Battery Saver, and Safe Mode rendering profiles.
-- Local Web Audio cues and ambience with separate volume controls.
-- Optional vibration feedback where supported.
-- Shared player roster, timers, score tracking, local storage, and game validation.
-- Responsive layouts, RTL support, and reduced-motion handling.
+- **Game-night scoring:** scores carry between games during the current app session and reset when the app process is fully closed.
+- **Local preferences:** player names and preferences stay on the device.
+- **Four languages:** Arabic, English, French, and Spanish. Arabic uses RTL; the other languages use LTR.
+- **Responsive orientation:** portrait, landscape, and follow-device layouts are supported.
+- **Accessible motion:** reduced-motion preferences are respected and ambient animation pauses in the background.
 
 ## Outside the Story word library
 
-The eight categories are Food, Drinks, Places, Animals, Tools, Clothing, Sports, and Transportation, plus an All option.
+The eight categories are Food, Drinks, Places, Animals, Tools, Clothing, Sports, and Transportation, plus an All selector that combines them without duplicates.
 
-The release target is **12,500 distinct, familiar concepts per category**, each with Arabic, English, French, and Spanish labels. This 100,000-concept library is not complete yet. The production build remains gated until every category meets the target and passes validation. Do not treat the current curated starter packs or generated source manifest as the finished library.
+The target is **12,500 distinct, familiar concepts per category** — 100,000 concepts total — with valid Arabic, English, French, and Spanish labels for every accepted concept. **The complete library is not finished yet.** Starter content and partial source manifests are not a substitute for the validated release library. The production build remains gated until every category passes the source-ID, translation, uniqueness, count, and manifest checks.
+
+## Technology
+
+- React, TypeScript, Vite, and Capacitor.
+- Custom WebGL world renderer with a Canvas2D fallback.
+- Local Web Audio cues, ambience, and optional vibration where supported.
+- Shared player roster, timers, score tracking, local storage, and game validation.
+- Native Android project in `android/`.
 
 ## Development
 
@@ -99,8 +101,6 @@ npm test
 ```
 
 ### QA web build
-
-The QA build accepts the current partial word library:
 
 ```bash
 npm run validate:outside-packs
@@ -116,7 +116,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The debug APK is for testing, not a signed store release. A successful CI build confirms compilation; it does not replace physical-device testing of gameplay, orientation, haptics, and offline installation.
+A debug APK is for testing, not a signed store release. A successful CI build confirms compilation; it does not replace physical-device checks for game flow, orientation, touch handling, audio, and offline installation. FABLE is not release-complete until the full multilingual word library and real-device validation are complete.
 
 ## Project structure
 
@@ -127,13 +127,9 @@ The debug APK is for testing, not a signed store release. A successful CI build 
 - `src/data` — bundled localized game data and offline word packs
 - `src/i18n` — Arabic, English, French, and Spanish translations
 - `src/styles` — shared tokens and responsive styling
-- `public/brand` — NIGHTVERSE brand assets and the photographic home hero
-- `public/games/photos` — eight local game photographs and their credits
+- `public/brand` — FABLE mark, wordmark, and local home-world photograph
+- `public/games/photos` — eight original game photographs and their credits
 - `android` — Capacitor Android project
 - `docs` — product decisions, brand guidance, and development notes
-
-## Current status
-
-NIGHTVERSE is under active development. TypeScript checks, unit tests, the QA web build, and Android debug compilation run in GitHub Actions. The complete multilingual word library, production build, and physical-device verification remain release requirements.
 
 [View the repository](https://github.com/Taim-1/Fable) · [View GitHub Actions](https://github.com/Taim-1/Fable/actions)

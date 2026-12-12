@@ -1,19 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title">
+  <title id="title">FABLE app icon</title>
   <defs>
-    <linearGradient id="tile" x1="62" y1="30" x2="446" y2="482" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#22254B"/><stop offset=".56" stop-color="#16233D"/><stop offset="1" stop-color="#0D172C"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="142" y1="386" x2="407" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6EDAE4"/><stop offset=".48" stop-color="#B0A0FF"/><stop offset="1" stop-color="#F3A5DA"/>
-    </linearGradient>
-    <filter id="glow" x="30" y="0" width="460" height="512" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="14"/>
-    </filter>
+    <linearGradient id="bg" x1="54" y1="20" x2="456" y2="490" gradientUnits="userSpaceOnUse"><stop stop-color="#18234A"/><stop offset="1" stop-color="#070D20"/></linearGradient>
+    <linearGradient id="f" x1="145" y1="88" x2="386" y2="407" gradientUnits="userSpaceOnUse"><stop stop-color="#D1B4FF"/><stop offset=".48" stop-color="#9B6BFF"/><stop offset="1" stop-color="#5427D5"/></linearGradient>
+    <filter id="glow" x="30" y="0" width="452" height="512" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="15"/></filter>
   </defs>
-  <rect x="18" y="18" width="476" height="476" rx="142" fill="url(#tile)"/>
-  <circle cx="352" cy="146" r="124" fill="#8D83E9" opacity=".11"/>
-  <path d="M154 383V168C154 128 181 100 222 100H384C421 100 443 121 443 153C443 185 420 207 382 207H258C221 207 201 227 201 260" stroke="url(#ribbon)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" opacity=".28" filter="url(#glow)"/>
-  <path d="M154 383V168C154 128 181 100 222 100H384C421 100 443 121 443 153C443 185 420 207 382 207H258C221 207 201 227 201 260" stroke="url(#ribbon)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M158 267H352C389 267 411 288 411 320C411 352 388 373 351 373H158" stroke="url(#ribbon)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M154 383L203 340" stroke="#EDEBFF" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+  <rect x="18" y="18" width="476" height="476" rx="142" fill="url(#bg)" stroke="#A18BFF" stroke-opacity=".24" stroke-width="3"/>
+  <circle cx="345" cy="145" r="155" fill="#8D6BFF" opacity=".12"/>
+  <path d="M116 405 185 102h264l-57 71H248l-16 58h151l-86 78h-83l-22 96h-76Z" fill="#8A5CFF" opacity=".52" filter="url(#glow)"/>
+  <path d="M116 405 185 102h264l-57 71H248l-16 58h151l-86 78h-83l-22 96h-76Z" fill="url(#f)"/>
+  <path d="M185 102h264l-40 50H213l-11 38h-33l16-88Z" fill="#E7DAFF" opacity=".32"/>
 </svg>

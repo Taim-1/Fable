@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.fable.party',
-  appName: 'NightVerse',
+  appName: 'FABLE',
   webDir: 'dist',
   server: { androidScheme: 'https' },
 };

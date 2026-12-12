@@ -5,7 +5,7 @@ interface BrandProps {
   readonly className?: string;
 }
 
-/** NightVerse lockup used across the FABLE game universe. */
+/** The approved FABLE lockup: purple F monogram and spaced FABLE wordmark. */
 export function Brand({ compact = false, className = '' }: BrandProps): JSX.Element {
   return (
     <div
@@ -13,10 +13,10 @@ export function Brand({ compact = false, className = '' }: BrandProps): JSX.Elem
         .filter(Boolean)
         .join(' ')}
       role="img"
-      aria-label="NIGHTVERSE"
+      aria-label="FABLE"
     >
-      <img className="brand-mark" src="/brand/nightverse-mark.svg" alt="" draggable={false} />
-      <span className="brand-wordmark" aria-hidden="true">NIGHTVERSE</span>
+      <img className="brand-mark" src="/brand/fable-brand-symbol.svg" alt="" draggable={false} />
+      <span className="brand-wordmark" aria-hidden="true">FABLE</span>
     </div>
   );
 }

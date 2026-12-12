@@ -164,7 +164,7 @@ export function HomeScreen({
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>
-          <h1 id="home-v3-title"><span>{copy.heroWelcome}</span><strong>NightVerse</strong></h1>
+          <h1 id="home-v3-title"><span>{copy.heroWelcome}</span><strong>Fable</strong></h1>
           <p>{copy.heroSubtitle}</p>
         </div>
       </section>

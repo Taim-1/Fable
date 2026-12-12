@@ -1,74 +1,57 @@
-# FABLE × NIGHTVERSE — Visual Identity Guide
+# FABLE — Brand Guidelines
 
-## Product direction
+## Product identity
 
-FABLE is an offline-first, shared-device party game with eight approved games. Its presentation follows the supplied NightVerse reference: an atmospheric midnight landscape, a deep navy interface, softly illuminated violet-blue accents, and large real-photo cards. The brand remains FABLE.
+FABLE is an offline-first, shared-device party-game collection. The user's approved FABLE home-screen reference is the visual source of truth. The product name remains **FABLE** on every screen, app listing, install prompt, and document.
 
-## Visual pillars
+## Approved visual composition
 
-- Photographic, cinematic night environments with clear depth.
-- Deep navy backgrounds and layered blue surfaces.
-- Selective violet and cool-blue highlights, with a different restrained accent for each game.
-- Full-bleed, genuine photographs for game cards rather than vector scenes or emoji.
-- Strong text contrast, generous spacing, and large touch targets.
-- Responsive layout that feels composed on both wide and narrow screens.
+1. Purple angular F monogram and spaced FABLE wordmark at the upper-left.
+2. Language selector and circular settings affordance at the upper-right.
+3. A wide, cinematic night photograph with a castle, moonlit water, and restrained violet-blue light.
+4. The eyebrow "PLAY · CONNECT · EXPLORE", followed by "Welcome to Fable" and "Four games. Endless moments. Same universe."
+5. Four large photographic game cards visible at once on desktop, with the remaining four on a second page. The two page indicators sit immediately below the cards.
+6. A compact invitation pill at the lower-left, a centered translucent Home / Games / Settings navigation bar, and the "More Than Games" signature on the right.
 
-## Brand mark and wordmark
+The layout is responsive: narrow screens reflow to two columns while retaining the same ordering, real photography, title treatment, and touch targets.
 
-- Use the NIGHTVERSE monogram and spaced NIGHTVERSE wordmark shown in the approved reference.
-- Use the shared `Brand` component consistently in home, setup, session, and about screens.
-- FABLE remains the repository and game collection identity; NIGHTVERSE is the visible universe brand used by the app shell.
+## Logo
 
-## Fixed FABLE palette
+- Use the FABLE purple F monogram from `public/brand/fable-brand-symbol.svg` for the shared lockup.
+- Use `public/brand/fable-mark.svg` for the app icon and install surfaces.
+- Set the wordmark exactly as **FABLE**, with generous letter spacing.
+- Do not display NIGHTVERSE as a product or app name.
+- Do not replace the mark with a generic gamepad, crown, dice, or unrelated symbol.
 
-| Role | Token | Hex |
-|---|---|---|
-| Background | Deep Night | `#080F22` |
-| Surface | Midnight Blue | `#121F3D` |
-| Panel | Night Sapphire | `#1C2C50` |
-| Primary accent | Luminous Blue | `#8EA4FF` |
-| Secondary accent | Soft Violet | `#C99DFF` |
-| Main text | Moon Pearl | `#F4F5FF` |
-| Supporting text | Cool Mist | `#B8C4E8` |
+## Permanent palette
 
-FABLE has one permanent palette; no user-selectable theme system. Game accents are permitted for their own photographic cards and must not fragment the overall night-world identity.
-
-## Photography rules
-
-- All eight game photographs are separate, genuine photographic assets in `public/games/photos/`.
-- Keep the original photograph as the main card image. Use only a restrained bottom shade behind the game title and metadata.
-- Reuse the exact same local photo on home, setup, and session surfaces for continuity.
-- The hero background is a genuine night photograph, not an SVG illustration.
-- Keep the source page, photographer, and license in `public/games/photos/credits.json`.
-- Never load photographs from a live remote URL at runtime; include all images in the PWA precache and Android package.
-- Do not use generated art, hand-drawn SVGs, gradients, or icons as substitutes for required photographic scenes.
-
-## Game imagery accents
-
-Each game has its own photograph and subtle accent:
-
-| Game | Photo direction |
+| Role | Hex |
 |---|---|
-| Mafia | A fedora on a wooden table in a dim room |
-| Outside the Story | A lone traveller beside a dramatic mountain lake |
-| Who Am I? | A mysterious human silhouette in a beam of light |
-| Guess the Word | A notebook, pen, and drawing materials |
-| Charades | Theatrical masks and stage objects |
-| Most Likely To | Friends playing a tabletop game together |
-| Word Chain | Wooden letter tiles on a table |
-| Draw & Guess | A person drawing at a desk with art supplies |
+| Deep Night background | `#080F22` |
+| Midnight Blue surface | `#121F3D` |
+| Night Sapphire panel | `#1C2C50` |
+| Luminous Blue highlight | `#8EA4FF` |
+| FABLE violet | `#9B92FF` |
+| Soft Violet light | `#C99DFF` |
+| Moon Pearl text | `#F4F5FF` |
+| Cool Mist secondary text | `#B8C4E8` |
 
-## Motion, accessibility, and layout
+There is one permanent application identity and no selectable theme system. Game accents may vary subtly between cards but must remain inside the same dark cinematic world.
 
-- Keep cards responsive, with four columns on wide desktop and two columns on tablets and phones.
-- Use the same image in game setup and in the active session.
+## Photography
+
+- Every approved game has its own genuine photograph in `public/games/photos/`.
+- Use the photograph as the full-bleed card background; apply only a restrained lower shade for text readability.
+- Use the same game photograph in its setup and active-session surfaces.
+- Keep the home-world photograph local in the app package.
+- Keep source page, photographer, dimensions, and licence information in `public/games/photos/credits.json`.
+- Preserve original source JPEG bytes. Do not resize, crop, over-compress, blur, recolour heavily, or replace photographs with vector scenes, gradients, emoji, or generic icons.
+- Precache all nine photographs for offline use. The app must not request a third-party image URL at runtime.
+
+## Interaction and accessibility
+
+- Use four cards per desktop page, two pages total, and clearly visible pagination.
+- Keep the invitation pill, centered glass navigation, and right-side signature in the approved positions.
+- Keep motion subtle and respect reduced-motion preferences.
 - Preserve Arabic RTL and English/French/Spanish LTR.
-- Use accessible contrast, visible focus, and comfortable touch target sizes.
-- Respect reduced-motion and pause ambient effects when the app is backgrounded.
-- Avoid excessive glass, bloom, blur, and animation that competes with the photograph or gameplay.
-
-## Protected product decisions
-
-- Keep the approved eight-game catalogue.
-- Keep the experience offline-first and local; no account or external backend is required for play.
-- Do not remove branches or change product rules as part of visual work.
+- Do not add a sign-in feature, unrelated screens, extra games, or visual elements absent from the approved product decisions.

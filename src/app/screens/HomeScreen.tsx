@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { MotionStyle } from 'framer-motion';
 import type { GameDefinition, Language } from '@/domain/types';
@@ -132,7 +132,7 @@ export function HomeScreen({
     <section
       className="home-screen-v3 home-reference"
       dir={rtl ? 'rtl' : 'ltr'}
-      style={{ '--home-glow': theme.glow, '--home-accent': theme.accent } as MotionStyle}
+      style={{ '--home-glow': theme.glow, '--home-accent': theme.accent } as unknown as CSSProperties}
     >
       <header className="home-v3-header">
         <Brand />

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
 import type { Language, OrientationMode, PerformanceMode, Preferences } from '@/domain/types';
-import { THEMES } from '@/domain/themes';
 import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
 import { Brand } from '@/app/components/Brand';
 import type { MessageKey } from '@/i18n/messages';
@@ -95,28 +93,6 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
           <select value={language} onChange={event => onChange({ language: event.target.value as Language })} aria-label={copy.language}>
             <option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
           </select>
-        </div>
-
-        <div className="setting-row setting-row--theme">
-          <div><strong>{copy.theme}</strong><small>{copy.themeDescription}</small></div>
-          <div className="theme-choice-grid" role="group" aria-label={copy.theme}>
-            {THEMES.map(theme => (
-              <button
-                key={theme.id}
-                type="button"
-                className={preferences.theme === theme.id ? 'theme-choice selected' : 'theme-choice'}
-                aria-pressed={preferences.theme === theme.id}
-                aria-label={theme.name[language]}
-                title={theme.name[language]}
-                onClick={() => onChange({ theme: theme.id })}
-                style={{ '--theme-swatch': theme.accent, '--theme-swatch-2': theme.accent2, '--theme-bg': theme.background } as CSSProperties}
-              >
-                <span className="theme-choice-swatch" aria-hidden="true"><i/><b/></span>
-                <small>{theme.name[language]}</small>
-                <span className="theme-choice-check" aria-hidden="true">{preferences.theme === theme.id ? '✓' : ''}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="setting-row">

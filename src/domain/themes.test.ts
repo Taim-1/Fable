@@ -8,6 +8,7 @@ describe('FABLE fixed visual identity', () => {
   it('uses one permanent cinematic FABLE identity', () => {
     expect(FABLE_THEME.id).toBe('nightverse');
     expect(FABLE_THEME.name.en).toBe('FABLE');
+    expect(FABLE_THEME.name.ar).toBe('أجواء FABLE');
   });
 
   it('provides a localized identity name in all supported languages', () => {

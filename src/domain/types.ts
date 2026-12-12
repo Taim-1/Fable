@@ -3,17 +3,6 @@ export type Direction = 'rtl' | 'ltr';
 export type OrientationMode = 'portrait' | 'landscape' | 'auto';
 export type PerformanceMode = 'automatic' | 'balanced' | 'battery-saver' | 'safe-mode';
 export type GameId = 'mafia' | 'outside' | 'who' | 'word' | 'charades' | 'most-likely' | 'word-chain' | 'draw';
-export type ThemeId =
-  | 'violetNight'
-  | 'ember'
-  | 'frost'
-  | 'nebula'
-  | 'darkNeon'
-  | 'royalGold'
-  | 'oceanBlue'
-  | 'crimsonBlood'
-  | 'emeraldForest'
-  | 'cyberpunk';
 
 export interface Localized { readonly ar: string; readonly en: string; readonly fr: string; readonly es: string; }
 export type PlayerStatus = 'waiting' | 'ready' | 'playing' | 'eliminated' | 'silenced';
@@ -42,7 +31,6 @@ export interface ContentCard { readonly title: Localized; readonly prompt: Local
 export interface ContentItem<T> { readonly id: string; readonly familyId: string; readonly value: T; }
 export interface Preferences {
   readonly language: Language;
-  readonly theme: ThemeId;
   readonly orientation: OrientationMode;
   readonly performanceMode: PerformanceMode;
   readonly sound: boolean;

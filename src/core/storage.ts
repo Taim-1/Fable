@@ -101,6 +101,28 @@ export async function hydrateNativeStorage(keys: readonly string[]): Promise<Rec
       values[key] = parsed;
     } catch { /* Preserve the legacy value for safe recovery. */ }
   }
+  if (Capacitor.isNativePlatform()) {
+    // Restore per-game checkpoint keys after Android recreates its WebView storage.
+    // localStorage wins when present because it is updated synchronously before the
+    // mirrored native write is queued; missing keys are recovered from Preferences.
+    try {
+      const { keys } = await Preferences.keys();
+      const checkpointKeys = keys.filter(key => key.startsWith(NATIVE_PREFIX + 'session-state.'));
+      for (const nativeKey of checkpointKeys) {
+        const logicalKey = nativeKey.slice(NATIVE_PREFIX.length);
+        const currentLocalValue = readRaw(logicalKey);
+        if (currentLocalValue !== null) {
+          enqueueNativeWrite(logicalKey, currentLocalValue);
+          continue;
+        }
+        const stored = await Preferences.get({ key: nativeKey });
+        if (stored.value !== null) {
+          try { localStorage.setItem(PREFIX + logicalKey, stored.value); } catch { /* Native copy remains available. */ }
+        }
+      }
+    } catch { /* A missing plugin or blocked native storage leaves local values usable. */ }
+  }
+
   return values;
 }
 

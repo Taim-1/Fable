@@ -5,7 +5,7 @@ import type { OutsideCategory, OutsideSelectionId } from '@/data/outside-categor
 import type { OutsideCategoryPackStatus } from '@/data/outside-loader';
 type OutsideCategoryId = import('@/data/outside-categories').OutsideCategoryId;
 export interface GameSessionProps {
-  readonly game: GameDefinition; readonly players: readonly Player[]; readonly language: Language;
+  readonly sessionId?: string; readonly game: GameDefinition; readonly players: readonly Player[]; readonly language: Language;
   readonly onExit: () => void;
   readonly onAward: (playerName: string, points: number, gameId: GameDefinition['id']) => void;
   readonly tournament: readonly PlayerTournamentScore[]; readonly onResetTournament: () => boolean;

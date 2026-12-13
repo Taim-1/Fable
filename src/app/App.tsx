@@ -2,13 +2,14 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
-import type { GameDefinition, OrientationMode, Player, Preferences } from '@/domain/types';
+import type { GameDefinition, GameId, OrientationMode, Player, Preferences } from '@/domain/types';
 import { GAMES } from '@/domain/catalog';
 import { FABLE_THEME } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { screenCopy } from '@/i18n/screen-copy';
-import { readStorage, removeStorage, writeStorage } from '@/core/storage';
-import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
+import { hydrateNativeStorage, readStorage, removeStorage, writeStorage } from '@/core/storage';
+import { clearSessionState } from '@/app/session/useSessionState';
+import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { resolveScreenOrientation } from '@/core/orientation';
 import { normalizePlayerNames, movePlayerInRoster } from '@/core/player-roster';
@@ -24,7 +25,29 @@ import { SessionLoadBoundary } from '@/app/components/SessionLoadBoundary';
 const LazyGameSession = lazy(() => import('@/app/session/GameSession').then(module => ({ default: module.GameSession })));
 
 type Page='home'|'settings';
-interface Session {readonly game:GameDefinition;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
+interface Session {readonly sessionId:string;readonly game:GameDefinition;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
+interface SavedSession {readonly schema:1;readonly sessionId:string;readonly gameId:GameId;readonly players:readonly Player[];readonly landscapeForDraw:boolean}
+function parseSavedSession(value:unknown):Session|null {
+ if(!value||typeof value!=='object'||Array.isArray(value))return null;
+ const raw=value as Partial<SavedSession>;
+ const game=GAMES.find(item=>item.id===raw.gameId);
+ if(raw.schema!==1||typeof raw.sessionId!=='string'||!raw.sessionId.trim()||!game||!Array.isArray(raw.players))return null;
+ const players=raw.players.filter((player):player is Player=>!!player&&typeof player==='object'&&typeof (player as Player).id==='string'&&typeof (player as Player).name==='string').map(player=>({id:player.id,name:player.name}));
+ if(players.length<game.minPlayers||players.length>game.maxPlayers||players.some(player=>!player.name.trim())||new Set(players.map(player=>player.id)).size!==players.length)return null;
+ return {sessionId:raw.sessionId,game,players,landscapeForDraw:raw.landscapeForDraw===true};
+}
+function serializeSession(session:Session):SavedSession {
+ return {schema:1,sessionId:session.sessionId,gameId:session.game.id,players:session.players,landscapeForDraw:session.landscapeForDraw};
+}
+function createSessionId():string {
+ return 'fable-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+}
+function loadSavedSession():Session|null {
+ const raw=readStorage<unknown>('active-session',null);
+ const restored=parseSavedSession(raw);
+ if(raw!==null&&!restored)removeStorage('active-session');
+ return restored;
+}
 const defaultPreferences:Preferences={language:'ar',orientation:'portrait',performanceMode:'automatic',sound:true,haptics:true,masterVolume:.8,musicVolume:.24,effectsVolume:.72,reducedMotion:false};
 const makePlayer=(index:number,name=''):Player=>({id:`player-${index}-${Math.random().toString(36).slice(2,8)}`,name});
 function loadSavedPlayerNames():string[] {
@@ -51,14 +74,27 @@ export function App():JSX.Element {
  const [selected,setSelected]=useState<GameDefinition|null>(null);
  const [players,setPlayers]=useState<Player[]>([]);
  const [invalid,setInvalid]=useState(false);
- const [session,setSession]=useState<Session|null>(null);
+ const [session,setSession]=useState<Session|null>(loadSavedSession);
  const [savedNames,setSavedNames]=useState<string[]>(loadSavedPlayerNames);
- // Scores intentionally live only in memory: a fresh process always starts a fresh game night.
- const [tournament,setTournament]=useState<TournamentState>(EMPTY_TOURNAMENT);
+ const [tournament,setTournament]=useState<TournamentState>(()=>normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
+ const [storageReady,setStorageReady]=useState(false);
  const lastSurpriseGameId=useRef<string|null>(null);
  const theme=FABLE_THEME;
  const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null,session?.landscapeForDraw??false);
  const copy=messages[preferences.language];
+
+ useEffect(()=>{
+  let active=true;
+  void hydrateNativeStorage(['preferences','player-names','tournament','active-session']).then(values=>{
+   if(!active)return;
+   setPreferences(normalizePreferences(values.preferences??readStorage<unknown>('preferences',defaultPreferences),defaultPreferences));
+   setSavedNames(normalizePlayerNames(values['player-names']??loadSavedPlayerNames()));
+   setTournament(normalizeTournament(values.tournament??readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
+   setSession(parseSavedSession(values['active-session']??readStorage<unknown>('active-session',null)));
+   setStorageReady(true);
+  }).catch(()=>{if(active)setStorageReady(true);});
+  return ()=>{active=false;};
+ },[]);
 
  useEffect(()=>{
   document.documentElement.lang=preferences.language;
@@ -77,8 +113,16 @@ export function App():JSX.Element {
   document.documentElement.style.setProperty('--app-atmosphere',theme.atmosphere);
   document.documentElement.style.setProperty('--app-particle',theme.particle);
   document.documentElement.dataset.performance=preferences.performanceMode;
-  writeStorage('preferences',preferences);
- },[preferences,theme,activeOrientation]);
+  if(storageReady)writeStorage('preferences',preferences);
+ },[preferences,theme,activeOrientation,storageReady]);
+
+ useEffect(()=>{if(storageReady)writeStorage('player-names',savedNames);},[savedNames,storageReady]);
+ useEffect(()=>{if(storageReady)writeStorage('tournament',tournament);},[tournament,storageReady]);
+ useEffect(()=>{
+  if(!storageReady)return;
+  if(session)writeStorage('active-session',serializeSession(session));
+  else removeStorage('active-session');
+ },[session,storageReady]);
 
  useEffect(()=>{
   if(Capacitor.isNativePlatform()){
@@ -96,8 +140,6 @@ export function App():JSX.Element {
   }
   if(orientation.lock)void orientation.lock(activeOrientation).catch(()=>undefined);
  },[activeOrientation]);
-
- useEffect(()=>{writeStorage('player-names',savedNames);removeStorage('tournament');},[savedNames]);
 
  useEffect(()=>{
   if(!preferences.sound||preferences.musicVolume<=0)stopThemeAmbience();
@@ -155,13 +197,19 @@ export function App():JSX.Element {
   setInvalid(!valid);
   if(!valid)return;
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
-  setSession({game:selected,players:clean,landscapeForDraw:selected.id==='draw'&&landscapeForDraw});
+  const nextSession:Session={sessionId:createSessionId(),game:selected,players:clean,landscapeForDraw:selected.id==='draw'&&landscapeForDraw};
+  writeStorage('active-session',serializeSession(nextSession));
+  setSession(nextSession);
   setSelected(null);setPage('home');
  };
- const exitSession=()=>{setSession(null);setPage('home');setSelected(null);};
+ const exitSession=()=>{
+  if(session)clearSessionState(session.sessionId);
+  removeStorage('active-session');
+  setSession(null);setPage('home');setSelected(null);
+ };
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
   // Fade route content only; never transform this parent so fixed FABLE navigation stays viewport-anchored.
-  const screenKey=session?`session:${session.game.id}`:selected?`setup:${selected.id}`:page;
+  const screenKey=session?`session:${session.sessionId}:${session.game.id}`:selected?`setup:${selected.id}`:page;
 
  useEffect(()=>{
   if(!Capacitor.isNativePlatform())return;
@@ -208,14 +256,14 @@ export function App():JSX.Element {
     <div key={screenKey} className="fable-route-transition">
     {session
       ? <SessionLoadBoundary
-          key={session.game.id}
+          key={session.sessionId}
           title={copy.gameLoadErrorTitle}
           message={copy.gameLoadFailed}
           backLabel={copy.backGames}
           onExit={exitSession}
         >
           <Suspense fallback={<div className="session-loading" role="status" aria-live="polite"><span className="session-loading-indicator" aria-hidden="true"/><span>{copy.loading}</span></div>}>
-            <LazyGameSession game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
+            <LazyGameSession sessionId={session.sessionId} game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
           </Suspense>
         </SessionLoadBoundary>
       : selected

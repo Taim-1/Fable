@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { ContentCard, ContentItem } from '@/domain/types';
 import type { OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';
@@ -10,14 +10,15 @@ import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
+import { useSessionState } from '@/app/session/useSessionState';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
  | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'category-select'|'who-question'|'who-answer'|'who-response'|'who-guess'|'result';
 
-export function StandardGameSession({game,players,language,onExit,onAward,tournament,onResetTournament,features}:StandardGameSessionProps):JSX.Element {
+export function StandardGameSession({sessionId,game,players,language,onExit,onAward,tournament,onResetTournament,features}:StandardGameSessionProps):JSX.Element {
  const copy=messages[language];
- const [selectedCategory,setSelectedCategory]=useState<OutsideSelectionId|null>(null);
+ const [selectedCategory,setSelectedCategory]=useSessionState<OutsideSelectionId|null>(sessionId,'standard.selected-category',null);
  const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
  const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideSelectionId|null>(null);
  const [outsidePackStatus,setOutsidePackStatus]=useState<OutsideCategoryPackStatus>('loading');
@@ -34,27 +35,27 @@ export function StandardGameSession({game,players,language,onExit,onAward,tourna
  },[game.id,features.loadContentBank]);
  const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory&&selectedCategory!=='all'?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
  const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
- const [challenge,setChallenge]=useState<ContentCard|null>(null);
- const [phase,setPhase]=useState<Phase>(game.id==='outside'?'category-select':'loading');
- const [cycle,setCycle]=useState(pool.cycle);
- const [roundNumber,setRoundNumber]=useState(1);
- const [remaining,setRemaining]=useState(pool.remaining(categoryBank));
- const [playerIndex,setPlayerIndex]=useState(0);
- const [outsiderIndex,setOutsiderIndex]=useState(0);
- const [identityIndex,setIdentityIndex]=useState(0);
- const lastOutsiderIndex=useRef<number|null>(null);
- const lastIdentityIndex=useRef<number|null>(null);
- const [votes,setVotes]=useState<readonly number[]>([]);
- const [voteIndex,setVoteIndex]=useState(0);
- const [voteChoice,setVoteChoice]=useState<number|null>(null);
- const [guess,setGuess]=useState('');
- const [answer,setAnswer]=useState('');
- const [privatePassCount,setPrivatePassCount]=useState(0);
- const [score,setScore]=useState(0);
- const [scores,setScores]=useState<readonly number[]>([0,0]);
- const [charadesStreaks,setCharadesStreaks]=useState<Readonly<Record<string,number>>>({});
- const [timer,setTimer]=useState(game.id==='word'?45:60);
- const [timerActive,setTimerActive]=useState(false);
+ const [challenge,setChallenge]=useSessionState<ContentCard|null>(sessionId,'standard.challenge',null);
+ const [phase,setPhase]=useSessionState<Phase>(sessionId,'standard.phase',game.id==='outside'?'category-select':'loading');
+ const [cycle,setCycle]=useSessionState(sessionId,'standard.cycle',pool.cycle);
+ const [roundNumber,setRoundNumber]=useSessionState(sessionId,'standard.round-number',1);
+ const [remaining,setRemaining]=useSessionState(sessionId,'standard.remaining',pool.remaining(categoryBank));
+ const [playerIndex,setPlayerIndex]=useSessionState(sessionId,'standard.player-index',0);
+ const [outsiderIndex,setOutsiderIndex]=useSessionState(sessionId,'standard.outsider-index',0);
+ const [identityIndex,setIdentityIndex]=useSessionState(sessionId,'standard.identity-index',0);
+ const lastOutsiderIndex=useRef<number|null>(outsiderIndex);
+ const lastIdentityIndex=useRef<number|null>(identityIndex);
+ const [votes,setVotes]=useSessionState<readonly number[]>(sessionId,'standard.votes',[]);
+ const [voteIndex,setVoteIndex]=useSessionState(sessionId,'standard.vote-index',0);
+ const [voteChoice,setVoteChoice]=useSessionState<number|null>(sessionId,'standard.vote-choice',null);
+ const [guess,setGuess]=useSessionState(sessionId,'standard.guess','');
+ const [answer,setAnswer]=useSessionState(sessionId,'standard.answer','');
+ const [privatePassCount,setPrivatePassCount]=useSessionState(sessionId,'standard.private-pass-count',0);
+ const [score,setScore]=useSessionState(sessionId,'standard.score',0);
+ const [scores,setScores]=useSessionState<readonly number[]>(sessionId,'standard.scores',[0,0]);
+ const [charadesStreaks,setCharadesStreaks]=useSessionState<Readonly<Record<string,number>>>(sessionId,'standard.charades-streaks',{});
+ const [timer,setTimer]=useSessionState(sessionId,'standard.timer',game.id==='word'?45:60);
+ const [timerActive,setTimerActive]=useSessionState(sessionId,'standard.timer-active',false);
  const timerDeadline=useRef<number|null>(null);
  const timerRemainingRef=useRef(timer);
  const timedResultHandled=useRef(false);
@@ -63,17 +64,17 @@ export function StandardGameSession({game,players,language,onExit,onAward,tourna
  const drawingResultHandled=useRef(false);
  const identityAnswerHandledQuestion=useRef<number|null>(null);
  const chainSubmissionKey=useRef<string|null>(null);
- const [chainWords,setChainWords]=useState<readonly string[]>([]);
- const [error,setError]=useState('');
- const [result,setResult]=useState('');
- const [drawingData,setDrawingData]=useState('');
- const [identityQuestion,setIdentityQuestion]=useState('');
- const [identityCurrentQuestion,setIdentityCurrentQuestion]=useState('');
- const [identityResponse,setIdentityResponse]=useState<boolean|null>(null);
- const [identityQuestionCount,setIdentityQuestionCount]=useState(0);
- const drawEffectKey=useRef<string|null>(null);
+ const [chainWords,setChainWords]=useSessionState<readonly string[]>(sessionId,'standard.chain-words',[]);
+ const [error,setError]=useSessionState(sessionId,'standard.error','');
+ const [result,setResult]=useSessionState(sessionId,'standard.result','');
+ const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
+ const [identityQuestion,setIdentityQuestion]=useSessionState(sessionId,'standard.identity-question','');
+ const [identityCurrentQuestion,setIdentityCurrentQuestion]=useSessionState(sessionId,'standard.identity-current-question','');
+ const [identityResponse,setIdentityResponse]=useSessionState<boolean|null>(sessionId,'standard.identity-response',null);
+ const [identityQuestionCount,setIdentityQuestionCount]=useSessionState(sessionId,'standard.identity-question-count',0);
+ const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
  const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
- const lastDrawingArtist=useRef<number|null>(null);
+ const lastDrawingArtist=useRef<number|null>(game.id==='draw'?playerIndex:null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import {
@@ -31,6 +31,8 @@ import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
+import { useSessionState } from '@/app/session/useSessionState';
+import { createRandomSeed, createSeededRandom } from '@/core/seeded-random';
 
 type Phase =
   | 'intro' | 'role-handoff' | 'role-card' | 'moderator-setup' | 'night-intro'
@@ -45,6 +47,7 @@ type ModeratorMode = 'pass' | 'external';
 type RoleCountKey = keyof MafiaRoleCounts;
 
 interface Props {
+  readonly sessionId?: string;
   readonly game: GameDefinition;
   readonly players: readonly Player[];
   readonly language: Language;
@@ -73,51 +76,56 @@ function moderatorPrompt(language: Language, phase: Phase, fallback: string): st
   return fallback;
 }
 
-export function MafiaSession({ game, players, language, onExit, onAward, tournament, onResetTournament }: Props): JSX.Element {
+export function MafiaSession({ sessionId, game, players, language, onExit, onAward, tournament, onResetTournament }: Props): JSX.Element {
   const copy = messages[language];
   const setupCopy = modeCopy[language];
-  const [matchNumber, setMatchNumber] = useState(0);
-  const [roleCounts, setRoleCounts] = useState<MafiaRoleCounts>(() => defaultMafiaRoleCounts(players.length));
-  const [moderatorMode, setModeratorMode] = useState<ModeratorMode>('pass');
-  const roles = useMemo(() => assignMafiaRoles(players, Math.random, roleCounts), [players, matchNumber, roleCounts]);
-  const [phase, setPhase] = useState<Phase>('intro');
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [alive, setAlive] = useState<readonly string[]>(players.map(player => player.id));
-  const [mafiaTarget, setMafiaTarget] = useState('');
-  const [silencerTarget, setSilencerTarget] = useState('');
-  const [silencedTargets, setSilencedTargets] = useState<readonly string[]>([]);
-  const [silencerIndex, setSilencerIndex] = useState(0);
-  const [doctorTargets, setDoctorTargets] = useState<readonly string[]>([]);
-  const [doctorIndex, setDoctorIndex] = useState(0);
-  const [detectiveTarget, setDetectiveTarget] = useState('');
-  const [detectiveIndex, setDetectiveIndex] = useState(0);
-  const [investigationLog, setInvestigationLog] = useState<readonly { detectiveId: string; targetId: string }[]>([]);
-  const [sniperTarget, setSniperTarget] = useState('');
-  const [sniperShots, setSniperShots] = useState<readonly { sniperId: string; targetId: string }[]>([]);
-  const [sniperUsedIds, setSniperUsedIds] = useState<readonly string[]>([]);
-  const [snipersForNight, setSnipersForNight] = useState<readonly string[]>([]);
-  const [sniperIndex, setSniperIndex] = useState(0);
-  const [revealedGoodLeaderIds, setRevealedGoodLeaderIds] = useState<readonly string[]>([]);
-  const [leaderPromptIds, setLeaderPromptIds] = useState<readonly string[]>([]);
-  const [leaderPromptIndex, setLeaderPromptIndex] = useState(0);
-  const [pendingLeaderVote, setPendingLeaderVote] = useState<{ voterIds: readonly string[]; targetIds: readonly string[] } | null>(null);
-  const [pendingEliminations, setPendingEliminations] = useState<readonly { playerId: string; ability: MafiaEliminationAbility }[]>([]);
-  const [eliminationTarget, setEliminationTarget] = useState('');
-  const [eliminationMessage, setEliminationMessage] = useState('');
-  const [eliminationContinuation, setEliminationContinuation] = useState<'day-report' | 'vote-result'>('day-report');
-  const [dayResult, setDayResult] = useState('');
-  const [winner, setWinner] = useState<'mafia' | 'town' | null>(null);
-  const [voterIndex, setVoterIndex] = useState(0);
-  const [voteTarget, setVoteTarget] = useState('');
-  const [votes, setVotes] = useState<readonly string[]>([]);
-  const [voteVoters, setVoteVoters] = useState<readonly string[]>([]);
-  const [round, setRound] = useState(1);
-  const tournamentAwarded = useRef(false);
-  const actionClaims = useRef(new Set<string>());
+  const [matchNumber, setMatchNumber] = useSessionState(sessionId,'mafia.match-number',0);
+  const [roleCounts, setRoleCounts] = useSessionState<MafiaRoleCounts>(sessionId,'mafia.role-counts',() => defaultMafiaRoleCounts(players.length));
+  const [moderatorMode, setModeratorMode] = useSessionState<ModeratorMode>(sessionId,'mafia.moderator-mode','pass');
+  const [roleSeed,setRoleSeed] = useSessionState(sessionId,'mafia.role-seed',createRandomSeed);
+  const roles = useMemo(() => assignMafiaRoles(players, createSeededRandom(roleSeed), roleCounts), [players, matchNumber, roleCounts, roleSeed]);
+  const [phase, setPhase] = useSessionState<Phase>(sessionId,'mafia.phase','intro');
+  const [roleIndex, setRoleIndex] = useSessionState(sessionId,'mafia.role-index',0);
+  const [alive, setAlive] = useSessionState<readonly string[]>(sessionId,'mafia.alive',players.map(player => player.id));
+  const [mafiaTarget, setMafiaTarget] = useSessionState(sessionId,'mafia.mafia-target','');
+  const [silencerTarget, setSilencerTarget] = useSessionState(sessionId,'mafia.silencer-target','');
+  const [silencedTargets, setSilencedTargets] = useSessionState<readonly string[]>(sessionId,'mafia.silenced-targets',[]);
+  const [silencerIndex, setSilencerIndex] = useSessionState(sessionId,'mafia.silencer-index',0);
+  const [doctorTargets, setDoctorTargets] = useSessionState<readonly string[]>(sessionId,'mafia.doctor-targets',[]);
+  const [doctorIndex, setDoctorIndex] = useSessionState(sessionId,'mafia.doctor-index',0);
+  const [detectiveTarget, setDetectiveTarget] = useSessionState(sessionId,'mafia.detective-target','');
+  const [detectiveIndex, setDetectiveIndex] = useSessionState(sessionId,'mafia.detective-index',0);
+  const [investigationLog, setInvestigationLog] = useSessionState<readonly { detectiveId: string; targetId: string }[]>(sessionId,'mafia.investigation-log',[]);
+  const [sniperTarget, setSniperTarget] = useSessionState(sessionId,'mafia.sniper-target','');
+  const [sniperShots, setSniperShots] = useSessionState<readonly { sniperId: string; targetId: string }[]>(sessionId,'mafia.sniper-shots',[]);
+  const [sniperUsedIds, setSniperUsedIds] = useSessionState<readonly string[]>(sessionId,'mafia.sniper-used-ids',[]);
+  const [snipersForNight, setSnipersForNight] = useSessionState<readonly string[]>(sessionId,'mafia.snipers-for-night',[]);
+  const [sniperIndex, setSniperIndex] = useSessionState(sessionId,'mafia.sniper-index',0);
+  const [revealedGoodLeaderIds, setRevealedGoodLeaderIds] = useSessionState<readonly string[]>(sessionId,'mafia.revealed-good-leaders',[]);
+  const [leaderPromptIds, setLeaderPromptIds] = useSessionState<readonly string[]>(sessionId,'mafia.leader-prompt-ids',[]);
+  const [leaderPromptIndex, setLeaderPromptIndex] = useSessionState(sessionId,'mafia.leader-prompt-index',0);
+  const [pendingLeaderVote, setPendingLeaderVote] = useSessionState<{ voterIds: readonly string[]; targetIds: readonly string[] } | null>(sessionId,'mafia.pending-leader-vote',null);
+  const [pendingEliminations, setPendingEliminations] = useSessionState<readonly { playerId: string; ability: MafiaEliminationAbility }[]>(sessionId,'mafia.pending-eliminations',[]);
+  const [eliminationTarget, setEliminationTarget] = useSessionState(sessionId,'mafia.elimination-target','');
+  const [eliminationMessage, setEliminationMessage] = useSessionState(sessionId,'mafia.elimination-message','');
+  const [eliminationContinuation, setEliminationContinuation] = useSessionState<'day-report' | 'vote-result'>(sessionId,'mafia.elimination-continuation','day-report');
+  const [dayResult, setDayResult] = useSessionState(sessionId,'mafia.day-result','');
+  const [winner, setWinner] = useSessionState<'mafia' | 'town' | null>(sessionId,'mafia.winner',null);
+  const [voterIndex, setVoterIndex] = useSessionState(sessionId,'mafia.voter-index',0);
+  const [voteTarget, setVoteTarget] = useSessionState(sessionId,'mafia.vote-target','');
+  const [votes, setVotes] = useSessionState<readonly string[]>(sessionId,'mafia.votes',[]);
+  const [voteVoters, setVoteVoters] = useSessionState<readonly string[]>(sessionId,'mafia.vote-voters',[]);
+  const [round, setRound] = useSessionState(sessionId,'mafia.round',1);
+  const [awardClaimed,setAwardClaimed] = useSessionState(sessionId,'mafia.award-claimed',false);
+  const [claimedActionKeys,setClaimedActionKeys] = useSessionState<readonly string[]>(sessionId,'mafia.action-claims',[]);
+  const tournamentAwarded = useRef(awardClaimed);
+  const actionClaims = useRef(new Set<string>(claimedActionKeys));
+  const [lastVoteSubmittedBy,setLastVoteSubmittedBy] = useSessionState<string|null>(sessionId,'mafia.last-vote-submitter',null);
   const claimAction = (action: string, index = 0): boolean => {
     const key = `${matchNumber}:${round}:${action}:${index}`;
     if (actionClaims.current.has(key)) return false;
     actionClaims.current.add(key);
+    setClaimedActionKeys([...actionClaims.current]);
     return true;
   };
   const lastVoteSubmittedBy = useRef<string | null>(null);
@@ -179,6 +187,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   const awardMafiaWinner = (side: 'mafia' | 'town', survivors: readonly string[]) => {
     if (tournamentAwarded.current) return;
     tournamentAwarded.current = true;
+    setAwardClaimed(true);
     players
       .filter(player => survivors.includes(player.id) && (side === 'mafia' ? isMafiaRole(roleFor(player.id)) : !isMafiaRole(roleFor(player.id))))
       .forEach(player => onAward(player.name, 3, 'mafia'));
@@ -262,7 +271,10 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const resetMatch = () => {
     actionClaims.current.clear();
+    setClaimedActionKeys([]);
     tournamentAwarded.current = false;
+    setAwardClaimed(false);
+    setRoleSeed(createRandomSeed());
     setMatchNumber(value => value + 1);
     setPhase('intro');
     setRoleIndex(0);
@@ -475,7 +487,7 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
   };
 
   const startVote = () => {
-    lastVoteSubmittedBy.current = null;
+    setLastVoteSubmittedBy(null);
     setVotes([]);
     setVoteVoters([]);
     setVoterIndex(0);
@@ -492,8 +504,8 @@ export function MafiaSession({ game, players, language, onExit, onAward, tournam
 
   const castVote = () => {
     const voterId = eligibleVoterIds[voterIndex];
-    if (!voteTarget || !voterId || lastVoteSubmittedBy.current === voterId) return;
-    lastVoteSubmittedBy.current = voterId;
+    if (!voteTarget || !voterId || lastVoteSubmittedBy === voterId) return;
+    setLastVoteSubmittedBy(voterId);
     const nextTargets = [...votes, voteTarget];
     const nextVoters = [...voteVoters, voterId];
     setVotes(nextTargets);

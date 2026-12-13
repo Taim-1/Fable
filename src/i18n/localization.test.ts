@@ -4,7 +4,6 @@ import { messages } from '@/i18n/messages';
 import { scoreRules } from '@/i18n/score-rules';
 import { screenCopy } from '@/i18n/screen-copy';
 import { formatNumber, formatPlayerCount, formatPlayerRange } from '@/i18n/format';
-import { defaultMafiaRoleCounts } from '@/games/mafia/rules';
 import { mafiaSessionCopy, modeCopy, roleInstructions, roleText } from '@/i18n/mafia';
 
 describe('FABLE localization',()=>{
@@ -30,6 +29,6 @@ describe('FABLE localization',()=>{
  it('keeps Mafia moderator and action copy keys aligned',()=>{
   const keys=Object.keys(modeCopy.en).sort();
   for(const lang of LANGUAGES){expect(Object.keys(modeCopy[lang]).sort()).toEqual(keys);expect(Object.keys(modeCopy[lang].roles).sort()).toEqual(Object.keys(modeCopy.en.roles).sort());expect(Object.keys(mafiaSessionCopy[lang]).sort()).toEqual(Object.keys(mafiaSessionCopy.en).sort());}
-  expect(Object.keys(defaultMafiaRoleCounts)).toEqual(expect.arrayContaining(Object.keys(modeCopy.en.roles)));
+  expect(Object.keys(modeCopy.en.roles).sort()).toEqual(['doctors','detectives','goodBoys','goodLeaders','regularMafia','silencerMafia','snipers'].sort());
  });
 });

@@ -1,7 +1,7 @@
 import type { Language } from '@/domain/types';
 export function formatNumber(language:Language,value:number,minimumIntegerDigits=1):string {
  const locale=language==='ar'?'ar':language;
- return new Intl.NumberFormat(locale,{useGrouping:false,minimumIntegerDigits}).format(value);
+ return new Intl.NumberFormat(locale,{useGrouping:false,minimumIntegerDigits,numberingSystem:language==='ar'?'arab':'latn'}).format(value);
 }
 export function formatPlayerCount(language:Language,count:number):string {
  const n=Math.max(0,Math.trunc(count));

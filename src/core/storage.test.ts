@@ -57,3 +57,29 @@ describe('safe local storage boundary', () => {
     expect(() => removeStorage('legacy')).not.toThrow();
   });
 });
+
+
+describe('storage migration helpers', () => {
+  it('loads web values through the same hydration boundary', async () => {
+    localStorage.setItem('fable.v1.preferences', JSON.stringify({ language: 'ar' }));
+    await expect(import('./storage').then(module => module.hydrateNativeStorage(['preferences'])))
+      .resolves.toEqual({ preferences: { language: 'ar' } });
+  });
+
+  it('clears only a requested namespace prefix', async () => {
+    const { removeStoragePrefix } = await import('./storage');
+    localStorage.setItem('fable.v1.session-state.session-a.phase', '"intro"');
+    localStorage.setItem('fable.v1.session-state.session-b.phase', '"vote"');
+    localStorage.setItem('fable.v1.preferences', '{}');
+    removeStoragePrefix('session-state.session-a.');
+    expect(localStorage.getItem('fable.v1.session-state.session-a.phase')).toBeNull();
+    expect(localStorage.getItem('fable.v1.session-state.session-b.phase')).toBe('"vote"');
+    expect(localStorage.getItem('fable.v1.preferences')).toBe('{}');
+  });
+
+  it('uses the resilient fallback when IndexedDB is unavailable', async () => {
+    const { readLargeStorage, writeLargeStorage } = await import('./storage');
+    await writeLargeStorage('history.test', { schema: 1, used: ['one'] });
+    await expect(readLargeStorage('history.test', null)).resolves.toEqual({ schema: 1, used: ['one'] });
+  });
+});

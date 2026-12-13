@@ -1,5 +1,5 @@
 import type { ContentItem, GameId } from '@/domain/types';
-import { readStorage, writeStorage } from '@/core/storage';
+import { readStorage, readLargeStorage, writeLargeStorage } from '@/core/storage';
 
 interface PoolState {
   readonly schema: 1;
@@ -45,14 +45,20 @@ export class UniquePool<T> {
   private positions = new Map<string, number>();
   private familyMembers = new Map<string, Set<string>>();
   private totalCount = 0;
+  private readonly hydration: Promise<void>;
 
   constructor(gameId: GameId, scope?: string) {
     this.storageKey = scope ? 'history.' + gameId + '.' + scope : 'history.' + gameId;
     this.state = normalizeState(readStorage<unknown>(this.storageKey, fresh()));
+    this.hydration = readLargeStorage<unknown>(this.storageKey, null).then(stored => {
+      if (stored !== null) this.state = normalizeState(stored);
+    });
   }
 
+  ready(): Promise<void> { return this.hydration; }
+
   draw(items: readonly ContentItem<T>[], random: () => number = Math.random): Promise<PoolResult<T>> {
-    const task = this.queue.then(() => this.drawNow(items, random));
+    const task = this.queue.then(async () => { await this.hydration; return this.drawNow(items, random); });
     this.queue = task.then(() => undefined, () => undefined);
     return task;
   }
@@ -103,7 +109,7 @@ export class UniquePool<T> {
     this.familyMembers.delete(family(item));
   }
 
-  private drawNow(source: readonly ContentItem<T>[], random: () => number): PoolResult<T> {
+  private async drawNow(source: readonly ContentItem<T>[], random: () => number): Promise<PoolResult<T>> {
     if (this.source !== source) this.prepare(source);
     if (!this.available.length) {
       const previous = this.state.lastFamily;
@@ -113,17 +119,17 @@ export class UniquePool<T> {
       if (!this.available.length) throw new RangeError('No content is available for this game and language.');
       const selected = this.available[randomIndex(this.available.length, random)]!;
       this.removeAvailable(selected);
-      this.commit(selected);
+      await this.commit(selected);
       return { item: selected, cycle: this.state.cycle, remaining: this.familyMembers.size, total: this.totalCount, startedNewCycle: true };
     }
 
     const selected = this.available[randomIndex(this.available.length, random)]!;
     this.removeAvailable(selected);
-    this.commit(selected);
+    await this.commit(selected);
     return { item: selected, cycle: this.state.cycle, remaining: this.familyMembers.size, total: this.totalCount, startedNewCycle: false };
   }
 
-  private commit(selected: ContentItem<T>): void {
+  private async commit(selected: ContentItem<T>): Promise<void> {
     const selectedFamily = family(selected);
     // When the item ID is its own family key, usedFamilies already blocks that ID.
     // Avoid persisting the same identifier twice for large offline content packs.
@@ -132,7 +138,7 @@ export class UniquePool<T> {
       : [...this.state.usedIds, selected.id];
     const usedFamilies = [...this.state.usedFamilies, selectedFamily];
     this.state = { schema: 1, cycle: this.state.cycle, usedIds, usedFamilies, lastFamily: selectedFamily };
-    writeStorage(this.storageKey, this.state);
+    await writeLargeStorage(this.storageKey, this.state);
   }
 
   get cycle(): number { return this.state.cycle; }
@@ -146,13 +152,18 @@ export class UniquePool<T> {
       .map(item => family(item))).size;
   }
 
-  reset(): void {
-    this.state = fresh(this.state.cycle + 1);
-    this.source = null;
-    this.available = [];
-    this.positions.clear();
-    this.familyMembers.clear();
-    this.totalCount = 0;
-    writeStorage(this.storageKey, this.state);
+  reset(): Promise<void> {
+    const task = this.queue.then(async () => {
+      await this.hydration;
+      this.state = fresh(this.state.cycle + 1);
+      this.source = null;
+      this.available = [];
+      this.positions.clear();
+      this.familyMembers.clear();
+      this.totalCount = 0;
+      await writeLargeStorage(this.storageKey, this.state);
+    });
+    this.queue = task.then(() => undefined, () => undefined);
+    return task;
   }
 }

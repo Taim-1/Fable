@@ -126,6 +126,7 @@ export class OutsideAllPool {
       throw new Error('Outside All pool was disposed while loading a category.');
     }
     const pool = new UniquePool<ContentCard>('outside', id);
+    await pool.ready();
     const cached: CachedCategory = {
       items,
       pool,
@@ -170,7 +171,7 @@ export class OutsideAllPool {
 
   private async resetAllCategories(): Promise<void> {
     for (const id of this.categories) {
-      new UniquePool<ContentCard>('outside', id).reset();
+      await new UniquePool<ContentCard>('outside', id).reset();
     }
     for (const id of this.loaded.keys()) this.releaseCategory(id);
     this.loaded.clear();

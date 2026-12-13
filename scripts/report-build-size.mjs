@@ -266,7 +266,7 @@ export async function writeBuildSizeReport(distRoot, options = {}) {
 }
 
 const DIST = join(process.cwd(), 'dist');
-const scriptArgument = (process.argv[1] ?? '').replaceAll('\\\\', '/');
+const scriptArgument = (process.argv[1] ?? '').split(String.fromCharCode(92)).join('/');
 const isDirectExecution = scriptArgument === 'scripts/report-build-size.mjs'
   || scriptArgument.endsWith('/scripts/report-build-size.mjs');
 

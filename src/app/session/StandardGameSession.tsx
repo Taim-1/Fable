@@ -11,9 +11,10 @@ import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
+import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 
 type Phase =
- | 'loading'|'intro'|'handoff'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
+ | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
  | 'timed'|'turn-result'|'drawing'|'draw-review'|'chain-play'|'chain-result'|'category-select'|'who-question'|'who-answer'|'who-response'|'who-guess'|'result';
 
 export function StandardGameSession({sessionId,game,players,language,onExit,onAward,tournament,onResetTournament,features}:StandardGameSessionProps):JSX.Element {
@@ -56,8 +57,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [charadesStreaks,setCharadesStreaks]=useSessionState<Readonly<Record<string,number>>>(sessionId,'standard.charades-streaks',{});
  const [timer,setTimer]=useSessionState(sessionId,'standard.timer',game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useSessionState(sessionId,'standard.timer-active',false);
- const timerDeadline=useRef<number|null>(null);
- const timerRemainingRef=useRef(timer);
+ const [timerDeadlineMs,setTimerDeadlineMs]=useSessionState<number|null>(sessionId,'standard.timer-deadline',null);
  const timedResultHandled=useRef(false);
  const voteSubmissionPending=useRef(false);
  const guessSubmissionPending=useRef(false);
@@ -78,6 +78,20 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
+
+ useEffect(()=>{
+  if(phase!=='reveal')return;
+  const conceal=()=>setPhase('handoff');
+  const timeout=window.setTimeout(conceal,PRIVATE_REVEAL_TIMEOUT_MS);
+  const handleVisibilityChange=()=>{if(document.visibilityState==='hidden')conceal();};
+  document.addEventListener('visibilitychange',handleVisibilityChange);
+  window.addEventListener('pagehide',conceal);
+  return ()=>{
+   window.clearTimeout(timeout);
+   document.removeEventListener('visibilitychange',handleVisibilityChange);
+   window.removeEventListener('pagehide',conceal);
+  };
+ },[phase,playerIndex]);
 
  const drawNext=useCallback(async(advanceRound=false)=>{
   setPhase('loading');setError('');
@@ -146,47 +160,32 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   drawEffectKey.current=key;
   void drawNext();
  },[drawNext,game.id,selectedCategory,language,outsideReadyCategory,gameBankReady]);
- const timerWasActiveBeforeBackground=useRef(false);
  useEffect(()=>{
-  const handleVisibilityChange=()=>{
-   if(document.visibilityState==='hidden'){
-    timerWasActiveBeforeBackground.current=timerActive;
-    if(timerActive){
-     const deadline=timerDeadline.current;
-     if(deadline!==null){const remaining=getCountdownRemaining(deadline,Date.now());timerRemainingRef.current=remaining;setTimer(remaining);}
-     timerDeadline.current=null;
-     setTimerActive(false);
-    }
-    return;
-   }
-   if(timerWasActiveBeforeBackground.current){
-    timerWasActiveBeforeBackground.current=false;
-    timerDeadline.current=createCountdownDeadline(timerRemainingRef.current,Date.now());
-    setTimerActive(true);
-   }
-  };
-  document.addEventListener('visibilitychange',handleVisibilityChange);
-  return ()=>document.removeEventListener('visibilitychange',handleVisibilityChange);
- },[timerActive,timer]);
- useEffect(()=>{timerRemainingRef.current=timer;},[timer]);
- useEffect(()=>{
-  if(!timerActive){timerDeadline.current=null;return;}
-  if(timer<=0)return;
-  if(timerDeadline.current===null)timerDeadline.current=createCountdownDeadline(timer,Date.now());
-  const deadline=timerDeadline.current;
-  let id:number;
-  const tick=()=>{
+  if(!timerActive){
+   if(timerDeadlineMs!==null)setTimerDeadlineMs(null);
+   return;
+  }
+  const deadline=timerDeadlineMs??createCountdownDeadline(timer,Date.now());
+  if(timerDeadlineMs===null)setTimerDeadlineMs(deadline);
+  let id:number|undefined;
+  const syncRemaining=()=>{
    const remaining=getCountdownRemaining(deadline,Date.now());
-   timerRemainingRef.current=remaining;
-   setTimer(remaining);
+   setTimer(current=>current===remaining?current:remaining);
    if(remaining>0){
     const untilNextSecond=(deadline-Date.now())-(remaining-1)*1000;
-    id=window.setTimeout(tick,Math.max(25,untilNextSecond));
+    id=window.setTimeout(syncRemaining,Math.max(25,untilNextSecond));
    }
   };
-  id=window.setTimeout(tick,Math.max(25,(deadline-Date.now())-(timer-1)*1000));
-  return ()=>window.clearTimeout(id);
- },[timer,timerActive]);
+  const handleVisibilityChange=()=>{
+   if(document.visibilityState==='visible')syncRemaining();
+  };
+  document.addEventListener('visibilitychange',handleVisibilityChange);
+  syncRemaining();
+  return ()=>{
+   if(id!==undefined)window.clearTimeout(id);
+   document.removeEventListener('visibilitychange',handleVisibilityChange);
+  };
+ },[timerActive,timerDeadlineMs]);
  useEffect(()=>{
   if(!timerActive||timer!==0||timedResultHandled.current)return;
   timedResultHandled.current=true;
@@ -213,13 +212,18 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   setPhase('handoff');
  };
 
- const continueHandoff=()=>{
-  setPhase('reveal');
- };
+ const continueHandoff=()=>setPhase('reveal-confirm');
+ const confirmPrivateReveal=()=>setPhase('reveal');
  const revealNext=()=>{
   if(game.id==='word'||game.id==='charades'||game.id==='draw')timedResultHandled.current=false;
-  if(game.id==='word'||game.id==='charades'){setTimer(timedLength);setTimerActive(true);setPhase('timed');return;}
-  if(game.id==='draw'){setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;}
+  if(game.id==='word'||game.id==='charades'){
+   const deadline=createCountdownDeadline(timedLength,Date.now());
+   setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('timed');return;
+  }
+  if(game.id==='draw'){
+   const deadline=createCountdownDeadline(timedLength,Date.now());
+   setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;
+  }
   if(game.id==='who'){
    const progress=features.rules.who!.advanceIdentityHandoff(privatePassCount,players.length);
    setPrivatePassCount(progress.completedHandoffs);
@@ -405,6 +409,14 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <button className="primary-button" onClick={continueHandoff}>{copy.reveal} <span>↗</span></button>
    </div>}
 
+   {phase==='reveal-confirm'&&<div className="session-card private-confirm-card">
+    <span className="session-emblem">✦</span>
+    <span className="eyebrow">{game.name[language]} · {currentPlayer.name}</span>
+    <h2>{currentPlayer.name}</h2>
+    <p>{copy.revealConfirmDescription}</p>
+    <button type="button" className="primary-button" onClick={confirmPrivateReveal}>{copy.revealConfirmAction}</button>
+   </div>}
+
    {phase==='reveal'&&<div className="session-card private-card">
     <span className="eyebrow">{game.id==='outside'?copy.topic:game.id==='who'?copy.guess:game.name[language]}</span>
     <h2>{currentPlayer.name}</h2>
@@ -414,6 +426,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
             game.id==='word'||game.id==='charades'||game.id==='draw'?title:title}
     </div>
     <p>{copy.private}</p>
+    <small className="private-card-auto-hide">{copy.privateCardAutoHideHint}</small>
     <button className="primary-button" onClick={revealNext}>{playerIndex===players.length-1?copy.continue:copy.next} <span>↗</span></button>
    </div>}
 

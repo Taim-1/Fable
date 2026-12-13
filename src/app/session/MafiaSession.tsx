@@ -1,4 +1,4 @@
-import { useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import {
@@ -33,9 +33,10 @@ import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { createRandomSeed, createSeededRandom } from '@/core/seeded-random';
+import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 
 type Phase =
-  | 'intro' | 'role-handoff' | 'role-card' | 'moderator-setup' | 'night-intro'
+  | 'intro' | 'role-handoff' | 'role-confirm' | 'role-card' | 'moderator-setup' | 'night-intro'
   | 'mafia-handoff' | 'mafia-action'
   | 'silencer-handoff' | 'silencer-action'
   | 'doctor-handoff' | 'doctor-action'
@@ -155,6 +156,22 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
       return false;
     }
   })();
+
+  useEffect(() => {
+    if (phase !== 'role-card') return;
+    const concealRole = () => setPhase('role-handoff');
+    const timeout = window.setTimeout(concealRole, PRIVATE_REVEAL_TIMEOUT_MS);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') concealRole();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', concealRole);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', concealRole);
+    };
+  }, [phase, roleIndex]);
 
   const roleCountCanChange = (key: RoleCountKey, delta: number): boolean => {
     const next = { ...roleCounts, [key]: roleCounts[key] + delta };
@@ -314,7 +331,8 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setPhase(moderatorMode === 'pass' ? 'role-handoff' : 'moderator-setup');
   };
 
-  const revealRole = () => setPhase('role-card');
+  const revealRole = () => setPhase('role-confirm');
+  const confirmRoleReveal = () => setPhase('role-card');
 
   const nextRole = () => {
     if (roleIndex < players.length - 1) {
@@ -636,6 +654,14 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
 
       {phase === 'role-handoff' && <div className="session-card handoff-card"><span className="step-label">{roleIndex + 1}/{players.length}</span><p>{copy.pass}</p><strong className="handoff-player">{players[roleIndex]?.name}</strong><small>{copy.private}</small><button className="primary-button" onClick={revealRole}>{copy.reveal} <span>↗</span></button></div>}
 
+      {phase === 'role-confirm' && <div className="session-card private-confirm-card">
+        <span className="session-emblem">✦</span>
+        <span className="eyebrow">{copy.players} · {roleIndex + 1}/{players.length}</span>
+        <h2>{players[roleIndex]?.name}</h2>
+        <p>{copy.revealConfirmDescription}</p>
+        <button type="button" className="primary-button" onClick={confirmRoleReveal}>{copy.revealConfirmAction}</button>
+      </div>}
+
       {phase === 'role-card' && <div className="session-card private-card">
         <span className="eyebrow">{copy.players} · {roleIndex + 1}</span><h2>{players[roleIndex]?.name}</h2>
         <div className={`role-badge ${isMafiaRole(currentRole) ? 'role-mafia' : ''} role-${currentRole}`}>{roleText[language][currentRole]}</div>
@@ -644,7 +670,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
           if (!teammates) return mafiaSessionCopy[language].onlyMafiaMember;
           return mafiaSessionCopy[language].mafiaTeam(teammates);
         })()}</p>}
-        <p>{roleInstructions[language][currentRole]}</p><p>{copy.private}</p>
+        <p>{roleInstructions[language][currentRole]}</p><p>{copy.private}</p><small className="private-card-auto-hide">{copy.privateCardAutoHideHint}</small>
         <button className="primary-button" onClick={nextRole}>{roleIndex === players.length - 1 ? copy.continue : copy.next} <span>↗</span></button>
       </div>}
 

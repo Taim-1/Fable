@@ -17,6 +17,7 @@ import { resolveNativeBackAction } from '@/core/navigation';
 import { pickSurpriseGame } from '@/core/game-discovery';
 import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
 import { triggerHaptic } from '@/core/haptics';
+import { setKeepAwake } from '@/core/keep-awake';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -76,6 +77,7 @@ export function App():JSX.Element {
  const [invalid,setInvalid]=useState(false);
  const [session,setSession]=useState<Session|null>(loadSavedSession);
  const [resumeConfirmed,setResumeConfirmed]=useState(()=>loadSavedSession()===null);
+ const [exitConfirmation,setExitConfirmation]=useState(false);
  const [savedNames,setSavedNames]=useState<string[]>(loadSavedPlayerNames);
  const [tournament,setTournament]=useState<TournamentState>(()=>loadSavedSession()?normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)):EMPTY_TOURNAMENT);
  const [storageReady,setStorageReady]=useState(false);
@@ -144,6 +146,11 @@ export function App():JSX.Element {
   }
   if(orientation.lock)void orientation.lock(activeOrientation).catch(()=>undefined);
  },[activeOrientation]);
+
+ useEffect(()=>{
+  void setKeepAwake(session!==null);
+  return ()=>{void setKeepAwake(false);};
+ },[session?.sessionId]);
 
  useEffect(()=>{
   let active=true;
@@ -225,7 +232,9 @@ export function App():JSX.Element {
   setSession(nextSession);
   setSelected(null);setPage('home');
  };
+ const requestExitSession=()=>setExitConfirmation(true);
  const exitSession=()=>{
+  setExitConfirmation(false);
   if(session)clearSessionState(session.sessionId);
   removeStorage('active-session');
   setResumeConfirmed(true);
@@ -246,7 +255,7 @@ export function App():JSX.Element {
     page,
     canGoBack:Boolean(canGoBack),
    });
-   if(action==='exit-session'){exitSession();return;}
+   if(action==='exit-session'){setExitConfirmation(true);return;}
    if(action==='close-setup'){setSelected(null);return;}
    if(action==='home'){openPage('home');return;}
    if(action==='browser-history'){window.history.back();return;}
@@ -287,7 +296,7 @@ export function App():JSX.Element {
           onExit={exitSession}
         >
           <Suspense fallback={<div className="session-loading" role="status" aria-live="polite"><span className="session-loading-indicator" aria-hidden="true"/><span>{copy.loading}</span></div>}>
-            <LazyGameSession sessionId={session.sessionId} game={session.game} players={session.players} language={preferences.language} onExit={exitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
+            <LazyGameSession sessionId={session.sessionId} game={session.game} players={session.players} language={preferences.language} onExit={requestExitSession} onAward={awardPoints} tournament={rankTournament(tournament)} onResetTournament={resetTournament}/>
           </Suspense>
         </SessionLoadBoundary>
       : selected
@@ -298,6 +307,18 @@ export function App():JSX.Element {
     }
     </div>
    </div>
+   {session && exitConfirmation && <div className="session-exit-gate" role="alertdialog" aria-modal="true" aria-labelledby="session-exit-title" aria-describedby="session-exit-description">
+    <section className="session-exit-gate__card">
+     <span className="session-resume-gate__mark" aria-hidden="true">✦</span>
+     <span className="eyebrow">FABLE · GAME NIGHT</span>
+     <h1 id="session-exit-title">{copy.exitSessionTitle}</h1>
+     <p id="session-exit-description">{copy.exitSessionDescription}</p>
+     <div className="session-exit-gate__actions">
+      <button type="button" className="secondary-button" onClick={()=>setExitConfirmation(false)}>{copy.keepPlaying}</button>
+      <button type="button" className="primary-button" onClick={exitSession}>{copy.exitSessionAction}</button>
+     </div>
+    </section>
+   </div>}
    {session && !resumeConfirmed && <div className="session-resume-gate" role="dialog" aria-modal="true" aria-labelledby="session-resume-title">
     <section className="session-resume-gate__card">
      <span className="session-resume-gate__mark" aria-hidden="true">✦</span>

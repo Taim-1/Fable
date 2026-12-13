@@ -7,6 +7,7 @@ import '@/styles/tokens.css';
 import '@/styles/global.css';
 import '@/styles/forms.css';
 import '@/styles/session.css';
+import '@/styles/privacy.css';
 import '@/styles/game-art.css';
 import '@/styles/home.css';
 

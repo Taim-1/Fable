@@ -12,6 +12,11 @@ describe('countdown clock', () => {
     expect(getCountdownRemaining(61_000, 2_001)).toBe(59);
   });
 
+  it('keeps consuming time while the app is in the background', () => {
+    const deadline = createCountdownDeadline(45, 1_000);
+    expect(getCountdownRemaining(deadline, 18_000)).toBe(28);
+  });
+
   it('never returns negative time after expiry', () => {
     expect(getCountdownRemaining(10_000, 10_001)).toBe(0);
   });

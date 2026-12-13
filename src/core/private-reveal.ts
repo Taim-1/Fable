@@ -1,0 +1,1 @@
+export const PRIVATE_REVEAL_TIMEOUT_MS = 8_000;

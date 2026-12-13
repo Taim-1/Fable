@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Suspense, type ReactNode } from 'react';
 import { GameSession } from '@/app/session/GameSession';
 import { GAME_BY_ID } from '@/domain/catalog';
 import { messages } from '@/i18n/messages';
@@ -26,6 +27,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function renderSession(element: ReactNode) {
+  return render(<Suspense fallback={<div role="status">Loading game</div>}>{element}</Suspense>);
+}
+
 describe('GameSession submission safety', () => {
   it('awards a Word Chain answer only once when the submit event fires twice in one render', async () => {
     const bank = getContentBank('word-chain', 'en');
@@ -39,7 +44,7 @@ describe('GameSession submission safety', () => {
     vi.spyOn(Math, 'random').mockReturnValue(randomValue);
     const onAward = vi.fn();
 
-    const { container } = render(
+    const { container } = renderSession(
       <GameSession
         game={GAME_BY_ID['word-chain']}
         players={players}
@@ -86,7 +91,7 @@ describe('GameSession submission safety', () => {
 
   it('allows each player to vote for themselves in Most Likely To', async () => {
     const onAward = vi.fn();
-    render(
+    renderSession(
       <GameSession
         game={GAME_BY_ID['most-likely']}
         players={threePlayers}

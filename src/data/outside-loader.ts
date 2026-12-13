@@ -1,5 +1,5 @@
 import type { ContentCard, ContentItem, Language, Localized } from '@/domain/types';
-import { getContentBank } from '@/data/content';
+import { OUTSIDE_CONTENT } from '@/data/content-banks/outside';
 import { OUTSIDE_CATEGORIES, type OutsideCategoryId, type OutsideSelectionId } from '@/data/outside-categories';
 
 export interface OutsideSourceAttribution {
@@ -22,7 +22,7 @@ interface OutsideDataset {
 export const OUTSIDE_TARGET_PER_CATEGORY = 12_500;
 export const OUTSIDE_MIN_PER_CATEGORY = 15;
 export const OUTSIDE_MAX_RUNTIME_ENTRIES =
-  OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length + getContentBank('outside', 'ar').length;
+  OUTSIDE_TARGET_PER_CATEGORY * OUTSIDE_CATEGORIES.length + OUTSIDE_CONTENT.length;
 export type OutsideCategoryPackStatus = 'loading' | 'complete' | 'starter';
 
 const cache = new Map<string, Promise<readonly ContentItem<ContentCard>[]>>();
@@ -195,7 +195,8 @@ export function getOutsideStarterBank(
   selection: OutsideSelectionId,
   language: Language,
 ): readonly ContentItem<ContentCard>[] {
-  const bundled = getContentBank('outside', language);
+  const bundled = OUTSIDE_CONTENT;
+  void language;
   const selected = selection === 'all'
     ? bundled
     : bundled.filter(item => item.value.category === selection);

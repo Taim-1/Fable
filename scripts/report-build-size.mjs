@@ -51,6 +51,49 @@ async function collectFiles(root, directory = root) {
   return result;
 }
 
+/** Read the intrinsic canvas dimensions from a WebP RIFF container. */
+export function parseWebPDimensions(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 20
+    || bytes.subarray(0, 4).toString('ascii') !== 'RIFF'
+    || bytes.subarray(8, 12).toString('ascii') !== 'WEBP') return null;
+
+  const riffEnd = Math.min(bytes.length, bytes.readUInt32LE(4) + 8);
+  let offset = 12;
+  while (offset + 8 <= riffEnd) {
+    const kind = bytes.subarray(offset, offset + 4).toString('ascii');
+    const size = bytes.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    const end = start + size;
+    if (end > riffEnd) return null;
+
+    if (kind === 'VP8X' && size >= 10) {
+      return {
+        width: bytes.readUIntLE(start + 4, 3) + 1,
+        height: bytes.readUIntLE(start + 7, 3) + 1,
+      };
+    }
+    if (kind === 'VP8 ' && size >= 10
+      && bytes[start + 3] === 0x9d && bytes[start + 4] === 0x01 && bytes[start + 5] === 0x2a) {
+      return {
+        width: bytes.readUInt16LE(start + 6) & 0x3fff,
+        height: bytes.readUInt16LE(start + 8) & 0x3fff,
+      };
+    }
+    if (kind === 'VP8L' && size >= 5 && bytes[start] === 0x2f) {
+      const b1 = bytes[start + 1];
+      const b2 = bytes[start + 2];
+      const b3 = bytes[start + 3];
+      const b4 = bytes[start + 4];
+      return {
+        width: 1 + b1 + ((b2 & 0x3f) << 8),
+        height: 1 + ((b2 >> 6) | (b3 << 2) | ((b4 & 0x0f) << 10)),
+      };
+    }
+    offset = end + (size & 1);
+  }
+  return null;
+}
+
 function sumBytes(files) {
   return files.reduce((total, file) => total + file.bytes, 0);
 }
@@ -116,12 +159,17 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
     if (!file || file.bytes === 0) violations.push('Required offline display image is missing or empty: ' + image + '.');
   }
 
+  const webpDimensions = [];
   for (const file of files.filter(item => /\.webp$/iu.test(item.path))) {
     const header = await readFile(file.absolute);
-    if (header.length < 12
-      || header.subarray(0, 4).toString('ascii') !== 'RIFF'
-      || header.subarray(8, 12).toString('ascii') !== 'WEBP') {
-      violations.push('Invalid WebP container: ' + file.path + '.');
+    const dimensions = parseWebPDimensions(header);
+    if (!dimensions || dimensions.width < 1 || dimensions.height < 1) {
+      violations.push('Invalid WebP container or unreadable image dimensions: ' + file.path + '.');
+      continue;
+    }
+    webpDimensions.push({ path: file.path, ...dimensions, bytes: file.bytes });
+    if (REQUIRED_DISPLAY_IMAGES.includes(file.path) && dimensions.width > 1600) {
+      violations.push('Display image exceeds the 1600px source-width limit: ' + file.path + ' (' + dimensions.width + 'px).');
     }
   }
 
@@ -231,6 +279,7 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
       categories: categoryDetails,
     },
     largestFiles,
+    displayImages: webpDimensions.filter(image => REQUIRED_DISPLAY_IMAGES.includes(image.path)),
     violations,
   };
 

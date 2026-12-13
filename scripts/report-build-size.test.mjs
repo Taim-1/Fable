@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { analyzeBuildDirectory, BUILD_SIZE_BUDGETS } from './report-build-size.mjs';
+import { analyzeBuildDirectory, BUILD_SIZE_BUDGETS, parseWebPDimensions } from './report-build-size.mjs';
 
 const roots = [];
 const categories = ['food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport'];
@@ -18,6 +18,18 @@ const images = [
   'brand/nightverse-world.webp',
 ];
 
+function makeWebP(width = 1600, height = 900) {
+  const bytes = Buffer.alloc(30);
+  bytes.write('RIFF', 0, 'ascii');
+  bytes.writeUInt32LE(22, 4);
+  bytes.write('WEBP', 8, 'ascii');
+  bytes.write('VP8X', 12, 'ascii');
+  bytes.writeUInt32LE(10, 16);
+  bytes.writeUIntLE(width - 1, 24, 3);
+  bytes.writeUIntLE(height - 1, 27, 3);
+  return bytes;
+}
+
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'fable-size-'));
   roots.push(root);
@@ -30,10 +42,7 @@ async function fixture() {
   await write('assets/app.js', 'export const app = true;');
   await write('assets/app.css', '.app{display:block}');
   for (const path of images) {
-    const header = Buffer.alloc(20);
-    header.write('RIFF', 0, 'ascii');
-    header.write('WEBP', 8, 'ascii');
-    await write(path, header);
+    await write(path, makeWebP());
   }
   await write('games/photos/credits.json', JSON.stringify({
     photos: images.map(path => ({
@@ -63,7 +72,21 @@ describe('FABLE build size and asset policy', () => {
     expect(report.outsideLibrary.sourcePackEntries).toBe(5);
     expect(report.outsideLibrary.coveragePercent).toBe(0.01);
     expect(report.outsideLibrary.releaseReady).toBe(false);
-    expect(report.totals.gamePhotoBytes).toBe(9 * 20);
+    expect(report.totals.gamePhotoBytes).toBe(9 * 30);
+    expect(report.displayImages).toHaveLength(9);
+    expect(report.displayImages[0]).toMatchObject({ width: 1600, height: 900 });
+  });
+
+  it('reads intrinsic WebP dimensions from the extended header', () => {
+    expect(parseWebPDimensions(makeWebP(1200, 800))).toEqual({ width: 1200, height: 800 });
+    expect(parseWebPDimensions(Buffer.from('not an image'))).toBeNull();
+  });
+
+  it('rejects display images wider than the 1600px asset policy', async () => {
+    const root = await fixture();
+    await writeFile(join(root, images[0]), makeWebP(1601, 900));
+    const { violations } = await analyzeBuildDirectory(root);
+    expect(violations.join(' ')).toContain('1600px source-width limit');
   });
 
   it('rejects original JPEGs in the packaged offline app', async () => {

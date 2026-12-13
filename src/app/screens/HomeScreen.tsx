@@ -7,6 +7,9 @@ import { GameArt } from '@/app/components/GameArt';
 import { Icon } from '@/app/components/Icon';
 import { paginateGames } from '@/app/screens/home-pagination';
 import type { MessageKey } from '@/i18n/messages';
+import { scoreRules } from '@/i18n/score-rules';
+import { screenCopy } from '@/i18n/screen-copy';
+import { formatNumber, formatPlayerRange } from '@/i18n/format';
 
 interface Props {
   readonly games: readonly GameDefinition[];
@@ -21,49 +24,6 @@ interface Props {
   readonly onResetTournament: () => void;
   readonly reducedMotion: boolean;
 }
-
-const scoreRules: Record<Language, readonly string[]> = {
-  ar: [
-    'مافيا: ٣ نقاط لكل لاعب حي من الفريق الفائز.',
-    'برا السالفة: ٢ لكل لاعب يصوّت على الدخيل عند كشفه؛ ٢ للدخيل إذا أفلت؛ و٣ إذا خمّن الكلمة بعد كشفه.',
-    'مين أنا؟: ٣ نقاط للاعب إذا خمّن هويته بشكل صحيح.',
-    'خمن الكلمة: نقطة لكل كلمة صحيحة.',
-    'التمثيل الصامت: نقطة للإجابة الصحيحة، وتزداد مكافأة الاستمرارية حتى ٣ نقاط للدور.',
-    'مين الأغلب؟: اللاعب الوحيد صاحب أعلى عدد أصوات يحصل على عدد أصواته نقاطاً؛ التعادل بلا نقاط.',
-    'سلسلة الكلمات: نقطة لكل كلمة صحيحة وصالحة.',
-    'ارسم وخمّن: نقطة للرسام إذا خمنت المجموعة الرسمة.',
-  ],
-  en: [
-    'Mafia: 3 points for each surviving member of the winning team.',
-    'Outside the Story: 2 for each correct vote when the outsider is caught; 2 for the outsider if they escape; 3 if they guess the word after being caught.',
-    'Who Am I?: 3 points when the identity player guesses correctly.',
-    'Guess the Word: 1 point per correct word.',
-    'Charades: 1 point for a correct act, rising to 3 points for a continuing streak.',
-    'Most Likely To: the sole top-voted player earns their vote count; ties earn no points.',
-    'Word Chain: 1 point per valid word.',
-    'Draw & Guess: 1 point for the artist when the group guesses correctly.',
-  ],
-  fr: [
-    'Mafia : 3 points pour chaque membre encore en vie de l’équipe gagnante.',
-    'Hors sujet : 2 points par vote correct si l’intrus est trouvé ; 2 pour l’intrus s’il s’échappe ; 3 s’il devine le mot après avoir été trouvé.',
-    'Qui suis-je ? : 3 points si le joueur devine correctement son identité.',
-    'Devine le mot : 1 point par mot correct.',
-    'Mimes : 1 point par bonne réponse, jusqu’à 3 points grâce à une série continue.',
-    'Qui est le plus susceptible ? : le seul joueur en tête reçoit son nombre de votes ; égalité = 0 point.',
-    'Chaîne de mots : 1 point par mot valide.',
-    'Dessine et devine : 1 point pour l’artiste si le groupe devine.',
-  ],
-  es: [
-    'Mafia: 3 puntos para cada miembro vivo del equipo ganador.',
-    'Fuera de tema: 2 por cada voto correcto si descubren al infiltrado; 2 para el infiltrado si escapa; 3 si adivina la palabra después de ser descubierto.',
-    '¿Quién soy?: 3 puntos si el jugador adivina su identidad.',
-    'Adivina la palabra: 1 punto por palabra correcta.',
-    'Mímica: 1 punto por acierto, hasta 3 puntos al mantener una racha.',
-    '¿Quién es más probable?: el único jugador con más votos recibe tantos puntos como votos; empate = 0.',
-    'Cadena de palabras: 1 punto por palabra válida.',
-    'Dibuja y adivina: 1 punto para quien dibuja si el grupo acierta.',
-  ],
-};
 
 export function HomeScreen({
   games,
@@ -152,13 +112,13 @@ export function HomeScreen({
                 <span className="home-v3-card-shade"/>
                 <span className="home-v3-card-top">
                   <span className="home-v3-game-symbol"><Icon name={game.id}/></span>
-                  <span className="home-v3-card-number">{String(activePage * 4 + index + 1).padStart(2, '0')}</span>
+                  <span className="home-v3-card-number">{formatNumber(language, activePage * 4 + index + 1, 2)}</span>
                 </span>
                 <span className="home-v3-card-content">
                   <strong>{game.name[language]}</strong>
                   <small>{game.tagline[language]}</small>
                   <span className="home-v3-card-meta">
-                    <span className="home-v3-player-count"><Icon name="users"/>{game.minPlayers}–{game.maxPlayers} {copy.playersLabel}</span>
+                    <span className="home-v3-player-count"><Icon name="users"/>{formatPlayerRange(language, game.minPlayers, game.maxPlayers)}</span>
                     <span className="home-v3-card-arrow"><Icon name="arrow"/></span>
                   </span>
                 </span>
@@ -170,13 +130,13 @@ export function HomeScreen({
         {games.length === 0 && <p className="home-v3-empty">{copy.noMatches}</p>}
 
         {pageCount > 1 && (
-          <div className="home-v3-pagination" role="group" aria-label={language === 'ar' ? 'صفحات الألعاب' : language === 'fr' ? 'Pages des jeux' : language === 'es' ? 'Páginas de juegos' : 'Game pages'}>
+          <div className="home-v3-pagination" role="group" aria-label={screenCopy[language].gamePages}>
             {Array.from({ length: pageCount }, (_, index) => (
               <button
                 type="button"
                 key={index}
                 className={activePage === index ? 'active' : ''}
-                aria-label={language === 'ar' ? `الصفحة ${index + 1}` : language === 'fr' ? `Page ${index + 1}` : language === 'es' ? `Página ${index + 1}` : `Page ${index + 1}`}
+                aria-label={screenCopy[language].pageLabel(index + 1)}
                 aria-pressed={activePage === index}
                 onClick={() => changeCatalogPage(index)}
               >
@@ -217,7 +177,7 @@ export function HomeScreen({
                         const name = games.find(game => game.id === gameId)?.name[language] ?? gameId;
                         return name + ' ' + points;
                       })
-                      .join(' · ') || (language === 'ar' ? 'لم يحرز نقاطاً بعد' : 'No points yet')}
+                      .join(' · ') || screenCopy[language].noPointsYet}
                   </small>
                 </span>
                 <b>{player.total}</b>
@@ -225,13 +185,13 @@ export function HomeScreen({
             ))}
           </div>
           <details className="home-v3-score-rules">
-            <summary>{language === 'ar' ? 'كيف تُحتسب النقاط؟' : language === 'fr' ? 'Comment les points sont-ils calculés ?' : language === 'es' ? '¿Cómo se calculan los puntos?' : 'How are points scored?'}</summary>
+            <summary>{screenCopy[language].scoringExplainer}</summary>
             <ul>{scoreRules[language].map(rule => <li key={rule}>{rule}</li>)}</ul>
           </details>
         </section>
       )}
 
-      <nav className="home-v3-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي' : language === 'fr' ? 'Navigation principale' : language === 'es' ? 'Navegación principal' : 'Main navigation'}>
+      <nav className="home-v3-nav" aria-label={screenCopy[language].mainNavigation}>
         <button type="button" className="active" aria-current="page" onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}>
           <Icon name="home"/>
           <small>{copy.home}</small>

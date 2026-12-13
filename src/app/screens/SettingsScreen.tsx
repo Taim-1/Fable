@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { Language, OrientationMode, PerformanceMode, Preferences } from '@/domain/types';
+import type { Preferences } from '@/domain/types';
 import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
 import { Brand } from '@/app/components/Brand';
 import { FableTopBar } from '@/app/components/FableTopBar';
 import type { MessageKey } from '@/i18n/messages';
+import { screenCopy } from '@/i18n/screen-copy';
 
 interface Props {
   readonly preferences: Preferences;
@@ -12,33 +13,10 @@ interface Props {
   readonly onBack: () => void;
 }
 
-const experienceLabels: Record<Language, string> = {
-  ar: 'تجربتك', en: 'YOUR EXPERIENCE', fr: 'VOTRE EXPÉRIENCE', es: 'TU EXPERIENCIA',
-};
-
-const orientationDetails: Record<Language, Record<OrientationMode, string>> = {
-  ar: { portrait:'يبقى التطبيق عمودياً في كل الشاشات.', landscape:'يعرض التطبيق الشاشات بالوضع الأفقي.', auto:'يتبع التطبيق اتجاه الجهاز تلقائياً.' },
-  en: { portrait:'Keep every screen upright.', landscape:'Use a horizontal layout throughout FABLE.', auto:'Follow the device orientation automatically.' },
-  fr: { portrait:'Gardez tous les écrans à la verticale.', landscape:'Utilisez FABLE à l’horizontale.', auto:'Suivez automatiquement l’orientation de l’appareil.' },
-  es: { portrait:'Mantén todas las pantallas en vertical.', landscape:'Usa FABLE en formato horizontal.', auto:'Sigue automáticamente la orientación del dispositivo.' },
-};
-
-const orientationLabels: Record<Language, Record<OrientationMode, string>> = {
-  ar: { portrait:'عمودي', landscape:'أفقي', auto:'تلقائي' },
-  en: { portrait:'Portrait', landscape:'Landscape', auto:'Auto' },
-  fr: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },
-  es: { portrait:'Vertical', landscape:'Horizontal', auto:'Auto' },
-};
-
-const performanceLabels: Record<Language, Record<PerformanceMode, string>> = {
-  ar: { automatic:'تلقائي', balanced:'متوازن', 'battery-saver':'توفير البطارية', 'safe-mode':'الوضع الآمن' },
-  en: { automatic:'Automatic', balanced:'Balanced', 'battery-saver':'Battery Saver', 'safe-mode':'Safe Mode' },
-  fr: { automatic:'Automatique', balanced:'Équilibré', 'battery-saver':'Économie de batterie', 'safe-mode':'Mode sans risque' },
-  es: { automatic:'Automático', balanced:'Equilibrado', 'battery-saver':'Ahorro de batería', 'safe-mode':'Modo seguro' },
-};
-
 export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): JSX.Element {
   const language = preferences.language;
+  const locale = screenCopy[language];
+  const performanceLabels = { automatic: copy.performanceAutomatic, balanced: copy.performanceBalanced, 'battery-saver': copy.performanceBatterySaver, 'safe-mode': copy.performanceSafeMode };
   const [attributions, setAttributions] = useState<readonly OutsideSourceAttribution[]>([]);
 
   useEffect(() => {
@@ -48,29 +26,6 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
     });
     return () => { active = false; };
   }, []);
-
-  const creditCopy: Record<Language, { title: string; license: string; description: string }> = {
-    ar: {
-      title: 'مصدر بيانات الأماكن',
-      license: 'ترخيص المشاع الإبداعي — النسبة 4.0',
-      description: 'بيانات الأماكن المختارة مقدمة من Audiala.',
-    },
-    en: {
-      title: 'Place data source',
-      license: 'Creative Commons Attribution 4.0',
-      description: 'Selected place data provided by Audiala.',
-    },
-    fr: {
-      title: 'Source des données des lieux',
-      license: 'Creative Commons Attribution 4.0',
-      description: 'Données sélectionnées sur les lieux fournies par Audiala.',
-    },
-    es: {
-      title: 'Fuente de datos de lugares',
-      license: 'Creative Commons Atribución 4.0',
-      description: 'Datos seleccionados de lugares proporcionados por Audiala.',
-    },
-  };
 
   const volumeRows: readonly { key: 'masterVolume' | 'musicVolume' | 'effectsVolume'; label: string; value: number }[] = [
     { key: 'masterVolume', label: copy.masterVolume, value: preferences.masterVolume },
@@ -83,7 +38,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
       <FableTopBar backLabel={copy.back} onBack={onBack} />
 
       <div className="settings-heading settings-heading--cinematic">
-        <span className="eyebrow">FABLE · {experienceLabels[language]}</span>
+        <span className="eyebrow">FABLE · {locale.experienceLabel}</span>
         <h1>{copy.settingsTitle}</h1>
         <p>{copy.offlineInfo}</p>
       </div>
@@ -100,19 +55,19 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
           <div><strong>{copy.performanceMode}</strong><small>{copy.performanceDescription}</small></div>
           <select value={preferences.performanceMode} onChange={event => onChange({ performanceMode: event.target.value as PerformanceMode })} aria-label={copy.performanceMode}>
             {(['automatic', 'balanced', 'battery-saver', 'safe-mode'] as const).map(mode => (
-              <option key={mode} value={mode}>{performanceLabels[language][mode]}</option>
+              <option key={mode} value={mode}>{performanceLabels[mode]}</option>
             ))}
           </select>
         </div>
 
         <div className="setting-row setting-row--orientation">
-          <div className="orientation-setting-copy"><strong>{copy.orientation}</strong><small>{orientationDetails[language][preferences.orientation]}</small></div>
+          <div className="orientation-setting-copy"><strong>{copy.orientation}</strong><small>{locale.orientationDetails[preferences.orientation]}</small></div>
           <div className="orientation-choice-grid" role="group" aria-label={copy.orientation}>
             {(['portrait','landscape','auto'] as const).map(mode=>(
               <button key={mode} type="button" className={preferences.orientation===mode?'orientation-choice selected':'orientation-choice'} aria-pressed={preferences.orientation===mode} onClick={()=>onChange({orientation:mode})}>
                 <span className={'orientation-choice-icon orientation-choice-icon--'+mode} aria-hidden="true"><i/></span>
-                <strong>{orientationLabels[language][mode]}</strong>
-                <small>{mode==='auto'?(language==='ar'?'حسب الجهاز':language==='fr'?'Appareil':language==='es'?'Dispositivo':'Device'):(language==='ar'?'ثابت':language==='fr'?'Fixe':language==='es'?'Fijo':'Fixed')}</small>
+                <strong>{locale.orientationLabels[mode]}</strong>
+                <small>{locale.orientationBehavior[mode]}</small>
                 <span className="orientation-choice-check" aria-hidden="true">{preferences.orientation===mode?'✓':''}</span>
               </button>
             ))}
@@ -120,7 +75,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
         </div>
 
         <div className="setting-row">
-          <div><strong>{copy.sound}</strong><small>{language === 'ar' ? 'تفعيل أو كتم الأصوات والأجواء' : language === 'fr' ? 'Activer ou couper les sons et ambiances' : language === 'es' ? 'Activar o silenciar sonidos y ambientes' : 'Enable or mute sounds and ambience'}</small></div>
+          <div><strong>{copy.sound}</strong><small>{locale.soundDescription}</small></div>
           <button type="button" role="switch" aria-checked={preferences.sound} className={preferences.sound ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ sound: !preferences.sound })}><i /></button>
         </div>
 
@@ -137,7 +92,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
         </div>
 
         <div className="setting-row">
-          <div><strong>{copy.motion}</strong><small>{language === 'ar' ? 'تقليل الحركة دون إخفاء التفاعلات المهمة' : language === 'fr' ? 'Réduire les mouvements sans supprimer les retours utiles' : language === 'es' ? 'Reducir el movimiento sin ocultar las respuestas importantes' : 'Reduce motion without removing useful feedback'}</small></div>
+          <div><strong>{copy.motion}</strong><small>{locale.motionDescription}</small></div>
           <button type="button" role="switch" aria-checked={preferences.reducedMotion} className={preferences.reducedMotion ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ reducedMotion: !preferences.reducedMotion })}><i /></button>
         </div>
       </section>
@@ -150,10 +105,10 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
       </div>
 
       {attributions.map(credit => <aside className="data-credit" key={credit.source}>
-        <strong>{creditCopy[language].title}</strong>
-        <p>{creditCopy[language].description}</p>
+        <strong>{locale.credit.title}</strong>
+        <p>{locale.credit.description}</p>
         <a href={credit.repository} target="_blank" rel="noopener noreferrer">{credit.text}</a>
-        <small>{creditCopy[language].license} · {credit.license}</small>
+        <small>{locale.credit.license} · {credit.license}</small>
       </aside>)}
     </section>
   );

@@ -4,6 +4,8 @@ import { playerScoreKey } from '@/core/tournament';
 import type { MessageKey } from '@/i18n/messages';
 import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
+import { screenCopy } from '@/i18n/screen-copy';
+import { formatNumber } from '@/i18n/format';
 
 interface Props {
   readonly game:GameDefinition;
@@ -18,14 +20,8 @@ interface Props {
   readonly onStart:(landscapeForDraw:boolean)=>void;
   readonly invalid:boolean;
 }
-const drawOrientationCopy: Record<Language, {title:string;description:string;portrait:string;landscape:string}> = {
-  ar: { title:'اتجاه لوحة الرسم', description:'اختاروا طريقة عرض لعبة الرسم فقط. باقي التطبيق يبقى على الإعداد العام.', portrait:'عمودي', landscape:'أفقي' },
-  en: { title:'Drawing layout', description:'Choose the layout for this drawing game only. The rest of the app keeps its normal setting.', portrait:'Portrait', landscape:'Landscape' },
-  fr: { title:'Format du dessin', description:'Choisissez le format de cette partie uniquement. Le reste de l’application garde son réglage.', portrait:'Portrait', landscape:'Paysage' },
-  es: { title:'Diseño del dibujo', description:'Elige el formato solo para esta partida. El resto de la aplicación conserva su ajuste.', portrait:'Vertical', landscape:'Horizontal' },
-};
-
 export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,onMove,onBack,onStart,invalid}:Props):JSX.Element {
+  const locale = screenCopy[language];
   const [landscapeForDraw,setLandscapeForDraw]=useState(false);
   const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>playerScoreKey(player.name))).size===players.length;
   return (
@@ -34,23 +30,23 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
       <GameHero
         gameId={game.id}
         accent={game.accent}
-        eyebrow={language==='ar'?'لعبة من FABLE':language==='fr'?'JEU FABLE':language==='es'?'JUEGO FABLE':'FABLE ORIGINAL GAME'}
+        eyebrow={locale.setupEyebrow}
         title={game.name[language]}
         description={game.description[language]}
         variant="setup"
       />
 
-      {game.id==='draw'&&<section className="draw-orientation-panel" aria-label={drawOrientationCopy[language].title}>
+      {game.id==='draw'&&<section className="draw-orientation-panel" aria-label={locale.drawOrientation.title}>
         <div className="draw-orientation-heading">
           <span className="draw-orientation-symbol" aria-hidden="true">▱</span>
-          <div><strong>{drawOrientationCopy[language].title}</strong><p>{drawOrientationCopy[language].description}</p></div>
+          <div><strong>{locale.drawOrientation.title}</strong><p>{locale.drawOrientation.description}</p></div>
         </div>
-        <div className="draw-orientation-options" role="group" aria-label={drawOrientationCopy[language].title}>
+        <div className="draw-orientation-options" role="group" aria-label={locale.drawOrientation.title}>
           <button type="button" className={!landscapeForDraw?'draw-orientation-option selected':'draw-orientation-option'} aria-pressed={!landscapeForDraw} onClick={()=>setLandscapeForDraw(false)}>
-            <span className="orientation-mini-icon portrait" aria-hidden="true"><i/></span><strong>{drawOrientationCopy[language].portrait}</strong>
+            <span className="orientation-mini-icon portrait" aria-hidden="true"><i/></span><strong>{locale.drawOrientation.portrait}</strong>
           </button>
           <button type="button" className={landscapeForDraw?'draw-orientation-option selected':'draw-orientation-option'} aria-pressed={landscapeForDraw} onClick={()=>setLandscapeForDraw(true)}>
-            <span className="orientation-mini-icon landscape" aria-hidden="true"><i/></span><strong>{drawOrientationCopy[language].landscape}</strong>
+            <span className="orientation-mini-icon landscape" aria-hidden="true"><i/></span><strong>{locale.drawOrientation.landscape}</strong>
           </button>
         </div>
       </section>}
@@ -58,7 +54,7 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
       <div className="player-editor">
         {players.map((player,index)=>(
           <div className="player-input-row" key={player.id}>
-            <span className="player-index">{String(index+1).padStart(2,'0')}</span>
+            <span className="player-index">{formatNumber(language,index+1,2)}</span>
             <input value={player.name} onChange={event=>onName(player.id,event.target.value)} maxLength={24} placeholder={copy.name+' '+(index+1)} aria-label={copy.name+' '+(index+1)}/>
             <div className="player-row-actions">
               <button type="button" className="player-order-button" onClick={()=>onMove(player.id,'up')} disabled={index===0} aria-label={copy.moveUp} title={copy.moveUp}>

@@ -6,6 +6,7 @@ import type { GameDefinition, OrientationMode, Player, Preferences } from '@/dom
 import { GAMES } from '@/domain/catalog';
 import { FABLE_THEME } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
+import { screenCopy } from '@/i18n/screen-copy';
 import { readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
@@ -103,7 +104,7 @@ export function App():JSX.Element {
  },[preferences.sound,preferences.musicVolume]);
  const awardPoints=(playerName:string,points:number,gameId:GameDefinition['id'])=>setTournament(current=>awardTournamentPoints(current,playerName,gameId,points));
  const resetTournament=():boolean=>{
-  const confirmed=window.confirm(preferences.language==='ar'?'هل تريد تصفير نتائج ليلة اللعب؟':preferences.language==='fr'?'Réinitialiser tous les scores de la soirée ?':preferences.language==='es'?'¿Reiniciar todas las puntuaciones de la partida?':'Reset all game night scores?');
+  const confirmed=window.confirm(screenCopy[preferences.language].resetScoresConfirm);
   if(!confirmed)return false;
   setTournament(EMPTY_TOURNAMENT);
   return true;

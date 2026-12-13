@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import type { Language } from '@/domain/types';
 import { appendDrawingHistory } from '@/games/draw/rules';
+import { screenCopy } from '@/i18n/screen-copy';
 
 export function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {
  const ref=useRef<HTMLCanvasElement|null>(null);
@@ -14,12 +15,7 @@ export function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:s
  const [canUndo,setCanUndo]=useState(false);
  const [canRedo,setCanRedo]=useState(false);
  const palette=['#F2DCC1','#FFFFFF','#D6B66F','#D99A9A','#87B9B0','#8FA9D7'];
- const labels={
-  ar:{canvas:'لوحة الرسم',palette:'ألوان الرسم',brush:'قلم',eraser:'ممحاة',undo:'تراجع',redo:'إعادة',clear:'مسح',size:'حجم القلم',shade:'اللون'},
-  en:{canvas:'Drawing board',palette:'Drawing colors',brush:'Brush',eraser:'Eraser',undo:'Undo',redo:'Redo',clear:'Clear',size:'Brush size',shade:'Color'},
-  fr:{canvas:'Tableau de dessin',palette:'Couleurs du dessin',brush:'Pinceau',eraser:'Gomme',undo:'Annuler',redo:'Rétablir',clear:'Effacer',size:'Taille du pinceau',shade:'Couleur'},
-  es:{canvas:'Lienzo de dibujo',palette:'Colores de dibujo',brush:'Pincel',eraser:'Borrador',undo:'Deshacer',redo:'Rehacer',clear:'Limpiar',size:'Tamaño del pincel',shade:'Color'},
- }[language];
+ const labels=screenCopy[language].drawing;
  const publish=()=>{if(ref.current)onSnapshot(ref.current.toDataURL('image/png'));};
  const getPoint=(event:PointerEvent<HTMLCanvasElement>)=>{
   const rect=event.currentTarget.getBoundingClientRect();

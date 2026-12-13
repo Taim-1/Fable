@@ -4,18 +4,38 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+
+  /* Runtime theme values are owned by src/domain/themes.ts. */
   --app-bg: #080F22;
   --app-surface: #121F3D;
+  --app-panel: #1C2C50;
   --app-accent: #8EA4FF;
   --app-coral: #C99DFF;
   --app-glow: rgba(135,145,255,.18);
-  --ink: #F4F5FF;
-  --muted: #B8C4E8;
+  --app-line: rgba(159,174,255,.2);
+  --app-text: #F4F5FF;
+  --app-muted: #B8C4E8;
+  --app-atmosphere: linear-gradient(145deg,#17264C 0%,#101C3B 48%,#070D20 100%);
+  --app-particle: #A99AFF;
+
+  /* Stable aliases keep older components on the same token contract. */
+  --ink: var(--app-text, #F4F5FF);
+  --muted: var(--app-muted, #B8C4E8);
   --muted-2: #8492BE;
-  --line: rgba(159,174,255,.18);
+  --line: var(--app-line, rgba(159,174,255,.2));
   --glass: rgba(17,29,57,.82);
   --glass-strong: #0E1932;
   --shadow: 0 18px 48px rgba(0,0,0,.26);
+
+  /* Nightverse home palette, shared by the reference hero and cards. */
+  --home-hero-bg: #0B1430;
+  --home-card-bg: #0A1228;
+  --home-accent: #9B92FF;
+  --home-accent-soft: #C4B7FF;
+  --home-ink: #F6F6FF;
+  --home-muted: #C0C7E6;
+  --home-glass: rgba(12,21,48,.78);
+  --home-border: rgba(170,186,255,.18);
 }
 
 * { box-sizing: border-box; }
@@ -38,5 +58,5 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--app-accent);
   outline-offset: 3px;
 }
-button:disabled { opacity: .42; cursor: not-allowed !important; }
+button:disabled { opacity: .42; cursor: not-allowed; }
 ::selection { background: rgba(142,164,255,.3); color: #fff; }

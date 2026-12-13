@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Preferences } from '@/domain/types';
+import type { Language, PerformanceMode, Preferences } from '@/domain/types';
 import { loadOutsideAttributions, type OutsideSourceAttribution } from '@/data/outside-loader';
 import { Brand } from '@/app/components/Brand';
 import { FableTopBar } from '@/app/components/FableTopBar';

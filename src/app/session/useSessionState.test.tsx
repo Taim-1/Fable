@@ -14,11 +14,11 @@ describe('session checkpoint state', () => {
     const first = render(<Counter sessionId="session-one"/>);
     fireEvent.click(screen.getByRole('button'));
     fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByRole('button')).toHaveTextContent('2');
+    expect(screen.getByRole('button').textContent).toBe('2');
     first.unmount();
 
     render(<Counter sessionId="session-one"/>);
-    expect(screen.getByRole('button')).toHaveTextContent('2');
+    expect(screen.getByRole('button').textContent).toBe('2');
   });
 
   it('isolates checkpoints by session id and clears one session safely', () => {
@@ -26,11 +26,11 @@ describe('session checkpoint state', () => {
     fireEvent.click(screen.getByRole('button'));
     first.unmount();
     const second = render(<Counter sessionId="session-two"/>);
-    expect(screen.getByRole('button')).toHaveTextContent('0');
+    expect(screen.getByRole('button').textContent).toBe('0');
     second.unmount();
 
     clearSessionState('session-one');
-    const restored = render(<Counter sessionId="session-one"/>);
-    expect(screen.getByRole('button')).toHaveTextContent('0');
+    render(<Counter sessionId="session-one"/>);
+    expect(screen.getByRole('button').textContent).toBe('0');
   });
 });

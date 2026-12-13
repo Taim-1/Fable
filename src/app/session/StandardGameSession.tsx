@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ContentCard, ContentItem } from '@/domain/types';
 import type { OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';

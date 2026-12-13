@@ -128,8 +128,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setClaimedActionKeys([...actionClaims.current]);
     return true;
   };
-  const lastVoteSubmittedBy = useRef<string | null>(null);
-
+  
   const roleFor = (id: string): MafiaRole => roles.find(item => item.playerId === id)?.role ?? 'citizen';
   const mafiaAssignments = roles.filter(item => isMafiaRole(item.role));
   const livingMafiaIds = mafiaAssignments.filter(item => alive.includes(item.playerId)).map(item => item.playerId);

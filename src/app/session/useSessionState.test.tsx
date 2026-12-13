@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearSessionState, useSessionState } from '@/app/session/useSessionState';
 
@@ -7,7 +7,7 @@ function Counter({ sessionId }: { readonly sessionId: string }): JSX.Element {
   return <button type="button" onClick={() => setCount(value => value + 1)}>{count}</button>;
 }
 
-afterEach(() => localStorage.clear());
+afterEach(() => { cleanup(); localStorage.clear(); });
 
 describe('session checkpoint state', () => {
   it('restores a saved state after the session component is mounted again', () => {

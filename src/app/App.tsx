@@ -75,8 +75,9 @@ export function App():JSX.Element {
  const [players,setPlayers]=useState<Player[]>([]);
  const [invalid,setInvalid]=useState(false);
  const [session,setSession]=useState<Session|null>(loadSavedSession);
+ const [resumeConfirmed,setResumeConfirmed]=useState(()=>loadSavedSession()===null);
  const [savedNames,setSavedNames]=useState<string[]>(loadSavedPlayerNames);
- const [tournament,setTournament]=useState<TournamentState>(()=>normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
+ const [tournament,setTournament]=useState<TournamentState>(()=>loadSavedSession()?normalizeTournament(readStorage<unknown>('tournament',EMPTY_TOURNAMENT)):EMPTY_TOURNAMENT);
  const [storageReady,setStorageReady]=useState(false);
  const lastSurpriseGameId=useRef<string|null>(null);
  const theme=FABLE_THEME;
@@ -89,8 +90,11 @@ export function App():JSX.Element {
    if(!active)return;
    setPreferences(normalizePreferences(values.preferences??readStorage<unknown>('preferences',defaultPreferences),defaultPreferences));
    setSavedNames(normalizePlayerNames(values['player-names']??loadSavedPlayerNames()));
-   setTournament(normalizeTournament(values.tournament??readStorage<unknown>('tournament',EMPTY_TOURNAMENT)));
-   setSession(parseSavedSession(values['active-session']??readStorage<unknown>('active-session',null)));
+   const restoredSession=parseSavedSession(values['active-session']??readStorage<unknown>('active-session',null));
+   setSession(restoredSession);
+   setResumeConfirmed(restoredSession===null);
+   setTournament(restoredSession?normalizeTournament(values.tournament??readStorage<unknown>('tournament',EMPTY_TOURNAMENT)):EMPTY_TOURNAMENT);
+   if(!restoredSession)removeStorage('active-session');
    setStorageReady(true);
   }).catch(()=>{if(active)setStorageReady(true);});
   return ()=>{active=false;};
@@ -199,12 +203,14 @@ export function App():JSX.Element {
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));
   const nextSession:Session={sessionId:createSessionId(),game:selected,players:clean,landscapeForDraw:selected.id==='draw'&&landscapeForDraw};
   writeStorage('active-session',serializeSession(nextSession));
+  setResumeConfirmed(true);
   setSession(nextSession);
   setSelected(null);setPage('home');
  };
  const exitSession=()=>{
   if(session)clearSessionState(session.sessionId);
   removeStorage('active-session');
+  setResumeConfirmed(true);
   setSession(null);setPage('home');setSelected(null);
  };
  const openPage=(target:Page)=>{setPage(target);setSelected(null);};
@@ -254,7 +260,7 @@ export function App():JSX.Element {
    <div className="app-background-glow"/>
    <div className="app-frame">
     <div key={screenKey} className="fable-route-transition">
-    {session
+    {session && resumeConfirmed
       ? <SessionLoadBoundary
           key={session.sessionId}
           title={copy.gameLoadErrorTitle}
@@ -274,6 +280,15 @@ export function App():JSX.Element {
     }
     </div>
    </div>
+   {session && !resumeConfirmed && <div className="session-resume-gate" role="dialog" aria-modal="true" aria-labelledby="session-resume-title">
+    <section className="session-resume-gate__card">
+     <span className="session-resume-gate__mark" aria-hidden="true">✦</span>
+     <span className="eyebrow">FABLE · SESSION RESTORED</span>
+     <h1 id="session-resume-title">{copy.sessionResumeTitle}</h1>
+     <p>{copy.sessionResumeDescription}</p>
+     <button type="button" className="primary-button" onClick={()=>setResumeConfirmed(true)}>{copy.sessionResumeContinue}</button>
+    </section>
+   </div>}
   </main>
  );
 }

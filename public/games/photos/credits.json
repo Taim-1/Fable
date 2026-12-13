@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:21:02.473Z",
+  "generatedAt": "2026-12-13T16:53:59.543Z",
   "license": "Unsplash License",
   "downloadPolicy": "Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP fit=max display copies (quality 88, no crop) to reduce mobile decoding and memory use.",
   "note": "Only local WebP display files are packaged in the APK. Original JPEG masters remain archived in the repository. No photo is loaded from a remote server during app use.",

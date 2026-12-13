@@ -1,0 +1,283 @@
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const MiB = 1024 * 1024;
+export const BUILD_SIZE_BUDGETS = Object.freeze({
+  maxDistBytes: 24 * MiB,
+  maxShellBytes: 8 * MiB,
+  maxOutsidePackBytes: 16 * MiB,
+  maxOutsideCategoryBytes: 4 * MiB,
+  maxJavaScriptBytes: 4 * MiB,
+  maxJavaScriptChunkBytes: 1 * MiB,
+  maxStylesheetBytes: 512 * 1024,
+  maxImageBytes: 3 * MiB,
+  maxRasterImageBytes: 1 * MiB,
+  maxDebugApkBytes: 80 * MiB,
+});
+
+const OUTSIDE_CATEGORIES = Object.freeze([
+  'food', 'drinks', 'places', 'animals', 'tools', 'clothing', 'sports', 'transport',
+]);
+const REQUIRED_DISPLAY_IMAGES = Object.freeze([
+  'games/photos/mafia.webp',
+  'games/photos/outside.webp',
+  'games/photos/who.webp',
+  'games/photos/word.webp',
+  'games/photos/charades.webp',
+  'games/photos/most-likely.webp',
+  'games/photos/word-chain.webp',
+  'games/photos/draw.webp',
+  'brand/nightverse-world.webp',
+]);
+const IMAGE_PATTERN = /\.(?:webp|png|jpe?g|avif|gif|svg)$/iu;
+const RASTER_PATTERN = /\.(?:webp|png|jpe?g|avif|gif)$/iu;
+const JPEG_PATTERN = /\.jpe?g$/iu;
+const MiBLabel = bytes => (bytes / MiB).toFixed(2) + ' MiB';
+
+async function collectFiles(root, directory = root) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const result = [];
+  for (const entry of entries) {
+    const absolute = join(directory, entry.name);
+    if (entry.isDirectory()) result.push(...await collectFiles(root, absolute));
+    else if (entry.isFile()) {
+      result.push({
+        path: relative(root, absolute).split(sep).join('/'),
+        absolute,
+        bytes: (await stat(absolute)).size,
+      });
+    }
+  }
+  return result;
+}
+
+function sumBytes(files) {
+  return files.reduce((total, file) => total + file.bytes, 0);
+}
+
+function asMiB(bytes) {
+  return Number((bytes / MiB).toFixed(3));
+}
+
+/**
+ * Inspect the generated offline web package and return both its metrics and
+ * hard budget violations. Partial word packs remain valid for QA; production
+ * readiness is reported separately and is still enforced by the full validator.
+ */
+export async function analyzeBuildDirectory(distRoot, options = {}) {
+  const budgets = { ...BUILD_SIZE_BUDGETS, ...(options.budgets ?? {}) };
+  const violations = [];
+  let files = [];
+  try {
+    files = await collectFiles(distRoot);
+  } catch (error) {
+    violations.push('Build output directory is missing or unreadable: ' + error.message);
+  }
+
+  const byPath = new Map(files.map(file => [file.path, file]));
+  const totalBytes = sumBytes(files);
+  const contentFiles = files.filter(file => file.path.startsWith('content/outside/'));
+  const shellFiles = files.filter(file => !file.path.startsWith('content/outside/'));
+  const jsFiles = files.filter(file => /\.(?:m?js)$/iu.test(file.path));
+  const cssFiles = files.filter(file => /\.css$/iu.test(file.path));
+  const imageFiles = files.filter(file => IMAGE_PATTERN.test(file.path));
+  const rasterFiles = imageFiles.filter(file => RASTER_PATTERN.test(file.path));
+  const contentBytes = sumBytes(contentFiles);
+  const shellBytes = sumBytes(shellFiles);
+  const jsBytes = sumBytes(jsFiles);
+  const cssBytes = sumBytes(cssFiles);
+  const imageBytes = sumBytes(imageFiles);
+
+  const checkBudget = (label, actual, maximum) => {
+    if (actual > maximum) {
+      violations.push(label + ' exceeds its budget: ' + MiBLabel(actual) + ' > ' + MiBLabel(maximum) + '.');
+    }
+  };
+
+  if (!byPath.has('index.html')) violations.push('dist/index.html is missing.');
+  checkBudget('Total offline web package', totalBytes, budgets.maxDistBytes);
+  checkBudget('Application shell (excluding word packs)', shellBytes, budgets.maxShellBytes);
+  checkBudget('All eight Outside source packs', contentBytes, budgets.maxOutsidePackBytes);
+  checkBudget('Total JavaScript', jsBytes, budgets.maxJavaScriptBytes);
+  checkBudget('Total CSS', cssBytes, budgets.maxStylesheetBytes);
+  checkBudget('All raster/vector images', imageBytes, budgets.maxImageBytes);
+
+  for (const file of jsFiles) checkBudget('JavaScript file ' + file.path, file.bytes, budgets.maxJavaScriptChunkBytes);
+  for (const file of rasterFiles) checkBudget('Raster image ' + file.path, file.bytes, budgets.maxRasterImageBytes);
+
+  const jpegFiles = files.filter(file => JPEG_PATTERN.test(file.path) || file.path.includes('photo-originals/'));
+  if (jpegFiles.length) {
+    violations.push('Original JPEG masters must stay in the repository archive, not the packaged app: ' +
+      jpegFiles.map(file => file.path).join(', ') + '.');
+  }
+
+  for (const image of REQUIRED_DISPLAY_IMAGES) {
+    const file = byPath.get(image);
+    if (!file || file.bytes === 0) violations.push('Required offline display image is missing or empty: ' + image + '.');
+  }
+
+  for (const file of files.filter(item => /\.webp$/iu.test(item.path))) {
+    const header = await readFile(file.absolute);
+    if (header.length < 12
+      || header.subarray(0, 4).toString('ascii') !== 'RIFF'
+      || header.subarray(8, 12).toString('ascii') !== 'WEBP') {
+      violations.push('Invalid WebP container: ' + file.path + '.');
+    }
+  }
+
+  const creditsFile = byPath.get('games/photos/credits.json');
+  if (!creditsFile) {
+    violations.push('The local photo attribution file is missing from the offline build.');
+  } else {
+    try {
+      const credits = JSON.parse(await readFile(creditsFile.absolute, 'utf8'));
+      const creditedPhotos = Array.isArray(credits.photos) ? credits.photos : [];
+      const creditedPaths = new Set();
+      for (const photo of creditedPhotos) {
+        if (!photo || typeof photo.appFile !== 'string' || !photo.appFile.startsWith('public/')) {
+          violations.push('A photo credit has no valid packaged appFile path.');
+          continue;
+        }
+        const path = photo.appFile.slice('public/'.length);
+        creditedPaths.add(path);
+        if (!byPath.has(path)) violations.push('A credited offline photo is missing: ' + path + '.');
+        const variant = photo.displayVariant;
+        if (!variant || variant.format !== 'WebP' || variant.cropped !== false
+          || !Number.isSafeInteger(variant.maxWidth) || variant.maxWidth > 1600
+          || !Number.isSafeInteger(variant.quality) || variant.quality > 88) {
+          violations.push('A photo does not comply with the documented 1600px no-crop WebP policy: ' + path + '.');
+        }
+      }
+      if (creditedPhotos.length !== REQUIRED_DISPLAY_IMAGES.length
+        || REQUIRED_DISPLAY_IMAGES.some(path => !creditedPaths.has(path))) {
+        violations.push('Photo credits must describe exactly the eight game images and the NightVerse hero.');
+      }
+    } catch (error) {
+      violations.push('Photo attribution JSON is invalid: ' + error.message);
+    }
+  }
+
+  const categoryDetails = [];
+  let sourcePackEntries = 0;
+  let sourcePackTarget = 100_000;
+  const manifestFile = byPath.get('content/outside/manifest.json');
+  if (!manifestFile) {
+    violations.push('Outside source manifest is missing from the offline build.');
+  } else {
+    try {
+      const manifest = JSON.parse(await readFile(manifestFile.absolute, 'utf8'));
+      sourcePackEntries = Number.isSafeInteger(manifest.total) ? manifest.total : 0;
+      sourcePackTarget = Number.isSafeInteger(manifest.targetTotal) ? manifest.targetTotal : sourcePackTarget;
+      for (const category of OUTSIDE_CATEGORIES) {
+        const path = 'content/outside/' + category + '.json';
+        const pack = byPath.get(path);
+        const count = Number.isSafeInteger(manifest.counts?.[category]) ? manifest.counts[category] : 0;
+        const bytes = pack?.bytes ?? 0;
+        categoryDetails.push({ category, entries: count, bytes, sizeMiB: asMiB(bytes), complete: count === 12_500 });
+        if (!pack || bytes === 0) violations.push('Outside source pack is missing or empty: ' + category + '.');
+        checkBudget('Outside category pack ' + category, bytes, budgets.maxOutsideCategoryBytes);
+      }
+    } catch (error) {
+      violations.push('Outside source manifest is invalid: ' + error.message);
+    }
+  }
+
+  let apkBytes = null;
+  if (options.apkPath) {
+    try {
+      apkBytes = (await stat(options.apkPath)).size;
+      if (apkBytes === 0) violations.push('Android debug APK is empty.');
+      checkBudget('Android debug APK', apkBytes, budgets.maxDebugApkBytes);
+    } catch (error) {
+      violations.push('Android debug APK is missing or unreadable: ' + error.message);
+    }
+  }
+
+  const largestFiles = [...files]
+    .sort((left, right) => right.bytes - left.bytes)
+    .slice(0, 15)
+    .map(file => ({ path: file.path, bytes: file.bytes, sizeMiB: asMiB(file.bytes) }));
+
+  const report = {
+    schema: 1,
+    generatedAt: new Date().toISOString(),
+    budgets,
+    totals: {
+      files: files.length,
+      totalBytes,
+      totalMiB: asMiB(totalBytes),
+      shellBytes,
+      shellMiB: asMiB(shellBytes),
+      outsidePackBytes: contentBytes,
+      outsidePackMiB: asMiB(contentBytes),
+      javascriptBytes: jsBytes,
+      javascriptMiB: asMiB(jsBytes),
+      stylesheetBytes: cssBytes,
+      stylesheetMiB: asMiB(cssBytes),
+      imageBytes,
+      imageMiB: asMiB(imageBytes),
+      gamePhotoBytes: sumBytes(files.filter(file =>
+        (file.path.startsWith('games/photos/') && file.path.endsWith('.webp'))
+        || file.path === 'brand/nightverse-world.webp')),
+      apkBytes,
+      apkMiB: apkBytes === null ? null : asMiB(apkBytes),
+    },
+    outsideLibrary: {
+      sourcePackEntries,
+      targetEntries: sourcePackTarget,
+      coveragePercent: sourcePackTarget > 0 ? Number((sourcePackEntries / sourcePackTarget * 100).toFixed(2)) : 0,
+      releaseReady: sourcePackTarget > 0 && sourcePackEntries === sourcePackTarget
+        && categoryDetails.every(category => category.complete),
+      categories: categoryDetails,
+    },
+    largestFiles,
+    violations,
+  };
+
+  return { report, violations };
+}
+
+export async function writeBuildSizeReport(distRoot, options = {}) {
+  const result = await analyzeBuildDirectory(distRoot, options);
+  const outputPath = options.outputPath ?? join(process.cwd(), 'build-reports', 'fable-build-size.json');
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, JSON.stringify(result.report, null, 2) + '\n', 'utf8');
+
+  const { totals, outsideLibrary } = result.report;
+  console.log(
+    'FABLE offline package: ' + MiBLabel(totals.totalBytes) +
+    ' total · shell ' + MiBLabel(totals.shellBytes) +
+    ' · word packs ' + MiBLabel(totals.outsidePackBytes) +
+    ' · images ' + MiBLabel(totals.imageBytes) +
+    (totals.apkBytes === null ? '' : ' · debug APK ' + MiBLabel(totals.apkBytes)),
+  );
+  console.log(
+    'Outside source data: ' + outsideLibrary.sourcePackEntries.toLocaleString('en-US') +
+    '/' + outsideLibrary.targetEntries.toLocaleString('en-US') +
+    ' (' + outsideLibrary.coveragePercent + '%); production content gate: ' +
+    (outsideLibrary.releaseReady ? 'READY' : 'BLOCKED — QA fallback remains enabled.'),
+  );
+
+  if (result.violations.length) {
+    for (const violation of result.violations) console.error('SIZE BUDGET: ' + violation);
+    throw new Error('FABLE build size validation failed with ' + result.violations.length + ' violation(s).');
+  }
+  return result.report;
+}
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const DIST = join(ROOT, 'dist');
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const apkFlag = process.argv.indexOf('--apk');
+  const apkPath = apkFlag >= 0 ? process.argv[apkFlag + 1] : undefined;
+  const outputFlag = process.argv.indexOf('--output');
+  const outputPath = outputFlag >= 0 ? process.argv[outputFlag + 1] : undefined;
+  if (apkFlag >= 0 && !apkPath) throw new Error('--apk requires a file path.');
+  if (outputFlag >= 0 && !outputPath) throw new Error('--output requires a file path.');
+  writeBuildSizeReport(DIST, { apkPath, outputPath }).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

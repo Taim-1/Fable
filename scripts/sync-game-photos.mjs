@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MIN_BYTES = 20 * 1024;
 const MAX_ORIGINAL_BYTES = 48 * 1024 * 1024;
-const MAX_DISPLAY_BYTES = 8 * 1024 * 1024;
+const MAX_DISPLAY_BYTES = 1 * 1024 * 1024;
 const DISPLAY_WIDTH = 1600;
 const DISPLAY_QUALITY = 88;
 

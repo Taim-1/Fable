@@ -20,6 +20,9 @@ describe('FABLE build release policy', () => {
     expect(packageJson.scripts['build:qa']).toContain('tsc -b');
     expect(packageJson.scripts['build:qa']).toContain('vite build');
     expect(packageJson.scripts['build:qa']).toContain('scripts/generate-offline-cache.mjs');
+    expect(packageJson.scripts['build:qa']).toContain('scripts/report-build-size.mjs');
+    expect(androidWorkflow).toContain('node scripts/report-build-size.mjs --apk');
+    expect(androidWorkflow).toContain('build-reports/fable-build-size.json');
     expect(androidWorkflow).toContain('npm run build:qa');
     expect(androidWorkflow).not.toMatch(/npm run validate:outside-packs:full/);
   });

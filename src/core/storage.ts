@@ -23,6 +23,9 @@ function enqueueNativeWrite(key: string, value: string | null): void {
     else await Preferences.set({ key: nativeKey, value });
   }).catch(() => undefined);
   preferenceWrites.set(nativeKey, next);
+  void next.finally(() => {
+    if (preferenceWrites.get(nativeKey) === next) preferenceWrites.delete(nativeKey);
+  });
 }
 
 export function readStorage<T>(key: string, fallback: T): T {
@@ -82,13 +85,10 @@ export function removeStoragePrefix(keyPrefix: string): void {
 /** Wait until queued native preference writes and namespace cleanups have settled. */
 export async function flushNativeStorageWrites(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
-  let previousPending = -1;
-  for (let attempt = 0; attempt < 20; attempt += 1) {
+  while (preferenceWrites.size > 0 || maintenanceWrites.size > 0) {
     const pending = [...preferenceWrites.values(), ...maintenanceWrites];
-    if (pending.length === 0 || pending.length === previousPending && maintenanceWrites.size === 0) break;
-    previousPending = pending.length;
+    if (pending.length === 0) return;
     await Promise.all(pending);
-    if (maintenanceWrites.size === 0) break;
   }
 }
 

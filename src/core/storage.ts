@@ -6,6 +6,7 @@ const NATIVE_PREFIX = 'fable.v2.';
 const NATIVE_KEYS = new Set(['preferences', 'player-names', 'tournament', 'active-session']);
 const MAX_NATIVE_VALUE_LENGTH = 64 * 1024;
 const preferenceWrites = new Map<string, Promise<void>>();
+const maintenanceWrites = new Set<Promise<void>>();
 
 function readRaw(key: string): string | null {
   try { return localStorage.getItem(PREFIX + key); } catch { return null; }
@@ -50,19 +51,44 @@ export function removeStorage(key: string): void {
 }
 
 export function removeStoragePrefix(keyPrefix: string): void {
+  const fullPrefix = PREFIX + keyPrefix;
+  const matches: string[] = [];
   try {
-    const fullPrefix = PREFIX + keyPrefix;
-    const matches: string[] = [];
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index);
       if (key?.startsWith(fullPrefix)) matches.push(key);
     }
     for (const key of matches) localStorage.removeItem(key);
   } catch { /* Best effort. */ }
-  if (Capacitor.isNativePlatform()) {
-    void Preferences.keys().then(({ keys }) => Promise.all(
-      keys.filter(key => key.startsWith(NATIVE_PREFIX + keyPrefix)).map(key => Preferences.remove({ key })),
-    )).catch(() => undefined);
+
+  if (!Capacitor.isNativePlatform()) return;
+  const cleanup = Promise.all(matches.map(key => {
+    const logicalKey = key.slice(PREFIX.length);
+    enqueueNativeWrite(logicalKey, null);
+    return preferenceWrites.get(NATIVE_PREFIX + logicalKey) ?? Promise.resolve();
+  })).then(async () => {
+    const { keys } = await Preferences.keys();
+    const nativeMatches = keys.filter(key => key.startsWith(NATIVE_PREFIX + keyPrefix));
+    await Promise.all(nativeMatches.map(key => {
+      const logicalKey = key.slice(NATIVE_PREFIX.length);
+      enqueueNativeWrite(logicalKey, null);
+      return preferenceWrites.get(key) ?? Promise.resolve();
+    }));
+  }).catch(() => undefined);
+  maintenanceWrites.add(cleanup);
+  void cleanup.finally(() => maintenanceWrites.delete(cleanup));
+}
+
+/** Wait until queued native preference writes and namespace cleanups have settled. */
+export async function flushNativeStorageWrites(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  let previousPending = -1;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const pending = [...preferenceWrites.values(), ...maintenanceWrites];
+    if (pending.length === 0 || pending.length === previousPending && maintenanceWrites.size === 0) break;
+    previousPending = pending.length;
+    await Promise.all(pending);
+    if (maintenanceWrites.size === 0) break;
   }
 }
 

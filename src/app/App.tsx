@@ -7,7 +7,7 @@ import { GAMES } from '@/domain/catalog';
 import { FABLE_THEME } from '@/domain/themes';
 import { messages } from '@/i18n/messages';
 import { screenCopy } from '@/i18n/screen-copy';
-import { hydrateNativeStorage, readStorage, removeStorage, writeStorage } from '@/core/storage';
+import { flushNativeStorageWrites, hydrateNativeStorage, readStorage, removeStorage, writeStorage } from '@/core/storage';
 import { clearSessionState } from '@/app/session/useSessionState';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
@@ -144,6 +144,24 @@ export function App():JSX.Element {
   }
   if(orientation.lock)void orientation.lock(activeOrientation).catch(()=>undefined);
  },[activeOrientation]);
+
+ useEffect(()=>{
+  let active=true;
+  let listener:{remove:()=>Promise<void>}|null=null;
+  const flush=()=>{void flushNativeStorageWrites();};
+  const onVisibilityChange=()=>{if(document.visibilityState==='hidden')flush();};
+  document.addEventListener('visibilitychange',onVisibilityChange);
+  if(Capacitor.isNativePlatform()){
+   void CapacitorApp.addListener('appStateChange',({isActive})=>{
+    if(!isActive)flush();
+   }).then(handle=>{if(active)listener=handle;else void handle.remove();}).catch(()=>undefined);
+  }
+  return ()=>{
+   active=false;
+   document.removeEventListener('visibilitychange',onVisibilityChange);
+   if(listener)void listener.remove();
+  };
+ },[]);
 
  useEffect(()=>{
   if(!preferences.sound||preferences.musicVolume<=0)stopThemeAmbience();

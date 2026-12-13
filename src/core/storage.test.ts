@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readStorage, removeStorage, writeStorage } from './storage';
+import { flushNativeStorageWrites, readStorage, removeStorage, writeStorage } from './storage';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -60,6 +60,10 @@ describe('safe local storage boundary', () => {
 
 
 describe('storage migration helpers', () => {
+  it('exposes a safe flush boundary for pending native writes', async () => {
+    await expect(flushNativeStorageWrites()).resolves.toBeUndefined();
+  });
+
   it('loads web values through the same hydration boundary', async () => {
     localStorage.setItem('fable.v1.preferences', JSON.stringify({ language: 'ar' }));
     await expect(import('./storage').then(module => module.hydrateNativeStorage(['preferences'])))

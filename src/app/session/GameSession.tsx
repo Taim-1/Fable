@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { ContentCard, ContentItem, GameDefinition, Language, Player } from '@/domain/types';
 import type { PlayerTournamentScore } from '@/core/tournament';
 import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';
@@ -18,7 +18,8 @@ import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
-import { MafiaSession } from '@/app/session/MafiaSession';
+
+const LazyMafiaSession = lazy(() => import('@/app/session/MafiaSession').then(module => ({ default: module.MafiaSession })));
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -164,7 +165,7 @@ function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=
 }
 
 export function GameSession(props:Props):JSX.Element {
- if(props.game.id==='mafia')return <MafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament} onResetTournament={props.onResetTournament}/>
+ if(props.game.id==='mafia')return <LazyMafiaSession game={props.game} players={props.players} language={props.language} onExit={props.onExit} onAward={props.onAward} tournament={props.tournament} onResetTournament={props.onResetTournament}/>
  return <StandardGameSession {...props}/>;
 }
 

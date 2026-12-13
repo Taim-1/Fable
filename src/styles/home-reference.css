@@ -176,3 +176,65 @@
 
 /* Do not allocate a separate GPU compositing layer for every static photo card. */
 .home-reference .home-v3-game-card { will-change: auto; }
+
+/* Stage 1 performance: retain translucent surfaces without expensive live backdrop sampling on touch GPUs. */
+@media (pointer: coarse) {
+  .home-reference .home-v3-profile,
+  .home-reference .home-v3-game-symbol,
+  .home-reference .home-v3-footer-message,
+  .home-reference .home-v3-nav,
+  .home-v3-language,
+  .home-v3-cta,
+  .home-v3-search,
+  .home-v3-game-symbol,
+  .home-v3-footer-message,
+  .home-v3-nav,
+  .settings-card--premium,
+  .fable-topbar-back,
+  .hero-feature-row,
+  .bottom-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+:root[data-performance="battery-saver"] .home-reference .home-v3-profile,
+:root[data-performance="battery-saver"] .home-reference .home-v3-game-symbol,
+:root[data-performance="battery-saver"] .home-reference .home-v3-footer-message,
+:root[data-performance="battery-saver"] .home-reference .home-v3-nav,
+:root[data-performance="battery-saver"] .home-v3-language,
+:root[data-performance="battery-saver"] .home-v3-cta,
+:root[data-performance="battery-saver"] .home-v3-search,
+:root[data-performance="battery-saver"] .home-v3-game-symbol,
+:root[data-performance="battery-saver"] .home-v3-footer-message,
+:root[data-performance="battery-saver"] .home-v3-nav,
+:root[data-performance="battery-saver"] .settings-card--premium,
+:root[data-performance="battery-saver"] .fable-topbar-back,
+:root[data-performance="battery-saver"] .hero-feature-row,
+:root[data-performance="battery-saver"] .bottom-nav,
+:root[data-performance="safe-mode"] .home-reference .home-v3-profile,
+:root[data-performance="safe-mode"] .home-reference .home-v3-game-symbol,
+:root[data-performance="safe-mode"] .home-reference .home-v3-footer-message,
+:root[data-performance="safe-mode"] .home-reference .home-v3-nav,
+:root[data-performance="safe-mode"] .home-v3-language,
+:root[data-performance="safe-mode"] .home-v3-cta,
+:root[data-performance="safe-mode"] .home-v3-search,
+:root[data-performance="safe-mode"] .home-v3-game-symbol,
+:root[data-performance="safe-mode"] .home-v3-footer-message,
+:root[data-performance="safe-mode"] .home-v3-nav,
+:root[data-performance="safe-mode"] .settings-card--premium,
+:root[data-performance="safe-mode"] .fable-topbar-back,
+:root[data-performance="safe-mode"] .hero-feature-row,
+:root[data-performance="safe-mode"] .bottom-nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-performance="safe-mode"] .fable-route-transition,
+:root[data-performance="safe-mode"] .home-reference .home-v3-game-grid,
+:root[data-performance="safe-mode"] .home-reference .home-v3-game-card,
+:root[data-performance="safe-mode"] .home-reference .home-v3-card-art > .game-art img,
+:root[data-performance="safe-mode"] .home-reference .home-v3-nav button {
+  animation: none;
+  transition: none;
+}

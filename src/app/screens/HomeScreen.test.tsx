@@ -26,6 +26,9 @@ describe('FABLE home reference and catalogue behavior', () => {
 
     expect(container.querySelector('.home-v3-world')?.getAttribute('src')).toBe('/brand/nightverse-world.webp');
     expect(container.querySelectorAll('.home-v3-game-card')).toHaveLength(4);
+    const cardImages = Array.from(container.querySelectorAll<HTMLImageElement>('.home-v3-game-card img'));
+    expect(cardImages.map(image => image.getAttribute('loading'))).toEqual(['eager', 'eager', 'lazy', 'lazy']);
+    expect(cardImages.every(image => image.getAttribute('decoding') === 'async')).toBe(true);
     expect(container.textContent).toContain('Mafia');
     expect(container.textContent).toContain('Trust no one. Everyone has a secret.');
     expect(container.textContent).toContain('Ask. Guess. Discover the outsider.');

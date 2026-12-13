@@ -1,6 +1,5 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const MiB = 1024 * 1024;
 export const BUILD_SIZE_BUDGETS = Object.freeze({
@@ -266,10 +265,12 @@ export async function writeBuildSizeReport(distRoot, options = {}) {
   return result.report;
 }
 
-const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const DIST = join(ROOT, 'dist');
+const DIST = join(process.cwd(), 'dist');
+const scriptArgument = (process.argv[1] ?? '').replaceAll('\\\\', '/');
+const isDirectExecution = scriptArgument === 'scripts/report-build-size.mjs'
+  || scriptArgument.endsWith('/scripts/report-build-size.mjs');
 
-if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isDirectExecution) {
   const apkFlag = process.argv.indexOf('--apk');
   const apkPath = apkFlag >= 0 ? process.argv[apkFlag + 1] : undefined;
   const outputFlag = process.argv.indexOf('--output');

@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const MiB = 1024 * 1024;
 export const BUILD_SIZE_BUDGETS = Object.freeze({
@@ -269,7 +269,7 @@ export async function writeBuildSizeReport(distRoot, options = {}) {
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
   const apkFlag = process.argv.indexOf('--apk');
   const apkPath = apkFlag >= 0 ? process.argv[apkFlag + 1] : undefined;
   const outputFlag = process.argv.indexOf('--output');

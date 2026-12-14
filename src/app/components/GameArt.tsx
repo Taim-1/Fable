@@ -19,6 +19,7 @@ export function GameArt({ gameId, className = '', priority = false }: Props): JS
         alt=""
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
         draggable={false}
       />
     </span>

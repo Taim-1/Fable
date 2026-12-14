@@ -18,7 +18,8 @@
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "validate:outside-packs": "node scripts/validate-outside-packs.mjs",
-    "validate:outside-packs:full": "node scripts/validate-outside-packs.mjs --require-full"
+    "validate:outside-packs:full": "node scripts/validate-outside-packs.mjs --require-full",
+    "perf:lighthouse": "npm run build:qa && node scripts/run-lighthouse.mjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",

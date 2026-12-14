@@ -83,7 +83,7 @@ export function HomeScreen({
       </header>
 
       <section className="home-v3-hero" aria-labelledby="home-v3-title">
-        <img className="home-v3-world" src="/brand/nightverse-world.webp" alt="" aria-hidden="true" loading="eager" decoding="async"/>
+        <img className="home-v3-world" src="/brand/nightverse-world.webp" alt="" aria-hidden="true" loading="eager" fetchPriority="high" decoding="async"/>
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>

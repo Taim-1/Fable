@@ -17,6 +17,8 @@
   --app-muted: #B8C4E8;
   --app-atmosphere: linear-gradient(145deg,#17264C 0%,#101C3B 48%,#070D20 100%);
   --app-particle: #A99AFF;
+  /* The device profile scales every glass blur without changing surface opacity. */
+  --app-blur-scale: .25;
 
   /* Stable aliases keep older components on the same token contract. */
   --ink: var(--app-text, #F4F5FF);

@@ -18,6 +18,8 @@ import { pickSurpriseGame } from '@/core/game-discovery';
 import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
 import { triggerHaptic } from '@/core/haptics';
 import { setKeepAwake } from '@/core/keep-awake';
+import { detectDeviceProfile, resolvePerformanceProfile } from '@/core/device-profile';
+import { markAppReady, startPerformanceDiagnostics } from '@/core/performance-metrics';
 import { HomeScreen } from '@/app/screens/HomeScreen';
 import { SetupScreen } from '@/app/screens/SetupScreen';
 import { SettingsScreen } from '@/app/screens/SettingsScreen';
@@ -85,6 +87,17 @@ export function App():JSX.Element {
  const theme=FABLE_THEME;
  const activeOrientation=resolveScreenOrientation(preferences.orientation,session?.game.id??null,session?.landscapeForDraw??false);
  const copy=messages[preferences.language];
+
+ useEffect(()=>{
+  markAppReady();
+  return startPerformanceDiagnostics();
+ },[]);
+
+ useEffect(()=>{
+  const profile=resolvePerformanceProfile(preferences.performanceMode,detectDeviceProfile());
+  // The largest existing glass blur is 26px; profile.blur is the maximum target radius.
+  document.documentElement.style.setProperty('--app-blur-scale',String(profile.blur/26));
+ },[preferences.performanceMode]);
 
  useEffect(()=>{
   let active=true;

@@ -138,7 +138,8 @@ describe('FABLE game flows — start to a round result', () => {
     }
 
     expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Repeat this game/ })).toBeTruthy();
+    await clickButton(copy.continueWithScore);
+    expect(await screen.findByRole('button', { name: new RegExp('^' + escapePattern(copy.repeatCurrentGame)) })).toBeTruthy();
   });
 
   it('completes Word Chain and exposes the round result and continuation actions', async () => {
@@ -168,7 +169,7 @@ describe('FABLE game flows — start to a round result', () => {
     const { container } = renderSession('mafia', makePlayers(5));
 
     // Remove optional roles so this flow can exercise the complete round with a simple role set.
-    await clickButton(/^External moderator/);
+    fireEvent.click(await screen.findByText('External moderator · Moderator screen'));
     await clickButton(/^Decrease Doctors/);
     await clickButton(/^Decrease Detectives/);
     await clickButton(copy.start);
@@ -218,6 +219,6 @@ describe('FABLE game flows — start to a round result', () => {
     renderSession('word-chain', makePlayers(2));
     const start = await screen.findByRole('button', { name: /^Start game/ });
     expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getByRole('heading', { name: GAME_BY_ID['word-chain'].name.en })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
   });
 });

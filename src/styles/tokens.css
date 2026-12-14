@@ -20,14 +20,66 @@
   /* The device profile scales every glass blur without changing surface opacity. */
   --app-blur-scale: .25;
 
+  /* Semantic colors follow the active runtime theme set by App.tsx. */
+  --fable-color-canvas: var(--app-bg);
+  --fable-color-surface: var(--app-surface);
+  --fable-color-panel: var(--app-panel);
+  --fable-color-accent: var(--app-accent);
+  --fable-color-accent-soft: var(--app-coral);
+  --fable-color-text: var(--app-text);
+  --fable-color-text-muted: var(--app-muted);
+  --fable-color-border: var(--app-line);
+  --fable-color-glow: var(--app-glow);
+
   /* Stable aliases keep older components on the same token contract. */
-  --ink: var(--app-text, #F4F5FF);
-  --muted: var(--app-muted, #B8C4E8);
+  --ink: var(--fable-color-text, #F4F5FF);
+  --muted: var(--fable-color-text-muted, #B8C4E8);
   --muted-2: #8492BE;
-  --line: var(--app-line, rgba(159,174,255,.2));
+  --line: var(--fable-color-border, rgba(159,174,255,.2));
   --glass: rgba(17,29,57,.82);
   --glass-strong: #0E1932;
-  --shadow: 0 18px 48px rgba(0,0,0,.26);
+
+  /* Layout primitives: a four-pixel spacing rhythm and named corner scales. */
+  --fable-space-1: 4px;
+  --fable-space-2: 8px;
+  --fable-space-3: 12px;
+  --fable-space-4: 16px;
+  --fable-space-5: 20px;
+  --fable-space-6: 24px;
+  --fable-space-8: 32px;
+  --fable-space-10: 40px;
+  --fable-radius-control-sm: 10px;
+  --fable-radius-control: 15px;
+  --fable-radius-panel-compact: 19px;
+  --fable-radius-panel: 20px;
+  --fable-radius-card: 21px;
+  --fable-radius-navigation: 23px;
+  --fable-radius-settings: 22px;
+  --fable-radius-feature: 24px;
+  --fable-control-height: 49px;
+  --fable-radius-dialog: 25px;
+  --fable-radius-pill: 999px;
+
+  /* Type and reading rhythm; use the existing pixel scale without changing layout. */
+  --fable-font-2xs: 8px;
+  --fable-font-xs: 9px;
+  --fable-font-sm: 10px;
+  --fable-font-md: 12px;
+  --fable-font-lg: 14px;
+  --fable-font-xl: 18px;
+  --fable-line-tight: 1.2;
+  --fable-line-normal: 1.5;
+  --fable-line-relaxed: 1.7;
+
+  /* Motion and elevation primitives. */
+  --fable-motion-fast: 160ms;
+  --fable-motion-standard: 200ms;
+  --fable-motion-enter: 260ms;
+  --fable-motion-slow: 320ms;
+  --fable-ease-standard: cubic-bezier(.2,.72,.22,1);
+  --fable-shadow-card: 0 12px 34px rgba(0,0,0,.25);
+  --fable-shadow-floating: 0 18px 48px rgba(0,0,0,.26);
+  --shadow: var(--fable-shadow-floating);
 
   /* Nightverse home palette, shared by the reference hero and cards. */
   --home-hero-bg: #0B1430;

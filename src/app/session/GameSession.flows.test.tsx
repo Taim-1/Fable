@@ -1,0 +1,223 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Suspense } from 'react';
+import { GameSession } from '@/app/session/GameSession';
+import { GAME_BY_ID } from '@/domain/catalog';
+import { messages } from '@/i18n/messages';
+import { normalizeChainWord } from '@/games/word-chain/rules';
+import type { GameId, Player } from '@/domain/types';
+
+const copy = messages.en;
+const makePlayers = (count: number): readonly Player[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: 'player-' + (index + 1),
+    name: ['Sam', 'Alex', 'Taylor', 'Jordan', 'Casey'][index] ?? 'Player ' + (index + 1),
+  }));
+
+function renderSession(gameId: GameId, players = makePlayers(GAME_BY_ID[gameId].minPlayers)) {
+  return render(
+    <Suspense fallback={<div role="status">Loading game</div>}>
+      <GameSession
+        sessionId={'flow-' + gameId}
+        game={GAME_BY_ID[gameId]}
+        players={players}
+        language="en"
+        onExit={vi.fn()}
+        onAward={vi.fn()}
+        tournament={[]}
+        onResetTournament={() => true}
+      />
+    </Suspense>,
+  );
+}
+
+function escapePattern(value: string): string {
+  return value.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/[{}]/g, '\\$&');
+}
+
+async function clickButton(name: string | RegExp): Promise<void> {
+  const pattern = typeof name === 'string' ? new RegExp('^' + escapePattern(name)) : name;
+  fireEvent.click(await screen.findByRole('button', { name: pattern }));
+}
+
+async function clickNextOrContinue(): Promise<void> {
+  await clickButton(new RegExp('^(' + escapePattern(copy.next) + '|' + escapePattern(copy.continue) + ')'));
+}
+
+async function revealStandardPlayer(): Promise<void> {
+  await clickButton(copy.reveal);
+  await clickButton(copy.revealConfirmAction);
+  await clickNextOrContinue();
+}
+
+async function startTimedTurn(): Promise<void> {
+  await revealStandardPlayer();
+  await clickButton(copy.correct);
+}
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('FABLE game flows — start to a round result', () => {
+  it('completes Outside the Story through category, private handoffs, voting, and result', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const players = makePlayers(3);
+    renderSession('outside', players);
+
+    await clickButton(/^Food/);
+    await clickButton(copy.start);
+    for (let index = 0; index < players.length; index += 1) await revealStandardPlayer();
+
+    await clickButton(copy.vote);
+    for (let index = 0; index < players.length; index += 1) {
+      await clickNextOrContinue();
+      const voter = screen.getByRole('heading', { level: 2 }).textContent?.trim();
+      const target = voter === 'Sam' ? 'Alex' : 'Sam';
+      await clickButton(new RegExp('^' + escapePattern(target) + '$'));
+      await clickButton(copy.submit);
+    }
+
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+  });
+
+  it('completes Who Am I through all private handoffs, group questions, and a final guess', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const players = makePlayers(3);
+    renderSession('who', players);
+
+    await clickButton(copy.start);
+    for (let index = 0; index < players.length - 1; index += 1) await revealStandardPlayer();
+
+    for (let question = 0; question < 5; question += 1) {
+      fireEvent.change(screen.getByPlaceholderText(copy.askQuestion), {
+        target: { value: 'Is it something familiar?' },
+      });
+      await clickButton(copy.submit);
+      await clickButton(copy.yes);
+      await clickButton(copy.continue);
+    }
+
+    fireEvent.change(screen.getByPlaceholderText(copy.answer), {
+      target: { value: 'definitely-not-the-answer' },
+    });
+    await clickButton(copy.submit);
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+  });
+
+  it.each([
+    { gameId: 'word' as const, players: 4 },
+    { gameId: 'charades' as const, players: 3 },
+  ])('completes the timed $gameId flow for every player and reaches round actions', async ({ gameId, players: count }) => {
+    renderSession(gameId, makePlayers(count));
+    await clickButton(copy.start);
+
+    for (let player = 0; player < count; player += 1) {
+      await startTimedTurn();
+      if (player < count - 1) await clickButton(copy.next);
+    }
+
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Start a fresh game night/ })).toBeTruthy();
+  });
+
+  it('completes Most Likely To with one vote from each player and a winner', async () => {
+    const players = makePlayers(3);
+    renderSession('most-likely', players);
+    await clickButton(copy.start);
+
+    for (let index = 0; index < players.length; index += 1) {
+      await clickButton(copy.continue);
+      await clickButton(/^Sam$/);
+      await clickButton(copy.submit);
+    }
+
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Repeat this game/ })).toBeTruthy();
+  });
+
+  it('completes Word Chain and exposes the round result and continuation actions', async () => {
+    renderSession('word-chain', makePlayers(2));
+    await clickButton(copy.start);
+
+    const prompt = screen.getByText((_text, element) => element?.classList.contains('prompt-panel') ?? false);
+    const normalizedWord = normalizeChainWord(prompt.textContent?.trim() ?? '', 'en');
+    const lastLetter = normalizedWord[normalizedWord.length - 1];
+    const wrongLetter = ['a', 'b', 'c'].find(letter => letter !== lastLetter) ?? 'd';
+
+    fireEvent.change(screen.getByPlaceholderText(copy.answer), { target: { value: wrongLetter } });
+    await clickButton(copy.submit);
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+  });
+
+  it('completes Draw & Guess from a private prompt through drawing review and result', async () => {
+    renderSession('draw', makePlayers(3));
+    await clickButton(copy.start);
+    await revealStandardPlayer();
+    await clickButton(copy.finish);
+    await clickButton(copy.yes);
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+  });
+
+  it('completes a Mafia match through night actions, town vote, and a winning result', async () => {
+    const { container } = renderSession('mafia', makePlayers(5));
+
+    // Remove optional roles so this flow can exercise the complete round with a simple role set.
+    await clickButton(/^External moderator/);
+    await clickButton(/^Decrease Doctors/);
+    await clickButton(/^Decrease Detectives/);
+    await clickButton(copy.start);
+    await clickButton(copy.continue);
+    await clickButton(copy.continue);
+
+    const firstNightTarget = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
+    expect(firstNightTarget).toBeTruthy();
+    fireEvent.click(firstNightTarget!);
+    await clickButton(copy.submit);
+    await clickButton(copy.continue);
+    await clickButton(copy.vote);
+
+    const firstVoter = screen.getByRole('heading', { level: 2 }).textContent?.trim() ?? '';
+    expect(firstVoter).toBeTruthy();
+
+    for (let vote = 0; vote < 3; vote += 1) {
+      const voter = screen.getByRole('heading', { level: 2 }).textContent?.trim() ?? '';
+      if (voter === firstVoter) {
+        const alternative = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
+        expect(alternative).toBeTruthy();
+        fireEvent.click(alternative!);
+      } else {
+        await clickButton(new RegExp('^' + escapePattern(firstVoter) + '$'));
+      }
+      await clickButton(copy.submit);
+      if (vote < 2) {
+        await waitFor(() => {
+          expect(screen.getByRole('heading', { level: 2 }).textContent?.trim()).not.toBe(voter);
+        });
+      }
+    }
+
+    await clickButton(copy.night);
+    await clickButton(copy.continue);
+
+    const secondNightTarget = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
+    expect(secondNightTarget).toBeTruthy();
+    fireEvent.click(secondNightTarget!);
+    await clickButton(copy.submit);
+
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: copy.mafia })).toBeTruthy();
+  });
+
+  it('keeps visible game controls discoverable as named buttons', async () => {
+    renderSession('word-chain', makePlayers(2));
+    const start = await screen.findByRole('button', { name: /^Start game/ });
+    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
+    expect(screen.getByRole('heading', { name: GAME_BY_ID['word-chain'].name.en })).toBeTruthy();
+  });
+});

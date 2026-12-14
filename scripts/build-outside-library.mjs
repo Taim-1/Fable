@@ -215,7 +215,7 @@ const TRANSPORT_MODEL_LABEL = /\b(?:UH[- ]?1|Mi[- ]?8|Tu[- ]?134|Il[- ]?76|F[- ]
 const DRINK_NON_ITEM = /\b(?:cheese|cheddar|roquefort|curd|breast milk|human milk)\b/i;
 const DRINK_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|red bull|monster energy)\b/i;
 const PLACE_DESCRIPTION_NON_ITEM = /\b(?:bombing|bombings|terrorist attack|massacre|award|honorary title|humanitarian award|service organization|service organisation|membership organization|membership organisation|international organization|international organisation|nonprofit organization|non-profit organization|charitable organization|charitable organisation)\b/i;
-const TOOL_DESCRIPTION_NON_ITEM = /\b(?:plant species|species of plant|food plant|edible plant|cereal crop|crop plant|plant extract|herb|spice|grain|fruit|vegetable|semiconductor|electronic component|computer component|chemical reagent|pharmaceutical)\b/i;
+const TOOL_DESCRIPTION_NON_ITEM = /\b(?:plant species|species of plant|food plant|edible plant|cereal crop|crop plant|plant extract|species of (?:herb|spice|grain|fruit|vegetable)|edible (?:herb|spice|grain|fruit|vegetable)|culinary (?:herb|spice)|semiconductor|electronic component|computer component|chemical reagent|pharmaceutical)\b/i;
 const CLOTHING_NON_ITEM = /\b(?:hookah|shisha|waterpipe|tobacco pipe|smoking pipe|smoking device|tobacco)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {

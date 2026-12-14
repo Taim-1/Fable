@@ -1,6 +1,6 @@
 import type { GameId } from '@/domain/types';
 
-export type IconName = GameId | 'arrow' | 'settings' | 'users' | 'home' | 'games' | 'language' | 'profile';
+export type IconName = GameId | 'arrow' | 'chevron-up' | 'chevron-down' | 'settings' | 'users' | 'home' | 'games' | 'language' | 'profile';
 
 interface IconProps {
   readonly name: IconName;
@@ -29,6 +29,8 @@ export function Icon({ name, className }: IconProps): JSX.Element {
       strokeLinejoin="round"
     >
       {name === 'arrow' && <path d="M5 12h14M12 5l7 7-7 7" />}
+      {name === 'chevron-up' && <path d="m6 14 6-6 6 6" />}
+      {name === 'chevron-down' && <path d="m6 10 6 6 6-6" />}
       {name === 'settings' && (
         <>
           <circle cx="12" cy="12" r="3.1" />

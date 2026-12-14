@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
+import { Icon } from '@/app/components/Icon';
 import { playerScoreKey } from '@/core/tournament';
 import type { MessageKey } from '@/i18n/messages';
 import { FableTopBar } from '@/app/components/FableTopBar';
@@ -58,10 +59,10 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
             <input value={player.name} onChange={event=>onName(player.id,event.target.value)} maxLength={24} placeholder={copy.name+' '+(index+1)} aria-label={copy.name+' '+(index+1)}/>
             <div className="player-row-actions">
               <button type="button" className="player-order-button" onClick={()=>onMove(player.id,'up')} disabled={index===0} aria-label={copy.moveUp} title={copy.moveUp}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
+                <Icon name="chevron-up"/>
               </button>
               <button type="button" className="player-order-button" onClick={()=>onMove(player.id,'down')} disabled={index===players.length-1} aria-label={copy.moveDown} title={copy.moveDown}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg>
+                <Icon name="chevron-down"/>
               </button>
               <button type="button" className="player-remove-button" onClick={()=>onRemove(player.id)} disabled={players.length<=game.minPlayers} aria-label={copy.remove} title={copy.remove}>−</button>
             </div>

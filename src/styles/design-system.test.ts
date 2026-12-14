@@ -7,6 +7,7 @@ const entry = readFileSync('src/main.tsx', 'utf8');
 const globalStyles = readFileSync('src/styles/global.css', 'utf8');
 const formStyles = readFileSync('src/styles/forms.css', 'utf8');
 const sessionStyles = readFileSync('src/styles/session.css', 'utf8');
+const homeStyles = readFileSync('src/styles/home.css', 'utf8');
 
 function cssVariable(name: string): string {
   const declaration = tokens.split('\n').find(line => line.trim().startsWith(name + ':'));
@@ -74,6 +75,15 @@ describe('FABLE design system foundations', () => {
     expect(formStyles).toContain('border-radius:var(--fable-radius-control-sm)');
     expect(sessionStyles).toContain('border-radius:var(--fable-radius-dialog)');
     expect(sessionStyles).toContain('border-radius:var(--fable-radius-navigation)');
+  });
+
+  it('keeps the approved responsive cascade while removing exact repeated rules', () => {
+    expect(sessionStyles.match(/\.drawing-area \.text-button\{position:static;min-height:30px;padding:4px 8px;border:1px solid rgba\(126,159,196,\.12\);border-radius:9px\}/g)).toHaveLength(1);
+    expect(sessionStyles.match(/\.session-title-row \.game-art\{position:absolute;z-index:0;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#2B4262\}/g)).toHaveLength(1);
+    expect(homeStyles.match(/\.brand-lockup--refresh\.brand-lockup--compact \.brand-wordmark \{ font-size: 19px; \}/g)).toHaveLength(1);
+    expect(homeStyles).toContain('@media (max-width:380px)');
+    expect(homeStyles).toContain('@media (max-width:760px)');
+    expect(homeStyles).toContain('@media (min-width:761px) and (max-width:1050px) and (orientation:landscape)');
   });
 
   it('loads design tokens before all component stylesheets', () => {

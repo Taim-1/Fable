@@ -32,3 +32,7 @@ Later files contain deliberate final overrides. In particular, repeated selector
 ## Icons
 
 Use the central `Icon` component for interface icons. Keep the approved FABLE brand mark and wordmark as their dedicated assets; do not recreate either with a generic icon font or text glyph.
+
+## Cascade cleanup status
+
+Exact duplicate rules have been removed only when selector, parent media/supports context, and all declarations matched. Differing values and later responsive overrides remain in place. The shared `Icon` component now also owns the back arrow and player-order chevrons; game artwork and the FABLE brand mark remain image assets, not icon glyphs.

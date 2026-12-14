@@ -13,6 +13,7 @@ describe('FABLE shared visual system', () => {
     expect(container.querySelector('.brand-lockup')?.getAttribute('aria-label')).toBe('FABLE');
     expect(getByRole('button', { name: 'Back to games' })).toBeTruthy();
     expect(container.querySelector('.fable-topbar-meta')?.textContent).toBe('03');
+    expect(container.querySelector('.fable-topbar-back svg')?.getAttribute('aria-hidden')).toBe('true');
     fireEvent.click(getByRole('button', { name: 'Back to games' }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });

@@ -106,7 +106,7 @@ const categories = [
     id: 'transport',
     roots: ['Q42889', 'Q106839123', 'Q334166', 'Q11436', 'Q1229765', 'Q11446', 'Q35872'],
     excludeWeapons: true,
-    qualityRevision: 6,
+    qualityRevision: 7,
   },
 ];
 
@@ -213,7 +213,7 @@ const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shi
 const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body|video game|mobile game|computer game|online game|console game|e-sport|esport)\b/i;
 const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|municipality|prefecture|department|district|former country|former state|autonomous region|subdivision|administrative region|european union|(?<!sovereign )state in|province of|territory of|terrorist attack|bombing|bombings|massacre|humanitarian award|honorary title|honorary award|service organization|service organisation|membership organization|membership organisation|nonprofit organization|non-profit organization|international organization|international organisation|charitable organization|charitable organisation)\b/i;
 const PLACE_LABEL_NON_ITEM = /^(?:sea|river|continent|city|mountain|ocean|state|province|territory|county|district|municipality|administrative division)$/i;
-const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|space probe|lunar probe|space mission|spaceflight|space vehicle|orbital vehicle|interplanetary|planetary probe|voyager|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic|military helicopter|attack helicopter|fighter aircraft|bomber aircraft)\b/i;
+const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|space probe|lunar probe|space mission|spaceflight|space vehicle|orbital vehicle|interplanetary|planetary probe|voyager|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic|military helicopter|attack helicopter|fighter aircraft|bomber aircraft|siege|combat|offensive|assault)\b/i;
 const TRANSPORT_MODEL_LABEL = /\b(?:UH[- ]?1|Mi[- ]?8|Tu[- ]?134|Il[- ]?76|F[- ]?16|Boeing\s+\d{2,4}|Airbus\s+A\d{2,3})\b/i;
 const DRINK_NON_ITEM = /\b(?:cheese|cheddar|roquefort|curd|breast milk|human milk)\b/i;
 const DRINK_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|red bull|monster energy)\b/i;

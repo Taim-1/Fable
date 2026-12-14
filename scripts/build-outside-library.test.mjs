@@ -127,6 +127,7 @@ describe('Outside the Story query builder', () => {
     expect(isSuitableLibraryConcept('transport', 'James Webb Space Telescope', 'space telescope', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Mule', 'pack animal', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'RMS Titanic', 'historic ocean liner', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Siege equipment', 'historic offensive equipment', 100)).toBe(false);
     expect(isSuitableLibraryConcept('transport', 'Bicycle', 'human powered road vehicle', 100)).toBe(true);
   });
 

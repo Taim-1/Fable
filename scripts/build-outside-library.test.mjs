@@ -431,6 +431,7 @@ describe('category quality filters and checkpoint migration', () => {
     expect(isSuitableLibraryConcept('tools', 'Camellia sinensis', 'species of tea plant', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Semiconductor', 'electronic component', 100)).toBe(false);
     expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
+    expect(isSuitableLibraryConcept('tools', 'Spatula', 'kitchen tool used to turn vegetables', 100)).toBe(true);
 
     expect(isSuitableLibraryConcept('clothing', 'Hookah', 'waterpipe used for smoking tobacco', 100)).toBe(false);
     expect(isSuitableLibraryConcept('clothing', 'T-shirt', 'casual upper-body garment', 100)).toBe(true);

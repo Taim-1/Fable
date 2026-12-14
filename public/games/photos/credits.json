@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T17:51:17.583Z",
+  "generatedAt": "2026-12-14T18:11:09.741Z",
   "license": "Unsplash License",
-  "downloadPolicy": "Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP fit=max display copies (quality 88, no crop) to reduce mobile decoding and memory use.",
+  "downloadPolicy": "Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP display copies (quality 88) and 640px responsive copies (quality 82), both fit=max without cropping, to reduce mobile decoding and memory use.",
   "note": "Only local WebP display files are packaged in the APK. Original JPEG masters remain archived in the repository. No photo is loaded from a remote server during app use.",
   "photos": [
     {
@@ -18,10 +18,19 @@
       },
       "originalBytes": 4925252,
       "displayBytes": 280100,
+      "responsiveDisplayFile": "public/games/photos/mafia-640.webp",
+      "responsiveDisplayBytes": 38650,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -40,10 +49,19 @@
       },
       "originalBytes": 3620141,
       "displayBytes": 706206,
+      "responsiveDisplayFile": "public/games/photos/outside-640.webp",
+      "responsiveDisplayBytes": 107216,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -62,10 +80,19 @@
       },
       "originalBytes": 453007,
       "displayBytes": 64770,
+      "responsiveDisplayFile": "public/games/photos/who-640.webp",
+      "responsiveDisplayBytes": 15426,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -84,10 +111,19 @@
       },
       "originalBytes": 335980,
       "displayBytes": 96966,
+      "responsiveDisplayFile": "public/games/photos/word-640.webp",
+      "responsiveDisplayBytes": 23288,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -106,10 +142,19 @@
       },
       "originalBytes": 1060056,
       "displayBytes": 185374,
+      "responsiveDisplayFile": "public/games/photos/charades-640.webp",
+      "responsiveDisplayBytes": 63484,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -128,10 +173,19 @@
       },
       "originalBytes": 633239,
       "displayBytes": 168848,
+      "responsiveDisplayFile": "public/games/photos/most-likely-640.webp",
+      "responsiveDisplayBytes": 39742,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -150,10 +204,19 @@
       },
       "originalBytes": 3861472,
       "displayBytes": 364362,
+      "responsiveDisplayFile": "public/games/photos/word-chain-640.webp",
+      "responsiveDisplayBytes": 78426,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -172,10 +235,19 @@
       },
       "originalBytes": 753525,
       "displayBytes": 158378,
+      "responsiveDisplayFile": "public/games/photos/draw-640.webp",
+      "responsiveDisplayBytes": 45954,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }
@@ -194,10 +266,19 @@
       },
       "originalBytes": 3228536,
       "displayBytes": 106722,
+      "responsiveDisplayFile": "public/brand/nightverse-world-640.webp",
+      "responsiveDisplayBytes": 22076,
       "displayVariant": {
         "format": "WebP",
         "maxWidth": 1600,
         "quality": 88,
+        "fit": "max",
+        "cropped": false
+      },
+      "responsiveDisplayVariant": {
+        "format": "WebP",
+        "maxWidth": 640,
+        "quality": 82,
         "fit": "max",
         "cropped": false
       }

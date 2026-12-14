@@ -95,13 +95,13 @@ const categories = [
   },
   {
     id: 'animals',
-    roots: ['Q729', 'Q16521', 'Q7377', 'Q5113', 'Q152', 'Q1390', 'Q10811', 'Q10908'],
+    roots: ['Q729', 'Q16521', 'Q7377', 'Q5113', 'Q152', 'Q1390', 'Q10811', 'Q10908', 'Q622852', 'Q39201', 'Q1756633'],
     excludeRoots: ['Q5', 'Q41710'],
     qualityRevision: 7,
   },
-  { id: 'tools', roots: ['Q39546', 'Q2578402', 'Q1310214', 'Q3773693'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 7 },
-  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759', 'Q22676', 'Q76768', 'Q815554'], qualityRevision: 3 },
-  { id: 'sports', roots: ['Q31629', 'Q349', 'Q2312410', 'Q542', 'Q31920'], qualityRevision: 4 },
+  { id: 'tools', roots: ['Q39546', 'Q2578402', 'Q1310214', 'Q3773693', 'Q212920', 'Q2041172', 'Q875696'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 7 },
+  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759', 'Q22676', 'Q76768', 'Q815554', 'Q200539', 'Q4388799', 'Q645292'], qualityRevision: 3 },
+  { id: 'sports', roots: ['Q31629', 'Q349', 'Q2312410', 'Q542', 'Q31920', 'Q61065', 'Q877517', 'Q2426135', 'Q216048'], qualityRevision: 4 },
   {
     id: 'transport',
     roots: ['Q42889', 'Q106839123', 'Q334166', 'Q11436', 'Q1229765', 'Q11446', 'Q35872'],
@@ -111,6 +111,9 @@ const categories = [
 ];
 
 export const OUTSIDE_CATEGORY_ORDER = Object.freeze(categories.map(category => category.id));
+export const OUTSIDE_CATEGORY_ROOTS = Object.freeze(Object.fromEntries(
+  categories.map(category => [category.id, Object.freeze([...category.roots])]),
+));
 
 /** A collection is publishable only when every category reaches the full target. */
 export function findCategoriesBelowFullTarget(counts) {

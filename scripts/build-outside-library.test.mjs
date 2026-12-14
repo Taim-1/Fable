@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findCategoriesBelowFullTarget, isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, isCheckpointCategoryCompatible, OUTSIDE_CATEGORY_ORDER, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
+import { findCategoriesBelowFullTarget, isGloballyUniqueEntry, isSuitableLibraryConcept, isSuitableLocalizedLabel, isValidCheckpointBank, makeLabelsQuery, makeQuery, matchesCheckpointCategory, isCheckpointCategoryCompatible, OUTSIDE_CATEGORY_ORDER, OUTSIDE_CATEGORY_ROOTS, OUTSIDE_LIBRARY_QUERY_REVISION, OUTSIDE_MIN_SITELINKS_BY_CATEGORY, minimumSitelinksForCategory, restoreCheckpointCursor, SPARQL_ENDPOINTS, addQleverPrefixes, parseRetryAfterMs } from './build-outside-library.mjs';
 
 describe('Wikidata query endpoint resilience', () => {
   it('adds explicit prefixes for raw QLever API requests', () => {
@@ -398,6 +398,26 @@ describe('full library publication gate', () => {
     expect(findCategoriesBelowFullTarget(Object.fromEntries(
       OUTSIDE_CATEGORY_ORDER.map(category => [category, 12_500]),
     ))).toEqual([]);
+  });
+});
+
+describe('expanded category source coverage', () => {
+  it('adds only well-scoped candidate roots to the affected categories', () => {
+    expect(OUTSIDE_CATEGORY_ROOTS.animals).toEqual(expect.arrayContaining([
+      'Q622852', 'Q39201', 'Q1756633',
+    ]));
+    expect(OUTSIDE_CATEGORY_ROOTS.tools).toEqual(expect.arrayContaining([
+      'Q212920', 'Q2041172', 'Q875696',
+    ]));
+    expect(OUTSIDE_CATEGORY_ROOTS.clothing).toEqual(expect.arrayContaining([
+      'Q200539', 'Q4388799', 'Q645292',
+    ]));
+    expect(OUTSIDE_CATEGORY_ROOTS.sports).toEqual(expect.arrayContaining([
+      'Q61065', 'Q877517', 'Q2426135', 'Q216048',
+    ]));
+    expect(OUTSIDE_CATEGORY_ROOTS.food).toEqual(expect.arrayContaining([
+      'Q2095', 'Q746549', 'Q772630',
+    ]));
   });
 });
 

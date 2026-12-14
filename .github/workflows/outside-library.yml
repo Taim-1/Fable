@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: fable-outside-content-qlever-v6-${{ github.ref }}
-  cancel-in-progress: true
+  # Preserve an active collection until it saves a resumable checkpoint; newer root extensions can then continue from it.
+  cancel-in-progress: false
 
 jobs:
   build-library:

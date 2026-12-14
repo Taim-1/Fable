@@ -10,7 +10,8 @@ describe('FABLE responsive home CSS contracts', () => {
   });
 
   it('keeps the two-column touch layout for 412px phones', () => {
-    expect(stylesheet).toMatch(/@media\s*\(max-width:760px\)[\s\S]*?\.home-reference \.home-v3-game-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:11px\}/);
+    expect(stylesheet).toMatch(/@media \(max-width:1050px\) \{[\s\S]*?\.home-reference \.home-v3-game-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:14px\}/);
+    expect(stylesheet).toMatch(/@media \(max-width:760px\) \{[\s\S]*?\.home-reference \.home-v3-game-grid\{gap:11px\}/);
     expect(stylesheet).toContain('.home-reference .home-v3-card-content>strong{font-size:13px}');
   });
 

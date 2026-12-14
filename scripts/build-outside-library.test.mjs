@@ -402,6 +402,30 @@ describe('full library publication gate', () => {
   });
 });
 
+
+  it('rejects low-value, misclassified, or unsuitable concepts from every reviewed pack', () => {
+    expect(isSuitableLibraryConcept('food', 'Buffer solution', 'chemical mixture', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Dairy product', 'food group', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Apple', 'common fruit', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('animals', 'Marine mammal', 'broad animal group', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'African elephant', 'large mammal', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('tools', 'Electronic component', 'computer hardware', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Chemical cleaner', 'cleaning agent', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('clothing', 'Body armor', 'protective clothing', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('clothing', 'T-shirt', 'casual garment', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('sports', 'Skydiving', 'extreme sport', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Bungee jumping', 'dangerous sport', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Football', 'team sport', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('transport', 'InSight', 'spacecraft mission', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bicycle', 'human powered road vehicle', 100)).toBe(true);
+  });
+
 describe('expanded category source coverage', () => {
   it('adds only well-scoped candidate roots to the affected categories', () => {
     expect(OUTSIDE_CATEGORY_ROOTS.animals).toEqual(expect.arrayContaining([

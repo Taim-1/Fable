@@ -72,12 +72,12 @@ export const SPARQL_ENDPOINTS = Object.freeze([
 ]);
 
 const categories = [
-  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735', 'Q11004', 'Q3314483'], qualityRevision: 3 },
+  { id: 'food', roots: ['Q2095', 'Q746549', 'Q19861951', 'Q25403900', 'Q951964', 'Q26902770', 'Q4498085', 'Q182940', 'Q772630', 'Q41415', 'Q477248', 'Q13270', 'Q13266', 'Q1401891', 'Q1470834', 'Q6460735', 'Q11004', 'Q3314483'], qualityRevision: 4 },
   {
     id: 'drinks',
     roots: ['Q2647467', 'Q40050', 'Q147538', 'Q893', 'Q8486', 'Q6097', 'Q8492', 'Q8495', 'Q1884224', 'Q19359564', 'Q1872262', 'Q11090700', 'Q125078160'],
     excludeRoots: ['Q154'],
-    qualityRevision: 2,
+    qualityRevision: 3,
   },
   {
     id: 'places',
@@ -91,22 +91,22 @@ const categories = [
       'Q811979', 'Q842858', 'Q3152824', 'Q11635', 'Q839954', 'Q39614', 'Q12280',
       'Q39715', 'Q483110', 'Q1200957', 'Q167346', 'Q2281788',
     ],
-    qualityRevision: 9,
+    qualityRevision: 10,
   },
   {
     id: 'animals',
     roots: ['Q729', 'Q16521', 'Q7377', 'Q5113', 'Q152', 'Q1390', 'Q10811', 'Q10908'],
     excludeRoots: ['Q5', 'Q41710'],
-    qualityRevision: 6,
+    qualityRevision: 7,
   },
-  { id: 'tools', roots: ['Q39546', 'Q2578402', 'Q1310214', 'Q3773693'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 6 },
-  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759', 'Q22676', 'Q76768', 'Q815554'], qualityRevision: 2 },
-  { id: 'sports', roots: ['Q31629', 'Q349', 'Q2312410', 'Q542', 'Q31920'], qualityRevision: 3 },
+  { id: 'tools', roots: ['Q39546', 'Q2578402', 'Q1310214', 'Q3773693'], excludeRoots: ['Q34379'], excludeWeapons: true, qualityRevision: 7 },
+  { id: 'clothing', roots: ['Q11460', 'Q161928', 'Q14952', 'Q9053464', 'Q3172759', 'Q22676', 'Q76768', 'Q815554'], qualityRevision: 3 },
+  { id: 'sports', roots: ['Q31629', 'Q349', 'Q2312410', 'Q542', 'Q31920'], qualityRevision: 4 },
   {
     id: 'transport',
     roots: ['Q42889', 'Q106839123', 'Q334166', 'Q11436', 'Q1229765', 'Q11446', 'Q35872'],
     excludeWeapons: true,
-    qualityRevision: 5,
+    qualityRevision: 6,
   },
 ];
 
@@ -196,21 +196,27 @@ const normalize = (value, language) => {
 };
 
 const GLOBAL_UNSUITABLE_LABEL = /\b(?:weapon|weapons|military|armou?red|fighter|bomber|warship|firearm|ammunition|explosive|missile|torpedo|rifle|pistol|machine gun|bomb|alcohol|alcoholic|beer|wine|vodka|whisky|whiskey|liquor|rum|gin|tequila|brandy|sake|champagne|cocktail|cannabis|marijuana|cocaine|disambiguation|wikimedia category|wikimedia list|list of|trademark|registered trademark|brand of|brand name|product line|commercial product|manufacturer|DOP|PDO|AOP|PGI)\b/i;
-const FOOD_NON_ITEM = /\b(?:cuisine|diet|dietary|vegetarianism|junk food|fast food|food waste|food industry|food security|food culture|food group|food system|nutrition|gastronomy|culinary practice|meal plan|eating habit|breakfast|brunch|lunch|dinner|supper|drink|beverage|juice|tea|coffee|shark)\b/i;
-const FOOD_LABEL_NON_ITEM = /^(?:seed|cereal|breakfast|meal|food|drink|beverage)$/i;
+const FOOD_NON_ITEM = /\b(?:cuisine|diet|dietary|vegetarianism|junk food|fast food|food waste|food industry|food security|food culture|food group|food system|nutrition|gastronomy|culinary practice|meal plan|eating habit|breakfast|brunch|lunch|dinner|supper|drink|beverage|juice|tea|coffee|shark|bleach|detergent|disinfectant|pesticide|fertilizer|naproxen|medication|medicine|pharmaceutical|painkiller|analgesic|household cleaning agent|solvent)\b/i;
+const FOOD_LABEL_NON_ITEM = /^(?:seed|cereal|breakfast|meal|food|drink|beverage|bleach|naproxen)$/i;
 const FOOD_TAXONOMIC_DESCRIPTION = /\b(?:species of (?:tree|plant|fungus|fungi|mushroom)|plant species|fungal species|taxonomic group|genus of|family of fungi|scientific name|cultivar of|variety of|subspecies|botanical variety|taxonomic variety)\b/i;
 const FOOD_TAXONOMIC_VARIANT_LABEL = /^[A-Z][a-z]{2,}\s+[a-z][a-z-]{2,}(?:\s+(?:var\.|subsp\.|ssp\.)\s*[a-z-]+)?$/;
 const FOOD_AR_UNFAMILIAR = new Set(['أنبج', 'جاكية', 'قنبيط أخضر', 'محصول حبوب', 'بذرة'].map(value => normalize(value, 'ar')));
 const FOOD_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|snickers|oreo|nutella|pringles|kitkat|red bull|monster energy)\b/i;
 const SCIENTIFIC_BINOMIAL_LABEL = /^[A-Z][a-z]{2,}(?:\s+[a-z][a-z-]{2,}){1,3}$/;
-const ANIMAL_LABEL_NON_ITEM = /^(?:animal|animalia|animal kingdom|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia|king|eurasian eagle-owl)$/i;
-const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|clade of|taxonomic group|biological taxon|species of|subspecies|sub-species|superfamily|tribe of|genus|family|subfamily|order|class|clade|taxon)\b/i;
+const ANIMAL_LABEL_NON_ITEM = /^(?:animal|animalia|animal kingdom|mammal|mammalia|reptile|reptilia|amphibian|amphibia|arthropod|arthropoda|insect|insecta|primate|hominidae|cetacea|livestock|vertebrate|invertebrate|apis|ursidae|felidae|canidae|bovidae|cervidae|lacertilia|king|eurasian eagle-owl|ungulate|cephalochordata|platyhelminthes|palaeognathae)$/i;
+const ANIMAL_DESCRIPTION_NON_ITEM = /\b(?:genus of|family of|subfamily of|order of|class of|phylum of|subphylum of|clade of|taxonomic group|biological taxon|subspecies|sub-species|superfamily|superorder|suborder|infraorder|subclass|infraclass|tribe of|genus|family|subfamily|order|class|phylum|subphylum|clade|taxon|taxonomy)\b/i;
 const ANIMAL_NON_ANIMAL_DESCRIPTION = /\b(?:plant|tree|fungus|fungi|alga|algae|bacterium|bacteria|microorganism)\b/i;
 const TOOL_NON_ITEM = /\b(?:clothing|apparel|garment|footwear|trousers|pants|shirt|skirt|dress|socks?|shoes?|boots?|hats?|caps?|scarf|scarves|gloves?|bra|underwear|hijab|necktie|tie|musical instrument|music instrument|instrument of music|piano|guitar|violin|viola|cello|saxophone|clarinet|flute|trumpet|trombone|harp|accordion|drum|cannon|knife|sword|arrow|rifle|pistol|firearm|gun|barnstar|wikimedia|space telescope|space observatory|global positioning system|gps|laser|radar|computer hardware|motherboard|hard disk|random access memory|ram|central processing unit|cpu|compact disc|telescope|abacus|scythe|plough|plow|tattoo|crown|ring|lens)\b/i;
-const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body)\b/i;
-const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|municipality|prefecture|department|district|former country|former state|autonomous region|subdivision|administrative region|european union|(?<!sovereign )state in|province of|territory of)\b/i;
+const SPORTS_NON_ITEM = /\b(?:art|poker|gambling|go|yoga|national basketball association|nba|formula one|la liga|premier league|world cup|championship|league|sports federation|sports association|governing body|video game|mobile game|computer game|online game|console game|e-sport|esport)\b/i;
+const PLACE_NON_ITEM = /\b(?:empire|historical empire|administrative division|municipality|prefecture|department|district|former country|former state|autonomous region|subdivision|administrative region|european union|(?<!sovereign )state in|province of|territory of|terrorist attack|bombing|bombings|massacre|humanitarian award|honorary title|honorary award|service organization|service organisation|membership organization|membership organisation|nonprofit organization|non-profit organization|international organization|international organisation|charitable organization|charitable organisation)\b/i;
 const PLACE_LABEL_NON_ITEM = /^(?:sea|river|continent|city|mountain|ocean|state|province|territory|county|district|municipality|administrative division)$/i;
-const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|voyager|space probe|kite|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic)\b/i;
+const TRANSPORT_NON_ITEM = /\b(?:international space station|space station|artificial satellite|satellite|spacecraft|space shuttle|space telescope|space observatory|space probe|lunar probe|space mission|spaceflight|space vehicle|orbital vehicle|interplanetary|planetary probe|voyager|unmanned aerial vehicle|drone|airbus|boeing|elevator|lift|escalator|aircraft|mule|donkey|horse|animal-powered vehicle|rms titanic|titanic|military helicopter|attack helicopter|fighter aircraft|bomber aircraft)\b/i;
+const TRANSPORT_MODEL_LABEL = /\b(?:UH[- ]?1|Mi[- ]?8|Tu[- ]?134|Il[- ]?76|F[- ]?16|Boeing\s+\d{2,4}|Airbus\s+A\d{2,3})\b/i;
+const DRINK_NON_ITEM = /\b(?:cheese|cheddar|roquefort|curd|breast milk|human milk)\b/i;
+const DRINK_BRAND_LABEL = /\b(?:pepsi|coca[- ]cola|coke|sprite|fanta|red bull|monster energy)\b/i;
+const PLACE_DESCRIPTION_NON_ITEM = /\b(?:bombing|bombings|terrorist attack|massacre|award|honorary title|humanitarian award|service organization|service organisation|membership organization|membership organisation|international organization|international organisation|nonprofit organization|non-profit organization|charitable organization|charitable organisation)\b/i;
+const TOOL_DESCRIPTION_NON_ITEM = /\b(?:plant species|species of plant|food plant|edible plant|cereal crop|crop plant|plant extract|herb|spice|grain|fruit|vegetable|semiconductor|electronic component|computer component|chemical reagent|pharmaceutical)\b/i;
+const CLOTHING_NON_ITEM = /\b(?:hookah|shisha|waterpipe|tobacco pipe|smoking pipe|smoking device|tobacco)\b/i;
 
 export function isSuitableLocalizedLabel(categoryId, language, value) {
   if (typeof value !== 'string' || value.trim().length < 2 || value.length > 64) return false;
@@ -237,6 +243,8 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
       || FOOD_TAXONOMIC_VARIANT_LABEL.test(String(englishLabel || '')))) {
     return false;
   }
+  if (categoryId === 'drinks' && (DRINK_NON_ITEM.test(text) || DRINK_BRAND_LABEL.test(String(englishLabel || '')))) return false;
+
   if (categoryId === 'animals') {
     const rawAnimalLabel = String(englishLabel || '').normalize('NFKC').trim();
     if (ANIMAL_LABEL_NON_ITEM.test(rawAnimalLabel)
@@ -249,14 +257,20 @@ export function isSuitableLibraryConcept(categoryId, englishLabel, englishDescri
     }
   }
   if (categoryId === 'tools' && (TOOL_NON_ITEM.test(text)
+    || TOOL_DESCRIPTION_NON_ITEM.test(String(englishDescription || ''))
     || /\b(?:company|corporation|business|manufacturer|brand|brewery|firmware|software|hookah|shisha|waterpipe|tobacco|smoking)\b/i.test(text))) return false;
   if (categoryId === 'sports' && SPORTS_NON_ITEM.test(text)) return false;
   if (categoryId === 'places'
-    && (PLACE_NON_ITEM.test(text) || PLACE_LABEL_NON_ITEM.test(String(englishLabel || '').trim()))) return false;
+    && (PLACE_NON_ITEM.test(text)
+      || PLACE_DESCRIPTION_NON_ITEM.test(String(englishDescription || ''))
+      || PLACE_LABEL_NON_ITEM.test(String(englishLabel || '').trim()))) return false;
   if (categoryId === 'clothing'
-    && /\b(?:tattoo|barnstar|wikimedia|crown|award badge|honour badge)\b/i.test(text)) return false;
+    && (CLOTHING_NON_ITEM.test(text)
+      || /\b(?:tattoo|barnstar|wikimedia|crown|award badge|honour badge)\b/i.test(text))) return false;
   if (categoryId === 'transport'
-    && (TRANSPORT_NON_ITEM.test(text) || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
+    && (TRANSPORT_NON_ITEM.test(text)
+      || TRANSPORT_MODEL_LABEL.test(String(englishLabel || ''))
+      || SCIENTIFIC_BINOMIAL_LABEL.test(String(englishLabel || '')))) {
     return false;
   }
 

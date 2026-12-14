@@ -410,6 +410,39 @@ describe('strict category collection order', () => {
 });
 
 describe('category quality filters and checkpoint migration', () => {
+  it('rejects observed cross-category contamination from the last saved collection checkpoint', () => {
+    expect(isSuitableLibraryConcept('food', 'Bleach', 'household cleaning agent', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Naproxen', 'nonsteroidal anti-inflammatory drug', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('food', 'Apple', 'common fruit', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('drinks', 'Roquefort cheese', 'blue cheese', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Sprite', 'branded soft drink', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('drinks', 'Orange juice', 'fruit beverage', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('places', 'Boston Marathon bombings', 'terrorist attack', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Rotary International', 'international service organization', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Righteous Among the Nations', 'humanitarian award', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('places', 'Colosseum', 'amphitheatre in Rome', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('animals', 'Ungulate', 'taxonomic group of mammals', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Cephalochordata', 'subphylum of chordates', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('tools', 'Camellia sinensis', 'species of tea plant', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Semiconductor', 'electronic component', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('tools', 'Hammer', 'hand tool', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('clothing', 'Hookah', 'waterpipe used for smoking tobacco', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('clothing', 'T-shirt', 'casual upper-body garment', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('sports', 'Clash of Clans', 'mobile strategy video game', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('sports', 'Tennis', 'racket sport', 100)).toBe(true);
+
+    expect(isSuitableLibraryConcept('transport', 'Luna 1', 'uncrewed lunar space probe', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bell UH-1 Iroquois', 'military helicopter', 100)).toBe(false);
+    expect(isSuitableLibraryConcept('transport', 'Bicycle', 'human powered road vehicle', 100)).toBe(true);
+  });
+
   it('rejects human-group labels from the animal bank while keeping animal concepts', () => {
     expect(isSuitableLibraryConcept('animals', 'Buginese people', '', 100)).toBe(false);
     expect(isSuitableLibraryConcept('animals', 'Fennec fox', 'small desert mammal', 100)).toBe(true);

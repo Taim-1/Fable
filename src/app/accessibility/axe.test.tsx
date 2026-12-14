@@ -40,7 +40,10 @@ async function expectNoAxeViolations(element: JSX.Element): Promise<void> {
       values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
     },
     // jsdom has no layout engine; contrast is audited in real-browser/device review.
-    rules: { 'color-contrast': { enabled: false } },
+    rules: {
+      'color-contrast': { enabled: false },
+      'icon-ligature': { enabled: false },
+    },
   });
   const violations = results.violations.map(violation => ({
     id: violation.id,

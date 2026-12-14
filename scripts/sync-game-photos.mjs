@@ -111,7 +111,7 @@ export async function syncGamePhotos() {
     license:'Unsplash License',
     downloadPolicy:'Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP display copies (quality 88) and 640px responsive copies (quality 82), both fit=max without cropping, to reduce mobile decoding and memory use.',
     note:'Only local WebP display files are packaged in the APK. Original JPEG masters remain archived in the repository. No photo is loaded from a remote server during app use.',
-    photos:results.map(({photo,original,display})=>({
+    photos:results.map(({photo,original,display,responsiveDisplay})=>({
       originalFile:original.file,appFile:display.file,author:photo.author,page:photo.page,alt:photo.alt,
       originalImageUrl:originalUrl(photo),displayImageUrl:display.url,
       originalDimensions:{width:original.width,height:original.height},

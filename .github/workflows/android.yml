@@ -10,6 +10,7 @@ on:
       - 'assets/**'
       - 'scripts/generate-offline-cache.mjs'
       - 'scripts/report-build-size.mjs'
+      - 'scripts/sync-game-photos.mjs'
       - 'public/content/outside/**'
       - 'android/**'
       - 'package.json'

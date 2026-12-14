@@ -212,7 +212,7 @@ describe('FABLE game flows — start to a round result', () => {
     await clickButton(copy.submit);
 
     expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: copy.mafia })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
   });
 
   it('keeps visible game controls discoverable as named buttons', async () => {

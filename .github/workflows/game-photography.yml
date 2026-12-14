@@ -7,6 +7,7 @@ on:
       - 'scripts/sync-game-photos.mjs'
       - 'scripts/report-build-size.mjs'
       - 'src/app/components/GameArt.tsx'
+      - 'src/app/components/GameHero.tsx'
       - 'src/app/components/GameArt.test.tsx'
       - 'src/app/screens/HomeScreen.tsx'
       - 'src/styles/home-v3.css'

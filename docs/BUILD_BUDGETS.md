@@ -17,7 +17,7 @@ The budgets below apply to the generated `dist/` directory and the Android QA de
 
 ## Image policy
 
-FABLE keeps original JPEG masters under `assets/photo-originals/` for archival and attribution. They must not be copied into `dist/` or the APK. The app uses nine local display images: eight game photographs and the NightVerse hero. Display copies remain WebP, fit within 1600 pixels, use quality 88, and are not cropped. Every image has a credit entry. The photo sync step rejects a display image larger than 1 MiB.
+FABLE keeps original JPEG masters under `assets/photo-originals/` for archival and attribution. They must not be copied into `dist/` or the APK. The app uses nine local photographs: eight game photographs and the NightVerse hero. Each has a 1600px WebP display copy (quality 88) and a 640px responsive copy (quality 82); both use fit=max without cropping. HTML srcset/sizes selects the smaller file on narrower screens and high-density mobile layouts. Both variants are bundled locally, and every image pair has one credit entry. The photo sync step rejects a display image larger than 1 MiB.
 
 ## Word-pack policy
 

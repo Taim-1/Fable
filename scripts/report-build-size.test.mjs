@@ -17,6 +17,7 @@ const images = [
   'games/photos/draw.webp',
   'brand/nightverse-world.webp',
 ];
+const responsiveImages = images.map(path => path.replace(/\.webp$/u, '-640.webp'));
 
 function makeWebP(width = 1600, height = 900) {
   const bytes = Buffer.alloc(30);
@@ -44,10 +45,15 @@ async function fixture() {
   for (const path of images) {
     await write(path, makeWebP());
   }
+  for (const path of responsiveImages) {
+    await write(path, makeWebP(640, 360));
+  }
   await write('games/photos/credits.json', JSON.stringify({
-    photos: images.map(path => ({
+    photos: images.map((path, index) => ({
       appFile: 'public/' + path,
       displayVariant: { format: 'WebP', maxWidth: 1600, quality: 88, cropped: false },
+      responsiveDisplayFile: 'public/' + responsiveImages[index],
+      responsiveDisplayVariant: { format: 'WebP', maxWidth: 640, quality: 82, cropped: false },
     })),
   }));
   const counts = Object.fromEntries(categories.map(category => [category, category === 'food' ? 5 : 0]));
@@ -72,9 +78,11 @@ describe('FABLE build size and asset policy', () => {
     expect(report.outsideLibrary.sourcePackEntries).toBe(5);
     expect(report.outsideLibrary.coveragePercent).toBe(0.01);
     expect(report.outsideLibrary.releaseReady).toBe(false);
-    expect(report.totals.gamePhotoBytes).toBe(9 * 30);
+    expect(report.totals.gamePhotoBytes).toBe(18 * 30);
     expect(report.displayImages).toHaveLength(9);
     expect(report.displayImages[0]).toMatchObject({ width: 1600, height: 900 });
+    expect(report.responsiveDisplayImages).toHaveLength(9);
+    expect(report.responsiveDisplayImages[0]).toMatchObject({ width: 640, height: 360 });
   });
 
   it('reads intrinsic WebP dimensions from the extended header', () => {
@@ -87,6 +95,20 @@ describe('FABLE build size and asset policy', () => {
     await writeFile(join(root, images[0]), makeWebP(1601, 900));
     const { violations } = await analyzeBuildDirectory(root);
     expect(violations.join(' ')).toContain('1600px source-width limit');
+  });
+
+  it('rejects responsive photos wider than the 640px mobile policy', async () => {
+    const root = await fixture();
+    await writeFile(join(root, responsiveImages[0]), makeWebP(641, 360));
+    const { violations } = await analyzeBuildDirectory(root);
+    expect(violations.join(' ')).toContain('640px source-width limit');
+  });
+
+  it('rejects a missing responsive game or hero photograph', async () => {
+    const root = await fixture();
+    await rm(join(root, responsiveImages[0]));
+    const { violations } = await analyzeBuildDirectory(root);
+    expect(violations.join(' ')).toContain('Required responsive offline image is missing');
   });
 
   it('rejects original JPEGs in the packaged offline app', async () => {

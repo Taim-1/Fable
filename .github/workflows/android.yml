@@ -48,6 +48,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verify and build QA web assets
         run: |
+          node scripts/sync-game-photos.mjs
           npm run typecheck
           npm test
           npm run validate:outside-packs

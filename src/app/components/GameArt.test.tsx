@@ -21,6 +21,17 @@ describe('FABLE photography and brand assets', () => {
     );
     expect(images.every(image => image.getAttribute('loading') === 'lazy')).toBe(true);
     expect(images.every(image => image.getAttribute('decoding') === 'async')).toBe(true);
+    expect(images.map(image => image.getAttribute('srcset'))).toEqual(
+      GAMES.map(game => `/games/photos/${game.id}-640.webp 640w, /games/photos/${game.id}.webp 1600w`),
+    );
+  });
+
+  it('selects high-priority loading and a caller-provided responsive slot size', () => {
+    const { container } = render(<GameArt gameId="mafia" priority sizes="320px" />);
+    const image = container.querySelector('img');
+    expect(image?.getAttribute('loading')).toBe('eager');
+    expect(image?.getAttribute('fetchpriority')).toBe('high');
+    expect(image?.getAttribute('sizes')).toBe('320px');
   });
 
   it('renders the FABLE purple mark and spaced live-text wordmark', () => {

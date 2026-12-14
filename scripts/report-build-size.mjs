@@ -29,6 +29,17 @@ const REQUIRED_DISPLAY_IMAGES = Object.freeze([
   'games/photos/draw.webp',
   'brand/nightverse-world.webp',
 ]);
+const REQUIRED_RESPONSIVE_IMAGES = Object.freeze([
+  'games/photos/mafia-640.webp',
+  'games/photos/outside-640.webp',
+  'games/photos/who-640.webp',
+  'games/photos/word-640.webp',
+  'games/photos/charades-640.webp',
+  'games/photos/most-likely-640.webp',
+  'games/photos/word-chain-640.webp',
+  'games/photos/draw-640.webp',
+  'brand/nightverse-world-640.webp',
+]);
 const IMAGE_PATTERN = /\.(?:webp|png|jpe?g|avif|gif|svg)$/iu;
 const RASTER_PATTERN = /\.(?:webp|png|jpe?g|avif|gif)$/iu;
 const JPEG_PATTERN = /\.jpe?g$/iu;
@@ -158,6 +169,10 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
     const file = byPath.get(image);
     if (!file || file.bytes === 0) violations.push('Required offline display image is missing or empty: ' + image + '.');
   }
+  for (const image of REQUIRED_RESPONSIVE_IMAGES) {
+    const file = byPath.get(image);
+    if (!file || file.bytes === 0) violations.push('Required responsive offline image is missing or empty: ' + image + '.');
+  }
 
   const webpDimensions = [];
   for (const file of files.filter(item => /\.webp$/iu.test(item.path))) {
@@ -171,6 +186,9 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
     if (REQUIRED_DISPLAY_IMAGES.includes(file.path) && dimensions.width > 1600) {
       violations.push('Display image exceeds the 1600px source-width limit: ' + file.path + ' (' + dimensions.width + 'px).');
     }
+    if (REQUIRED_RESPONSIVE_IMAGES.includes(file.path) && dimensions.width > 640) {
+      violations.push('Responsive image exceeds the 640px source-width limit: ' + file.path + ' (' + dimensions.width + 'px).');
+    }
   }
 
   const creditsFile = byPath.get('games/photos/credits.json');
@@ -181,6 +199,7 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
       const credits = JSON.parse(await readFile(creditsFile.absolute, 'utf8'));
       const creditedPhotos = Array.isArray(credits.photos) ? credits.photos : [];
       const creditedPaths = new Set();
+      const responsiveCreditedPaths = new Set();
       for (const photo of creditedPhotos) {
         if (!photo || typeof photo.appFile !== 'string' || !photo.appFile.startsWith('public/')) {
           violations.push('A photo credit has no valid packaged appFile path.');
@@ -189,6 +208,19 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
         const path = photo.appFile.slice('public/'.length);
         creditedPaths.add(path);
         if (!byPath.has(path)) violations.push('A credited offline photo is missing: ' + path + '.');
+        if (typeof photo.responsiveDisplayFile !== 'string' || !photo.responsiveDisplayFile.startsWith('public/')) {
+          violations.push('A photo has no valid responsive display file path.');
+        } else {
+          const responsivePath = photo.responsiveDisplayFile.slice('public/'.length);
+          responsiveCreditedPaths.add(responsivePath);
+          if (!byPath.has(responsivePath)) violations.push('A responsive photo copy is missing: ' + responsivePath + '.');
+          const responsiveVariant = photo.responsiveDisplayVariant;
+          if (!responsiveVariant || responsiveVariant.format !== 'WebP' || responsiveVariant.cropped !== false
+            || !Number.isSafeInteger(responsiveVariant.maxWidth) || responsiveVariant.maxWidth > 640
+            || !Number.isSafeInteger(responsiveVariant.quality) || responsiveVariant.quality > 82) {
+            violations.push('A responsive photo does not comply with the documented 640px no-crop WebP policy: ' + responsivePath + '.');
+          }
+        }
         const variant = photo.displayVariant;
         if (!variant || variant.format !== 'WebP' || variant.cropped !== false
           || !Number.isSafeInteger(variant.maxWidth) || variant.maxWidth > 1600
@@ -197,8 +229,9 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
         }
       }
       if (creditedPhotos.length !== REQUIRED_DISPLAY_IMAGES.length
-        || REQUIRED_DISPLAY_IMAGES.some(path => !creditedPaths.has(path))) {
-        violations.push('Photo credits must describe exactly the eight game images and the NightVerse hero.');
+        || REQUIRED_DISPLAY_IMAGES.some(path => !creditedPaths.has(path))
+        || REQUIRED_RESPONSIVE_IMAGES.some(path => !responsiveCreditedPaths.has(path))) {
+        violations.push('Photo credits must describe the nine full-size images and all nine responsive copies.');
       }
     } catch (error) {
       violations.push('Photo attribution JSON is invalid: ' + error.message);
@@ -266,7 +299,8 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
       imageMiB: asMiB(imageBytes),
       gamePhotoBytes: sumBytes(files.filter(file =>
         (file.path.startsWith('games/photos/') && file.path.endsWith('.webp'))
-        || file.path === 'brand/nightverse-world.webp')),
+        || file.path === 'brand/nightverse-world.webp'
+        || file.path === 'brand/nightverse-world-640.webp')),
       apkBytes,
       apkMiB: apkBytes === null ? null : asMiB(apkBytes),
     },
@@ -280,6 +314,7 @@ export async function analyzeBuildDirectory(distRoot, options = {}) {
     },
     largestFiles,
     displayImages: webpDimensions.filter(image => REQUIRED_DISPLAY_IMAGES.includes(image.path)),
+    responsiveDisplayImages: webpDimensions.filter(image => REQUIRED_RESPONSIVE_IMAGES.includes(image.path)),
     violations,
   };
 

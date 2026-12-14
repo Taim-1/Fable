@@ -13,7 +13,7 @@ These are acceptance targets, not claims about current device performance.
 | Offline web package | Below 24 MiB | Existing build-size gate |
 | Android debug QA APK | Below 80 MiB | Existing Android QA workflow |
 
-## Current committed baseline
+## Pre-Stage-1 measured baseline (commit 79af64f)
 
 The Android QA artifact built from commit 79af64f reports:
 
@@ -24,7 +24,7 @@ The Android QA artifact built from commit 79af64f reports:
 - Images: 2,166,566 bytes (2.066 MiB).
 - Mafia session chunk: 62,974 bytes; standard session chunk: 25,674 bytes.
 
-These are package-size measurements, not launch-time or FPS measurements. The current session registry already lazy-loads game entry modules; keep that structure. The framer-motion package is declared, but no runtime import was verified during this stage, so it is retained until a complete dependency-use audit can safely justify removing it.
+These are package-size measurements, not launch-time or FPS measurements. The current session registry already lazy-loads game entry modules; keep that structure. The photo pipeline now also generates 640px responsive WebP candidates alongside the 1600px display copies, so later size reports should show both groups. The framer-motion package is declared, but no runtime import was verified during this stage, so it is retained until a complete dependency-use audit can safely justify removing it.
 
 ## Lighthouse mobile simulation
 

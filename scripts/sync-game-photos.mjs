@@ -8,6 +8,9 @@ const MAX_ORIGINAL_BYTES = 48 * 1024 * 1024;
 const MAX_DISPLAY_BYTES = 1 * 1024 * 1024;
 const DISPLAY_WIDTH = 1600;
 const DISPLAY_QUALITY = 88;
+const RESPONSIVE_WIDTH = 640;
+const RESPONSIVE_QUALITY = 82;
+const MIN_RESPONSIVE_BYTES = 4 * 1024;
 
 const PHOTOS = Object.freeze([
   { file:'mafia.jpg', display:'mafia.webp', id:'photo-1608135516706-9abbd8f272be', author:'Taylor Friehl', page:'https://unsplash.com/photos/white-fedora-hat-on-brown-wooden-table-If65fnaArJ0', alt:'A white fedora resting on a wooden table in a dim room.', originalDir:'assets/photo-originals/games', displayDir:'public/games/photos', legacyDir:'public/games/photos' },
@@ -27,6 +30,14 @@ function displayUrl(photo) {
   url.searchParams.set('fit','max');
   url.searchParams.set('w',String(DISPLAY_WIDTH));
   url.searchParams.set('q',String(DISPLAY_QUALITY));
+  url.searchParams.set('fm','webp');
+  return url.toString();
+}
+function responsiveDisplayUrl(photo) {
+  const url = new URL(originalUrl(photo));
+  url.searchParams.set('fit','max');
+  url.searchParams.set('w',String(RESPONSIVE_WIDTH));
+  url.searchParams.set('q',String(RESPONSIVE_QUALITY));
   url.searchParams.set('fm','webp');
   return url.toString();
 }
@@ -75,31 +86,45 @@ async function downloadDisplay(photo) {
   await writeFile(path,bytes);
   return {file:photo.displayDir+'/'+photo.display,bytes:bytes.length,url:displayUrl(photo)};
 }
+async function downloadResponsiveDisplay(photo) {
+  const fileName=photo.display.replace(/\.webp$/u,'-'+RESPONSIVE_WIDTH+'.webp');
+  const path=join(ROOT,photo.displayDir,fileName);
+  await mkdir(dirname(path),{recursive:true});
+  const url=responsiveDisplayUrl(photo);
+  const {type,bytes}=await getBytes(url,'image/webp');
+  if(type!=='image/webp'||bytes.subarray(0,4).toString('ascii')!=='RIFF'||bytes.subarray(8,12).toString('ascii')!=='WEBP')throw new Error(fileName+': invalid responsive WebP display copy');
+  if(bytes.length<MIN_RESPONSIVE_BYTES||bytes.length>MAX_DISPLAY_BYTES)throw new Error(fileName+': unexpected WebP size '+bytes.length);
+  await writeFile(path,bytes);
+  return {file:photo.displayDir+'/'+fileName,bytes:bytes.length,url};
+}
 export async function syncGamePhotos() {
   const results=[];
   for(const photo of PHOTOS){
     const original=await downloadOriginal(photo);
     const display=await downloadDisplay(photo);
-    results.push({photo,original,display});
-    console.log(photo.file+': original '+original.width+'×'+original.height+' ('+original.bytes+' bytes), app copy '+display.bytes+' bytes');
+    const responsiveDisplay=await downloadResponsiveDisplay(photo);
+    results.push({photo,original,display,responsiveDisplay});
+    console.log(photo.file+': original '+original.width+'×'+original.height+' ('+original.bytes+' bytes), app copies '+display.bytes+' + '+responsiveDisplay.bytes+' bytes');
   }
   const credits={
     generatedAt:new Date().toISOString(),
     license:'Unsplash License',
-    downloadPolicy:'Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP fit=max display copies (quality 88, no crop) to reduce mobile decoding and memory use.',
+    downloadPolicy:'Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP display copies (quality 88) and 640px responsive copies (quality 82), both fit=max without cropping, to reduce mobile decoding and memory use.',
     note:'Only local WebP display files are packaged in the APK. Original JPEG masters remain archived in the repository. No photo is loaded from a remote server during app use.',
     photos:results.map(({photo,original,display})=>({
       originalFile:original.file,appFile:display.file,author:photo.author,page:photo.page,alt:photo.alt,
       originalImageUrl:originalUrl(photo),displayImageUrl:display.url,
       originalDimensions:{width:original.width,height:original.height},
       originalBytes:original.bytes,displayBytes:display.bytes,
+      responsiveDisplayFile:responsiveDisplay.file,responsiveDisplayBytes:responsiveDisplay.bytes,
       displayVariant:{format:'WebP',maxWidth:DISPLAY_WIDTH,quality:DISPLAY_QUALITY,fit:'max',cropped:false},
+      responsiveDisplayVariant:{format:'WebP',maxWidth:RESPONSIVE_WIDTH,quality:RESPONSIVE_QUALITY,fit:'max',cropped:false},
     })),
   };
   const creditsPath=join(ROOT,'public/games/photos/credits.json');
   await mkdir(dirname(creditsPath),{recursive:true});
   await writeFile(creditsPath,JSON.stringify(credits,null,2)+'\n','utf8');
-  console.log('Archived '+results.reduce((n,x)=>n+x.original.bytes,0)+' source bytes; bundled '+results.reduce((n,x)=>n+x.display.bytes,0)+' WebP bytes.');
+  console.log('Archived '+results.reduce((n,x)=>n+x.original.bytes,0)+' source bytes; bundled '+results.reduce((n,x)=>n+x.display.bytes+x.responsiveDisplay.bytes,0)+' WebP bytes across both responsive sizes.');
   return results;
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){

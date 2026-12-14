@@ -15,7 +15,7 @@ export function GameHero({ gameId, accent, eyebrow, title, description, variant 
   const style = { '--game-accent': accent } as CSSProperties;
   return (
     <section className={`fable-game-hero fable-game-hero--${variant}`} style={style} aria-labelledby={`fable-game-title-${gameId}`}>
-      <GameArt gameId={gameId} priority />
+      <GameArt gameId={gameId} priority sizes={variant === 'setup' ? 'min(320px, 100vw)' : '100vw'} />
       <span className="fable-game-hero-shade" aria-hidden="true" />
       <div className="fable-game-hero-copy">
         <span className="eyebrow">{eyebrow}</span>

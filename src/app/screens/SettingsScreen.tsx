@@ -76,7 +76,7 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
 
         <div className="setting-row">
           <div><strong>{copy.sound}</strong><small>{locale.soundDescription}</small></div>
-          <button type="button" role="switch" aria-checked={preferences.sound} className={preferences.sound ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ sound: !preferences.sound })}><i /></button>
+          <button type="button" role="switch" aria-label={copy.sound} aria-checked={preferences.sound} className={preferences.sound ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ sound: !preferences.sound })}><i /></button>
         </div>
 
         {volumeRows.map(row => (
@@ -88,12 +88,12 @@ export function SettingsScreen({ preferences, copy, onChange, onBack }: Props): 
 
         <div className="setting-row">
           <div><strong>{copy.haptics}</strong><small>{copy.hapticsDescription}</small></div>
-          <button type="button" role="switch" aria-checked={preferences.haptics} className={preferences.haptics ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ haptics: !preferences.haptics })}><i /></button>
+          <button type="button" role="switch" aria-label={copy.haptics} aria-checked={preferences.haptics} className={preferences.haptics ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ haptics: !preferences.haptics })}><i /></button>
         </div>
 
         <div className="setting-row">
           <div><strong>{copy.motion}</strong><small>{locale.motionDescription}</small></div>
-          <button type="button" role="switch" aria-checked={preferences.reducedMotion} className={preferences.reducedMotion ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ reducedMotion: !preferences.reducedMotion })}><i /></button>
+          <button type="button" role="switch" aria-label={copy.motion} aria-checked={preferences.reducedMotion} className={preferences.reducedMotion ? 'toggle-switch on' : 'toggle-switch'} onClick={() => onChange({ reducedMotion: !preferences.reducedMotion })}><i /></button>
         </div>
       </section>
 

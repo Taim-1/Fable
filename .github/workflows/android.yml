@@ -59,7 +59,22 @@ jobs:
           fi
           npx cap sync android
       - name: Build debug APK (QA only; not a store release)
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+        shell: bash
+        run: |
+          cd android
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Gradle assembleDebug failed after three attempts."
+              exit 1
+            fi
+            delay=$((attempt * 20))
+            echo "::warning::Gradle build attempt $attempt failed. Retrying in $delay seconds to recover from transient dependency-repository errors."
+            sleep "$delay"
+          done
       - name: Inspect APK output
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk

@@ -26,4 +26,14 @@ describe('shared FABLE icon set', () => {
       unmount();
     }
   });
+
+  it('uses distinct up and down paths for roster reordering', () => {
+    const up = render(<Icon name="chevron-up" />);
+    expect(up.container.querySelector('path')?.getAttribute('d')).toBe('m6 15 6-6 6 6');
+    up.unmount();
+
+    const down = render(<Icon name="chevron-down" />);
+    expect(down.container.querySelector('path')?.getAttribute('d')).toBe('m6 9 6 6 6-6');
+    down.unmount();
+  });
 });

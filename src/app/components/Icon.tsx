@@ -29,8 +29,8 @@ export function Icon({ name, className }: IconProps): JSX.Element {
       strokeLinejoin="round"
     >
       {name === 'arrow' && <path d="M5 12h14M12 5l7 7-7 7" />}
-      {name === 'chevron-up' && <path d="m6 14 6-6 6 6" />}
-      {name === 'chevron-down' && <path d="m6 10 6 6 6-6" />}
+      {name === 'chevron-up' && <path d="m6 15 6-6 6 6" />}
+      {name === 'chevron-down' && <path d="m6 9 6 6 6-6" />}
       {name === 'settings' && (
         <>
           <circle cx="12" cy="12" r="3.1" />

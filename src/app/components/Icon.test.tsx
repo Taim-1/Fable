@@ -11,14 +11,18 @@ describe('shared FABLE icon set', () => {
       expect(svg).toBeTruthy();
       expect(svg?.getAttribute('viewBox')).toBe('0 0 32 32');
       expect(svg?.getAttribute('aria-hidden')).toBe('true');
+      expect(svg?.querySelector('path, circle, g')).toBeTruthy();
       unmount();
     }
   });
 
-  it('supports the shared navigation and action icons', () => {
+  it('supports shared navigation, action and roster-ordering icons', () => {
     for (const name of ['arrow', 'chevron-up', 'chevron-down', 'settings', 'users', 'home', 'games', 'language', 'profile'] as const) {
       const { container, unmount } = render(<Icon name={name} />);
-      expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
+      const svg = container.querySelector('svg');
+      expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24');
+      expect(svg?.getAttribute('aria-hidden')).toBe('true');
+      expect(svg?.querySelector('path, circle, g')).toBeTruthy();
       unmount();
     }
   });

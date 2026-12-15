@@ -7,30 +7,33 @@ import { Brand } from '@/app/components/Brand';
 
 afterEach(cleanup);
 
-describe('FABLE game artwork and brand assets', () => {
-  it('maps every game to its own bundled illustrated cover', () => {
+describe('FABLE game photography and brand assets', () => {
+  it('maps every game to its own locally bundled photographic cover', () => {
     const { container } = render(<>{GAMES.map(game => <GameArt key={game.id} gameId={game.id} />)}</>);
     const images = Array.from(container.querySelectorAll('img'));
     expect(images).toHaveLength(8);
-    expect(images.map(image => image.getAttribute('src'))).toEqual(GAMES.map(game => `/games/artwork/${game.id}.svg`));
+    expect(images.map(image => image.getAttribute('src'))).toEqual(GAMES.map(game => `/games/photos/${game.id}.webp`));
+    expect(images.map(image => image.getAttribute('srcset'))).toEqual(GAMES.map(game => `/games/photos/${game.id}-640.webp 640w, /games/photos/${game.id}.webp 1600w`));
+    expect(images.every(image => image.getAttribute('sizes') === '(max-width: 760px) 50vw, (max-width: 1050px) 50vw, 25vw')).toBe(true);
     expect(images.every(image => image.getAttribute('loading') === 'lazy')).toBe(true);
     expect(images.every(image => image.getAttribute('decoding') === 'async')).toBe(true);
     expect(images.every(image => image.getAttribute('fetchpriority') === 'auto')).toBe(true);
-    expect(images.every(image => image.getAttribute('width') === '640' && image.getAttribute('height') === '960')).toBe(true);
 
     const credits = JSON.parse(readFileSync('public/games/photos/credits.json', 'utf8')) as {
-      photos: readonly { gameId?: string; appFile: string; alt: string; format?: string }[];
+      photos: readonly { originalFile?: string; appFile: string; alt: string; displayVariant?: { format: string }; }[];
     };
-    const gameCovers = credits.photos.filter(photo => photo.gameId);
-    expect(gameCovers.map(photo => photo.gameId)).toEqual(GAMES.map(game => game.id));
-    expect(gameCovers.every(photo => photo.appFile.endsWith('.svg') && photo.format === 'SVG' && photo.alt.length > 20)).toBe(true);
+    const gamePhotos = credits.photos.filter(photo => photo.originalFile?.includes('/games/'));
+    expect(gamePhotos).toHaveLength(8);
+    expect(gamePhotos.map(photo => photo.appFile)).toEqual(GAMES.map(game => `public/games/photos/${game.id}.webp`));
+    expect(gamePhotos.every(photo => photo.displayVariant?.format === 'WebP' && photo.alt.length > 12)).toBe(true);
   });
 
   it('selects high-priority loading for a chosen game setup cover', () => {
-    const { container } = render(<GameArt gameId="mafia" priority />);
+    const { container } = render(<GameArt gameId="mafia" priority sizes="min(320px, 100vw)" />);
     const image = container.querySelector('img');
     expect(image?.getAttribute('loading')).toBe('eager');
     expect(image?.getAttribute('fetchpriority')).toBe('high');
+    expect(image?.getAttribute('sizes')).toBe('min(320px, 100vw)');
   });
 
   it('renders the FABLE brand mark and wordmark', () => {

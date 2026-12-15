@@ -108,7 +108,7 @@ export function HomeScreen({
               aria-label={game.name[language] + '. ' + game.tagline[language]}
             >
               <span className="home-v3-card-art">
-                <GameArt gameId={game.id} priority={index < 2}/>
+                <GameArt gameId={game.id} priority={index < 2} sizes="(max-width: 760px) 50vw, (max-width: 1050px) 50vw, 25vw"/>
                 <span className="home-v3-card-shade"/>
                 <span className="home-v3-card-top">
                   <span className="home-v3-game-symbol"><Icon name={game.id}/></span>

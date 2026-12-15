@@ -51,6 +51,13 @@ describe('player roster ordering', () => {
 
 
 describe('game-specific player roster validation', () => {
+  it('keeps the approved individual limits for all eight games', () => {
+    expect(GAMES.map(({ id, minPlayers, maxPlayers }) => [id, minPlayers, maxPlayers])).toEqual([
+      ['mafia', 4, 20], ['outside', 3, 20], ['who', 2, 20], ['word', 4, 20],
+      ['charades', 3, 18], ['most-likely', 3, 18], ['word-chain', 2, 18], ['draw', 3, 18],
+    ]);
+  });
+
   for (const game of GAMES) {
     it(`accepts only valid rosters for ${game.id}`, () => {
       const createRoster = (count: number): Player[] =>

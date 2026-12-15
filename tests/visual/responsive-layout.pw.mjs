@@ -8,7 +8,12 @@ const layouts = [
   { id: 'tablet-1024-landscape-ltr', width: 1024, height: 768, language: 'en', columns: 4 },
   { id: 'phone-844-landscape-rtl', width: 844, height: 390, language: 'ar', columns: 4 },
 ];
-const games = ['mafia', 'outside', 'who', 'word', 'charades', 'most-likely', 'word-chain', 'draw'];
+const games = [
+  { id: 'mafia', min: 4, max: 20 }, { id: 'outside', min: 3, max: 20 },
+  { id: 'who', min: 2, max: 20 }, { id: 'word', min: 4, max: 20 },
+  { id: 'charades', min: 3, max: 18 }, { id: 'most-likely', min: 3, max: 18 },
+  { id: 'word-chain', min: 2, max: 18 }, { id: 'draw', min: 3, max: 18 },
+];
 
 function watchErrors(page) {
   const errors = [];
@@ -63,7 +68,7 @@ for (const layout of layouts) {
       await Promise.all(list.map(image => image.decode()));
       return list.map(image => ({ width: image.naturalWidth, height: image.naturalHeight }));
     });
-    expect(images.every(image => image.width === 640 && image.height === 960)).toBe(true);
+    expect(images.every(image => image.width > 0 && image.height > 0)).toBe(true);
     await settle(page);
     const metrics = await checkLayout(page);
     expect(metrics.columns).toBe(layout.columns);
@@ -91,12 +96,13 @@ test('each game reveals its own player range and matched cover only after select
   const language = page.locator('.home-v3-language select');
   if (await language.inputValue() !== 'en') await language.selectOption('en');
   for (let index = 0; index < games.length; index += 1) {
-    const gameId = games[index]!;
+    const game = games[index]!;
+    const gameId = game.id;
     if (index >= 4) await page.locator('.home-v3-pagination button').nth(1).click();
     await expect(page.locator('.home-v3-player-count')).toHaveCount(0);
     const card = page.locator('.home-v3-game-card').nth(index % 4);
     const cardArt = card.locator('img');
-    await expect(cardArt).toHaveAttribute('src', `/games/artwork/${gameId}.svg`);
+    await expect(cardArt).toHaveAttribute('src', `/games/photos/${gameId}.webp`);
     await cardArt.evaluate(image => image.decode());
     await card.click();
     const setup = page.locator('.setup-screen');
@@ -105,13 +111,13 @@ test('each game reveals its own player range and matched cover only after select
       min: Number(element.getAttribute('data-min-players')),
       max: Number(element.getAttribute('data-max-players')),
     }));
-    expect(Number.isInteger(range.min) && range.min > 0).toBe(true);
-    expect(Number.isInteger(range.max) && range.max >= range.min).toBe(true);
+    expect(range.min).toBe(game.min);
+    expect(range.max).toBe(game.max);
     await expect(page.locator('.setup-player-count')).toHaveText(`${range.min} / ${range.max}`);
     await expect(page.locator('.setup-hint')).toContainText(`Min: ${range.min}`);
     await expect(page.locator('.setup-hint')).toContainText(`Max: ${range.max}`);
     const setupArt = page.locator('.setup-screen .game-art img');
-    await expect(setupArt).toHaveAttribute('src', `/games/artwork/${gameId}.svg`);
+    await expect(setupArt).toHaveAttribute('src', `/games/photos/${gameId}.webp`);
     await setupArt.evaluate(image => image.decode());
     await page.locator('.fable-topbar-back').click();
     await expect(page.locator('.home-screen-v3')).toBeVisible();

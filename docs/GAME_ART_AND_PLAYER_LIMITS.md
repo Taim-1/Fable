@@ -13,17 +13,6 @@ The eight covers are original FABLE vector illustrations, bundled locally as SVG
 | Word Chain | A winding trail of connected word tiles |
 | Draw & Guess | A sketchbook, drawing and pencil |
 
-## Player limits
+## Player counts
 
-| Game | Minimum | Maximum |
-| --- | ---: | ---: |
-| Mafia | 4 | 20 |
-| Outside the Story | 3 | 20 |
-| Who Am I? | 2 | 20 |
-| Guess the Word | 4 | 20 |
-| Charades | 3 | 18 |
-| Most Likely To | 3 | 18 |
-| Word Chain | 2 | 18 |
-| Draw & Guess | 3 | 18 |
-
-The home screen hides player ranges. The chosen game's setup screen displays its own current/minimum/maximum count. The same game-specific validator is used before launch and when restoring a saved session.
+The source of truth for minimum and maximum player counts is `GAMES` in `src/domain/catalog.ts`. The chosen game's setup screen displays its own count; the home catalogue does not show a shared or unrelated player range. The same validator protects setup, game launch, and saved-session restoration.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Player } from '@/domain/types';
+import { GAMES } from '@/domain/catalog';
+import { isValidGameRoster } from '@/core/player-roster';
 import { movePlayerInRoster, normalizePlayerNames } from '@/core/player-roster';
 
 const roster: readonly Player[] = [
@@ -44,5 +46,39 @@ describe('player roster ordering', () => {
 
   it('ignores player identifiers that are not in the roster', () => {
     expect(movePlayerInRoster(roster, 'missing', 'up').map(player => player.id)).toEqual(['p1', 'p2', 'p3']);
+  });
+});
+
+
+describe('game-specific player roster validation', () => {
+  for (const game of GAMES) {
+    it(`accepts only valid rosters for ${game.id}`, () => {
+      const createRoster = (count: number): Player[] =>
+        Array.from({ length: Math.max(0, count) }, (_, index) => ({
+          id: game.id + '-player-' + (index + 1),
+          name: 'Player ' + (index + 1),
+        }));
+      expect(isValidGameRoster(game, createRoster(game.minPlayers))).toBe(true);
+      expect(isValidGameRoster(game, createRoster(game.maxPlayers))).toBe(true);
+      expect(isValidGameRoster(game, createRoster(game.minPlayers - 1))).toBe(false);
+      expect(isValidGameRoster(game, createRoster(game.maxPlayers + 1))).toBe(false);
+    });
+  }
+
+  it('rejects duplicate identities and blank player names', () => {
+    const game = GAMES[0]!;
+    const duplicateName = [
+      { id: 'one', name: 'Alex' },
+      { id: 'two', name: ' alex ' },
+      ...Array.from({ length: Math.max(0, game.minPlayers - 2) }, (_, index) => ({
+        id: 'extra-' + index, name: 'Player ' + index,
+      })),
+    ];
+    expect(isValidGameRoster(game, duplicateName)).toBe(false);
+
+    const blankName = Array.from({ length: game.minPlayers }, (_, index) => ({
+      id: 'blank-' + index, name: index === 0 ? ' ' : 'Player ' + index,
+    }));
+    expect(isValidGameRoster(game, blankName)).toBe(false);
   });
 });

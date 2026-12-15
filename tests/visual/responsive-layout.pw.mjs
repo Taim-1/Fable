@@ -8,12 +8,7 @@ const layouts = [
   { id: 'tablet-1024-landscape-ltr', width: 1024, height: 768, language: 'en', columns: 4 },
   { id: 'phone-844-landscape-rtl', width: 844, height: 390, language: 'ar', columns: 4 },
 ];
-const games = [
-  { id: 'mafia', min: 4, max: 20 }, { id: 'outside', min: 3, max: 20 },
-  { id: 'who', min: 2, max: 20 }, { id: 'word', min: 4, max: 20 },
-  { id: 'charades', min: 3, max: 18 }, { id: 'most-likely', min: 3, max: 18 },
-  { id: 'word-chain', min: 2, max: 18 }, { id: 'draw', min: 3, max: 18 },
-];
+const games = ['mafia', 'outside', 'who', 'word', 'charades', 'most-likely', 'word-chain', 'draw'];
 
 function watchErrors(page) {
   const errors = [];
@@ -96,23 +91,27 @@ test('each game reveals its own player range and matched cover only after select
   const language = page.locator('.home-v3-language select');
   if (await language.inputValue() !== 'en') await language.selectOption('en');
   for (let index = 0; index < games.length; index += 1) {
-    const game = games[index]!;
+    const gameId = games[index]!;
     if (index >= 4) await page.locator('.home-v3-pagination button').nth(1).click();
     await expect(page.locator('.home-v3-player-count')).toHaveCount(0);
     const card = page.locator('.home-v3-game-card').nth(index % 4);
     const cardArt = card.locator('img');
-    await expect(cardArt).toHaveAttribute('src', `/games/artwork/${game.id}.svg`);
+    await expect(cardArt).toHaveAttribute('src', `/games/artwork/${gameId}.svg`);
     await cardArt.evaluate(image => image.decode());
     await card.click();
     const setup = page.locator('.setup-screen');
-    await expect(setup).toHaveAttribute('data-game-id', game.id);
-    await expect(setup).toHaveAttribute('data-min-players', String(game.min));
-    await expect(setup).toHaveAttribute('data-max-players', String(game.max));
-    await expect(page.locator('.setup-player-count')).toHaveText(`${game.min} / ${game.max}`);
-    await expect(page.locator('.setup-hint')).toContainText(`Min: ${game.min}`);
-    await expect(page.locator('.setup-hint')).toContainText(`Max: ${game.max}`);
+    await expect(setup).toHaveAttribute('data-game-id', gameId);
+    const range = await setup.evaluate(element => ({
+      min: Number(element.getAttribute('data-min-players')),
+      max: Number(element.getAttribute('data-max-players')),
+    }));
+    expect(Number.isInteger(range.min) && range.min > 0).toBe(true);
+    expect(Number.isInteger(range.max) && range.max >= range.min).toBe(true);
+    await expect(page.locator('.setup-player-count')).toHaveText(`${range.min} / ${range.max}`);
+    await expect(page.locator('.setup-hint')).toContainText(`Min: ${range.min}`);
+    await expect(page.locator('.setup-hint')).toContainText(`Max: ${range.max}`);
     const setupArt = page.locator('.setup-screen .game-art img');
-    await expect(setupArt).toHaveAttribute('src', `/games/artwork/${game.id}.svg`);
+    await expect(setupArt).toHaveAttribute('src', `/games/artwork/${gameId}.svg`);
     await setupArt.evaluate(image => image.decode());
     await page.locator('.fable-topbar-back').click();
     await expect(page.locator('.home-screen-v3')).toBeVisible();

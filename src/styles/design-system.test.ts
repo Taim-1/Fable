@@ -8,6 +8,8 @@ const globalStyles = readFileSync('src/styles/global.css', 'utf8');
 const formStyles = readFileSync('src/styles/forms.css', 'utf8');
 const sessionStyles = readFileSync('src/styles/session.css', 'utf8');
 const homeStyles = readFileSync('src/styles/home.css', 'utf8');
+const universeStyles = readFileSync('src/styles/fable-universe.css', 'utf8');
+const homeReferenceStyles = readFileSync('src/styles/home-reference.css', 'utf8');
 
 function cssVariable(name: string): string {
   const declaration = tokens.split('\n').find(line => line.trim().startsWith(name + ':'));
@@ -81,9 +83,13 @@ describe('FABLE design system foundations', () => {
     expect(sessionStyles.match(/\.drawing-area \.text-button\{position:static;min-height:30px;padding:4px 8px;border:1px solid rgba\(126,159,196,\.12\);border-radius:9px\}/g)).toHaveLength(1);
     expect(sessionStyles.match(/\.session-title-row \.game-art\{position:absolute;z-index:0;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#2B4262\}/g)).toHaveLength(1);
     expect(homeStyles.match(/\.brand-lockup--refresh\.brand-lockup--compact \.brand-wordmark \{ font-size: 19px; \}/g)).toHaveLength(1);
-    expect(homeStyles).toContain('@media (max-width:380px)');
-    expect(homeStyles).toContain('@media (max-width:760px)');
-    expect(homeStyles).toContain('@media (min-width:761px) and (max-width:1050px) and (orientation:landscape)');
+    expect(homeStyles).toContain('NightVerse x FABLE');
+    expect(universeStyles).toContain('FABLE unified universe');
+    expect(universeStyles).toContain('.fable-topbar');
+    expect(homeReferenceStyles).toContain('Approved FABLE home reference and responsive overrides');
+    expect(homeReferenceStyles).toContain('@media (max-width:380px)');
+    expect(homeReferenceStyles).toContain('@media (max-width:760px)');
+    expect(homeReferenceStyles).toContain('@media (min-width:761px) and (max-width:1050px) and (orientation:landscape)');
   });
 
   it('loads design tokens before all component stylesheets', () => {
@@ -95,6 +101,8 @@ describe('FABLE design system foundations', () => {
       '@/styles/privacy.css',
       '@/styles/game-art.css',
       '@/styles/home.css',
+      '@/styles/fable-universe.css',
+      '@/styles/home-reference.css',
     ];
     const positions = orderedImports.map(path => entry.indexOf(path));
     expect(positions.every(position => position >= 0)).toBe(true);

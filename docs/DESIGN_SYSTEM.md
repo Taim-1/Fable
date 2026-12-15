@@ -25,7 +25,9 @@ The current import order in `src/main.tsx` is intentional:
 4. `session.css`: game-session components and their final visual treatments.
 5. `privacy.css`: privacy and exit overlays.
 6. `game-art.css`: final shared photo-cover geometry.
-7. `home.css`: the home reference experience and its responsive refinements.
+7. `home.css`: the home brand, NightVerse hub, and base game-card styles.
+8. `fable-universe.css`: the shared FABLE chrome, hero, and common app surfaces.
+9. `home-reference.css`: the approved home composition, responsive overrides, and performance refinements.
 
 Later files contain deliberate final overrides. In particular, repeated selectors in the current global/session/home sheets are not automatically dead code. Consolidate them only after comparing computed styles at the supported phone and tablet sizes, and preserve RTL, landscape, reduced-motion, and game-specific appearance.
 
@@ -36,3 +38,6 @@ Use the central `Icon` component for interface icons. Keep the approved FABLE br
 ## Cascade cleanup status
 
 Exact duplicate rules have been removed only when selector, parent media/supports context, and all declarations matched. Differing values and later responsive overrides remain in place. The shared `Icon` component now also owns the back arrow and player-order chevrons; game artwork and the FABLE brand mark remain image assets, not icon glyphs.
+
+
+The former combined home stylesheet has been split into `home.css`, `fable-universe.css`, and `home-reference.css`. The split is byte-preserving: concatenating the three files in their import order reproduces the previous stylesheet exactly. Responsive contracts now read from the reference layer that owns those breakpoints.

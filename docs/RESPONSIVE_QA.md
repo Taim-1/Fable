@@ -22,3 +22,6 @@ Each run checks the live document width, card bounds, grid column count, languag
 The current stylesheets contain intentional later overrides: repeated selectors often change typography, spacing, artwork crop, or responsive behavior. A selector-name match is therefore not sufficient evidence that two rules are redundant. The Stage 3 audit found no repeated declarations with identical property and value pairs inside a single rule in the five main stylesheets. This pass preserves the existing stylesheet import order and all visual declarations.
 
 The captured screenshots are review artifacts, not approved pixel-diff baselines. Do not remove or reorder accumulated cascade rules until the screenshots have been visually accepted at the listed sizes and compared with the approved FABLE reference.
+
+
+The responsive rules for the home reference are owned by `src/styles/home-reference.css`; the shared chrome is isolated in `src/styles/fable-universe.css`. Their import positions preserve the original CSS cascade exactly.

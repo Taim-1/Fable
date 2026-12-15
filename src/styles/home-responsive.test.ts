@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const stylesheet = readFileSync('src/styles/home.css', 'utf8');
+const stylesheet = readFileSync('src/styles/home-reference.css', 'utf8');
 
 describe('FABLE responsive home CSS contracts', () => {
   it('keeps the narrow 360px layout overrides', () => {

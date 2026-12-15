@@ -9,7 +9,7 @@ import { paginateGames } from '@/app/screens/home-pagination';
 import type { MessageKey } from '@/i18n/messages';
 import { scoreRules } from '@/i18n/score-rules';
 import { screenCopy } from '@/i18n/screen-copy';
-import { formatNumber, formatPlayerRange } from '@/i18n/format';
+import { formatNumber } from '@/i18n/format';
 
 interface Props {
   readonly games: readonly GameDefinition[];
@@ -83,7 +83,7 @@ export function HomeScreen({
       </header>
 
       <section className="home-v3-hero" aria-labelledby="home-v3-title">
-        <img className="home-v3-world" src="/brand/nightverse-world.webp" srcSet="/brand/nightverse-world-640.webp 640w, /brand/nightverse-world.webp 1600w" sizes="100vw" alt="" aria-hidden="true" loading="eager" fetchPriority="high" decoding="async"/>
+        <img className="home-v3-world" src="/brand/nightverse-world.webp" srcSet="/brand/nightverse-world-640.webp 640w, /brand/nightverse-world.webp 1600w" sizes="100vw" alt="" aria-hidden="true" width={1600} height={1068} loading="eager" fetchpriority="high" decoding="async"/>
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>
@@ -108,7 +108,7 @@ export function HomeScreen({
               aria-label={game.name[language] + '. ' + game.tagline[language]}
             >
               <span className="home-v3-card-art">
-                <GameArt gameId={game.id} priority={index < 2} sizes="(max-width: 1050px) 50vw, 25vw"/>
+                <GameArt gameId={game.id} priority={index < 2}/>
                 <span className="home-v3-card-shade"/>
                 <span className="home-v3-card-top">
                   <span className="home-v3-game-symbol"><Icon name={game.id}/></span>
@@ -118,7 +118,6 @@ export function HomeScreen({
                   <strong>{game.name[language]}</strong>
                   <small>{game.tagline[language]}</small>
                   <span className="home-v3-card-meta">
-                    <span className="home-v3-player-count"><Icon name="users"/>{formatPlayerRange(language, game.minPlayers, game.maxPlayers)}</span>
                     <span className="home-v3-card-arrow"><Icon name="arrow"/></span>
                   </span>
                 </span>

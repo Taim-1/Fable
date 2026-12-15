@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { GameDefinition, Language, Player } from '@/domain/types';
 import { Icon } from '@/app/components/Icon';
-import { playerScoreKey } from '@/core/tournament';
+import { isValidGameRoster } from '@/core/player-roster';
 import type { MessageKey } from '@/i18n/messages';
 import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
@@ -24,9 +24,9 @@ interface Props {
 export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,onMove,onBack,onStart,invalid}:Props):JSX.Element {
   const locale = screenCopy[language];
   const [landscapeForDraw,setLandscapeForDraw]=useState(false);
-  const ready=players.length>=game.minPlayers&&players.every(player=>player.name.trim())&&new Set(players.map(player=>playerScoreKey(player.name))).size===players.length;
+  const ready=isValidGameRoster(game,players);
   return (
-    <section className="setup-screen">
+    <section className="setup-screen" data-game-id={game.id} data-min-players={game.minPlayers} data-max-players={game.maxPlayers}>
       <FableTopBar backLabel={copy.back} onBack={onBack} />
       <GameHero
         gameId={game.id}
@@ -51,7 +51,7 @@ export function SetupScreen({game,players,language,copy,onName,onAdd,onRemove,on
           </button>
         </div>
       </section>}
-      <div className="setup-heading"><div><span className="eyebrow">{copy.ready}</span><h2>{copy.players}</h2></div><span>{players.length} / {game.maxPlayers}</span></div>
+      <div className="setup-heading"><div><span className="eyebrow">{copy.ready}</span><h2>{copy.players}</h2></div><span className="setup-player-count" dir="ltr" aria-live="polite" aria-label={copy.players + ': ' + formatNumber(language,players.length) + ' / ' + formatNumber(language,game.maxPlayers)}>{formatNumber(language,players.length)} / {formatNumber(language,game.maxPlayers)}</span></div>
       <div className="player-editor">
         {players.map((player,index)=>(
           <div className="player-input-row" key={player.id}>

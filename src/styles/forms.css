@@ -155,3 +155,5 @@
  .player-row-actions .player-order-button:not(:disabled):hover{border-color:var(--app-accent);color:var(--app-text);background:color-mix(in srgb,var(--app-accent) 12%,transparent)}
  .player-row-actions .player-remove-button:not(:disabled):hover{border-color:var(--app-accent2);background:color-mix(in srgb,var(--app-accent2) 12%,transparent)}
 }
+
+.setup-player-count{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap;}

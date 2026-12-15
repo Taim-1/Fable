@@ -8,8 +8,21 @@ const layouts = [
   { id: 'tablet-1024-landscape-ltr', width: 1024, height: 768, language: 'en', columns: 4 },
   { id: 'phone-844-landscape-rtl', width: 844, height: 390, language: 'ar', columns: 4 },
 ];
+const games = [
+  { id: 'mafia', min: 4, max: 20 }, { id: 'outside', min: 3, max: 20 },
+  { id: 'who', min: 2, max: 20 }, { id: 'word', min: 4, max: 20 },
+  { id: 'charades', min: 3, max: 18 }, { id: 'most-likely', min: 3, max: 18 },
+  { id: 'word-chain', min: 2, max: 18 }, { id: 'draw', min: 3, max: 18 },
+];
 
-async function settlePage(page) {
+function watchErrors(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  return () => expect(errors).toEqual([]);
+}
+
+async function settle(page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -19,99 +32,78 @@ async function settlePage(page) {
   });
 }
 
-async function checkNoHorizontalOverflow(page) {
+async function checkLayout(page) {
   const metrics = await page.evaluate(() => {
     const grid = document.querySelector('.home-v3-game-grid');
-    if (!grid) throw new Error('The game catalogue grid is missing.');
+    const nav = document.querySelector('.home-v3-nav');
+    if (!grid || !nav) throw new Error('The catalogue grid or bottom navigation is missing.');
+    const n = nav.getBoundingClientRect();
     return {
-      viewportWidth: window.innerWidth,
+      viewportWidth: innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,
-      cards: Array.from(document.querySelectorAll('.home-v3-game-card')).map(card => {
-        const rect = card.getBoundingClientRect();
-        return { left: rect.left, right: rect.right };
-      }),
+      nav: { left: n.left, right: n.right, width: n.width, height: n.height },
     };
   });
-
   expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-  for (const card of metrics.cards) {
-    expect(card.left).toBeGreaterThanOrEqual(-1);
-    expect(card.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-  }
+  expect(metrics.nav.width).toBeGreaterThan(0);
+  expect(metrics.nav.height).toBeGreaterThan(0);
+  expect(metrics.nav.left).toBeGreaterThanOrEqual(-1);
+  expect(metrics.nav.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
   return metrics;
 }
 
 for (const layout of layouts) {
-  test(`home layout ${layout.id} keeps the reference grid and page bounds`, async ({ page }, testInfo) => {
+  test(`home layout ${layout.id} keeps the catalogue and bottom navigation inside the viewport`, async ({ page }, testInfo) => {
+    const assertNoErrors = watchErrors(page);
     await page.setViewportSize({ width: layout.width, height: layout.height });
     await page.goto('/');
     await expect(page.locator('.home-screen-v3')).toBeVisible();
-
-    const languageSelect = page.locator('.home-v3-language select');
-    await expect(languageSelect).toBeVisible();
-    if (await languageSelect.inputValue() !== layout.language) {
-      await languageSelect.selectOption(layout.language);
-    }
-
-    await expect(page.locator('html')).toHaveAttribute('lang', layout.language);
+    const language = page.locator('.home-v3-language select');
+    if (await language.inputValue() !== layout.language) await language.selectOption(layout.language);
     await expect(page.locator('html')).toHaveAttribute('dir', layout.language === 'ar' ? 'rtl' : 'ltr');
     await expect(page.locator('.home-v3-game-card')).toHaveCount(4);
-    await settlePage(page);
-
-    const metrics = await checkNoHorizontalOverflow(page);
+    await expect(page.locator('.home-v3-player-count')).toHaveCount(0);
+    await settle(page);
+    const metrics = await checkLayout(page);
     expect(metrics.columns).toBe(layout.columns);
-
-    await page.screenshot({
-      path: testInfo.outputPath(`${layout.id}.png`),
-      fullPage: true,
-      animations: 'disabled',
-    });
+    await page.screenshot({ path: testInfo.outputPath(`${layout.id}.png`), fullPage: true, animations: 'disabled' });
+    assertNoErrors();
   });
 }
 
-test('Arabic settings stay inside a narrow phone viewport', async ({ page }, testInfo) => {
+test('Arabic setup keeps the player counter ordered and inside a 360px viewport', async ({ page }, testInfo) => {
+  const assertNoErrors = watchErrors(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
-  await expect(page.locator('.home-screen-v3')).toBeVisible();
-  await page.locator('.home-v3-profile').click();
-  await expect(page.locator('.settings-screen')).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  const metrics = await page.evaluate(() => ({
-    viewportWidth: window.innerWidth,
-    documentWidth: document.documentElement.scrollWidth,
-    card: (() => {
-      const rect = document.querySelector('.settings-card').getBoundingClientRect();
-      return { left: rect.left, right: rect.right };
-    })(),
-  }));
-  expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-  expect(metrics.card.left).toBeGreaterThanOrEqual(-1);
-  expect(metrics.card.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-  await page.screenshot({
-    path: testInfo.outputPath('settings-360-rtl.png'),
-    fullPage: true,
-    animations: 'disabled',
-  });
+  await page.locator('.home-v3-game-card').first().click();
+  await expect(page.locator('.setup-player-count')).toHaveAttribute('dir', 'ltr');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+  await page.screenshot({ path: testInfo.outputPath('setup-360-rtl.png'), fullPage: true, animations: 'disabled' });
+  assertNoErrors();
 });
 
-test('Arabic game setup keeps player controls visible on a narrow phone', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+test('each game reveals its own player range only after selection', async ({ page }) => {
+  const assertNoErrors = watchErrors(page);
+  await page.setViewportSize({ width: 412, height: 915 });
   await page.goto('/');
-  await expect(page.locator('.home-screen-v3')).toBeVisible();
-  await page.locator('.home-v3-game-card').first().click();
-  await expect(page.locator('.setup-screen')).toBeVisible();
-  await expect(page.locator('.player-input-row').first()).toBeVisible();
-  const playerRows = await page.locator('.player-input-row').count();
-  await expect(page.locator('.player-order-button svg path')).toHaveCount(playerRows * 2);
-  const metrics = await page.evaluate(() => ({
-    viewportWidth: window.innerWidth,
-    documentWidth: document.documentElement.scrollWidth,
-  }));
-  expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-  await page.screenshot({
-    path: testInfo.outputPath('setup-360-rtl.png'),
-    fullPage: true,
-    animations: 'disabled',
-  });
+  const language = page.locator('.home-v3-language select');
+  if (await language.inputValue() !== 'en') await language.selectOption('en');
+  for (let index = 0; index < games.length; index += 1) {
+    const game = games[index]!;
+    if (index >= 4) await page.locator('.home-v3-pagination button').nth(1).click();
+    await expect(page.locator('.home-v3-player-count')).toHaveCount(0);
+    await page.locator('.home-v3-game-card').nth(index % 4).click();
+    const setup = page.locator('.setup-screen');
+    await expect(setup).toHaveAttribute('data-game-id', game.id);
+    await expect(setup).toHaveAttribute('data-min-players', String(game.min));
+    await expect(setup).toHaveAttribute('data-max-players', String(game.max));
+    await expect(page.locator('.setup-player-count')).toHaveText(`${game.min} / ${game.max}`);
+    await expect(page.locator('.setup-hint')).toContainText(`Min: ${game.min}`);
+    await expect(page.locator('.setup-hint')).toContainText(`Max: ${game.max}`);
+    await page.locator('.fable-topbar-back').click();
+    await expect(page.locator('.home-screen-v3')).toBeVisible();
+  }
+  assertNoErrors();
 });

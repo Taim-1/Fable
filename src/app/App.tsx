@@ -12,7 +12,7 @@ import { clearSessionState } from '@/app/session/useSessionState';
 import { awardTournamentPoints, EMPTY_TOURNAMENT, normalizeTournament, playerScoreKey, rankTournament, registerTournamentPlayers, type TournamentState } from '@/core/tournament';
 import { normalizePreferences } from '@/core/preferences';
 import { resolveScreenOrientation } from '@/core/orientation';
-import { normalizePlayerNames, movePlayerInRoster } from '@/core/player-roster';
+import { isValidGameRoster, normalizePlayerNames, movePlayerInRoster } from '@/core/player-roster';
 import { resolveNativeBackAction } from '@/core/navigation';
 import { pickSurpriseGame } from '@/core/game-discovery';
 import { playUiSound, resolveUiSoundCue, resolveHapticCue, startThemeAmbience, stopThemeAmbience } from '@/core/sound';
@@ -36,7 +36,7 @@ function parseSavedSession(value:unknown):Session|null {
  const game=GAMES.find(item=>item.id===raw.gameId);
  if(raw.schema!==1||typeof raw.sessionId!=='string'||!raw.sessionId.trim()||!game||!Array.isArray(raw.players))return null;
  const players=raw.players.filter((player):player is Player=>!!player&&typeof player==='object'&&typeof (player as Player).id==='string'&&typeof (player as Player).name==='string').map(player=>({id:player.id,name:player.name}));
- if(players.length<game.minPlayers||players.length>game.maxPlayers||players.some(player=>!player.name.trim())||new Set(players.map(player=>player.id)).size!==players.length)return null;
+ if(!isValidGameRoster(game,players))return null;
  return {sessionId:raw.sessionId,game,players,landscapeForDraw:raw.landscapeForDraw===true};
 }
 function serializeSession(session:Session):SavedSession {
@@ -234,8 +234,7 @@ export function App():JSX.Element {
  const startGame=(landscapeForDraw:boolean)=>{
   if(!selected)return;
   const clean=players.map(player=>({...player,name:player.name.trim()}));
-  const names=clean.map(player=>playerScoreKey(player.name));
-  const valid=clean.length>=selected.minPlayers&&clean.every(player=>player.name.length>0)&&new Set(names).size===names.length;
+  const valid=isValidGameRoster(selected,clean);
   setInvalid(!valid);
   if(!valid)return;
   setTournament(current=>registerTournamentPlayers(current,clean.map(player=>player.name)));

@@ -64,6 +64,11 @@ for (const layout of layouts) {
     await expect(page.locator('html')).toHaveAttribute('dir', layout.language === 'ar' ? 'rtl' : 'ltr');
     await expect(page.locator('.home-v3-game-card')).toHaveCount(4);
     await expect(page.locator('.home-v3-player-count')).toHaveCount(0);
+    const images = await page.locator('.home-v3-game-card img').evaluateAll(async list => {
+      await Promise.all(list.map(image => image.decode()));
+      return list.map(image => ({ width: image.naturalWidth, height: image.naturalHeight }));
+    });
+    expect(images.every(image => image.width === 640 && image.height === 960)).toBe(true);
     await settle(page);
     const metrics = await checkLayout(page);
     expect(metrics.columns).toBe(layout.columns);
@@ -84,7 +89,7 @@ test('Arabic setup keeps the player counter ordered and inside a 360px viewport'
   assertNoErrors();
 });
 
-test('each game reveals its own player range only after selection', async ({ page }) => {
+test('each game reveals its own player range and matched cover only after selection', async ({ page }) => {
   const assertNoErrors = watchErrors(page);
   await page.setViewportSize({ width: 412, height: 915 });
   await page.goto('/');
@@ -94,7 +99,11 @@ test('each game reveals its own player range only after selection', async ({ pag
     const game = games[index]!;
     if (index >= 4) await page.locator('.home-v3-pagination button').nth(1).click();
     await expect(page.locator('.home-v3-player-count')).toHaveCount(0);
-    await page.locator('.home-v3-game-card').nth(index % 4).click();
+    const card = page.locator('.home-v3-game-card').nth(index % 4);
+    const cardArt = card.locator('img');
+    await expect(cardArt).toHaveAttribute('src', `/games/artwork/${game.id}.svg`);
+    await cardArt.evaluate(image => image.decode());
+    await card.click();
     const setup = page.locator('.setup-screen');
     await expect(setup).toHaveAttribute('data-game-id', game.id);
     await expect(setup).toHaveAttribute('data-min-players', String(game.min));
@@ -102,6 +111,9 @@ test('each game reveals its own player range only after selection', async ({ pag
     await expect(page.locator('.setup-player-count')).toHaveText(`${game.min} / ${game.max}`);
     await expect(page.locator('.setup-hint')).toContainText(`Min: ${game.min}`);
     await expect(page.locator('.setup-hint')).toContainText(`Max: ${game.max}`);
+    const setupArt = page.locator('.setup-screen .game-art img');
+    await expect(setupArt).toHaveAttribute('src', `/games/artwork/${game.id}.svg`);
+    await setupArt.evaluate(image => image.decode());
     await page.locator('.fable-topbar-back').click();
     await expect(page.locator('.home-screen-v3')).toBeVisible();
   }

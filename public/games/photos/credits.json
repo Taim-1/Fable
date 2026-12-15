@@ -1,9 +1,95 @@
 {
-  "generatedAt": "2026-12-15T16:16:32.930Z",
-  "license": "Unsplash License",
-  "downloadPolicy": "Untouched full-resolution JPEG masters are archived in assets/photo-originals. FABLE bundles local 1600px WebP display copies (quality 88) and 640px responsive copies (quality 82), both fit=max without cropping, to reduce mobile decoding and memory use.",
-  "note": "Only local WebP display files are packaged in the APK. Original JPEG masters remain archived in the repository. No photo is loaded from a remote server during app use.",
+  "artworkVersion": 3,
+  "note": "The eight game covers are original FABLE vector illustrations bundled locally. Existing brand-photo attribution is preserved below.",
   "photos": [
+    {
+      "gameId": "mafia",
+      "appFile": "public/games/artwork/mafia.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "A secret-role mystery table surrounded by shadowy silhouettes and glowing cards.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "outside",
+      "appFile": "public/games/artwork/outside.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "A lone traveler follows a branching path through a mountain landscape.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "who",
+      "appFile": "public/games/artwork/who.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "A person faces a luminous mirror, reflecting the theme of identity.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "word",
+      "appFile": "public/games/artwork/word.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "Wooden letter tiles and an open notebook sit on a warmly lit desk.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "charades",
+      "appFile": "public/games/artwork/charades.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "A performer acts on a theater stage beneath a focused spotlight.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "most-likely",
+      "appFile": "public/games/artwork/most-likely.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "Friends point and laugh together around a party table.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "word-chain",
+      "appFile": "public/games/artwork/word-chain.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "A winding chain of linked word tiles glows across a dark surface.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
+    {
+      "gameId": "draw",
+      "appFile": "public/games/artwork/draw.svg",
+      "source": "Original FABLE vector illustration",
+      "alt": "A hand sketches in an open drawing book with a pencil.",
+      "dimensions": {
+        "width": 640,
+        "height": 960
+      },
+      "format": "SVG"
+    },
     {
       "originalFile": "assets/photo-originals/games/mafia.jpg",
       "appFile": "public/games/photos/mafia.webp",

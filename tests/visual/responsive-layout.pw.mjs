@@ -102,7 +102,8 @@ test('Arabic game setup keeps player controls visible on a narrow phone', async 
   await page.locator('.home-v3-game-card').first().click();
   await expect(page.locator('.setup-screen')).toBeVisible();
   await expect(page.locator('.player-input-row').first()).toBeVisible();
-  await expect(page.locator('.player-order-button svg path')).toHaveCount(2);
+  const playerRows = await page.locator('.player-input-row').count();
+  await expect(page.locator('.player-order-button svg path')).toHaveCount(playerRows * 2);
   const metrics = await page.evaluate(() => ({
     viewportWidth: window.innerWidth,
     documentWidth: document.documentElement.scrollWidth,

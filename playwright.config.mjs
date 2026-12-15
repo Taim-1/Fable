@@ -4,7 +4,7 @@ const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: './tests/visual',
-  testMatch: '**/*.spec.mjs',
+  testMatch: '**/*.pw.mjs',
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

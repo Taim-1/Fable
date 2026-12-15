@@ -26,7 +26,7 @@ export function GameArt({
         alt=""
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        fetchpriority={priority ? 'high' : 'auto'}
+        fetchPriority={priority ? 'high' : 'auto'}
         draggable={false}
       />
     </span>

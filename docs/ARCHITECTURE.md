@@ -1,0 +1,77 @@
+# FABLE Architecture
+
+## Product constraints
+
+- Exactly two play modes: Pass & Play and Local Wi-Fi.
+- The installed app works offline; LAN traffic is limited to the local game room.
+- No accounts, remote game servers, online matchmaking, voice chat, bots, ads, analytics, or tracking.
+- Arabic-first UI with Arabic, English, French, and Spanish translations.
+- Portrait is the default orientation; the user may enable landscape support in Settings.
+- Existing game rules must not change without explicit approval.
+
+## Approved product decisions
+
+- Home hero direction: Skycity, a distinctive celestial city above a lake.
+- Brand: FABLE's violet F mark, deep navy, violet/blue lighting, cinematic local artwork.
+- Hero tagline: a new line without a game count; proposed copy is "Play Together. Create Memories." and is not yet a shipped translation.
+- LAN topology: one authoritative host; other devices are clients.
+- Mafia moderator: both automatic in-app moderation and external moderator modes.
+- Imposter Draw: one continuous stroke per player by default.
+- Orientation: portrait by default, with optional landscape.
+
+## Target architecture
+
+### Game engine
+
+Each game will expose one pure engine contract:
+
+- `init(config, rng) -> state`
+- `reduce(state, action, ctx{seat, now}) -> Result<state>`
+- `view(state, viewer) -> ViewModel`
+
+Engines must not access React, browser storage, clocks, network APIs, or ambient randomness. Random choices are seeded at initialization and represented in serializable state where future transitions depend on them. The host supplies authoritative timestamps.
+
+### Seats
+
+A seat is a player position owned by a device. A device may own multiple seats. Seat identity is distinct from device identity and display name.
+
+### Transport
+
+- `LocalTransport`: in-process implementation for Pass & Play.
+- `LanTransport`: future host-authoritative Android LAN implementation.
+- `DevTransport`: future deterministic test transport for multiple simulated devices.
+
+A transport never exposes raw engine state to UI consumers. It returns viewer-specific projections and accepts seat-scoped actions.
+
+### Incremental migration
+
+1. Introduce the shared engine, seat, result, and transport contracts.
+2. Use LocalTransport as the first adapter without changing existing session screens.
+3. Migrate one simple game at a time, beginning with Word Chain after the contracts are reviewed.
+4. Keep old UI behavior as a compatibility adapter while comparing old and new outcomes.
+5. Add per-viewer secret-leak tests before migrating hidden-information games.
+6. Migrate Mafia only after the permission model is covered by tests.
+7. Add Imposter Draw as a new engine using vector strokes.
+
+## Current implementation baseline
+
+- React 18, TypeScript 5.7, Vite 5, Capacitor 6.
+- Eight existing games; Imposter Draw is not yet in the catalog.
+- GameSession is already a lazy-loading router.
+- StandardGameSession and MafiaSession still contain substantial orchestration and UI logic.
+- DrawingBoard uses Canvas2D and ImageData snapshots.
+- Storage uses localStorage with native Preferences mirroring and additional IndexedDB support.
+- No production LAN transport exists.
+
+## Security invariants
+
+- The host is the sole authority for LAN state transitions.
+- Clients send intents, never authoritative state mutations.
+- Each viewer receives only its own ViewModel.
+- Hidden information must not be included in broadcasts, snapshots, logs, or error messages.
+- Every inbound LAN message will be schema-validated, size-limited, rate-limited, and version-checked.
+- No external network destination is permitted at runtime.
+
+## Serialization
+
+Engine state must be JSON-compatible and versioned by a persistence envelope. Serialization and migration are explicit; malformed or unknown versions must not silently overwrite recoverable data.

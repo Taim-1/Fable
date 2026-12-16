@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GameEngine, Seat } from "@/core/game-engine";
+import type { GameEngine } from "@/core/game-engine";
 import { LocalTransport } from "@/core/local-transport";
 import { createViewerForDevice } from "@/core/seat";
-import type { GameViewer } from "@/core/seat";
+import type { GameViewer, Seat } from "@/core/seat";
 
 interface State {
   readonly count: number;

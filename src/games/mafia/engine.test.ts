@@ -245,6 +245,75 @@ describe("Mafia pure engine", () => {
     });
   });
 
+  it("keeps a Mafia kill target alive when a Doctor protects that player", () => {
+    let state = playAllRoleCards(create(6, "pass", counts({ doctors: 1 }), () => 0.21));
+    const begin = roomAct(state, { type: "begin-night" });
+    if (!begin.ok) throw new Error(begin.error.message);
+    state = begin.value;
+    const killer = state.nightKillerId!;
+    const target = state.aliveIds.find(id => !mafiaIds(state).includes(id))!;
+    state = handoffAndAct(state, { type: "submit-mafia-kill", targetId: target }, killer);
+    expect(state.phase).toBe("doctor-handoff");
+    const doctor = state.assignments.find(item => item.role === "doctor")!.playerId;
+    state = handoffAndAct(state, { type: "submit-doctor-target", targetId: target }, doctor);
+    expect(state.phase).toBe("day-report");
+    expect(state.aliveIds).toContain(target);
+    expect(state.nightSaved).toBe(true);
+  });
+
+  it("removes both the Sniper and a non-Mafia target when the shot is wrong", () => {
+    const initial = create(6, "pass", counts({ snipers: 1 }), () => 0.31);
+    const sniper = initial.assignments.find(item => item.role === "sniper")!.playerId;
+    const target = initial.players.find(player =>
+      player.id !== sniper && !mafiaIds(initial).includes(player.id),
+    )!.id;
+    const shotState: MafiaState = {
+      ...initial,
+      phase: "sniper-action",
+      sniperIdsForNight: [sniper],
+      sniperIndex: 0,
+    };
+    const result = act(shotState, { type: "submit-sniper-shot", targetId: target }, sniper);
+    expect(result).toMatchObject({ ok: true, value: { phase: "day-report", nightSaved: false } });
+    if (!result.ok) return;
+    expect(result.value.aliveIds).not.toContain(sniper);
+    expect(result.value.aliveIds).not.toContain(target);
+    expect(result.value.sniperUsedIds).toContain(sniper);
+  });
+
+  it("chains the Boss revenge into the Good Boy choice and allows no follow-up elimination", () => {
+    const initial = create(6, "external", counts({ goodBoys: 1 }));
+    const boss = initial.assignments.find(item => item.role === "mafia-boss")!.playerId;
+    const goodBoy = initial.assignments.find(item => item.role === "good-boy")!.playerId;
+    const alive = initial.aliveIds.filter(id => id !== boss);
+    const pending: MafiaState = {
+      ...initial,
+      phase: "boss-revenge-action",
+      aliveIds: alive,
+      pendingEliminations: [{ playerId: boss, ability: "boss-revenge" }],
+      eliminationContinuation: "day-report",
+      lastEliminatedIds: [boss],
+    };
+    const revenge = roomAct(pending, { type: "resolve-elimination", targetId: goodBoy });
+    expect(revenge).toMatchObject({
+      ok: true,
+      value: {
+        phase: "good-boy-action",
+        pendingEliminations: [{ playerId: goodBoy, ability: "good-boy" }],
+      },
+    });
+    if (!revenge.ok) return;
+    const noFollowUp = roomAct(revenge.value, { type: "resolve-elimination", targetId: null });
+    expect(noFollowUp).toMatchObject({
+      ok: true,
+      value: {
+        phase: "result",
+        winner: "town",
+        aliveIds: alive.filter(id => id !== goodBoy),
+      },
+    });
+  });
+
   it("claims the winning side's award only once and keeps state JSON-compatible", () => {
     const initial = create(5);
     const winnerIds = initial.assignments.filter(item =>

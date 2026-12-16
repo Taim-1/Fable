@@ -128,6 +128,7 @@ export const modeCopy: Record<Language, {
   goodBoyNobody: string;
   sniperSkip: string;
   voteResultScript: string;
+  moderatorReturnPrompt: string;
   resultScript: string;
   silencerFallback: string;
   killTargetLabel: string;
@@ -161,6 +162,7 @@ export const modeCopy: Record<Language, {
     dayScript: 'أعلن انتهاء الليل، اقرأ نتيجة الليل واسم من تم تسكيته، ثم اطلب من الجميع فتح أعينهم وابدأوا النقاش.',
     voteScript: 'مرّر الهاتف لكل مواطن حي والقائد الجيد على حدة ليختار صوته سراً. لا تنظر إلى الهدف الذي اختاره ولا تسجّل اسمه؛ الأصوات الفردية مخفية ولا تظهر إلا النتيجة النهائية. المسكّت يستطيع التصويت بصمت.',
     voteResultScript: 'أعلن نتيجة التصويت النهاري: إذا كان هناك لاعب متصدر وحده، اذكر اسمه ودوره؛ وإذا تعادل أعلى عدد من الأصوات، أعلن أن أحداً لم يخرج.',
+    moderatorReturnPrompt: 'انتهى التصويت. أعد الهاتف إلى الحكم الخارجي ليُراجع النتيجة.',
     resultScript: 'انتهت الجولة. أعلن الفريق الفائز، ثم راجع الأدوار وحالة كل لاعب والنقاط النهائية.',
     silencerFallback: 'إذا لم يبقَ شيخ المافيا ولا مافيا عادية، تتولى مافيا التسكيت اختيار القتل، ثم تختار هدفاً منفصلاً للتسكيت.',
     killTargetLabel: 'هدف القتل',
@@ -195,6 +197,7 @@ export const modeCopy: Record<Language, {
     dayScript: 'Announce that night is over, read the night result and any silenced player, then ask everyone to open their eyes and begin discussion.',
     voteScript: 'Hand the phone to each living Citizen and the Good Leader one at a time to cast a private ballot. Do not look at or record their selected target; individual ballots stay hidden and only the final outcome is shown. Silenced players may vote silently.',
     voteResultScript: 'Announce the daytime vote result: name and reveal the role of a sole top-voted player, or announce that nobody is eliminated in a tie.',
+    moderatorReturnPrompt: 'Voting is complete. Return the phone to the external moderator to review the result.',
     resultScript: 'The match is over. Announce the winning team, then review every role, player status, and final score.',
     silencerFallback: 'If no Boss or regular Mafia member remains, the Silencer Mafia chooses the night kill and then makes a separate silence choice.',
     killTargetLabel: 'Night kill target',
@@ -229,6 +232,7 @@ export const modeCopy: Record<Language, {
     dayScript: 'Annoncez la fin de la nuit, lisez son résultat et le nom de la personne réduite au silence, puis demandez à tous d’ouvrir les yeux.',
     voteScript: 'Passez le téléphone à chaque Citoyen vivant et au Bon chef, un par un, pour qu’ils votent en privé. Ne regardez pas et ne notez pas leur cible : les bulletins individuels restent cachés et seul le résultat final est affiché. Une personne réduite au silence peut voter sans parler.',
     voteResultScript: 'Annoncez le résultat du vote : révélez le nom et le rôle du seul joueur en tête, ou annoncez qu’une égalité n’élimine personne.',
+    moderatorReturnPrompt: 'Le vote est terminé. Rendez le téléphone à l’arbitre externe pour qu’il examine le résultat.',
     resultScript: 'La partie est terminée. Annoncez l’équipe gagnante, puis vérifiez tous les rôles, l’état des joueurs et le score final.',
     silencerFallback: 'S’il ne reste ni Chef ni Mafieux ordinaire, le Mafieux silencieux choisit la victime, puis choisit séparément une personne à réduire au silence.',
     killTargetLabel: 'Cible du meurtre',
@@ -263,6 +267,7 @@ export const modeCopy: Record<Language, {
     dayScript: 'Anuncia el final de la noche, lee el resultado y quién ha sido silenciado, y pide a todos que abran los ojos.',
     voteScript: 'Pasa el teléfono a cada Ciudadano vivo y al Buen líder, uno por uno, para que voten en privado. No mires ni registres su objetivo: los votos individuales permanecen ocultos y solo se muestra el resultado final. Los jugadores silenciados pueden votar sin hablar.',
     voteResultScript: 'Anuncia el resultado de la votación: revela el nombre y rol de quien tenga más votos en solitario, o explica que un empate no elimina a nadie.',
+    moderatorReturnPrompt: 'La votación ha terminado. Devuelve el teléfono al moderador externo para que revise el resultado.',
     resultScript: 'La partida ha terminado. Anuncia el equipo ganador y revisa todos los roles, el estado de los jugadores y la puntuación final.',
     silencerFallback: 'Si ya no quedan Jefe ni miembros de la Mafia normal, la Mafia Silenciadora elige a quién eliminar y después elige por separado a quién silenciar.',
     killTargetLabel: 'Objetivo del asesinato',

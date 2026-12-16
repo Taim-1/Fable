@@ -469,6 +469,9 @@ describe('FABLE game flows — start to a round result', () => {
       }
       await clickButton(copy.submit);
     }
+    expect(await screen.findByRole('heading', { level: 2, name: 'Voting is complete. Return the phone to the external moderator to review the result.' })).toBeTruthy();
+    expect(container.querySelector('.moderator-console')).toBeNull();
+    await clickButton(copy.continue);
     expect(await screen.findByRole('heading', { level: 2, name: weightedTarget + ' · ' + copy.eliminated + ' · Citizen' })).toBeTruthy();
     expect(container.querySelector('.moderator-console')).toBeTruthy();
     const moderatorLog = container.querySelector('.moderator-action-log')?.textContent ?? '';

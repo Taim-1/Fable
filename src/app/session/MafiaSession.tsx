@@ -43,7 +43,7 @@ type Phase =
   | 'detective-handoff' | 'detective-action' | 'detective-result'
   | 'sniper-handoff' | 'sniper-action' | 'leader-handoff' | 'leader-reveal'
   | 'boss-revenge-handoff' | 'boss-revenge-action' | 'good-boy-handoff' | 'good-boy-action'
-  | 'day-report' | 'day-discussion' | 'vote-handoff' | 'vote' | 'vote-result' | 'result';
+  | 'day-report' | 'day-discussion' | 'vote-handoff' | 'vote' | 'moderator-return' | 'vote-result' | 'result';
 type ModeratorMode = 'pass' | 'external';
 type RoleCountKey = keyof MafiaRoleCounts;
 
@@ -115,6 +115,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
   const [voterIndex, setVoterIndex] = useSessionState(sessionId,'mafia.voter-index',0);
   const [voteTarget, setVoteTarget] = useSessionState(sessionId,'mafia.vote-target','');
   const [goodLeaderDeclaredAloud, setGoodLeaderDeclaredAloud] = useSessionState(sessionId,'mafia.good-leader-declared-aloud',false);
+  const [moderatorReturnDestination, setModeratorReturnDestination] = useSessionState<'vote-result' | 'result' | null>(sessionId,'mafia.moderator-return-destination',null);
   const [votes, setVotes] = useSessionState<readonly string[]>(sessionId,'mafia.votes',[]);
   const [voteVoters, setVoteVoters] = useSessionState<readonly string[]>(sessionId,'mafia.vote-voters',[]);
   const [round, setRound] = useSessionState(sessionId,'mafia.round',1);
@@ -217,12 +218,17 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setAlive(survivors);
     setDayResult(message);
     const outcome = determineMafiaWinner(roles, survivors);
+    const destination = outcome ? 'result' : continuation;
     if (outcome) {
       setWinner(outcome);
       awardMafiaWinner(outcome, survivors);
-      setPhase('result');
+    }
+    if (moderatorMode === 'external' && continuation === 'vote-result') {
+      setModeratorReturnDestination(destination);
+      setPhase('moderator-return');
     } else {
-      setPhase(continuation);
+      setModeratorReturnDestination(null);
+      setPhase(destination);
     }
   };
 
@@ -244,8 +250,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     if (queue.length) {
       const first = queue[0]!;
       const handoff: Phase = first.ability === 'boss-revenge' ? 'boss-revenge-handoff' : 'good-boy-handoff';
-      const action: Phase = first.ability === 'boss-revenge' ? 'boss-revenge-action' : 'good-boy-action';
-      setPhase(phaseForAction(handoff, action));
+      setPhase(handoff);
     } else {
       finishAfterEliminationAbilities(survivors, message, continuation);
     }
@@ -277,8 +282,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     if (remaining.length) {
       const next = remaining[0]!;
       const handoff: Phase = next.ability === 'boss-revenge' ? 'boss-revenge-handoff' : 'good-boy-handoff';
-      const action: Phase = next.ability === 'boss-revenge' ? 'boss-revenge-action' : 'good-boy-action';
-      setPhase(phaseForAction(handoff, action));
+      setPhase(handoff);
       return;
     }
     setPendingEliminations([]);
@@ -317,6 +321,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setEliminationTarget('');
     setEliminationMessage('');
     setEliminationContinuation('day-report');
+    setModeratorReturnDestination(null);
     setDayResult('');
     setWinner(null);
     setVoterIndex(0);
@@ -587,6 +592,11 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
         phase !== 'vote' &&
         phase !== 'leader-handoff' &&
         phase !== 'leader-reveal' &&
+        phase !== 'boss-revenge-handoff' &&
+        phase !== 'boss-revenge-action' &&
+        phase !== 'good-boy-handoff' &&
+        phase !== 'good-boy-action' &&
+        phase !== 'moderator-return' &&
         <aside className="moderator-console">
         <div className="moderator-console-heading"><span className="eyebrow">{setupCopy.moderatorTitle}</span><span className="moderator-console-stage">{stageLabel} · {round}</span></div>
         <p>{setupCopy.moderatorBody}</p>
@@ -841,6 +851,17 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
         <div className="choice-list">{activePlayers.filter(player => player.id !== currentVoter?.id).map(player => <button key={player.id} className={voteTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setVoteTarget(player.id)}><span>{player.name}</span><i>{voteTarget === player.id ? '✓' : ''}</i></button>)}</div>
         <button type="button" className={voteTarget === NO_ELIMINATION_TARGET ? 'choice selected' : 'choice'} onClick={() => setVoteTarget(NO_ELIMINATION_TARGET)}>{setupCopy.noElimination}</button>
         <button className="primary-button" disabled={!voteTarget} onClick={castVote}>{copy.submit}</button>
+      </div>}
+
+      {phase === 'moderator-return' && <div className="session-card moderator-return-card">
+        <span className="eyebrow">{setupCopy.moderatorTitle}</span>
+        <h2>{setupCopy.moderatorReturnPrompt}</h2>
+        <p>{copy.private}</p>
+        <button className="primary-button" onClick={() => {
+          const destination = moderatorReturnDestination ?? 'vote-result';
+          setModeratorReturnDestination(null);
+          setPhase(destination);
+        }}>{copy.continue}</button>
       </div>}
 
       {phase === 'vote-result' && <div className="session-card">

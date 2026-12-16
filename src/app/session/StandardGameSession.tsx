@@ -20,6 +20,13 @@ import {
   submitWordChainSession,
 } from '@/games/word-chain/session-adapter';
 import type { WordChainState } from '@/games/word-chain/engine';
+import {
+  createMostLikelySession,
+  getMostLikelySessionView,
+  restoreMostLikelySession,
+  submitMostLikelyVote,
+} from '@/games/most-likely/session-adapter';
+import type { MostLikelyState } from '@/games/most-likely/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -74,6 +81,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const chainSubmissionKey=useRef<string|null>(null);
  const [chainWords,setChainWords]=useSessionState<readonly string[]>(sessionId,'standard.chain-words',[]);
  const [wordChainEngineState,setWordChainEngineState]=useSessionState<WordChainState|null>(sessionId,'standard.word-chain-engine-state',null);
+ const [mostLikelyEngineState,setMostLikelyEngineState]=useSessionState<MostLikelyState|null>(sessionId,'standard.most-likely-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -114,7 +122,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(game.id==='outside'){const next=features.rules.outside!.selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=features.rules.who!.selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -216,7 +224,20 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=features.rules.draw!.selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
-  if(game.id==='most-likely'){voteSubmissionPending.current=false;setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
+  if(game.id==='most-likely'){
+   const initialized=createMostLikelySession(players);
+   if(!initialized.ok){
+    setError(copy.choose);
+    setResult(copy.choose);
+    setPhase('result');
+    return;
+   }
+   setMostLikelyEngineState(initialized.value);
+   voteSubmissionPending.current=false;
+   setVotes([]);setVoteIndex(0);setVoteChoice(null);
+   setPhase('vote-handoff');
+   return;
+  }
   if(game.id==='word-chain'){
    const firstWord=challenge?.title[language]??'';
    const initialized=createWordChainSession(players,language,firstWord);
@@ -267,8 +288,75 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const castVote=()=>{
   if(voteChoice===null||voteSubmissionPending.current)return;
   voteSubmissionPending.current=true;
-  const next=[...votes,voteChoice];setVotes(next);setVoteChoice(null);
-  if(voteIndex<players.length-1){setVoteIndex(index=>index+1);setPhase('vote-handoff');return;}
+
+  if(game.id==='most-likely'){
+   const restoredState=mostLikelyEngineState
+    ?{ok:true as const,value:mostLikelyEngineState}
+    :restoreMostLikelySession(players,votes);
+   if(!restoredState.ok){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+
+   const engineState=restoredState.value;
+   const voterSeat=engineState.seats[engineState.currentSeatIndex];
+   const voterPlayer=voterSeat
+    ?players.find(player=>player.id===voterSeat.playerId)
+    :undefined;
+   const targetPlayer=players[voteChoice];
+   if(!voterSeat||!voterPlayer||!targetPlayer){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+
+   const transition=submitMostLikelyVote(
+    engineState,
+    voterPlayer.id,
+    targetPlayer.id,
+    Date.now(),
+   );
+   if(!transition.ok){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+
+   const nextState=transition.value;
+   const view=getMostLikelySessionView(nextState);
+   setMostLikelyEngineState(nextState);
+   setVotes([...votes,voteChoice]);
+   setVoteChoice(null);
+   setVoteIndex(nextState.currentSeatIndex);
+   setError('');
+
+   if(view.phase==='voting'){
+    setPhase('vote-handoff');
+    return;
+   }
+
+   const winnerId=view.winnerSeatIds.length===1?view.winnerSeatIds[0]:undefined;
+   const winner=winnerId?players.find(player=>player.id===winnerId):undefined;
+   const points=winner?Math.max(1,view.votesForWinner):0;
+   setScore(points);
+   if(winner)onAward(winner.name,points,'most-likely');
+   setResult(winner
+    ?(language==='ar'?'الأغلب هو '+winner.name:language==='fr'?winner.name+' est le plus choisi':language==='es'?winner.name+' recibió más votos':winner.name+' got the most votes')
+    :copy.tie);
+   setPhase('result');
+   return;
+  }
+
+  const next=[...votes,voteChoice];
+  setVotes(next);
+  setVoteChoice(null);
+  if(voteIndex<players.length-1){
+   setVoteIndex(index=>index+1);
+   setPhase('vote-handoff');
+   return;
+  }
+
   if(game.id==='outside'){
    const outcome=features.rules.outside!.resolveOutsiderVote(next,outsiderIndex);
    if(outcome.caught){
@@ -278,14 +366,10 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     });
     setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');
    }
-   else{if(!outcome.tie){onAward(players[outsiderIndex]?.name??'',2,'outside');setScore(2);}setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');}
-  }else if(game.id==='most-likely'){
-   const tally=features.rules.mostLikely!.tallyMostLikelyVotes(next,players.length);
-   const winner=tally.winners.length===1?players[tally.winners[0]!] : undefined;
-   setScore(winner?tally.votesForWinner:0);
-   if(winner)onAward(winner.name,Math.max(1,tally.votesForWinner),'most-likely');
-   setResult(winner?(language==='ar'?'الأغلب هو '+winner.name:language==='fr'?winner.name+' est le plus choisi':language==='es'?winner.name+' recibió más votos':winner.name+' got the most votes'):copy.tie);
-   setPhase('result');
+   else{
+    if(!outcome.tie){onAward(players[outsiderIndex]?.name??'',2,'outside');setScore(2);}
+    setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');
+   }
   }else{
    setResult(copy.result);setPhase('result');
   }

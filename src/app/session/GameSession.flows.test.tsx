@@ -126,7 +126,7 @@ describe('FABLE game flows — start to a round result', () => {
     expect(screen.getByRole('button', { name: /Start a fresh game night/ })).toBeTruthy();
   });
 
-  it('completes Most Likely To with one vote from each player and a winner', async () => {
+  it('routes Most Likely votes through the engine, preserves self-voting, and persists the result', async () => {
     const players = makePlayers(3);
     renderSession('most-likely', players);
     await clickButton(copy.start);
@@ -138,6 +138,27 @@ describe('FABLE game flows — start to a round result', () => {
     }
 
     expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    await waitFor(() => {
+      const raw = localStorage.getItem(
+        'fable.v1.session-state.flow-most-likely.standard.most-likely-engine-state',
+      );
+      expect(raw).not.toBeNull();
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: {
+          readonly phase?: string;
+          readonly votes?: readonly string[];
+          readonly winnerSeatIds?: readonly string[];
+          readonly votesForWinner?: number;
+        };
+      };
+      expect(checkpoint.value).toMatchObject({
+        phase: 'ended',
+        votes: ['player-1', 'player-1', 'player-1'],
+        winnerSeatIds: ['player-1'],
+        votesForWinner: 3,
+      });
+    });
+
     await clickButton(copy.continueWithScore);
     expect(await screen.findByRole('button', { name: new RegExp('^' + escapePattern(copy.repeatCurrentGame)) })).toBeTruthy();
   });

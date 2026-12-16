@@ -135,11 +135,11 @@ describe("Word Chain engine", () => {
     });
   });
 
-  it("ends the round on a duplicate word", () => {
-    let state = initialize(makeSeats(2));
+  it("ends the round on a duplicate word after validating the required starting letter", () => {
+    let state = initialize(makeSeats(2), "elephant");
     const first = wordChainEngine.reduce(state, {
       type: "submit-word",
-      word: "elephant",
+      word: "tree",
     }, {
       seat: state.seats[0]!,
       now: 100,
@@ -150,7 +150,7 @@ describe("Word Chain engine", () => {
 
     const duplicate = wordChainEngine.reduce(state, {
       type: "submit-word",
-      word: "APPLE",
+      word: "ELEPHANT",
     }, {
       seat: state.seats[1]!,
       now: 200,

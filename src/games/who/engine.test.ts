@@ -196,7 +196,7 @@ describe("Who Am I? engine", () => {
     expect(act(state, state.identitySeatIndex, { type: "submit-guess", guess: "مدرسه" })).toMatchObject({
       ok: true, value: { score: 3 },
     });
-    expect(act(arabic.value, arabic.value.identitySeatIndex, { type: "submit-guess", guess: "anything" })).toMatchObject({
+    expect(act(arabic.value, (arabic.value.identitySeatIndex + 1) % arabic.value.seats.length, { type: "submit-guess", guess: "anything" })).toMatchObject({
       ok: false, error: { code: "not-authorized" },
     });
   });

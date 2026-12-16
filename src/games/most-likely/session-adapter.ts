@@ -1,6 +1,7 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult } from "@/core/game-engine";
 import type { GameViewer } from "@/core/seat";
+import { validateSeatAssignments } from "@/core/seat";
 import {
   mostLikelyEngine,
   type MostLikelyState,
@@ -84,6 +85,24 @@ export function submitMostLikelyVote(
   targetPlayerId: string,
   now: number,
 ): EngineResult<MostLikelyState> {
+  if (
+    !state ||
+    typeof state !== "object" ||
+    !Array.isArray(state.seats) ||
+    !Number.isSafeInteger(state.currentSeatIndex) ||
+    state.currentSeatIndex < 0 ||
+    state.currentSeatIndex >= state.seats.length ||
+    !validateSeatAssignments(state.seats).ok
+  ) {
+    return {
+      ok: false,
+      error: {
+        code: "invalid-state",
+        message: "The saved Most Likely session is not valid.",
+      },
+    };
+  }
+
   const voterSeat = state.seats[state.currentSeatIndex];
   if (!voterSeat || voterSeat.playerId !== voterPlayerId) {
     return {

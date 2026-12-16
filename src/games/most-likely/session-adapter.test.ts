@@ -122,6 +122,18 @@ describe("Most Likely session adapter", () => {
     });
   });
 
+  it("rejects a corrupted engine checkpoint without throwing", () => {
+    expect(submitMostLikelyVote(
+      { seats: null, currentSeatIndex: 0 } as unknown as import("./engine").MostLikelyState,
+      "player-1",
+      "player-2",
+      100,
+    )).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+  });
+
   it("restores an old index-based ballot checkpoint", () => {
     const restored = restoreMostLikelySession(
       makePlayers(3),

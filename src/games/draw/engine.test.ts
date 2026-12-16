@@ -65,8 +65,12 @@ describe("Draw & Guess engine", () => {
     const started = act(state, { type: "start-drawing" });
     expect(started).toMatchObject({ ok: true, value: { phase: "drawing" } });
     if (!started.ok) return;
-    expect(act(started.value, { type: "finish-drawing" })).toMatchObject({
-      ok: false, error: { code: "conflict" },
+    expect(drawEngine.reduce(
+      started.value,
+      { type: "finish-drawing" },
+      { seat: wrongSeat, now: 150 },
+    )).toMatchObject({
+      ok: false, error: { code: "not-authorized" },
     });
     const finished = act(started.value, { type: "finish-drawing" }, 200);
     expect(finished).toMatchObject({ ok: true, value: { phase: "review" } });
@@ -107,6 +111,9 @@ describe("Draw & Guess engine", () => {
     });
     const started = act(state, { type: "start-drawing" });
     if (!started.ok) return;
+    expect(act(started.value, { type: "start-drawing" })).toMatchObject({
+      ok: false, error: { code: "conflict" },
+    });
     const finished = act(started.value, { type: "finish-drawing" });
     if (!finished.ok) return;
     const result = act(finished.value, { type: "resolve-drawing", guessed: false });

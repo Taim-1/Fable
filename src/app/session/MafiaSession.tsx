@@ -218,17 +218,16 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setAlive(survivors);
     setDayResult(message);
     const outcome = determineMafiaWinner(roles, survivors);
-    const destination = outcome ? 'result' : continuation;
     if (outcome) {
       setWinner(outcome);
       awardMafiaWinner(outcome, survivors);
     }
     if (moderatorMode === 'external' && continuation === 'vote-result') {
-      setModeratorReturnDestination(destination);
+      setModeratorReturnDestination(outcome ? 'result' : 'vote-result');
       setPhase('moderator-return');
     } else {
       setModeratorReturnDestination(null);
-      setPhase(destination);
+      setPhase(outcome ? 'result' : continuation);
     }
   };
 

@@ -104,7 +104,7 @@ export type MafiaAction =
   | { readonly type: "skip-sniper-shot" }
   | { readonly type: "advance-day-report" }
   | { readonly type: "start-day-vote" }
-  | { readonly type: "submit-day-vote"; readonly targetId: string }
+  | { readonly type: "submit-day-vote"; readonly targetId: string; readonly declaredGoodLeaderAloud?: boolean }
   | { readonly type: "resolve-good-leader"; readonly reveal: boolean }
   | { readonly type: "resolve-elimination"; readonly targetId: string | null }
   | { readonly type: "advance-vote-result" }
@@ -117,8 +117,6 @@ export interface MafiaModeratorView {
   readonly doctorTargetIds: readonly string[];
   readonly investigationLog: readonly MafiaInvestigation[];
   readonly sniperShots: readonly { readonly sniperId: string; readonly targetId: string }[];
-  readonly voterIds: readonly string[];
-  readonly voteTargetIds: readonly string[];
   readonly pendingEliminations: readonly MafiaPendingElimination[];
 }
 export type MafiaViewPhase = MafiaPhase | "waiting-role" | "waiting-night" | "waiting-day";
@@ -134,7 +132,6 @@ export interface MafiaView {
   readonly privateMafiaTeammateIds: readonly string[];
   readonly privateInvestigationRole: MafiaRole | null;
   readonly availableTargetIds: readonly string[];
-  readonly availableVoterIds: readonly string[];
   readonly silencedForDayIds: readonly string[];
   readonly eliminatedIds: readonly string[];
   readonly voteProgress: number;
@@ -146,6 +143,8 @@ export interface MafiaView {
   readonly nightSaved: boolean;
   readonly canAdvanceHandoff: boolean;
   readonly canSubmitAction: boolean;
+  readonly canDeclareGoodLeaderAloud: boolean;
+  readonly goodLeaderDeclarationConfirmed: boolean;
   readonly isModerator: boolean;
   readonly moderator: MafiaModeratorView | null;
   readonly publicRoleAssignments: readonly MafiaAssignment[] | null;
@@ -692,32 +691,21 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
           (!state.aliveIds.includes(action.targetId) || action.targetId === actor)) {
           return fail("invalid-action", "A daytime vote must target another living player or choose no elimination.");
         }
+        if (action.declaredGoodLeaderAloud && roleOf(state, actor) !== "good-leader") {
+          return fail("invalid-action", "Only the Good Leader may confirm a verbal identity reveal.");
+        }
         const voterIds = [...state.voterIds, actor];
         const targetIds = [...state.voteTargetIds, action.targetId];
+        const revealedGoodLeaderIds = action.declaredGoodLeaderAloud
+          ? [...new Set([...state.revealedGoodLeaderIds, actor])]
+          : [...state.revealedGoodLeaderIds];
+        const ballotState = { ...state, voterIds, voteTargetIds: targetIds, revealedGoodLeaderIds };
         if (voterIds.length < eligible.length) {
-          next = { ...state, voterIds, voteTargetIds: targetIds, voterIndex: state.voterIndex + 1, phase: actionPhase(state, "vote-handoff", "vote") };
+          next = { ...ballotState, voterIndex: state.voterIndex + 1, phase: actionPhase(state, "vote-handoff", "vote") };
         } else {
-          const prompts = state.assignments
-            .filter(item => item.role === "good-leader" &&
-              state.aliveIds.includes(item.playerId) &&
-              targetIds.includes(item.playerId) &&
-              !state.revealedGoodLeaderIds.includes(item.playerId))
-            .map(item => item.playerId);
-          if (prompts.length) {
-            next = {
-              ...state,
-              voterIds,
-              voteTargetIds: targetIds,
-              pendingLeaderVote: { voterIds, targetIds },
-              leaderPromptIds: prompts,
-              leaderPromptIndex: 0,
-              phase: actionPhase(state, "leader-handoff", "leader-reveal"),
-            };
-          } else {
-            const resolved = resolveTownBallot({ ...state, voterIds, voteTargetIds: targetIds });
-            if (!resolved.ok) return resolved;
-            next = resolved.value;
-          }
+          const resolved = resolveTownBallot(ballotState);
+          if (!resolved.ok) return resolved;
+          next = resolved.value;
         }
         break;
       }
@@ -847,8 +835,6 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       doctorTargetIds: state.doctorTargetIds,
       investigationLog: state.investigationLog,
       sniperShots: state.sniperShots,
-      voterIds: state.voterIds,
-      voteTargetIds: state.voteTargetIds,
       pendingEliminations: state.pendingEliminations,
     } : null;
     const canAct = actorActive || moderator;
@@ -881,7 +867,6 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       privateMafiaTeammateIds: roleCardActive ? teammates : [],
       privateInvestigationRole: investigationRole,
       availableTargetIds: canAct ? targets : [],
-      availableVoterIds: canAct && (state.phase === "vote" || state.phase === "vote-handoff") ? eligibleVoters(state) : [],
       silencedForDayIds: ["day-report", "day-discussion", "vote-handoff", "vote", "vote-result"].includes(state.phase)
         ? [...state.silencedForDayIds]
         : [],
@@ -898,6 +883,20 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
         "sniper-handoff", "leader-handoff", "boss-revenge-handoff", "good-boy-handoff", "vote-handoff",
       ].includes(state.phase) && canAct,
       canSubmitAction: canAct && !state.phase.endsWith("handoff"),
+      canDeclareGoodLeaderAloud: Boolean(
+        canAct &&
+        state.phase === "vote" &&
+        actorId &&
+        roleOf(state, actorId) === "good-leader" &&
+        !state.revealedGoodLeaderIds.includes(actorId)
+      ),
+      goodLeaderDeclarationConfirmed: Boolean(
+        canAct &&
+        state.phase === "vote" &&
+        actorId &&
+        roleOf(state, actorId) === "good-leader" &&
+        state.revealedGoodLeaderIds.includes(actorId)
+      ),
       isModerator: moderator,
       moderator: moderatorView,
       publicRoleAssignments: state.phase === "result" || moderator ? state.assignments : null,

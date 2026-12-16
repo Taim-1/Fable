@@ -37,6 +37,10 @@ function roomAct(state: MafiaState, action: MafiaAction, now = 100) {
   const seat = state.moderatorMode === "external" ? state.moderatorSeat! : state.seats[0]!;
   return mafiaEngine.reduce(state, action, { seat, now });
 }
+function must(result: ReturnType<typeof mafiaEngine.reduce>): MafiaState {
+  if (!result.ok) throw new Error(result.error.message);
+  return result.value;
+}
 function playAllRoleCards(initial: MafiaState): MafiaState {
   const start = roomAct(initial, { type: "start-match" });
   if (!start.ok) throw new Error(start.error.message);
@@ -96,9 +100,9 @@ describe("Mafia pure engine", () => {
   });
 
   it("reveals role cards only to the active player", () => {
-    let state = roomAct(create(), { type: "start-match" }).value as MafiaState;
-    state = act(state, { type: "reveal-role" }, "p1").value as MafiaState;
-    state = act(state, { type: "confirm-role" }, "p1").value as MafiaState;
+    let state = must(roomAct(create(), { type: "start-match" }));
+    state = must(act(state, { type: "reveal-role" }, "p1"));
+    state = must(act(state, { type: "confirm-role" }, "p1"));
     const active = mafiaEngine.view(state, viewFor(seatFor(state, "p1")));
     const other = mafiaEngine.view(state, viewFor(seatFor(state, "p2")));
     expect(active.privateRole).toBe(state.assignments.find(item => item.playerId === "p1")!.role);
@@ -144,7 +148,8 @@ describe("Mafia pure engine", () => {
     expect(state.phase).toBe("detective-result");
     expect(mafiaEngine.view(state, viewFor(seatFor(state, detective))).privateInvestigationRole)
       .toBe(state.assignments.find(item => item.playerId === target)!.role);
-    expect(mafiaEngine.view(state, viewFor(seatFor(state, "p1"))).privateInvestigationRole).toBeNull();
+    const unrelated = state.players.find(player => player.id !== detective)!.id;
+    expect(mafiaEngine.view(state, viewFor(seatFor(state, unrelated))).privateInvestigationRole).toBeNull();
   });
 
   it("lets a living Silencer both kill and silence when the Boss and regular Mafia are gone", () => {

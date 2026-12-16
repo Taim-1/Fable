@@ -560,6 +560,8 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
           nightKillerId: killer,
           mafiaTargetId: null,
           silencedTargetIds: [],
+          silencedForDayIds: [],
+          nightSaved: false,
           silencerIndex: 0,
           doctorTargetIds: [],
           doctorIndex: 0,

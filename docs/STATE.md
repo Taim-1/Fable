@@ -91,8 +91,9 @@
 - Who Am I? engine and adapter tests cover 2–20 seats, non-repeating identity selection, one private reveal per non-subject seat, device-bound secret projections, five yes/no answers, normalized Arabic and Latin guesses, exact three-point scoring, authorization, duplicate-action rejection, legacy restoration, and malformed state rejection.
 - The Who Am I? session integration test verifies the full reveal → five questions → final guess flow and persisted engine result.
 - Guess the Word engine and adapter tests continue to cover the 4–20 player roster, alternating team assignment, correct/incorrect/timeout scoring, next-round score retention, turn authorization, and legacy checkpoint restoration.
-- The last full Android QA result before this migration is still the earlier 6,222,677-byte debug APK; Android QA for this Who Am I? code commit is being rebuilt separately. Do not treat either debug artifact as a production/store release.
-- Responsive Visual QA on this migration still fails the known layout assertions around bottom navigation overflow and the React `fetchPriority` warning; preserve assertions while fixing the layout issue.
+- Android QA on application-code commit `acc9209ea5aeb0c4c0da0f242f9ba3f0f873dbd7` passed the QA web build, Capacitor Android sync, Gradle debug APK build, APK inspection, and artifact upload.
+- Debug QA APK size: 6,224,219 bytes. Artifact: `FABLE-Android-DEBUG-QA`, ID `17045201816`; [download artifact](https://github.com/Taim-1/Fable/actions/runs/49895560539/artifacts/17045201816) · [run details](https://github.com/Taim-1/Fable/actions/runs/49895560539). This is a debug QA build for device testing, not a production/store release.
+- Responsive Visual QA still fails eight existing assertions across small phone/tablet layouts and Arabic setup, including bottom navigation viewport bounds and the React `fetchPriority` warning. Preserve assertions while fixing the layout and warning.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.

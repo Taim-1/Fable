@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import type { Language } from '@/domain/types';
-import { appendDrawingHistory } from '@/games/draw/rules';
+import { appendDrawingHistory } from '@/games/draw/history';
 import { screenCopy } from '@/i18n/screen-copy';
 
 export function DrawingBoard({onSnapshot,language}:{readonly onSnapshot:(image:string)=>void;readonly language:Language}):JSX.Element {

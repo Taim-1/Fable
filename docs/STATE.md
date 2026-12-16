@@ -78,7 +78,8 @@
 - Added legacy restore coverage for handoff, drawing, review, and result checkpoints, artist rotation persistence, secret/control projection tests, a drawing-history memory-bound test, and end-to-end persisted engine-result coverage.
 - Moved the eight-snapshot undo-history utility out of the removed legacy rules module and kept the existing toolbar, canvas snapshot, and undo/redo behavior unchanged.
 - Outside the Story has a pure engine and Pass & Play adapter. The engine owns deterministic no-repeat outsider selection, private handoffs, discussion/voting phases, ballots, caught/escaped/tied outcomes, scoring and the final guess. Viewer projections hide the word and outsider identity from unauthorized seats; legacy checkpoints are replayed into engine state.
-- StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer. CI verification of this integration is pending.
+- StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer.
+
 - Mafia remains on its existing session-level path.
 
 
@@ -95,7 +96,12 @@
 
 ## Verification on current application-code commit
 
-- CI on `e84785fd51983974f663cf6f8eae150d3a056efa`: TypeScript typecheck passed; 65/65 test files and 540/540 tests passed.
+- Current `main` head: `276fe6c019115e4d7b98e000cb88483949f406f0`.
+- CI quality checks on this head: TypeScript typecheck passed; 67/67 test files and 557/557 tests passed.
+- New Outside coverage includes 13 engine tests, 4 adapter tests, viewer-scoped private card checks, no-repeat selection, turn authorization, caught/escaped/tied scoring, final guessing, legacy checkpoint replay, and a complete StandardGameSession flow through voting and persisted engine result.
+- Android QA has not yet produced a successful APK for the Outside integration commit. The previous Android workflow stopped during tests before Gradle; an APK must be rebuilt after the next application-code changes.
+- Responsive Visual QA for the latest head is pending; the previously observed eight layout/warning failures remain open until a new report confirms otherwise.
+- Older baseline CI on `e84785fd51983974f663cf6f8eae150d3a056efa`: TypeScript typecheck passed; 65/65 test files and 540/540 tests passed.
 - Draw & Guess engine and adapter coverage includes the 3–18 player catalog range, non-repeating artist rotation, artist-seat authorization, device-scoped view controls, drawing/review/result phase rules, one-point/zero-point outcomes, legacy checkpoint restoration, and malformed state rejection.
 - Draw & Guess's session integration test verifies the 60-second drawing/review flow reaches the persisted engine result with the correct one-point award.
 - DrawingBoard retains its current Canvas2D drawing controls and eight-snapshot undo history; prompt and image data remain in session UI state rather than the engine.
@@ -116,8 +122,8 @@
 1. Complete visual QA repairs: investigate the off-viewport bottom navigation and correct the React fetchPriority warning without weakening layout checks.
 2. Add DevTransport for deterministic multi-device flow tests.
 3. Add generic engine persistence envelopes and recovery/migration tests across games.
-4. Migrate the remaining games one at a time without changing rules or user-visible behavior; Outside the Story and Mafia remain.
-5. Add secret-leak tests before migrating Mafia or implementing Imposter Draw.
+4. Migrate Mafia without changing its role rules, night sequence, moderator modes, ballot behavior, or scoring.
+5. Add role-specific secret-leak tests before wiring Mafia to a multi-device transport.
 6. Implement Imposter Draw with vector strokes and one stroke per player by default.
 7. Implement and device-test native Android and iOS LAN host/client adapters using the same protocol.
 8. Add runtime message schemas, limits, rate control, reconnection, and failure injection.
@@ -125,4 +131,4 @@
 
 ## Next step
 
-Continue Phase 1 by migrating the remaining games through the same engine contract. Six games now use pure engines: Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, and Draw & Guess. Outside the Story is the next low-risk migration candidate. Do not start LAN sockets or the next product phase until the remaining migrations, serialization, and secret-view tests have a reliable foundation.
+Continue Phase 1 by migrating Mafia through the same engine contract. Seven games now use pure engines: Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, Draw & Guess, and Outside the Story. Keep the existing rules, role flows, automatic/external moderator modes, and scoring unchanged. Do not start LAN sockets or the next product phase until Mafia's secret-view tests, generic persistence, and transport integration have a reliable foundation.

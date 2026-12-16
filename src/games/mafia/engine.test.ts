@@ -245,7 +245,11 @@ describe("Mafia pure engine", () => {
     const ineligible = initial.assignments.find(item => item.role === "doctor")!.playerId;
     if (ineligible !== voter) {
       expect(act(forced as MafiaState, { type: "submit-day-vote", targetId: eligible[1]! }, ineligible))
-        .toMatchObject({ ok: false, error: { code: "not-authoriz  it("lets the Good Leader privately confirm a verbal reveal on any ballot without being targeted", () => {
+        .toMatchObject({ ok: false, error: { code: "not-authorized" } });
+    }
+  });
+
+  it("lets the Good Leader privately confirm a verbal reveal on any ballot without being targeted", () => {
     const initial = create(6, "pass", counts({ goodLeaders: 1 }));
     const leader = initial.assignments.find(item => item.role === "good-leader")!.playerId;
     const citizens = initial.assignments.filter(item => item.role === "citizen").map(item => item.playerId);
@@ -435,10 +439,6 @@ describe("Mafia pure engine", () => {
     expect(moderatorView.moderator).not.toHaveProperty("voterIds");
     expect(moderatorView.moderator).not.toHaveProperty("voteTargetIds");
     expect(moderatorView.voteProgress).toBe(1);
-  });
-
-     },
-    });
   });
 
   it("keeps a Mafia kill target alive when a Doctor protects that player", () => {

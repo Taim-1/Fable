@@ -1,74 +1,89 @@
 # FABLE Project State
 
-## Repository baseline
+## Repository
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Previous baseline: 00e31d3e5791005a041b07244be2a5c690aa081f
-- Current phase 1 foundation commit: 9bdc2d637ea81e9f1c9973ead660f497e0272673
-- Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6
+- Current commit: d50267c4be5be15c66592685364aaf8ea597d6b1
+- Previous phase-one foundation: 9bdc2d637ea81e9f1c9973ead660f497e0272673
+- Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
-- iOS is now a planned first-class target; its project has not yet been added.
+- iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
 
 ## Approved product decisions
 
 - Exactly two play modes: Pass & Play and Local Wi-Fi.
-- Offline after installation; LAN traffic only between devices in one room.
-- No accounts, remote servers, online matchmaking, voice chat, bots, ads, analytics, or tracking.
-- Eight existing games must retain their rules; Imposter Draw is the ninth game.
+- The installed app works offline; LAN traffic is limited to the local game room.
+- No accounts, remote servers, online matchmaking, voice chat, bots, ads, analytics, tracking, or external runtime requests.
+- Eight existing games retain their existing rules; Imposter Draw is the ninth game.
 - Arabic-first with Arabic, English, French, and Spanish.
-- Skycity hero direction above a lake.
-- New hero tagline without a game count; wording remains open.
-- One authoritative LAN host; Android and iOS can each host or join.
-- Mafia supports automatic and external moderator modes.
+- Skycity above a lake is the approved home-hero direction.
+- The hero tagline must be original and must not contain a game count; final wording is not selected.
+- One authoritative host per LAN room; either Android or iOS can host or join.
+- A host device may own player seats, but host status never grants access to other players' private information.
+- Mafia supports automatic in-app moderation and external moderator modes.
 - Imposter Draw defaults to one continuous stroke per player.
-- Portrait default with optional landscape support.
+- Portrait is the default orientation, with optional landscape support.
 
 ## Existing implementation
 
 - GameSession is already a lazy-loading router.
-- StandardGameSession and MafiaSession contain substantial session orchestration.
+- StandardGameSession and MafiaSession still contain substantial session orchestration and UI logic.
 - DrawingBoard uses Canvas2D and ImageData snapshots.
-- Existing storage includes localStorage, Capacitor Preferences mirroring, and IndexedDB support.
+- Storage includes localStorage, Capacitor Preferences mirroring, and IndexedDB support.
 - Eight game IDs are currently in the catalog; Imposter Draw is not yet registered.
-- Initial GameEngine, Seat, GameViewer, GameTransport, and LocalTransport abstractions exist.
-- Word Chain has a first pure engine pilot; the current UI is not wired to it yet.
+- GameEngine, EngineResult, EngineContext, RandomSource, Seat, GameViewer, and GameTransport abstractions now exist.
+- LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field.
+- Word Chain has a pure engine pilot built on the existing rules module.
+- The existing Word Chain UI is not yet connected to the pilot engine.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
-
-## CI findings on commit 9bdc2d6
-
-- TypeScript typecheck: passed.
-- Unit tests: 446 passed, 1 failed. Failure was a test assumption that TypeScript's `private` field is absent at runtime; the implementation is being strengthened to use an ECMAScript private field.
-- Responsive visual QA: failed at the Playwright capture step; its exact assertion is pending separate investigation.
-- Android QA: stopped during web asset verification after the failing unit-test step; no APK was produced.
 
 ## Phase 1 progress
 
-- Added shared GameEngine and result contracts.
-- Added seat and viewer contracts with device-scoped seat validation.
-- Added viewer-scoped GameTransport contract.
-- Added hardened LocalTransport for Pass & Play; raw state stays in an ECMAScript private field.
-- Added initial Word Chain engine pilot using existing word rules.
-- Added engine, transport, seat, and serialization tests.
-- Updated architecture and protocol documents for cross-platform Android/iOS host/client interoperability.
-- Existing game screens and eight existing rule modules remain unchanged.
+- Added the shared game-engine contract with classified initialization and transition results.
+- Added safe JSON serialization, deserialization, and clone helpers for engine state.
+- Added Seat and GameViewer contracts, including exact device-to-seat authorization checks.
+- Added viewer-scoped GameTransport and a local in-process implementation.
+- Added LocalTransport tests for seat authorization, viewer projection, action rejection, timestamps, state isolation, and subscriber behavior.
+- Added Word Chain engine pilot and tests for player limits, valid and invalid actions, turn ownership, duplicate words, and state restoration.
+- Updated ARCHITECTURE.md and PROTOCOL.md for a platform-neutral protocol and symmetric Android/iOS host/client support.
+- No existing game's screen or rules module has been replaced; the current UI remains the compatibility path.
+- Corrected the Playwright .mjs fixture to use valid JavaScript instead of a TypeScript non-null assertion.
 
-## Known issues and validation status
+## Cross-platform LAN decision
 
-- Full typecheck passed on commit 9bdc2d6 before the follow-up hardening changes.
-- Unit tests have one known failure described above; the existing game rule tests passed in that run.
-- Responsive visual QA remains failed and unrelated to the engine contract until its Playwright report is inspected.
-- Android QA did not reach Gradle/APK build on the last run.
-- No local iOS/Xcode build has been run.
-- No LAN, hotspot, cross-platform, or device-level performance tests have been run.
+- The wire protocol and game rules are platform-neutral.
+- Android implementation will use a native Kotlin Capacitor plugin for host/client sockets and Android NSD discovery.
+- iOS implementation will use a native Swift Capacitor plugin with Apple's Network framework and Bonjour discovery.
+- Both platforms use the same service type, message framing, schema, version negotiation, authentication, rate limits, and viewer-safe projections.
+- Required compatibility matrix: Android host ↔ iOS client; iOS host ↔ Android client; Android ↔ Android; iOS ↔ iOS.
+- iOS Local Network permission and Bonjour declarations must be handled. Avoid multicast entitlement unless the chosen discovery approach specifically needs multicast/broadcast.
+- Android permission handling follows target SDK requirements. For target SDK 37/API 37 and above, ACCESS_LOCAL_NETWORK is required for broad direct LAN access; do not add or request it when targeting SDK 36 or lower.
+- Real router, hotspot, permissions, background, and cross-platform device tests remain pending.
+
+## Verification
+
+- On commit bb12b2c84ec1314aef25bc5db09f0fa238cc1472: TypeScript typecheck passed; 54/54 test files passed. Full production build was intentionally skipped because the complete Outside word library is not available.
+- On commit d50267c4be5be15c66592685364aaf8ea597d6b1: TypeScript typecheck passed in the active GitHub Actions run. The updated unit-test and responsive-visual workflows were still running when this state was recorded.
+- Responsive visual QA on bb12b2c failed before test execution because tests/visual/responsive-layout.pw.mjs contained TypeScript-only syntax. That syntax has been corrected on d50267c; the rerun is pending.
+- No successful Android APK build has been confirmed for the current phase-one changes.
+- No iOS/Xcode build has been run.
+- No LAN, hotspot, host/client cross-platform, or device-level performance tests have been run.
 - External-network blocking is not yet implemented or proven.
-- The first Word Chain engine is not yet integrated into the existing Word Chain UI.
+- The complete Outside source library (100,000 validated concepts) is not present; production build remains gated.
 
-## Next steps
+## Known issues and remaining work
 
-1. Re-run typecheck and unit tests after hardening LocalTransport.
-2. Integrate Word Chain behind a compatibility boundary and compare outcomes with the existing UI.
-3. Add DevTransport for multi-device flow tests.
-4. Add viewer secret-leak tests for hidden-information engines before migrating Mafia or implementing Imposter Draw.
-5. Add Android and iOS native LAN adapters using the same protocol.
-6. Add the iOS Capacitor platform only after pinning the matching Capacitor 6 iOS package and confirming Xcode/build requirements.
+1. Integrate the Word Chain engine with the current Word Chain UI through a compatibility boundary and compare outcomes.
+2. Add DevTransport for deterministic multi-device flow tests.
+3. Add generic engine persistence envelopes and migration/recovery tests.
+4. Migrate remaining games one at a time without changing rules or user-visible behavior.
+5. Add secret-leak tests before migrating Mafia or implementing Imposter Draw.
+6. Implement Imposter Draw with vector strokes and one stroke per player by default.
+7. Implement and device-test native Android and iOS LAN host/client adapters using the same protocol.
+8. Add runtime message schemas, limits, rate control, reconnection, and failure injection.
+9. Complete the word library, external-network protections, backup/privacy review, and visual QA.
+
+## Next step
+
+Continue Phase 1 by integrating the Word Chain engine into the existing Word Chain flow while preserving current behavior. Do not proceed to Phase 2 until the phase-one engine migration and its tests are complete.

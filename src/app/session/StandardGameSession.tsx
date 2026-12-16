@@ -56,6 +56,15 @@ import {
   submitWhoGuess,
 } from '@/games/who/session-adapter';
 import type { WhoState } from '@/games/who/engine';
+import {
+  createDrawSession,
+  finishDrawDrawing,
+  getDrawSessionView,
+  resolveDrawResult,
+  restoreDrawSession,
+  startDrawDrawing,
+} from '@/games/draw/session-adapter';
+import type { DrawState } from '@/games/draw/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -114,6 +123,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [charadesEngineState,setCharadesEngineState]=useSessionState<CharadesState|null>(sessionId,'standard.charades-engine-state',null);
  const [wordEngineState,setWordEngineState]=useSessionState<WordState|null>(sessionId,'standard.word-engine-state',null);
  const [whoEngineState,setWhoEngineState]=useSessionState<WhoState|null>(sessionId,'standard.who-engine-state',null);
+ const [drawEngineState,setDrawEngineState]=useSessionState<DrawState|null>(sessionId,'standard.draw-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -144,6 +154,11 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    score,
    guess,
   });
+ };
+
+ const getCurrentDrawState=()=>{
+  if(drawEngineState)return {ok:true as const,value:drawEngineState};
+  return restoreDrawSession(players,playerIndex,phase,score);
  };
 
  useEffect(()=>{
@@ -199,7 +214,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setWhoEngineState(created.value);
    }
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -285,6 +300,11 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   timedResultHandled.current=true;
   setTimerActive(false);
   if(game.id==='draw'){
+   const restored=getCurrentDrawState();
+   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const transition=finishDrawDrawing(restored.value,currentPlayer.id,Date.now());
+   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   setDrawEngineState(transition.value);
    setPhase('draw-review');
    return;
   }
@@ -332,7 +352,18 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
-  if(game.id==='draw'){const artist=features.rules.draw!.selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
+  if(game.id==='draw'){
+   const initialized=createDrawSession(players,lastDrawingArtist.current,()=>Math.random());
+   if(!initialized.ok){
+    setError(copy.choose);setResult(copy.choose);setPhase('result');return;
+   }
+   const artist=initialized.value.artistSeatIndex;
+   lastDrawingArtist.current=artist;
+   setDrawEngineState(initialized.value);
+   setPlayerIndex(artist);
+   setPhase('handoff');
+   return;
+  }
   if(game.id==='who'){
    const restored=getCurrentWhoState();
    if(!restored.ok){
@@ -428,6 +459,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('timed');return;
   }
   if(game.id==='draw'){
+   const restored=getCurrentDrawState();
+   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const transition=startDrawDrawing(restored.value,currentPlayer.id,Date.now());
+   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   setDrawEngineState(transition.value);
+   const view=getDrawSessionView(transition.value);
+   setPlayerIndex(view.artistSeatIndex);
    const deadline=createCountdownDeadline(timedLength,Date.now());
    setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;
   }
@@ -777,11 +815,30 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   onAward(activePlayer.name,1,'word-chain');
  };
 
+ const finishDrawing=()=>{
+  const restored=getCurrentDrawState();
+  if(!restored.ok){setError(copy.result);return;}
+  const transition=finishDrawDrawing(restored.value,currentPlayer.id,Date.now());
+  if(!transition.ok){setError(copy.result);return;}
+  setDrawEngineState(transition.value);
+  setTimerActive(false);
+  setPhase('draw-review');
+ };
  const completeDrawing=(guessed:boolean)=>{
   if(drawingResultHandled.current)return;
   drawingResultHandled.current=true;
-  const outcome=features.rules.draw!.scoreDrawing(guessed);
-  setScore(value=>value+outcome.points);if(guessed)onAward(currentPlayer.name,outcome.points,'draw');setResult(guessed?copy.correct:copy.no);setPhase('result');
+  const restored=getCurrentDrawState();
+  if(!restored.ok){drawingResultHandled.current=false;setError(copy.result);return;}
+  const artistSeat=restored.value.seats[restored.value.artistSeatIndex]!;
+  const artist=players.find(player=>player.id===artistSeat.playerId);
+  const transition=resolveDrawResult(restored.value,artistSeat.playerId,guessed,Date.now());
+  if(!transition.ok){drawingResultHandled.current=false;setError(copy.result);return;}
+  const view=getDrawSessionView(transition.value,transition.value.artistSeatIndex);
+  setDrawEngineState(transition.value);
+  setScore(view.score);
+  if(guessed&&artist&&view.lastResult?.points)onAward(artist.name,view.lastResult.points,'draw');
+  setResult(guessed?copy.correct:copy.no);
+  setPhase('result');
  };
  const title=challenge?.title[language]??game.name[language];
  const outsiderText=language==='ar'?'أنت برا السالفة':language==='fr'?'Tu es l’intrus':language==='es'?'Eres el infiltrado':'You are the outsider';
@@ -922,7 +979,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <span className="eyebrow">{copy.draw} · {timer}s</span><h2>{currentPlayer.name}</h2><p>{title}</p>
     <p className="drawing-hint">{copy.noRepeat}</p>
     {features.DrawingBoard ? <features.DrawingBoard language={language} onSnapshot={setDrawingData}/> : null}
-    <button className="primary-button" onClick={()=>{setTimerActive(false);setPhase('draw-review');}}>{copy.finish} <span>↗</span></button>
+    <button className="primary-button" onClick={finishDrawing}>{copy.finish} <span>↗</span></button>
    </div>}
 
    {phase==='draw-review'&&<div className="session-card">

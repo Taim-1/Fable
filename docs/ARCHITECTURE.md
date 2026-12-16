@@ -70,8 +70,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 1. Introduce the shared engine, seat, result, and transport contracts.
 2. Use LocalTransport as the first adapter without changing existing session screens.
-3. Migrate one simple game at a time. Word Chain, Most Likely To, and Charades are the first three migrated games. Their existing session UI delegates word validation, vote acceptance, timed scoring, and turn transitions to pure engines.
-4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, and Charades restores its previous player index, round score, and per-player streaks. Compare the old and new visible outcomes during migration.
+3. Migrate one simple game at a time. Word Chain, Most Likely To, Charades, and Guess the Word are the first four migrated games. Their existing session UI delegates word validation, vote acceptance, timed scoring, team scoring, and turn transitions to pure engines.
+4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, Charades restores its previous player index, round score, and per-player streaks, and Guess the Word restores its two team totals and active player index. Compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
 6. Migrate Mafia only after the permission model is covered by tests.
 7. Add Imposter Draw as a new engine using vector strokes.
@@ -92,6 +92,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 - Most Likely To restores its previous index-based vote checkpoint through a compatibility adapter.
 - Charades now uses its pure engine for timed result scoring, timeout resets, per-player streaks, and player-turn progression. Its existing 60-second timer, one-to-three-point streak scoring, and pass-and-play UI remain unchanged.
 - Charades restores the legacy session checkpoint with its current player index, round score, and per-player streak values; the full streak map stays in engine state and the viewer projection exposes only the active player's current streak.
+- Guess the Word now uses its pure engine for alternating team assignment, correct/incorrect/timeout scoring, round completion, and next-player progression. Its existing 45-second timer, two-team alternating player order, and team-total display are unchanged.
+- Guess the Word preserves both team totals across repeat rounds and restores the legacy team scores and active player index through a compatibility adapter.
 - Production LAN sockets and native Android/iOS adapters do not yet exist.
 
 ## Security invariants
@@ -101,6 +103,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 - Each viewer receives only its own ViewModel.
 - Most Likely To's viewer projection must never include per-player ballots; it exposes only vote progress and the final public outcome.
 - Charades' viewer projection must not expose the complete per-player streak map; it exposes only the active seat's current streak.
+- Guess the Word's viewer projection exposes team totals and active-turn metadata only; prompt content and player-specific UI state remain outside the engine view.
 - Hidden information must not be included in broadcasts, snapshots, logs, or error messages.
 - Every inbound LAN message will be schema-validated, size-limited, rate-limited, and version-checked.
 - No external network destination is permitted at runtime.

@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest application-code commit with successful typecheck and unit-test CI: c29dcc9ffd9a2c6a2428cb3bc8cdddab28a6eacb
+- Latest application-code commit with successful typecheck and unit-test CI: 9f254e21e4e8f39146e8c76697ff203a55459a96
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -41,6 +41,9 @@
 - Charades now delegates timed correct/incorrect/timeout scoring, per-player streak updates, and next-player progression to its pure engine.
 - Charades preserves its 60-second timer and existing score formula (1 to 3 points for a correct result, zero for incorrect/timeout); player streaks carry across rounds while the round score resets for a new prompt.
 - Charades engine state is persisted through useSessionState; legacy checkpoints restore the old player index, round score, and per-player streaks.
+- Guess the Word now delegates team assignment, correct/incorrect/timeout scoring, and player progression to its pure engine.
+- Guess the Word keeps the existing 45-second timer, alternating team membership by player order, and the two-team scoreboard.
+- Guess the Word engine state is persisted through useSessionState; old team totals and the active player index can be restored without losing scores between rounds.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
@@ -62,7 +65,9 @@
 - Migrated Charades as the third game: the engine now owns timed scoring, streak resets, turn progression, and safe viewer projection while the existing 60-second Pass & Play flow remains intact.
 - Added legacy Charades checkpoint restoration and engine, adapter, and end-to-end session tests.
 - Removed Charades' old separate rules dependency from StandardGameFeatures and its session entry.
-- Outside the Story, Who Am I, Guess the Word, Draw & Guess, and Mafia remain on their existing session-level paths.
+- Migrated Guess the Word as the fourth game: the engine owns team scoring, time-out outcomes, and turn progression while the existing session UI and team scoreboard remain intact.
+- Added legacy restoration for the old two-team score array and active player index, plus engine, adapter, and end-to-end session tests.
+- Outside the Story, Who Am I, Draw & Guess, and Mafia remain on their existing session-level paths.
 
 ## Cross-platform LAN decision
 
@@ -77,13 +82,13 @@
 
 ## Verification on current application-code commit
 
-- CI on c29dcc9ffd9a2c6a2428cb3bc8cdddab28a6eacb: TypeScript typecheck passed; 59/59 test files and 502/502 tests passed.
-- Charades engine and adapter tests cover the 3–18 player roster, one-to-three-point scoring, streak caps and resets, timeout, turn authorization, next-player progression, legacy checkpoint restoration, and corrupted state rejection.
-- The Charades UI integration test verifies a correct turn, persisted engine score/streak, the next player's handoff, and an incorrect turn without points.
+- CI on 9f254e21e4e8f39146e8c76697ff203a55459a96: TypeScript typecheck passed; 61/61 test files and 517/517 tests passed.
+- Guess the Word engine and adapter tests cover the 4–20 player roster, alternating team assignment, correct/incorrect/timeout scoring, next-round score retention, turn authorization, legacy checkpoint restoration, and malformed state rejection.
+- The Guess the Word UI integration test verifies a correct answer awards a point to the first team, the next player's handoff, and an incorrect result awarding no point to the second team.
 - Android QA for this commit passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android synchronization, Gradle debug APK build, APK inspection, and artifact upload.
-- Debug QA APK size: 6,221,784 bytes. This is a debug QA build for device testing, not a production/store release.
-- GitHub Actions Android artifact: `FABLE-Android-DEBUG-QA`, artifact ID `17039753747`; [run details](https://github.com/Taim-1/Fable/actions/runs/49887303471).
-- Responsive Visual QA: failed with eight existing layout/DOM assertions, including the bottom navigation extending outside the viewport at multiple phone/tablet widths and the unrecognized React `fetchPriority` prop warning. These are separate from the Charades engine migration; preserve all visual assertions while fixing them.
+- Debug QA APK size: 6,222,677 bytes. This is a debug QA build for device testing, not a production/store release.
+- GitHub Actions Android artifact: `FABLE-Android-DEBUG-QA`, artifact ID `17043212152`; [run details](https://github.com/Taim-1/Fable/actions/runs/49891420829).
+- Responsive Visual QA: failed with eight existing layout/DOM assertions, including the bottom navigation extending outside the viewport at multiple phone/tablet widths and the unrecognized React `fetchPriority` prop warning. These are separate from the Guess the Word engine migration; preserve all visual assertions while fixing them.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
@@ -103,4 +108,4 @@
 
 ## Next step
 
-Continue Phase 1 by migrating the next low-risk game through the same engine contract. Word Chain, Most Likely To, and Charades are now the first three migrations. Do not start LAN sockets or the next product phase until the remaining game migrations, serialization, and secret-view tests have a reliable foundation.
+Continue Phase 1 by migrating the next low-risk game through the same engine contract. Word Chain, Most Likely To, Charades, and Guess the Word are now the first four migrations. Do not start LAN sockets or the next product phase until the remaining game migrations, serialization, and secret-view tests have a reliable foundation.

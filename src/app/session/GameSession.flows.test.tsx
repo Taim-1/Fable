@@ -421,6 +421,37 @@ describe('FABLE game flows — start to a round result', () => {
     expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
   });
 
+  it('keeps visible game controls discoverable as named buttons', async () => {
+    renderSession('word-chain', makePlayers(2));
+    const start = await screen.findByRole('button', { name: /^Start game/ });
+    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
+    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
+  });
+});
+));
+      }
+      await clickButton(copy.submit);
+    }
+
+    await clickButton(copy.night);
+    await clickButton(copy.continue);
+
+    const secondNightTarget = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
+    expect(secondNightTarget).toBeTruthy();
+    fireEvent.click(secondNightTarget!);
+    await clickButton(copy.submit);
+
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
+  });
+
+  it('keeps visible game controls discoverable as named buttons', async () => {
+    renderSession('word-chain', makePlayers(2));
+    const start = await screen.findByRole('button', { name: /^Start game/ });
+    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
+    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
+  });
+
   it('keeps Good Leader reveal and individual ballots private while applying the three-vote weight', async () => {
     const players = makePlayers(5);
     const { container } = renderSession('mafia', players);
@@ -477,7 +508,6 @@ describe('FABLE game flows — start to a round result', () => {
         expect(screen.queryByRole('button', { name: /Yes, I announced it aloud/ })).toBeNull();
         await clickButton(new RegExp('^' + escapePattern(mafiaBossName) + '$'));
       }
-
       await clickButton(copy.submit);
     }
 
@@ -491,35 +521,5 @@ describe('FABLE game flows — start to a round result', () => {
     expect(moderatorLog).not.toContain(leaderName);
     expect(moderatorLog).not.toContain(mafiaBossName);
     expect(moderatorLog).not.toContain('→');
-  });
-  it('keeps visible game controls discoverable as named buttons', async () => {
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
-  });
-});
-));
-      }
-      await clickButton(copy.submit);
-    }
-
-    await clickButton(copy.night);
-    await clickButton(copy.continue);
-
-    const secondNightTarget = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
-    expect(secondNightTarget).toBeTruthy();
-    fireEvent.click(secondNightTarget!);
-    await clickButton(copy.submit);
-
-    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
-    expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
-  });
-
-  it('keeps visible game controls discoverable as named buttons', async () => {
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
   });
 });

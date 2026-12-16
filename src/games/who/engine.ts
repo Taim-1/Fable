@@ -410,6 +410,7 @@ export const whoEngine: GameEngine<
     const currentSeat = state.seats[state.currentSeatIndex]!;
     const isActiveSeatAuthorized = Boolean(
       viewer &&
+      viewer.deviceId === currentSeat.deviceId &&
       viewer.activeSeatId === currentSeat.id &&
       viewer.seatIds.includes(currentSeat.id),
     );

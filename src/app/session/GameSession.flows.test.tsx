@@ -455,6 +455,7 @@ describe('FABLE game flows — start to a round result', () => {
     for (let ballot = 0; ballot < 3; ballot += 1) {
       await clickButton(copy.continue);
       expect(container.querySelector('.moderator-console')).toBeNull();
+      expect(container.querySelector('.session-card .eyebrow')?.textContent?.trim()).toBe(copy.vote);
       const voterName = screen.getByRole('heading', { level: 2 }).textContent?.trim() ?? '';
       if (voterName === leaderName) {
         const yes = await screen.findByRole('button', { name: /Yes, I announced it aloud/ });

@@ -821,13 +821,13 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
       </div>}
 
       {phase === 'vote-handoff' && <div className="session-card handoff-card">
-        <span className="eyebrow">{copy.vote} · {voterIndex + 1}/{eligibleVoterIds.length}</span><p>{copy.pass}</p><strong className="handoff-player">{currentVoter?.name}</strong><small>{copy.private}</small>
+        <span className="eyebrow">{copy.vote}</span><p>{copy.pass}</p><strong className="handoff-player">{currentVoter?.name}</strong><small>{copy.private}</small>
         {currentVoter && silencedTargets.includes(currentVoter.id) && <div className="session-note silence-notice">{mafiaSessionCopy[language].silencedVoteHandoff}</div>}
         <button className="primary-button" onClick={() => setPhase('vote')}>{copy.continue}</button>
       </div>}
 
       {phase === 'vote' && <div className="session-card">
-        <span className="eyebrow">{copy.vote} · {voterIndex + 1}/{eligibleVoterIds.length}</span><h2>{currentVoter?.name}</h2>
+        <span className="eyebrow">{copy.vote}</span><h2>{currentVoter?.name}</h2>
         {currentVoter && silencedTargets.includes(currentVoter.id) && <div className="session-note silence-notice">{mafiaSessionCopy[language].silencedVoteHint}</div>}
         {currentVoter && roleFor(currentVoter.id) === 'good-leader' && !revealedGoodLeaderIds.includes(currentVoter.id) && (
           <div className="session-note good-leader-private-choice">

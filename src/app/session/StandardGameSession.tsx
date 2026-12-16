@@ -44,6 +44,18 @@ import {
   startWordRound,
 } from '@/games/word/session-adapter';
 import type { WordState } from '@/games/word/engine';
+import {
+  advanceWhoHandoff,
+  answerWhoQuestion,
+  askWhoQuestion,
+  continueWhoQuestions,
+  createWhoSession,
+  getWhoSessionView,
+  restoreWhoSession,
+  startWhoRound,
+  submitWhoGuess,
+} from '@/games/who/session-adapter';
+import type { WhoState } from '@/games/who/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -101,6 +113,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [mostLikelyEngineState,setMostLikelyEngineState]=useSessionState<MostLikelyState|null>(sessionId,'standard.most-likely-engine-state',null);
  const [charadesEngineState,setCharadesEngineState]=useSessionState<CharadesState|null>(sessionId,'standard.charades-engine-state',null);
  const [wordEngineState,setWordEngineState]=useSessionState<WordState|null>(sessionId,'standard.word-engine-state',null);
+ const [whoEngineState,setWhoEngineState]=useSessionState<WhoState|null>(sessionId,'standard.who-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -108,12 +121,51 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [identityCurrentQuestion,setIdentityCurrentQuestion]=useSessionState(sessionId,'standard.identity-current-question','');
  const [identityResponse,setIdentityResponse]=useSessionState<boolean|null>(sessionId,'standard.identity-response',null);
  const [identityQuestionCount,setIdentityQuestionCount]=useSessionState(sessionId,'standard.identity-question-count',0);
+ const whoActiveSeatIndex=whoEngineState?.phase==='private-handoff'?playerIndex:(whoEngineState?.identitySeatIndex??playerIndex);
+ const whoSessionView=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
  const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
  const lastDrawingArtist=useRef<number|null>(game.id==='draw'?playerIndex:null);
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
+
+ const getCurrentWhoState=()=>{
+  if(whoEngineState)return {ok:true as const,value:whoEngineState};
+  if(!challenge)return {ok:false as const,error:{code:'invalid-state' as const,message:'The Who Am I? identity card is unavailable.'}};
+  return restoreWhoSession(players,challenge.title[language],language,{
+   identitySeatIndex,
+   currentSeatIndex:playerIndex,
+   privatePassCount,
+   questionCount:identityQuestionCount,
+   phase,
+   currentQuestion:identityCurrentQuestion,
+   response:identityResponse,
+   score,
+   guess,
+  });
+ };
+
+ useEffect(()=>{
+  if(game.id!=='who'||whoEngineState||!challenge)return;
+  const restored=restoreWhoSession(players,challenge.title[language],language,{
+   identitySeatIndex,
+   currentSeatIndex:playerIndex,
+   privatePassCount,
+   questionCount:identityQuestionCount,
+   phase,
+   currentQuestion:identityCurrentQuestion,
+   response:identityResponse,
+   score,
+   guess,
+  });
+  if(!restored.ok)return;
+  setWhoEngineState(restored.value);
+  lastIdentityIndex.current=restored.value.identitySeatIndex;
+  setIdentityIndex(restored.value.identitySeatIndex);
+  if(restored.value.phase==='private-handoff')setPlayerIndex(restored.value.currentSeatIndex);
+  else if(restored.value.phase!=='ready')setPlayerIndex(restored.value.identitySeatIndex);
+ },[game.id,whoEngineState,challenge,players,language,identityIndex,playerIndex,privatePassCount,identityQuestionCount,phase,identityCurrentQuestion,identityResponse,score,guess]);
 
  useEffect(()=>{
   if(phase!=='reveal')return;
@@ -139,13 +191,19 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setRoundNumber(value=>advanceRound?value+1:1);
    if(game.id==='outside'){const next=features.rules.outside!.selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
-   if(game.id==='who'){const next=features.rules.who!.selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
+   if(game.id==='who'){
+    const created=createWhoSession(players,drawn.item.value.title[language],language,lastIdentityIndex.current,()=>Math.random());
+    if(!created.ok)throw new Error(created.error.message);
+    lastIdentityIndex.current=created.value.identitySeatIndex;
+    setIdentityIndex(created.value.identitySeatIndex);
+    setWhoEngineState(created.value);
+   }
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language]);
 
  useEffect(()=>{
   if(game.id!=='outside'||!selectedCategory){
@@ -275,6 +333,22 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=features.rules.draw!.selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
+  if(game.id==='who'){
+   const restored=getCurrentWhoState();
+   if(!restored.ok){
+    setError(copy.choose);setResult(copy.choose);setPhase('result');return;
+   }
+   const transition=startWhoRound(restored.value,players[0]!.id,Date.now());
+   if(!transition.ok){
+    setError(copy.choose);setResult(copy.choose);setPhase('result');return;
+   }
+   setWhoEngineState(transition.value);
+   setIdentityIndex(transition.value.identitySeatIndex);
+   setPlayerIndex(transition.value.currentSeatIndex);
+   setPrivatePassCount(transition.value.completedHandoffs);
+   setPhase('handoff');
+   return;
+  }
   if(game.id==='word'){
    const restored=wordEngineState
     ?{ok:true as const,value:wordEngineState}
@@ -358,11 +432,16 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;
   }
   if(game.id==='who'){
-   const progress=features.rules.who!.advanceIdentityHandoff(privatePassCount,players.length);
-   setPrivatePassCount(progress.completedHandoffs);
-   if(progress.complete){setPhase('who-question');return;}
-   setPlayerIndex(index=>(index+1)%players.length);
-   setPhase('handoff');return;
+   const restored=getCurrentWhoState();
+   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const transition=advanceWhoHandoff(restored.value,currentPlayer.id,Date.now());
+   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   setWhoEngineState(transition.value);
+   setIdentityIndex(transition.value.identitySeatIndex);
+   setPrivatePassCount(transition.value.completedHandoffs);
+   setPlayerIndex(transition.value.currentSeatIndex);
+   setPhase(transition.value.phase==='question'?'who-question':'handoff');
+   return;
   }
   if(playerIndex<players.length-1){setPlayerIndex(index=>index+1);setPhase('handoff');return;}
   setPhase('discussion');
@@ -466,25 +545,66 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const submitGuess=()=>{
   if(guessSubmissionPending.current)return;
   guessSubmissionPending.current=true;
-  const correct=game.id==='outside'
-   ? features.rules.outside!.isOutsideGuessCorrect(guess,challenge?.title[language]??'',language)
-   : features.rules.who!.evaluateIdentityGuess(guess,challenge?.title[language]??'',language);
+  if(game.id==='who'){
+   const restored=getCurrentWhoState();
+   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
+   const transition=submitWhoGuess(restored.value,identityPlayer.playerId,guess,Date.now());
+   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+   setWhoEngineState(transition.value);
+   setScore(view.score);
+   setResult(view.lastGuessResult?.correct?copy.correct:copy.no);
+   if(view.lastGuessResult?.points)onAward(identityPlayer.playerId===players[identityIndex]?.id?players[identityIndex]!.name:players[identityIndex]?.name??'',view.lastGuessResult.points,game.id);
+   setPhase('result');
+   return;
+  }
+  const correct=features.rules.outside!.isOutsideGuessCorrect(guess,challenge?.title[language]??'',language);
   setResult(correct?copy.correct:copy.no);setScore(value=>value+(correct?3:0));
-  if(correct){const scorer=players[game.id==='outside'?outsiderIndex:identityIndex];if(scorer)onAward(scorer.name,3,game.id);}
+  if(correct){const scorer=players[outsiderIndex];if(scorer)onAward(scorer.name,3,game.id);}
   setPhase('result');
  };
  const askIdentityQuestion=()=>{
   const question=identityQuestion.trim();
   if(!question)return;
-  setIdentityCurrentQuestion(question);setIdentityQuestion('');setPhase('who-answer');
+  const restored=getCurrentWhoState();
+  if(!restored.ok){setError(copy.result);return;}
+  const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
+  const transition=askWhoQuestion(restored.value,identityPlayer.playerId,question,Date.now());
+  if(!transition.ok){setError(copy.result);return;}
+  const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  setWhoEngineState(transition.value);
+  setIdentityCurrentQuestion(view.currentQuestion??question);
+  setIdentityQuestion('');
+  setIdentityQuestionCount(view.questionCount);
+  setPhase('who-answer');
  };
  const answerIdentityQuestion=(yes:boolean)=>{
   if(identityAnswerHandledQuestion.current===identityQuestionCount)return;
   identityAnswerHandledQuestion.current=identityQuestionCount;
-  setIdentityResponse(yes);setIdentityQuestionCount(count=>count+1);setPhase('who-response');
+  const restored=getCurrentWhoState();
+  if(!restored.ok){setError(copy.result);return;}
+  const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
+  const transition=answerWhoQuestion(restored.value,identityPlayer.playerId,yes,Date.now());
+  if(!transition.ok){setError(copy.result);return;}
+  const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  setWhoEngineState(transition.value);
+  setIdentityResponse(view.lastResponse);
+  setIdentityQuestionCount(view.questionCount);
+  setPhase('who-response');
  };
  const continueIdentityQuestions=()=>{
-  setIdentityResponse(null);setPhase(identityQuestionCount>=5?'who-guess':'who-question');
+  const restored=getCurrentWhoState();
+  if(!restored.ok){setError(copy.result);return;}
+  const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
+  const transition=continueWhoQuestions(restored.value,identityPlayer.playerId,Date.now());
+  if(!transition.ok){setError(copy.result);return;}
+  const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  setWhoEngineState(transition.value);
+  setIdentityResponse(null);
+  setIdentityCurrentQuestion('');
+  setIdentityQuestionCount(view.questionCount);
+  setPhase(transition.value.phase==='final-guess'?'who-guess':'who-question');
  };
 
  const submitTimedResult=(correct:boolean)=>{
@@ -719,12 +839,12 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <h2>{currentPlayer.name}</h2>
     <div className="private-content">
      {game.id==='outside'?(playerIndex===outsiderIndex?outsiderText:title):
-      game.id==='who'?(playerIndex===identityIndex?'???':title):
+      game.id==='who'?(whoSessionView?.privateIdentity??'???'):
             game.id==='word'||game.id==='charades'||game.id==='draw'?title:title}
     </div>
     <p>{copy.private}</p>
     <small className="private-card-auto-hide">{copy.privateCardAutoHideHint}</small>
-    <button className="primary-button" onClick={revealNext}>{playerIndex===players.length-1?copy.continue:copy.next} <span>↗</span></button>
+    <button className="primary-button" onClick={revealNext}>{game.id==='who'?(whoSessionView?.completedHandoffs===players.length-2?copy.continue:copy.next):(playerIndex===players.length-1?copy.continue:copy.next)} <span>↗</span></button>
    </div>}
 
    {phase==='discussion'&&<div className="session-card">
@@ -733,17 +853,17 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    </div>}
 
    {phase==='who-question'&&<div className="session-card">
-    <span className="eyebrow">{copy.guess} · {identityQuestionCount+1}/5</span><h2>{players[identityIndex]?.name}</h2><p>{copy.askQuestion}</p>
+    <span className="eyebrow">{copy.guess} · {(whoSessionView?.questionCount??identityQuestionCount)+1}/5</span><h2>{players[identityIndex]?.name}</h2><p>{copy.askQuestion}</p>
     <input className="session-input" value={identityQuestion} onChange={event=>setIdentityQuestion(event.target.value)} placeholder={copy.askQuestion}/>
     <button className="primary-button" disabled={!identityQuestion.trim()} onClick={askIdentityQuestion}>{copy.submit} <span>↗</span></button>
    </div>}
    {phase==='who-answer'&&<div className="session-card">
-    <span className="eyebrow">{copy.groupAnswer}</span><h2>{identityCurrentQuestion}</h2><p>{copy.groupAnswer}</p>
+    <span className="eyebrow">{copy.groupAnswer}</span><h2>{whoSessionView?.currentQuestion??identityCurrentQuestion}</h2><p>{copy.groupAnswer}</p>
     <div className="button-row"><button className="secondary-button" onClick={()=>answerIdentityQuestion(false)}>{copy.no}</button><button className="primary-button" onClick={()=>answerIdentityQuestion(true)}>{copy.yes}</button></div>
    </div>}
    {phase==='who-response'&&<div className="session-card">
-    <span className="eyebrow">{copy.answer} · {identityQuestionCount}/5</span><h2>{identityCurrentQuestion}</h2>
-    <div className="private-content">{identityResponse?copy.yes:copy.no}</div>
+    <span className="eyebrow">{copy.answer} · {whoSessionView?.questionCount??identityQuestionCount}/5</span><h2>{whoSessionView?.currentQuestion??identityCurrentQuestion}</h2>
+    <div className="private-content">{(whoSessionView?.lastResponse??identityResponse)?copy.yes:copy.no}</div>
     <button className="primary-button" onClick={continueIdentityQuestions}>{copy.continue} <span>↗</span></button>
    </div>}
    {phase==='who-guess'&&<div className="session-card">

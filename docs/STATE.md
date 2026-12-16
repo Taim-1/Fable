@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest application-code commit with successful typecheck and unit-test CI: acc9209ea5aeb0c4c0da0f242f9ba3f0f873dbd7
+- Latest application-code commit with successful typecheck and unit-test CI: e84785fd51983974f663cf6f8eae150d3a056efa
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -47,6 +47,8 @@
 - Who Am I? now delegates identity selection, private reveal handoffs, five-question progression, and final-guess scoring to its pure engine.
 - Who Am I?'s view exposes the identity only to the active non-subject seat during its private reveal and rejects forged cross-device viewer projections.
 - Who Am I? legacy checkpoints restore completed handoffs, question count, active question, yes/no response, final-guess phase, and result score.
+- Draw & Guess now delegates no-repeat artist selection, drawing/review/result phases, artist authorization, and 1-point/0-point scoring to its pure engine.
+- Draw & Guess persists the last artist across rounds, restores old artist/phase/score checkpoints, and keeps prompt text, canvas snapshots, drawing tools, and the eight-entry undo history outside engine state.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
@@ -72,7 +74,10 @@
 - Added legacy restoration for the old two-team score array and active player index, plus engine, adapter, and end-to-end session tests.
 - Migrated Who Am I? as the fifth game: the engine owns non-repeating identity selection, private handoffs, five yes/no questions, and the final guess while preserving the existing Pass & Play screen flow.
 - Added viewer-scoped secret projection tests, cross-device forgery rejection, legacy checkpoint restoration tests for each old phase, and an end-to-end test that verifies persisted engine completion.
-- Outside the Story, Draw & Guess, and Mafia remain on their existing session-level paths.
+- Migrated Draw & Guess as the sixth game: the engine owns no-repeat artist selection, drawing/review/result phase transitions, artist authorization, and exact one-point/zero-point scoring; the existing Canvas2D UI and manual review remain intact.
+- Added legacy restore coverage for handoff, drawing, review, and result checkpoints, artist rotation persistence, secret/control projection tests, a drawing-history memory-bound test, and end-to-end persisted engine-result coverage.
+- Moved the eight-snapshot undo-history utility out of the removed legacy rules module and kept the existing toolbar, canvas snapshot, and undo/redo behavior unchanged.
+- Outside the Story and Mafia remain on their existing session-level paths.
 
 ## Cross-platform LAN decision
 
@@ -87,13 +92,15 @@
 
 ## Verification on current application-code commit
 
-- CI on `acc9209ea5aeb0c4c0da0f242f9ba3f0f873dbd7`: TypeScript typecheck passed; 63/63 test files and 532/532 tests passed.
+- CI on `e84785fd51983974f663cf6f8eae150d3a056efa`: TypeScript typecheck passed; 65/65 test files and 540/540 tests passed.
+- Draw & Guess engine and adapter coverage includes the 3–18 player catalog range, non-repeating artist rotation, artist-seat authorization, device-scoped view controls, drawing/review/result phase rules, one-point/zero-point outcomes, legacy checkpoint restoration, and malformed state rejection.
+- Draw & Guess's session integration test verifies the 60-second drawing/review flow reaches the persisted engine result with the correct one-point award.
+- DrawingBoard retains its current Canvas2D drawing controls and eight-snapshot undo history; prompt and image data remain in session UI state rather than the engine.
 - Who Am I? engine and adapter tests cover 2–20 seats, non-repeating identity selection, one private reveal per non-subject seat, device-bound secret projections, five yes/no answers, normalized Arabic and Latin guesses, exact three-point scoring, authorization, duplicate-action rejection, legacy restoration, and malformed state rejection.
-- The Who Am I? session integration test verifies the full reveal → five questions → final guess flow and persisted engine result.
 - Guess the Word engine and adapter tests continue to cover the 4–20 player roster, alternating team assignment, correct/incorrect/timeout scoring, next-round score retention, turn authorization, and legacy checkpoint restoration.
 - Android QA on application-code commit `acc9209ea5aeb0c4c0da0f242f9ba3f0f873dbd7` passed the QA web build, Capacitor Android sync, Gradle debug APK build, APK inspection, and artifact upload.
 - Debug QA APK size: 6,224,219 bytes. Artifact: `FABLE-Android-DEBUG-QA`, ID `17045201816`; [download artifact](https://github.com/Taim-1/Fable/actions/runs/49895560539/artifacts/17045201816) · [run details](https://github.com/Taim-1/Fable/actions/runs/49895560539). This is a debug QA build for device testing, not a production/store release.
-- Responsive Visual QA still fails eight existing assertions across small phone/tablet layouts and Arabic setup, including bottom navigation viewport bounds and the React `fetchPriority` warning. Preserve assertions while fixing the layout and warning.
+- Responsive Visual QA on this migration still fails eight existing assertions across small phone/tablet layouts and Arabic setup, including bottom navigation viewport bounds and the React `fetchPriority` warning. These are unrelated to the Draw & Guess engine changes; preserve assertions while fixing the layout and warning.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
@@ -104,7 +111,7 @@
 1. Complete visual QA repairs: investigate the off-viewport bottom navigation and correct the React fetchPriority warning without weakening layout checks.
 2. Add DevTransport for deterministic multi-device flow tests.
 3. Add generic engine persistence envelopes and recovery/migration tests across games.
-4. Migrate the remaining games one at a time without changing rules or user-visible behavior.
+4. Migrate the remaining games one at a time without changing rules or user-visible behavior; Outside the Story and Mafia remain.
 5. Add secret-leak tests before migrating Mafia or implementing Imposter Draw.
 6. Implement Imposter Draw with vector strokes and one stroke per player by default.
 7. Implement and device-test native Android and iOS LAN host/client adapters using the same protocol.
@@ -113,4 +120,4 @@
 
 ## Next step
 
-Continue Phase 1 by migrating the next low-risk game through the same engine contract. Word Chain, Most Likely To, Charades, and Guess the Word are now the first four migrations. Do not start LAN sockets or the next product phase until the remaining game migrations, serialization, and secret-view tests have a reliable foundation.
+Continue Phase 1 by migrating the remaining games through the same engine contract. Six games now use pure engines: Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, and Draw & Guess. Outside the Story is the next low-risk migration candidate. Do not start LAN sockets or the next product phase until the remaining migrations, serialization, and secret-view tests have a reliable foundation.

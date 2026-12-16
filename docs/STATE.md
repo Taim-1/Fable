@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Current commit: 68ff2ba241f7098f51fe9d24d674a4292e02b1af
+- Last application-code commit fully validated by CI: 68ff2ba241f7098f51fe9d24d674a4292e02b1af
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.

@@ -98,6 +98,7 @@
 
 - A pure Mafia engine now models deterministic role assignment, the existing Pass & Play and External Moderator modes, private role cards, ordered night actions, private Detective results, Sniper one-shot state, Good Leader reveal and weighted votes, elimination abilities, winner outcomes, and one-time winner award claims.
 - The engine's viewer projection returns generic waiting phases to unauthorized viewers during role handoffs, night actions, and voting. Current actor IDs, role labels, investigation results, ballots, and role assignments are scoped to the active seat or explicit moderator.
+- Good Sheikh/Good Leader rule: only when at least one ballot targets the living leader is the reveal decision offered. They may reveal or decline. Revealing changes only their own daytime vote weight from one to three; it grants no immunity, no extra action, and does not change any other player's vote weight. Declining keeps the normal vote and can still result in their elimination.
 - The legacy MafiaSession UI is still the active runtime. The new engine is not yet wired into that UI; a compatibility adapter and end-to-end migration are still required.
 - CI verification of the new Mafia engine is pending.
 

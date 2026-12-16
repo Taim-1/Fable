@@ -279,6 +279,49 @@ describe("Mafia pure engine", () => {
     });
   });
 
+  it("lets a Good Leader decline revealing and still be eliminated by the normal vote", () => {
+    const initial = create(6, "external", counts({ goodLeaders: 1 }));
+    const leader = initial.assignments.find(item => item.role === "good-leader")!.playerId;
+    const citizens = initial.assignments.filter(item => item.role === "citizen").map(item => item.playerId);
+    const voterIds = voters(initial);
+    const targets = voterIds.map(voter =>
+      voter === leader ? citizens[0]! :
+      voter === citizens[0] || voter === citizens[1] || voter === citizens[2] ? leader :
+      citizens[0]!,
+    );
+    let current: MafiaState = {
+      ...initial,
+      phase: "vote",
+      voterIds: [],
+      voteTargetIds: [],
+      voterIndex: 0,
+    };
+    for (let index = 0; index < voterIds.length; index += 1) {
+      const result = mafiaEngine.reduce(current, { type: "submit-day-vote", targetId: targets[index]! }, {
+        seat: current.moderatorSeat!,
+        now: 400 + index,
+      });
+      if (!result.ok) throw new Error(result.error.message);
+      current = result.value;
+    }
+    expect(current.phase).toBe("leader-reveal");
+    expect(current.voteTargetIds.filter(id => id === leader)).toHaveLength(3);
+
+    const declined = mafiaEngine.reduce(current, { type: "resolve-good-leader", reveal: false }, {
+      seat: current.moderatorSeat!,
+      now: 500,
+    });
+    expect(declined).toMatchObject({
+      ok: true,
+      value: {
+        phase: "vote-result",
+        voteOutcome: { winnerId: leader, tied: false },
+        revealedGoodLeaderIds: [],
+        aliveIds: initial.aliveIds.filter(id => id !== leader),
+      },
+    });
+  });
+
   it("keeps a Mafia kill target alive when a Doctor protects that player", () => {
     let state = playAllRoleCards(create(6, "pass", counts({ doctors: 1 }), () => 0.21));
     const begin = roomAct(state, { type: "begin-night" });

@@ -70,8 +70,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 1. Introduce the shared engine, seat, result, and transport contracts.
 2. Use LocalTransport as the first adapter without changing existing session screens.
-3. Migrate one simple game at a time. Word Chain, Most Likely To, Charades, Guess the Word, and Who Am I? are the first five migrated games. Their existing session UI delegates validation, ballots, timed scoring, team scoring, identity handoffs, question flow, and turn transitions to pure engines.
-4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, Charades restores its previous player index, round score, and per-player streaks, Guess the Word restores its two team totals and active player index, and Who Am I? restores its selected identity, completed private handoffs, question count, active question, response, and final score. Compare the old and new visible outcomes during migration.
+3. Migrate one simple game at a time. Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, and Draw & Guess are the first six migrated games. Their existing session UI delegates validation, ballots, timed scoring, team scoring, identity handoffs, question flow, artist selection, drawing phases, and scoring decisions to pure engines.
+4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, Charades restores its previous player index, round score, and per-player streaks, Guess the Word restores its two team totals and active player index, Who Am I? restores its selected identity, completed private handoffs, question count, active question, response, and final score, and Draw & Guess restores the selected artist, drawing/review/result phase, and round score while keeping the existing canvas snapshot in session UI state. Compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
 6. Migrate Mafia only after the permission model is covered by tests.
 7. Add Imposter Draw as a new engine using vector strokes.
@@ -96,6 +96,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 - Guess the Word preserves both team totals across repeat rounds and restores the legacy team scores and active player index through a compatibility adapter.
 - Who Am I? now uses its pure engine for non-repeating identity selection, private handoff progression, five yes/no questions, and the final three-point guess. The identity is absent from ordinary view projections and is exposed only to the active non-subject seat during its private reveal.
 - Who Am I? restores legacy checkpoints across its private handoff, question, answer, response, final-guess, and result phases, including completed handoff count.
+- Draw & Guess now uses its pure engine for non-repeating artist selection, drawing/review/result phase transitions, artist authorization, and one-point/zero-point scoring. Its 60-second drawing duration is defined with the engine; the prompt and Canvas2D image snapshots remain outside engine state.
+- Draw & Guess keeps the Canvas2D toolbar, undo/redo/clear behavior, and eight-snapshot undo history in the presentation layer. Legacy session state restores the artist, phase, and result score.
 - Production LAN sockets and native Android/iOS adapters do not yet exist.
 
 ## Security invariants
@@ -107,6 +109,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 - Charades' viewer projection must not expose the complete per-player streak map; it exposes only the active seat's current streak.
 - Guess the Word's viewer projection exposes team totals and active-turn metadata only; prompt content and player-specific UI state remain outside the engine view.
 - Who Am I?'s identity is exposed only to the currently active non-subject seat during private handoff, and the projection checks both seat ownership and device identity. General and unrelated-device views never contain the identity.
+- Draw & Guess's artist controls are exposed only to the active artist seat on its assigned device; the engine view and state do not contain the challenge prompt or canvas image data.
 - Hidden information must not be included in broadcasts, snapshots, logs, or error messages.
 - Every inbound LAN message will be schema-validated, size-limited, rate-limited, and version-checked.
 - No external network destination is permitted at runtime.

@@ -514,7 +514,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setLeaderPromptIds([]);
     setLeaderPromptIndex(0);
     setPendingLeaderVote(null);
-    if (eligibleVoterIds.length) setPhase(phaseForAction('vote-handoff', 'vote'));
+    if (eligibleVoterIds.length) setPhase('vote-handoff');
     else {
       setDayResult(setupCopy.noElimination);
       setPhase('vote-result');
@@ -538,7 +538,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setGoodLeaderDeclaredAloud(false);
     if (voterIndex < eligibleVoterIds.length - 1) {
       setVoterIndex(index => index + 1);
-      setPhase(phaseForAction('vote-handoff', 'vote'));
+      setPhase('vote-handoff');
       return;
     }
 

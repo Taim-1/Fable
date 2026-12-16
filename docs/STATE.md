@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest application-code commit with successful typecheck and unit-test CI: 9f254e21e4e8f39146e8c76697ff203a55459a96
+- Latest application-code commit with successful typecheck and unit-test CI: acc9209ea5aeb0c4c0da0f242f9ba3f0f873dbd7
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -44,6 +44,9 @@
 - Guess the Word now delegates team assignment, correct/incorrect/timeout scoring, and player progression to its pure engine.
 - Guess the Word keeps the existing 45-second timer, alternating team membership by player order, and the two-team scoreboard.
 - Guess the Word engine state is persisted through useSessionState; old team totals and the active player index can be restored without losing scores between rounds.
+- Who Am I? now delegates identity selection, private reveal handoffs, five-question progression, and final-guess scoring to its pure engine.
+- Who Am I?'s view exposes the identity only to the active non-subject seat during its private reveal and rejects forged cross-device viewer projections.
+- Who Am I? legacy checkpoints restore completed handoffs, question count, active question, yes/no response, final-guess phase, and result score.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
@@ -67,7 +70,9 @@
 - Removed Charades' old separate rules dependency from StandardGameFeatures and its session entry.
 - Migrated Guess the Word as the fourth game: the engine owns team scoring, time-out outcomes, and turn progression while the existing session UI and team scoreboard remain intact.
 - Added legacy restoration for the old two-team score array and active player index, plus engine, adapter, and end-to-end session tests.
-- Outside the Story, Who Am I, Draw & Guess, and Mafia remain on their existing session-level paths.
+- Migrated Who Am I? as the fifth game: the engine owns non-repeating identity selection, private handoffs, five yes/no questions, and the final guess while preserving the existing Pass & Play screen flow.
+- Added viewer-scoped secret projection tests, cross-device forgery rejection, legacy checkpoint restoration tests for each old phase, and an end-to-end test that verifies persisted engine completion.
+- Outside the Story, Draw & Guess, and Mafia remain on their existing session-level paths.
 
 ## Cross-platform LAN decision
 
@@ -82,13 +87,12 @@
 
 ## Verification on current application-code commit
 
-- CI on 9f254e21e4e8f39146e8c76697ff203a55459a96: TypeScript typecheck passed; 61/61 test files and 517/517 tests passed.
-- Guess the Word engine and adapter tests cover the 4–20 player roster, alternating team assignment, correct/incorrect/timeout scoring, next-round score retention, turn authorization, legacy checkpoint restoration, and malformed state rejection.
-- The Guess the Word UI integration test verifies a correct answer awards a point to the first team, the next player's handoff, and an incorrect result awarding no point to the second team.
-- Android QA for this commit passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android synchronization, Gradle debug APK build, APK inspection, and artifact upload.
-- Debug QA APK size: 6,222,677 bytes. This is a debug QA build for device testing, not a production/store release.
-- GitHub Actions Android artifact: `FABLE-Android-DEBUG-QA`, artifact ID `17043212152`; [run details](https://github.com/Taim-1/Fable/actions/runs/49891420829).
-- Responsive Visual QA: failed with eight existing layout/DOM assertions, including the bottom navigation extending outside the viewport at multiple phone/tablet widths and the unrecognized React `fetchPriority` prop warning. These are separate from the Guess the Word engine migration; preserve all visual assertions while fixing them.
+- CI on `acc9209ea5aeb0c4c0da0f242f9ba3f0f873dbd7`: TypeScript typecheck passed; 63/63 test files and 532/532 tests passed.
+- Who Am I? engine and adapter tests cover 2–20 seats, non-repeating identity selection, one private reveal per non-subject seat, device-bound secret projections, five yes/no answers, normalized Arabic and Latin guesses, exact three-point scoring, authorization, duplicate-action rejection, legacy restoration, and malformed state rejection.
+- The Who Am I? session integration test verifies the full reveal → five questions → final guess flow and persisted engine result.
+- Guess the Word engine and adapter tests continue to cover the 4–20 player roster, alternating team assignment, correct/incorrect/timeout scoring, next-round score retention, turn authorization, and legacy checkpoint restoration.
+- The last full Android QA result before this migration is still the earlier 6,222,677-byte debug APK; Android QA for this Who Am I? code commit is being rebuilt separately. Do not treat either debug artifact as a production/store release.
+- Responsive Visual QA on this migration still fails the known layout assertions around bottom navigation overflow and the React `fetchPriority` warning; preserve assertions while fixing the layout issue.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.

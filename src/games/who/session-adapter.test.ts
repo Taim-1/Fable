@@ -34,6 +34,9 @@ describe("Who Am I? session adapter", () => {
     if (!first.ok) return;
     const second = advanceWhoHandoff(first.value, "player-3", 300);
     expect(second).toMatchObject({ ok: true, value: { phase: "question", currentSeatIndex: 0, completedHandoffs: 2 } });
+    if (!second.ok) return;
+    const asked = askWhoQuestion(second.value, "player-1", "Is it a planet?", 400);
+    expect(asked).toMatchObject({ ok: true, value: { phase: "answer", currentQuestion: "Is it a planet?" } });
   });
 
   it("restores checkpoints from each old Who Am I? phase", () => {

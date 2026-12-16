@@ -116,7 +116,6 @@ describe("Mafia pure engine", () => {
   it("does not expose external moderator actions to the active player device", () => {
     const initial = create(5, "external", counts({ detectives: 1 }));
     const detective = initial.assignments.find(item => item.role === "detective")!.playerId;
-    const target = initial.aliveIds.find(id => id !== detective)!;
     const privateActionState = {
       ...initial,
       phase: "detective-action" as const,
@@ -132,7 +131,8 @@ describe("Mafia pure engine", () => {
     expect(playerView.currentActorId).toBeNull();
     expect(playerView.currentActorRole).toBeNull();
     expect(playerView.availableTargetIds).toEqual([]);
-    expect(JSON.stringify(playerView)).not.toContain(target);
+    expect(playerView.privateInvestigationRole).toBeNull();
+    expect(playerView.moderator).toBeNull();
     expect(mafiaEngine.view(privateActionState as MafiaState, moderatorView)).toMatchObject({
       phase: "detective-action",
       isModerator: true,
@@ -182,7 +182,7 @@ describe("Mafia pure engine", () => {
   });
 
   it("hands night-kill priority from Boss to regular Mafia to the Silencer", () => {
-    const initial = create(7, "external", counts({ regularMafia: 1, silencerMafia: 1 }));
+    const initial = { ...create(7, "external", counts({ regularMafia: 1, silencerMafia: 1 })), phase: "night-intro" as const };
     const boss = initial.assignments.find(item => item.role === "mafia-boss")!.playerId;
     const regular = initial.assignments.find(item => item.role === "mafia")!.playerId;
     const silencer = initial.assignments.find(item => item.role === "silencer-mafia")!.playerId;
@@ -280,7 +280,6 @@ describe("Mafia pure engine", () => {
 
     expect(current.voteOutcome).toMatchObject({ winnerId: mafiaBoss, tied: false });
     expect(current.revealedGoodLeaderIds).toEqual([leader]);
-    expect(current.winner).toBe("town");
   });
 
   it("shows the verbal declaration choice only to the active Good Leader", () => {

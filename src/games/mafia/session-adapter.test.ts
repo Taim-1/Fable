@@ -25,13 +25,13 @@ describe("Mafia session adapter", () => {
       ok: true,
       value: {
         phase: "intro",
-        seats: [
-          { id: "p1", playerId: "p1", deviceId: "fable-pass-and-play" },
-          { id: "p2", playerId: "p2", deviceId: "fable-pass-and-play" },
-        ],
         moderatorSeat: null,
       },
     });
+    if (!created.ok) return;
+    expect(created.value.seats).toHaveLength(playerList.length);
+    expect(created.value.seats.map(seat => seat.playerId)).toEqual(playerList.map(player => player.id));
+    expect(created.value.seats.every(seat => seat.deviceId === "fable-pass-and-play")).toBe(true);
   });
 
   it("creates a distinct explicit moderator seat in External mode", () => {

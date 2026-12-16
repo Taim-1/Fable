@@ -108,6 +108,24 @@ describe('FABLE game flows — start to a round result', () => {
     });
     await clickButton(copy.submit);
     expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    await waitFor(() => {
+      const raw = localStorage.getItem('fable.v1.session-state.flow-who.standard.who-engine-state');
+      expect(raw).not.toBeNull();
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: {
+          readonly phase?: string;
+          readonly questionCount?: number;
+          readonly score?: number;
+          readonly lastGuessResult?: { readonly correct?: boolean; readonly points?: number };
+        };
+      };
+      expect(checkpoint.value).toMatchObject({
+        phase: 'ended',
+        questionCount: 5,
+        score: 0,
+        lastGuessResult: { correct: false, points: 0 },
+      });
+    });
   });
 
   it.each([

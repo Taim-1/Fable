@@ -96,7 +96,8 @@ test('each game reveals its own player range and matched cover only after select
   const language = page.locator('.home-v3-language select');
   if (await language.inputValue() !== 'en') await language.selectOption('en');
   for (let index = 0; index < games.length; index += 1) {
-    const game = games[index]!;
+    const game = games[index];
+    if (!game) throw new Error(`Missing game fixture at index ${index}.`);
     const gameId = game.id;
     if (index >= 4) await page.locator('.home-v3-pagination button').nth(1).click();
     await expect(page.locator('.home-v3-player-count')).toHaveCount(0);

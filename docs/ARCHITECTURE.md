@@ -70,8 +70,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 1. Introduce the shared engine, seat, result, and transport contracts.
 2. Use LocalTransport as the first adapter without changing existing session screens.
-3. Migrate one simple game at a time, beginning with Word Chain.
-4. Keep old UI behavior as a compatibility adapter while comparing old and new outcomes.
+3. Migrate one simple game at a time. Word Chain is the first migrated game: its existing session UI now delegates word validation, turn ownership, transition state, and view projection to the pure engine.
+4. Preserve old session checkpoints through a compatibility adapter that replays the previously accepted word list into the engine; compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
 6. Migrate Mafia only after the permission model is covered by tests.
 7. Add Imposter Draw as a new engine using vector strokes.
@@ -86,6 +86,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage uses localStorage with native Preferences mirroring and additional IndexedDB support.
 - The initial GameEngine and LocalTransport contracts now exist.
+- Word Chain now uses its pure engine from the existing StandardGameSession UI, with engine state saved through the existing session checkpoint mechanism.
+- Word Chain's old UI-only rules dependency has been removed from its session feature interface.
 - Production LAN sockets and native Android/iOS adapters do not yet exist.
 
 ## Security invariants

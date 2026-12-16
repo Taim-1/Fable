@@ -142,13 +142,46 @@ describe('FABLE game flows — start to a round result', () => {
     expect(await screen.findByRole('button', { name: new RegExp('^' + escapePattern(copy.repeatCurrentGame)) })).toBeTruthy();
   });
 
+  it('routes a valid Word Chain turn through the engine and persists the next seat', async () => {
+    const players = makePlayers(2);
+    const { container } = renderSession('word-chain', players);
+    await clickButton(copy.start);
+
+    const prompt = container.querySelector('.prompt-panel');
+    const normalizedWord = normalizeChainWord(prompt?.textContent?.trim() ?? '', 'en');
+    const lastLetter = Array.from(normalizedWord).at(-1) ?? 'a';
+    const candidate = lastLetter + 'orbit';
+
+    fireEvent.change(screen.getByPlaceholderText(copy.answer), {
+      target: { value: candidate },
+    });
+    await clickButton(copy.submit);
+
+    await waitFor(() => {
+      expect(container.querySelector('.session-card .eyebrow')?.textContent).toContain(players[1]!.name);
+      expect(container.querySelector('.prompt-panel')?.textContent).toBe(candidate);
+    });
+
+    await waitFor(() => {
+      const raw = localStorage.getItem(
+        'fable.v1.session-state.flow-word-chain.standard.word-chain-engine-state',
+      );
+      expect(raw).not.toBeNull();
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: { readonly currentSeatIndex?: number; readonly words?: readonly string[] };
+      };
+      expect(checkpoint.value?.currentSeatIndex).toBe(1);
+      expect(checkpoint.value?.words).toEqual([prompt?.textContent?.trim(), candidate]);
+    });
+  });
+
   it('completes Word Chain and exposes the round result and continuation actions', async () => {
     renderSession('word-chain', makePlayers(2));
     await clickButton(copy.start);
 
     const prompt = screen.getByText((_text, element) => element?.classList.contains('prompt-panel') ?? false);
     const normalizedWord = normalizeChainWord(prompt.textContent?.trim() ?? '', 'en');
-    const lastLetter = normalizedWord[normalizedWord.length - 1];
+    const lastLetter = Array.from(normalizedWord).at(-1) ?? 'a';
     const wrongLetter = ['a', 'b', 'c'].find(letter => letter !== lastLetter) ?? 'd';
 
     fireEvent.change(screen.getByPlaceholderText(copy.answer), { target: { value: wrongLetter } });

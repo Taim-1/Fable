@@ -4,8 +4,8 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Current commit: d50267c4be5be15c66592685364aaf8ea597d6b1
-- Previous phase-one foundation: 9bdc2d637ea81e9f1c9973ead660f497e0272673
+- Current code commit: b0d3a2c46a3604e86129e1169284bf5a89efc6bf
+- Current documentation/test follow-up: pending this commit
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -32,52 +32,53 @@
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage includes localStorage, Capacitor Preferences mirroring, and IndexedDB support.
 - Eight game IDs are currently in the catalog; Imposter Draw is not yet registered.
-- GameEngine, EngineResult, EngineContext, RandomSource, Seat, GameViewer, and GameTransport abstractions now exist.
+- GameEngine, EngineResult, EngineContext, RandomSource, Seat, GameViewer, and GameTransport abstractions exist.
 - LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field.
-- Word Chain has a pure engine pilot built on the existing rules module.
-- The existing Word Chain UI is not yet connected to the pilot engine.
+- Word Chain's UI now delegates validation, turn ownership, state transitions, and view projection to its pure engine.
+- Word Chain engine state is persisted through useSessionState; old accepted-word-list checkpoints can be replayed and restored.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
 
-- Added the shared game-engine contract with classified initialization and transition results.
+- Added shared GameEngine and classified result contracts.
 - Added safe JSON serialization, deserialization, and clone helpers for engine state.
-- Added Seat and GameViewer contracts, including exact device-to-seat authorization checks.
-- Added viewer-scoped GameTransport and a local in-process implementation.
-- Added LocalTransport tests for seat authorization, viewer projection, action rejection, timestamps, state isolation, and subscriber behavior.
-- Added Word Chain engine pilot and tests for player limits, valid and invalid actions, turn ownership, duplicate words, and state restoration.
-- Updated ARCHITECTURE.md and PROTOCOL.md for a platform-neutral protocol and symmetric Android/iOS host/client support.
-- No existing game's screen or rules module has been replaced; the current UI remains the compatibility path.
-- Corrected the Playwright .mjs fixture to use valid JavaScript instead of a TypeScript non-null assertion.
+- Added Seat and GameViewer contracts with device-scoped seat validation.
+- Added viewer-scoped GameTransport and LocalTransport for Pass & Play.
+- Added transport tests for seat authorization, viewer projection, action rejection, timestamps, state isolation, and subscriber behavior.
+- Migrated Word Chain as the first game: StandardGameSession now calls the pure engine through a small session adapter.
+- Added legacy checkpoint restoration by replaying the previously accepted word history.
+- Added integration coverage for a valid UI turn, next-player handoff, persisted engine state, and the existing wrong-letter round-ending flow.
+- Removed Word Chain's old separate rules dependency from StandardGameFeatures and its session entry.
+- Existing Mafia and the other game screens/rules have not been migrated or modified.
 
 ## Cross-platform LAN decision
 
 - The wire protocol and game rules are platform-neutral.
-- Android implementation will use a native Kotlin Capacitor plugin for host/client sockets and Android NSD discovery.
-- iOS implementation will use a native Swift Capacitor plugin with Apple's Network framework and Bonjour discovery.
+- Android implementation is planned as a native Kotlin Capacitor plugin for host/client sockets and Android NSD discovery.
+- iOS implementation is planned as a native Swift Capacitor plugin with Apple's Network framework and Bonjour discovery.
 - Both platforms use the same service type, message framing, schema, version negotiation, authentication, rate limits, and viewer-safe projections.
 - Required compatibility matrix: Android host ↔ iOS client; iOS host ↔ Android client; Android ↔ Android; iOS ↔ iOS.
-- iOS Local Network permission and Bonjour declarations must be handled. Avoid multicast entitlement unless the chosen discovery approach specifically needs multicast/broadcast.
+- iOS Local Network permission and Bonjour declarations must be handled.
 - Android permission handling follows target SDK requirements. For target SDK 37/API 37 and above, ACCESS_LOCAL_NETWORK is required for broad direct LAN access; do not add or request it when targeting SDK 36 or lower.
 - Real router, hotspot, permissions, background, and cross-platform device tests remain pending.
 
 ## Verification
 
-- On commit bb12b2c84ec1314aef25bc5db09f0fa238cc1472: TypeScript typecheck passed; 54/54 test files passed. Full production build was intentionally skipped because the complete Outside word library is not available.
-- On commit d50267c4be5be15c66592685364aaf8ea597d6b1: TypeScript typecheck passed in the active GitHub Actions run. The updated unit-test and responsive-visual workflows were still running when this state was recorded.
-- Responsive visual QA on bb12b2c failed before test execution because tests/visual/responsive-layout.pw.mjs contained TypeScript-only syntax. That syntax has been corrected on d50267c; the rerun is pending.
-- No successful Android APK build has been confirmed for the current phase-one changes.
+- Commit b0d3a2c46a3604e86129e1169284bf5a89efc6bf: TypeScript typecheck passed; 55 test files and 465 tests passed.
+- Android QA build on the same commit passed through web asset verification, Capacitor sync, Gradle debug APK build, and APK inspection. APK size: 6,619,972 bytes (debug QA build only).
+- Android QA artifact: FABLE-Android-DEBUG-QA, GitHub artifact ID 17038737106.
+- Responsive visual QA failed after test execution. Findings: the bottom navigation's measured left edge is outside the viewport on several tested widths; React emits an unrecognized `fetchPriority` prop warning; the setup range assertion expects `Min:` / `Max:` while the UI says `Minimum:` / `Maximum:`. These findings are not fixed in the Word Chain migration.
+- The full production build remains gated because the Outside word library does not yet include exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
-- No LAN, hotspot, host/client cross-platform, or device-level performance tests have been run.
+- No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
 - External-network blocking is not yet implemented or proven.
-- The complete Outside source library (100,000 validated concepts) is not present; production build remains gated.
 
 ## Known issues and remaining work
 
-1. Integrate the Word Chain engine with the current Word Chain UI through a compatibility boundary and compare outcomes.
+1. Complete visual QA repairs: investigate the off-viewport bottom navigation, correct the React fetchPriority warning, and align the setup range assertions with the actual UI copy without weakening layout checks.
 2. Add DevTransport for deterministic multi-device flow tests.
-3. Add generic engine persistence envelopes and migration/recovery tests.
-4. Migrate remaining games one at a time without changing rules or user-visible behavior.
+3. Add generic engine persistence envelopes and recovery/migration tests across games.
+4. Migrate the remaining games one at a time without changing rules or user-visible behavior.
 5. Add secret-leak tests before migrating Mafia or implementing Imposter Draw.
 6. Implement Imposter Draw with vector strokes and one stroke per player by default.
 7. Implement and device-test native Android and iOS LAN host/client adapters using the same protocol.
@@ -86,4 +87,4 @@
 
 ## Next step
 
-Continue Phase 1 by integrating the Word Chain engine into the existing Word Chain flow while preserving current behavior. Do not proceed to Phase 2 until the phase-one engine migration and its tests are complete.
+Continue Phase 1 by migrating the next low-risk game through the same engine contract. Do not begin the LAN sockets or the next product phase until the remaining engine migrations, serialization, and secret-view tests have a reliable foundation.

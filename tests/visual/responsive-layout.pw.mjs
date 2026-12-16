@@ -115,8 +115,8 @@ test('each game reveals its own player range and matched cover only after select
     expect(range.min).toBe(game.min);
     expect(range.max).toBe(game.max);
     await expect(page.locator('.setup-player-count')).toHaveText(`${range.min} / ${range.max}`);
-    await expect(page.locator('.setup-hint')).toContainText(`Min: ${range.min}`);
-    await expect(page.locator('.setup-hint')).toContainText(`Max: ${range.max}`);
+    await expect(page.locator('.setup-hint')).toContainText(`Minimum: ${range.min}`);
+    await expect(page.locator('.setup-hint')).toContainText(`Maximum: ${range.max}`);
     const setupArt = page.locator('.setup-screen .game-art img');
     await expect(setupArt).toHaveAttribute('src', `/games/photos/${gameId}.webp`);
     await setupArt.evaluate(image => image.decode());

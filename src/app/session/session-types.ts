@@ -25,10 +25,9 @@ type WhoRules = Pick<typeof import('@/games/who/rules'),'selectIdentityPlayer'|'
 type CharadesRules = Pick<typeof import('@/games/charades/rules'),'scoreCharade'>;
 type DrawRules = Pick<typeof import('@/games/draw/rules'),'scoreDrawing'|'selectDrawingPlayer'>;
 type MostLikelyRules = Pick<typeof import('@/games/most-likely/rules'),'tallyMostLikelyVotes'>;
-type WordChainRules = Pick<typeof import('@/games/word-chain/rules'),'isRetryableChainInput'|'validateNextWord'>;
 export interface StandardGameFeatures {
   readonly loadContentBank: () => Promise<readonly ContentItem<ContentCard>[]>;
-  readonly rules: { readonly outside?: OutsideRules; readonly who?: WhoRules; readonly charades?: CharadesRules; readonly draw?: DrawRules; readonly mostLikely?: MostLikelyRules; readonly wordChain?: WordChainRules; };
+  readonly rules: { readonly outside?: OutsideRules; readonly who?: WhoRules; readonly charades?: CharadesRules; readonly draw?: DrawRules; readonly mostLikely?: MostLikelyRules; };
   readonly outside?: OutsideSessionFeatures;
   readonly DrawingBoard?: ComponentType<{ readonly onSnapshot: (image: string) => void; readonly language: Language }>;
 }

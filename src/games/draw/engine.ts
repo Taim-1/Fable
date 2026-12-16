@@ -2,6 +2,8 @@ import type { EngineContext, EngineError, EngineResult, GameEngine, RandomSource
 import type { GameViewer, Seat } from "@/core/seat";
 import { validateSeatAssignments } from "@/core/seat";
 
+export const DRAWING_DURATION_SECONDS = 60;
+
 export type DrawPhase = "ready" | "drawing" | "review" | "ended";
 
 export interface DrawResult {

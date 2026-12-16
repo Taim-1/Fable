@@ -249,64 +249,79 @@ describe("Mafia pure engine", () => {
     }
   });
 
-  it("lets the Good Leader privately confirm a verbal reveal on any ballot without being targeted", () => {
-    const initial = create(6, "pass", counts({ goodLeaders: 1 }));
+  it("allows a voluntary verbal reveal at any ballot and weights only the Good Leader's vote as three", () => {
+    const initial = create(6, "external", counts({ goodLeaders: 1 }));
     const leader = initial.assignments.find(item => item.role === "good-leader")!.playerId;
     const citizens = initial.assignments.filter(item => item.role === "citizen").map(item => item.playerId);
     const mafiaBoss = initial.assignments.find(item => item.role === "mafia-boss")!.playerId;
     const voterIds = voters(initial);
     let current: MafiaState = {
       ...initial,
-      phase: "vote-handoff",
+      phase: "vote",
       voterIds: [],
       voteTargetIds: [],
       voterIndex: 0,
     };
 
-    for (let index = 0; index < voterIds.length; index += 1) {
-      const voter = voterIds[index]!;
-      const handoff = act(current, { type: "advance-handoff" }, voter, 600 + index * 2);
-      if (!handoff.ok) throw new Error(handoff.error.message);
-      current = handoff.value;
-
-      if (voter === leader) {
-        const leaderView = mafiaEngine.view(current, viewFor(seatFor(current, leader)));
-        const otherPlayer = voterIds.find(id => id !== leader)!;
-        const otherView = mafiaEngine.view(current, viewFor(seatFor(current, otherPlayer)));
-        expect(leaderView).toMatchObject({
-          phase: "vote",
-          currentActorRole: "good-leader",
-          canDeclareGoodLeaderAloud: true,
-          goodLeaderDeclarationConfirmed: false,
-        });
-        expect(otherView).toMatchObject({
-          phase: "waiting-day",
-          currentActorId: null,
-          currentActorRole: null,
-          canDeclareGoodLeaderAloud: false,
-          goodLeaderDeclarationConfirmed: false,
-        });
-        expect(otherView).not.toHaveProperty("revealedGoodLeaderIds");
-        expect(otherView).not.toHaveProperty("availableVoterIds");
-      }
-
+    for (const voter of voterIds) {
       const targetId = voter === leader || voter === citizens[0] ? mafiaBoss : citizens[0]!;
-      const result = act(current, {
+      const action: MafiaAction = {
         type: "submit-day-vote",
         targetId,
         ...(voter === leader ? { declaredGoodLeaderAloud: true } : {}),
-      }, voter, 601 + index * 2);
+      };
+      const result = mafiaEngine.reduce(current, action, {
+        seat: current.moderatorSeat!,
+        now: 1000 + current.voterIndex,
+      });
       if (!result.ok) throw new Error(result.error.message);
       current = result.value;
-      if (voter === leader) {
-        expect(current.revealedGoodLeaderIds).toContain(leader);
-        expect(current.phase === "leader-reveal" || current.phase === "leader-handoff").toBe(false);
-      }
     }
 
     expect(current.voteOutcome).toMatchObject({ winnerId: mafiaBoss, tied: false });
     expect(current.revealedGoodLeaderIds).toEqual([leader]);
     expect(current.winner).toBe("town");
+  });
+
+  it("shows the verbal declaration choice only to the active Good Leader", () => {
+    const initial = create(6, "pass", counts({ goodLeaders: 1 }));
+    const leader = initial.assignments.find(item => item.role === "good-leader")!.playerId;
+    const mafiaBoss = initial.assignments.find(item => item.role === "mafia-boss")!.playerId;
+    const voterIds = voters(initial);
+    const leaderIndex = voterIds.indexOf(leader);
+    const state: MafiaState = {
+      ...initial,
+      phase: "vote",
+      voterIds: voterIds.slice(0, leaderIndex),
+      voteTargetIds: voterIds.slice(0, leaderIndex).map(() => mafiaBoss),
+      voterIndex: leaderIndex,
+    };
+
+    const ownView = mafiaEngine.view(state, viewFor(seatFor(state, leader)));
+    const otherPlayer = voterIds.find(id => id !== leader)!;
+    const otherView = mafiaEngine.view(state, viewFor(seatFor(state, otherPlayer)));
+    expect(ownView).toMatchObject({
+      phase: "vote",
+      currentActorRole: "good-leader",
+      canDeclareGoodLeaderAloud: true,
+      goodLeaderDeclarationConfirmed: false,
+    });
+    expect(otherView).toMatchObject({
+      phase: "waiting-day",
+      currentActorId: null,
+      currentActorRole: null,
+      canDeclareGoodLeaderAloud: false,
+      goodLeaderDeclarationConfirmed: false,
+    });
+    expect(otherView).not.toHaveProperty("revealedGoodLeaderIds");
+    expect(otherView).not.toHaveProperty("availableVoterIds");
+
+    const result = act(state, {
+      type: "submit-day-vote",
+      targetId: mafiaBoss,
+      declaredGoodLeaderAloud: true,
+    }, leader);
+    expect(result).toMatchObject({ ok: true, value: { revealedGoodLeaderIds: [leader] } });
   });
 
   it("keeps the Good Leader's vote at one when they do not declare, even if they are targeted", () => {
@@ -326,7 +341,7 @@ describe("Mafia pure engine", () => {
       const targetId = voter === leader || voter === citizens[3] ? citizens[0]! : leader;
       const result = mafiaEngine.reduce(current, { type: "submit-day-vote", targetId }, {
         seat: current.moderatorSeat!,
-        now: 700 + current.voterIndex,
+        now: 1100 + current.voterIndex,
       });
       if (!result.ok) throw new Error(result.error.message);
       current = result.value;
@@ -337,30 +352,31 @@ describe("Mafia pure engine", () => {
     expect(current.revealedGoodLeaderIds).toEqual([]);
   });
 
-  it("keeps a voluntary Good Leader declaration active in later rounds without revealing again", () => {
-    const initial = create(6, "pass", counts({ goodLeaders: 1 }));
+  it("retains the voluntary declaration in later rounds without asking the Good Leader to announce again", () => {
+    const initial = create(6, "external", counts({ goodLeaders: 1 }));
     const leader = initial.assignments.find(item => item.role === "good-leader")!.playerId;
     const citizens = initial.assignments.filter(item => item.role === "citizen").map(item => item.playerId);
     const mafiaBoss = initial.assignments.find(item => item.role === "mafia-boss")!.playerId;
     const voterIds = voters(initial);
     let firstRound: MafiaState = {
       ...initial,
-      phase: "vote-handoff",
+      phase: "vote",
       voterIds: [],
       voteTargetIds: [],
       voterIndex: 0,
     };
 
     for (const voter of voterIds) {
-      const handoff = act(firstRound, { type: "advance-handoff" }, voter, 800 + firstRound.voterIndex * 2);
-      if (!handoff.ok) throw new Error(handoff.error.message);
-      const vote = act(handoff.value, {
+      const result = mafiaEngine.reduce(firstRound, {
         type: "submit-day-vote",
         targetId: NO_ELIMINATION_TARGET,
         ...(voter === leader ? { declaredGoodLeaderAloud: true } : {}),
-      }, voter, 801 + firstRound.voterIndex * 2);
-      if (!vote.ok) throw new Error(vote.error.message);
-      firstRound = vote.value;
+      }, {
+        seat: firstRound.moderatorSeat!,
+        now: 1200 + firstRound.voterIndex,
+      });
+      if (!result.ok) throw new Error(result.error.message);
+      firstRound = result.value;
     }
     expect(firstRound).toMatchObject({
       phase: "vote-result",
@@ -368,33 +384,26 @@ describe("Mafia pure engine", () => {
       revealedGoodLeaderIds: [leader],
     });
 
-    const nextNight = roomAct(firstRound, { type: "advance-vote-result" }, 850);
+    const nextNight = roomAct(firstRound, { type: "advance-vote-result" }, 1250);
     if (!nextNight.ok) throw new Error(nextNight.error.message);
     expect(nextNight.value.revealedGoodLeaderIds).toEqual([leader]);
 
     let secondRound: MafiaState = {
       ...nextNight.value,
-      phase: "vote-handoff",
+      phase: "vote",
       voterIds: [],
       voteTargetIds: [],
       voterIndex: 0,
     };
     for (const voter of voterIds) {
-      const handoff = act(secondRound, { type: "advance-handoff" }, voter, 900 + secondRound.voterIndex * 2);
-      if (!handoff.ok) throw new Error(handoff.error.message);
-      if (voter === leader) {
-        const leaderView = mafiaEngine.view(handoff.value, viewFor(seatFor(handoff.value, leader)));
-        expect(leaderView).toMatchObject({
-          canDeclareGoodLeaderAloud: false,
-          goodLeaderDeclarationConfirmed: true,
-        });
-      }
       const targetId = voter === leader || voter === citizens[0] ? mafiaBoss : citizens[0]!;
-      const vote = act(handoff.value, { type: "submit-day-vote", targetId }, voter, 901 + secondRound.voterIndex * 2);
-      if (!vote.ok) throw new Error(vote.error.message);
-      secondRound = vote.value;
+      const result = mafiaEngine.reduce(secondRound, { type: "submit-day-vote", targetId }, {
+        seat: secondRound.moderatorSeat!,
+        now: 1300 + secondRound.voterIndex,
+      });
+      if (!result.ok) throw new Error(result.error.message);
+      secondRound = result.value;
     }
-
     expect(secondRound.voteOutcome).toMatchObject({ winnerId: mafiaBoss, tied: false });
   });
 
@@ -440,7 +449,6 @@ describe("Mafia pure engine", () => {
     expect(moderatorView.moderator).not.toHaveProperty("voteTargetIds");
     expect(moderatorView.voteProgress).toBe(1);
   });
-
   it("keeps a Mafia kill target alive when a Doctor protects that player", () => {
     let state = playAllRoleCards(create(6, "pass", counts({ doctors: 1 }), () => 0.21));
     const begin = roomAct(state, { type: "begin-night" });

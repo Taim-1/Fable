@@ -139,6 +139,45 @@ describe("Mafia session adapter", () => {
     expect(invalid).toMatchObject({ ok: false, error: { code: "invalid-state" } });
   });
 
+  it("restores the no-elimination ballot and its result", () => {
+    const restored = restoreMafiaSession(playerList, "pass", counts(), () => 0, {
+      phase: "vote-result",
+      round: 1,
+      roleIndex: 0,
+      alive: playerList.map(player => player.id),
+      mafiaTarget: "",
+      silencedTargets: [],
+      silencerIndex: 0,
+      doctorTargets: [],
+      doctorIndex: 0,
+      detectiveTarget: "",
+      detectiveIndex: 0,
+      investigationLog: [],
+      sniperShots: [],
+      sniperUsedIds: [],
+      snipersForNight: [],
+      sniperIndex: 0,
+      revealedGoodLeaderIds: [],
+      leaderPromptIds: [],
+      leaderPromptIndex: 0,
+      pendingLeaderVote: null,
+      pendingEliminations: [],
+      eliminationContinuation: "vote-result",
+      voterIndex: playerList.length,
+      votes: Array.from({ length: playerList.length }, () => "__fable_no_elimination__"),
+      voteVoters: playerList.map(player => player.id),
+      winner: null,
+      awardClaimed: false,
+    });
+    expect(restored).toMatchObject({
+      ok: true,
+      value: {
+        phase: "vote-result",
+        voteOutcome: { winnerId: null, tied: false, noElimination: true },
+      },
+    });
+  });
+
   it("dispatches a role-card action through the engine and keeps the player's view private", () => {
     const created = createMafiaSession(playerList, "pass", counts(), () => 0);
     if (!created.ok) return;

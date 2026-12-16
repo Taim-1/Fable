@@ -10,7 +10,14 @@ import {
   type MafiaState,
   type MafiaView,
 } from "./engine";
-import { defaultMafiaRoleCounts, getNightKillerId, type MafiaRoleCounts } from "./rules";
+import {
+  defaultMafiaRoleCounts,
+  getNightKillerId,
+  getTownVoteWeight,
+  NO_ELIMINATION_TARGET,
+  resolveTownVote,
+  type MafiaRoleCounts,
+} from "./rules";
 
 const PASS_AND_PLAY_DEVICE_ID = "fable-pass-and-play";
 const EXTERNAL_MODERATOR_ID = "fable-external-moderator";
@@ -134,7 +141,8 @@ export function restoreMafiaSession(
     !knownIds(legacy.silencedTargets) || !knownIds(legacy.doctorTargets) ||
     !knownIds(legacy.sniperUsedIds) || !knownIds(legacy.snipersForNight) ||
     !knownIds(legacy.revealedGoodLeaderIds) || !knownIds(legacy.leaderPromptIds) ||
-    !knownIds(legacy.votes) || !knownIds(legacy.voteVoters) ||
+    !legacy.votes.every(id => ids.has(id) || id === NO_ELIMINATION_TARGET) ||
+    !knownIds(legacy.voteVoters) || new Set(legacy.voteVoters).size !== legacy.voteVoters.length ||
     legacy.investigationLog.some(item => !ids.has(item.detectiveId) || !ids.has(item.targetId)) ||
     legacy.sniperShots.some(item => !ids.has(item.sniperId) || !ids.has(item.targetId)) ||
     legacy.pendingEliminations.some(item =>
@@ -150,7 +158,7 @@ export function restoreMafiaSession(
       !Array.isArray(legacy.pendingLeaderVote.voterIds) ||
       !Array.isArray(legacy.pendingLeaderVote.targetIds) ||
       legacy.pendingLeaderVote.voterIds.some(id => !ids.has(id)) ||
-      legacy.pendingLeaderVote.targetIds.some(id => !ids.has(id))
+      legacy.pendingLeaderVote.targetIds.some(id => !ids.has(id) && id !== NO_ELIMINATION_TARGET)
     ))) {
     return { ok: false, error: { code: "invalid-state", message: "The saved Mafia ballot is inconsistent." } };
   }
@@ -163,6 +171,30 @@ export function restoreMafiaSession(
         : !["mafia-boss", "mafia", "silencer-mafia"].includes(roles.get(player.id) ?? "")),
     )
     .map(player => player.id);
+
+  let restoredVoteOutcome: MafiaState["voteOutcome"] = null;
+  if (!legacy.pendingLeaderVote && legacy.votes.length > 0 &&
+    legacy.votes.length === legacy.voteVoters.length) {
+    try {
+      const weights = legacy.voteVoters.map(id =>
+        getTownVoteWeight(roles.get(id) ?? "citizen", legacy.revealedGoodLeaderIds.includes(id)),
+      );
+      const result = resolveTownVote(
+        legacy.voteVoters,
+        legacy.votes,
+        players.map(player => player.id),
+        legacy.voteVoters,
+        weights,
+      );
+      restoredVoteOutcome = {
+        winnerId: result.winner,
+        tied: result.tied,
+        noElimination: result.noElimination,
+      };
+    } catch {
+      return { ok: false, error: { code: "invalid-state", message: "The saved Mafia vote result is inconsistent." } };
+    }
+  }
 
   const candidate: MafiaState = {
     ...created.value,
@@ -203,7 +235,7 @@ export function restoreMafiaSession(
     eliminationContinuation: legacy.eliminationContinuation,
     lastEliminatedIds: [...(legacy.lastEliminatedIds ?? [])],
     nightSaved: legacy.nightSaved ?? false,
-    voteOutcome: null,
+    voteOutcome: restoredVoteOutcome,
     winner: legacy.winner,
     winnerAwardPlayerIds: winnerIds,
     winnerAwardClaimed: legacy.awardClaimed,

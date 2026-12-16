@@ -157,7 +157,9 @@ describe('FABLE game flows — start to a round result', () => {
     });
 
     await clickButton(copy.next);
-    expect(container.querySelector('.handoff-player')?.textContent).toBe(players[1]!.name);
+    await waitFor(() => {
+      expect(container.querySelector('.handoff-player')?.textContent).toBe(players[1]!.name);
+    });
     await revealStandardPlayer();
     await clickButton(copy.skip);
     await waitFor(() => {

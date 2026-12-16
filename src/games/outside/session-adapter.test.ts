@@ -70,7 +70,7 @@ describe("Outside the Story session adapter", () => {
     }
 
     expect(state.phase).toBe("final-guess");
-    expect(submitOutsideGuess(state, "player-1", "moon lantern", 500)).toMatchObject({
+    expect(submitOutsideGuess(state, "player-2", "moon lantern", 500)).toMatchObject({
       ok: true,
       value: { phase: "ended", score: 9, guessResult: { correct: true, points: 3 } },
     });

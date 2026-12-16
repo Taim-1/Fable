@@ -1,101 +1,154 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { GameEngine, Seat } from '@/core/game-engine';
-import { LocalTransport } from '@/core/local-transport';
+import { describe, expect, it, vi } from "vitest";
+import type { GameEngine, Seat } from "@/core/game-engine";
+import { LocalTransport } from "@/core/local-transport";
+import { createViewerForDevice } from "@/core/seat";
+import type { GameViewer } from "@/core/seat";
 
 interface State {
   readonly count: number;
   readonly secret: string;
 }
 
-type Action = { readonly type: 'increment' } | { readonly type: 'reject' };
-interface Viewer {
-  readonly seatId: string;
-}
+type Action = { readonly type: "increment" } | { readonly type: "reject" };
 interface View {
   readonly count: number;
   readonly ownSecret?: string;
 }
 
 const seats: readonly Seat[] = [
-  { id: 'seat-a', playerId: 'player-a', deviceId: 'device-1' },
-  { id: 'seat-b', playerId: 'player-b', deviceId: 'device-1' },
+  { id: "seat-a", playerId: "player-a", deviceId: "device-1" },
+  { id: "seat-b", playerId: "player-b", deviceId: "device-1" },
 ];
 
-const engine: GameEngine<null, State, Action, Viewer, View> = {
-  init: () => ({ count: 0, secret: 'private-value' }),
+const engine: GameEngine<null, State, Action, GameViewer, View> = {
+  init: () => ({ ok: true, value: { count: 0, secret: "private-value" } }),
   reduce: (state, action, context) => {
-    if (action.type === 'reject') {
-      return { ok: false, error: { code: 'invalid-action', message: 'Rejected.' } };
+    if (action.type === "reject") {
+      return { ok: false, error: { code: "invalid-action", message: "Rejected." } };
     }
-    if (context.seat.id !== 'seat-a') {
-      return { ok: false, error: { code: 'not-authorized', message: 'Not this seat.' } };
+    if (context.seat.id !== "seat-a") {
+      return { ok: false, error: { code: "not-authorized", message: "Not this seat." } };
     }
     return { ok: true, value: { ...state, count: state.count + 1 } };
   },
   view: (state, viewer) => ({
     count: state.count,
-    ...(viewer.seatId === 'seat-a' ? { ownSecret: state.secret } : {}),
+    ...(viewer.activeSeatId === "seat-a" ? { ownSecret: state.secret } : {}),
   }),
 };
 
-describe('LocalTransport', () => {
-  it('keeps raw state private and returns viewer-specific projections', () => {
-    const transport = new LocalTransport(engine, null, () => 0.5, seats);
-    expect(transport.getView({ seatId: 'seat-a' })).toEqual({
-      count: 0,
-      ownSecret: 'private-value',
+function makeTransport(): LocalTransport<null, State, Action, GameViewer, View> {
+  return new LocalTransport(engine, null, () => 0.5, "device-1", seats);
+}
+
+describe("LocalTransport", () => {
+  it("keeps raw state private and returns active-seat-specific projections", () => {
+    const transport = makeTransport();
+    const viewerA = {
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    };
+    const viewerB = {
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-b",
+    };
+
+    expect(transport.getView(viewerA)).toEqual({
+      ok: true,
+      value: { count: 0, ownSecret: "private-value" },
     });
-    expect(transport.getView({ seatId: 'seat-b' })).toEqual({ count: 0 });
-    expect(JSON.stringify(transport.getView({ seatId: 'seat-b' }))).not.toContain('private-value');
-    expect('state' in transport).toBe(false);
+    expect(transport.getView(viewerB)).toEqual({
+      ok: true,
+      value: { count: 0 },
+    });
+    expect(JSON.stringify(transport.getView(viewerB))).not.toContain("private-value");
+    expect("state" in transport).toBe(false);
   });
 
-  it('accepts a valid action and publishes a revision without exposing state', () => {
-    const transport = new LocalTransport(engine, null, () => 0.5, seats);
+  it("rejects a viewer that claims another device or another device's seats", () => {
+    const transport = makeTransport();
+    expect(transport.getView({
+      deviceId: "device-2",
+      seatIds: ["seat-a", "seat-b"],
+      activeSeatId: "seat-a",
+    }).ok).toBe(false);
+    expect(transport.getView({
+      deviceId: "device-1",
+      seatIds: ["seat-a"],
+      activeSeatId: "seat-a",
+    }).ok).toBe(false);
+  });
+
+  it("accepts a valid action and publishes a revision without exposing state", () => {
+    const transport = makeTransport();
     const listener = vi.fn();
     transport.subscribe(listener);
 
-    expect(transport.dispatch('seat-a', { type: 'increment' }, 100)).toEqual({
+    expect(transport.dispatch("seat-a", { type: "increment" }, 100)).toEqual({
       ok: true,
       value: undefined,
     });
     expect(transport.revision).toBe(1);
     expect(listener).toHaveBeenCalledWith(1);
-    expect(transport.getView({ seatId: 'seat-a' }).count).toBe(1);
+
+    const view = transport.getView({
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    });
+    expect(view).toEqual({ ok: true, value: { count: 1, ownSecret: "private-value" } });
   });
 
-  it('rejects unknown seats and invalid timestamps without changing state', () => {
-    const transport = new LocalTransport(engine, null, () => 0.5, seats);
-    expect(transport.dispatch('missing', { type: 'increment' }, 100).ok).toBe(false);
-    expect(transport.dispatch('seat-a', { type: 'increment' }, Number.NaN).ok).toBe(false);
+  it("rejects unknown seats and invalid timestamps without changing state", () => {
+    const transport = makeTransport();
+    expect(transport.dispatch("missing", { type: "increment" }, 100).ok).toBe(false);
+    expect(transport.dispatch("seat-a", { type: "increment" }, Number.NaN).ok).toBe(false);
     expect(transport.revision).toBe(0);
-    expect(transport.getView({ seatId: 'seat-a' }).count).toBe(0);
+    expect(transport.getView({
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    })).toEqual({ ok: true, value: { count: 0, ownSecret: "private-value" } });
   });
 
-  it('does not publish revisions for engine-rejected actions', () => {
-    const transport = new LocalTransport(engine, null, () => 0.5, seats);
+  it("does not publish revisions for engine-rejected actions", () => {
+    const transport = makeTransport();
     const listener = vi.fn();
     transport.subscribe(listener);
 
-    expect(transport.dispatch('seat-a', { type: 'reject' }, 100).ok).toBe(false);
+    expect(transport.dispatch("seat-a", { type: "reject" }, 100).ok).toBe(false);
     expect(transport.revision).toBe(0);
     expect(listener).not.toHaveBeenCalled();
   });
 
-  it('isolates subscriber failures from accepted actions', () => {
-    const transport = new LocalTransport(engine, null, () => 0.5, seats);
+  it("isolates subscriber failures from accepted actions", () => {
+    const transport = makeTransport();
     transport.subscribe(() => {
-      throw new Error('subscriber failure');
+      throw new Error("subscriber failure");
     });
 
-    expect(transport.dispatch('seat-a', { type: 'increment' }, 100).ok).toBe(true);
+    expect(transport.dispatch("seat-a", { type: "increment" }, 100).ok).toBe(true);
     expect(transport.revision).toBe(1);
   });
 
-  it('requires complete unique seat identities', () => {
-    expect(() => new LocalTransport(engine, null, () => 0.5, [
+  it("rejects invalid seat assignments and cross-device Pass & Play rosters", () => {
+    const duplicateSeats = makeTransport();
+    expect(duplicateSeats.getView({
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    }).ok).toBe(true);
+
+    const invalidRoster = new LocalTransport(engine, null, () => 0.5, "device-1", [
       seats[0]!,
       seats[0]!,
-    ])).toThrow(TypeError);
+    ]);
+    expect(invalidRoster.getView({
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    }).ok).toBe(false);
+
+    const crossDeviceRoster = new LocalTransport(engine, null, () => 0.5, "device-1", [
+      seats[0]!,
+      { id: "seat-c", playerId: "player-c", deviceId: "device-2" },
+    ]);
+    expect(crossDeviceRoster.dispatch("seat-a", { type: "increment" }, 100).ok).toBe(false);
   });
 });

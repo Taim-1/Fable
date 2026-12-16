@@ -1,45 +1,121 @@
 import type {
   EngineContext,
+  EngineError,
   EngineResult,
   GameEngine,
   Seat,
-} from './game-engine';
-import type { GameTransport } from './game-transport';
+} from "./game-engine";
+import { cloneGameValue } from "./game-engine";
+import type { GameTransport } from "./game-transport";
+import { isViewerAuthorized, validateSeatAssignments } from "./seat";
+import type { GameViewer } from "./seat";
 
 /**
  * In-process transport for Pass & Play.
  *
- * The engine state stays private. Consumers can request a viewer-specific
- * projection and dispatch actions through a seat identity only.
+ * One LocalTransport instance belongs to one physical device. That device may
+ * own multiple seats, but it cannot claim seats assigned to another device.
+ * Engine state remains in an ECMAScript private field and only JSON-cloned,
+ * viewer-authorized projections leave this class.
  */
-export class LocalTransport<TConfig, TState, TAction, TViewer, TView>
-  implements GameTransport<TAction, TViewer, TView> {
-  private state: TState;
+export class LocalTransport<
+  TConfig,
+  TState,
+  TAction,
+  TViewer extends GameViewer,
+  TView,
+> implements GameTransport<TAction, TViewer, TView> {
+  #state: TState | undefined;
+  #initializationError: EngineError | undefined;
+  #revision = 0;
   private readonly seats = new Map<string, Seat>();
   private readonly listeners = new Set<(revision: number) => void>();
-  private currentRevision = 0;
 
   constructor(
     private readonly engine: GameEngine<TConfig, TState, TAction, TViewer, TView>,
     config: TConfig,
     rng: () => number,
+    private readonly deviceId: string,
     seats: readonly Seat[],
   ) {
-    for (const seat of seats) {
-      if (!seat.id || !seat.playerId || !seat.deviceId || this.seats.has(seat.id)) {
-        throw new TypeError('LocalTransport requires unique, complete seat identities.');
-      }
-      this.seats.set(seat.id, Object.freeze({ ...seat }));
+    if (!deviceId.trim()) {
+      this.#initializationError = {
+        code: "invalid-config",
+        message: "A local device id is required.",
+      };
+      return;
     }
-    this.state = engine.init(config, rng);
+
+    const validation = validateSeatAssignments(seats);
+    if (!validation.ok) {
+      this.#initializationError = {
+        code: "invalid-config",
+        message: validation.error,
+      };
+      return;
+    }
+
+    if (validation.value.some(seat => seat.deviceId !== deviceId)) {
+      this.#initializationError = {
+        code: "not-authorized",
+        message: "Pass & Play seats must all belong to the local device.",
+      };
+      return;
+    }
+
+    for (const seat of validation.value) this.seats.set(seat.id, seat);
+
+    try {
+      const initial = engine.init(config, rng);
+      if (!initial.ok) {
+        this.#initializationError = initial.error;
+        return;
+      }
+      const cloned = cloneGameValue(initial.value);
+      if (!cloned.ok) {
+        this.#initializationError = cloned.error;
+        return;
+      }
+      this.#state = cloned.value;
+    } catch {
+      this.#initializationError = {
+        code: "invalid-config",
+        message: "Game initialization failed.",
+      };
+    }
   }
 
   get revision(): number {
-    return this.currentRevision;
+    return this.#revision;
   }
 
-  getView(viewer: TViewer): TView {
-    return this.engine.view(this.state, viewer);
+  getView(viewer: TViewer): EngineResult<TView> {
+    if (this.#initializationError) {
+      return { ok: false, error: this.#initializationError };
+    }
+    if (this.#state === undefined) {
+      return {
+        ok: false,
+        error: { code: "invalid-state", message: "Game state is unavailable." },
+      };
+    }
+
+    const assignedSeats = [...this.seats.values()];
+    if (!isViewerAuthorized(viewer, assignedSeats, this.deviceId)) {
+      return {
+        ok: false,
+        error: { code: "not-authorized", message: "Viewer is not assigned to this device." },
+      };
+    }
+
+    try {
+      return cloneGameValue(this.engine.view(this.#state, viewer));
+    } catch {
+      return {
+        ok: false,
+        error: { code: "invalid-state", message: "Game view projection failed." },
+      };
+    }
   }
 
   getSeat(seatId: string): Seat | undefined {
@@ -48,29 +124,53 @@ export class LocalTransport<TConfig, TState, TAction, TViewer, TView>
   }
 
   dispatch(seatId: string, action: TAction, now: number): EngineResult<void> {
+    if (this.#initializationError) {
+      return { ok: false, error: this.#initializationError };
+    }
+    if (this.#state === undefined) {
+      return {
+        ok: false,
+        error: { code: "invalid-state", message: "Game state is unavailable." },
+      };
+    }
+
     const seat = this.seats.get(seatId);
     if (!seat) {
       return {
         ok: false,
-        error: { code: 'not-authorized', message: 'Unknown seat.' },
+        error: { code: "not-authorized", message: "Unknown seat." },
       };
     }
     if (!Number.isFinite(now) || now < 0) {
       return {
         ok: false,
-        error: { code: 'invalid-action', message: 'Action time must be a non-negative timestamp.' },
+        error: { code: "invalid-action", message: "Action time must be a non-negative timestamp." },
       };
     }
 
+    const isolatedState = cloneGameValue(this.#state);
+    if (!isolatedState.ok) return isolatedState;
+
     const context: EngineContext = { seat, now };
-    const result = this.engine.reduce(this.state, action, context);
+    let result: EngineResult<TState>;
+    try {
+      result = this.engine.reduce(isolatedState.value, action, context);
+    } catch {
+      return {
+        ok: false,
+        error: { code: "invalid-state", message: "Game transition failed safely." },
+      };
+    }
     if (!result.ok) return result;
 
-    this.state = result.value;
-    this.currentRevision += 1;
+    const nextState = cloneGameValue(result.value);
+    if (!nextState.ok) return nextState;
+
+    this.#state = nextState.value;
+    this.#revision += 1;
     for (const listener of this.listeners) {
       try {
-        listener(this.currentRevision);
+        listener(this.#revision);
       } catch {
         // A subscriber must not interrupt an accepted game action.
       }

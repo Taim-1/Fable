@@ -149,7 +149,8 @@ describe('FABLE game flows — start to a round result', () => {
 
     const prompt = container.querySelector('.prompt-panel');
     const normalizedWord = normalizeChainWord(prompt?.textContent?.trim() ?? '', 'en');
-    const lastLetter = Array.from(normalizedWord).at(-1) ?? 'a';
+    const wordLetters = Array.from(normalizedWord);
+    const lastLetter = wordLetters[wordLetters.length - 1] ?? 'a';
     const candidate = lastLetter + 'orbit';
 
     fireEvent.change(screen.getByPlaceholderText(copy.answer), {
@@ -181,7 +182,8 @@ describe('FABLE game flows — start to a round result', () => {
 
     const prompt = screen.getByText((_text, element) => element?.classList.contains('prompt-panel') ?? false);
     const normalizedWord = normalizeChainWord(prompt.textContent?.trim() ?? '', 'en');
-    const lastLetter = Array.from(normalizedWord).at(-1) ?? 'a';
+    const wordLetters = Array.from(normalizedWord);
+    const lastLetter = wordLetters[wordLetters.length - 1] ?? 'a';
     const wrongLetter = ['a', 'b', 'c'].find(letter => letter !== lastLetter) ?? 'd';
 
     fireEvent.change(screen.getByPlaceholderText(copy.answer), { target: { value: wrongLetter } });

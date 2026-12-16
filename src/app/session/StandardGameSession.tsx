@@ -134,7 +134,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   if(whoEngineState)return {ok:true as const,value:whoEngineState};
   if(!challenge)return {ok:false as const,error:{code:'invalid-state' as const,message:'The Who Am I? identity card is unavailable.'}};
   return restoreWhoSession(players,challenge.title[language],language,{
-   identitySeatIndex,
+   identitySeatIndex: identityIndex,
    currentSeatIndex:playerIndex,
    privatePassCount,
    questionCount:identityQuestionCount,
@@ -149,7 +149,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  useEffect(()=>{
   if(game.id!=='who'||whoEngineState||!challenge)return;
   const restored=restoreWhoSession(players,challenge.title[language],language,{
-   identitySeatIndex,
+   identitySeatIndex: identityIndex,
    currentSeatIndex:playerIndex,
    privatePassCount,
    questionCount:identityQuestionCount,

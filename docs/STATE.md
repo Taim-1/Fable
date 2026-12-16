@@ -4,8 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Current code commit: b0d3a2c46a3604e86129e1169284bf5a89efc6bf
-- Current documentation/test follow-up: pending this commit
+- Current commit: 68ff2ba241f7098f51fe9d24d674a4292e02b1af
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -62,20 +61,22 @@
 - Android permission handling follows target SDK requirements. For target SDK 37/API 37 and above, ACCESS_LOCAL_NETWORK is required for broad direct LAN access; do not add or request it when targeting SDK 36 or lower.
 - Real router, hotspot, permissions, background, and cross-platform device tests remain pending.
 
-## Verification
+## Verification on current code commit
 
-- Commit b0d3a2c46a3604e86129e1169284bf5a89efc6bf: TypeScript typecheck passed; 55 test files and 465 tests passed.
-- Android QA build on the same commit passed through web asset verification, Capacitor sync, Gradle debug APK build, and APK inspection. APK size: 6,619,972 bytes (debug QA build only).
-- Android QA artifact: FABLE-Android-DEBUG-QA, GitHub artifact ID 17038737106.
-- Responsive visual QA failed after test execution. Findings: the bottom navigation's measured left edge is outside the viewport on several tested widths; React emits an unrecognized `fetchPriority` prop warning; the setup range assertion expects `Min:` / `Max:` while the UI says `Minimum:` / `Maximum:`. These findings are not fixed in the Word Chain migration.
-- The full production build remains gated because the Outside word library does not yet include exactly 100,000 validated concepts.
+- npm run typecheck: passed.
+- Unit tests: 55/55 test files passed, including the new valid Word Chain UI submission and persisted engine-state assertion.
+- Android QA: passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android sync, Gradle debug APK build, APK inspection, and artifact upload.
+- Debug QA APK size: 6,619,865 bytes. This is a debug QA build, not a production/store build.
+- GitHub Actions Android artifact: FABLE-Android-DEBUG-QA, artifact ID 17039630422.
+- Responsive Visual QA: failed. Remaining verified failures: bottom navigation's measured left edge is outside the viewport on multiple widths (values included -154, -158, -184, and -212); React emits an unrecognized fetchPriority prop warning. The Min/Max test labels were aligned to actual Minimum/Maximum copy, but layout and warning still fail the strict visual test.
+- Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
 - External-network blocking is not yet implemented or proven.
 
 ## Known issues and remaining work
 
-1. Complete visual QA repairs: investigate the off-viewport bottom navigation, correct the React fetchPriority warning, and align the setup range assertions with the actual UI copy without weakening layout checks.
+1. Complete visual QA repairs: investigate the off-viewport bottom navigation and correct the React fetchPriority warning without weakening layout checks.
 2. Add DevTransport for deterministic multi-device flow tests.
 3. Add generic engine persistence envelopes and recovery/migration tests across games.
 4. Migrate the remaining games one at a time without changing rules or user-visible behavior.
@@ -87,4 +88,4 @@
 
 ## Next step
 
-Continue Phase 1 by migrating the next low-risk game through the same engine contract. Do not begin the LAN sockets or the next product phase until the remaining engine migrations, serialization, and secret-view tests have a reliable foundation.
+Continue Phase 1 by migrating the next low-risk game through the same engine contract. Do not start LAN sockets or the next product phase until remaining engine migrations, serialization, and secret-view tests have a reliable foundation.

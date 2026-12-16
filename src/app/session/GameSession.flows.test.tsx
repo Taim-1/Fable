@@ -344,6 +344,22 @@ describe('FABLE game flows — start to a round result', () => {
     await clickButton(copy.finish);
     await clickButton(copy.yes);
     expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    await waitFor(() => {
+      const raw = localStorage.getItem('fable.v1.session-state.flow-draw.standard.draw-engine-state');
+      expect(raw).not.toBeNull();
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: {
+          readonly phase?: string;
+          readonly score?: number;
+          readonly lastResult?: { readonly guessed?: boolean; readonly points?: number };
+        };
+      };
+      expect(checkpoint.value).toMatchObject({
+        phase: 'ended',
+        score: 1,
+        lastResult: { guessed: true, points: 1 },
+      });
+    });
   });
 
   it('completes a Mafia match through night actions, town vote, and a winning result', async () => {

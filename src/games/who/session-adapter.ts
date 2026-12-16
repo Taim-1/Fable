@@ -67,7 +67,7 @@ export function restoreWhoSession(
 
   let phase: WhoPhase = "ready";
   let currentSeatIndex = 0;
-  let completedHandoffs = 0;
+  let completedHandoffs = legacy.privatePassCount;
   let questionCount = 0;
   let currentQuestion: string | null = null;
   let lastResponse: boolean | null = null;

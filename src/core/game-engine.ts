@@ -1,4 +1,5 @@
 import type { GameViewer, Seat } from "./seat";
+export type { Seat } from "./seat";
 
 export type EngineErrorCode =
   | "invalid-action"

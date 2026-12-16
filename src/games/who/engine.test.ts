@@ -100,6 +100,12 @@ describe("Who Am I? engine", () => {
     expect(view.privateIdentity).toBeNull();
     expect(view.subjectSeatId).toBeNull();
     expect(JSON.stringify(view)).not.toContain("Café");
+    const forgedViewer = {
+      deviceId: "unrelated-device",
+      seatIds: [state.seats[state.currentSeatIndex]!.id],
+      activeSeatId: state.seats[state.currentSeatIndex]!.id,
+    };
+    expect(whoEngine.view(state, forgedViewer).privateIdentity).toBeNull();
   });
 
   it("requires the current handoff seat and rejects duplicate handoff actions", () => {

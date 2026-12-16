@@ -94,6 +94,13 @@
 - Android permission handling follows target SDK requirements. For target SDK 37/API 37 and above, ACCESS_LOCAL_NETWORK is required for broad direct LAN access; do not add or request it when targeting SDK 36 or lower.
 - Real router, hotspot, permissions, background, and cross-platform device tests remain pending.
 
+## Phase 1 — Mafia engine groundwork
+
+- A pure Mafia engine now models deterministic role assignment, the existing Pass & Play and External Moderator modes, private role cards, ordered night actions, private Detective results, Sniper one-shot state, Good Leader reveal and weighted votes, elimination abilities, winner outcomes, and one-time winner award claims.
+- The engine's viewer projection returns generic waiting phases to unauthorized viewers during role handoffs, night actions, and voting. Current actor IDs, role labels, investigation results, ballots, and role assignments are scoped to the active seat or explicit moderator.
+- The legacy MafiaSession UI is still the active runtime. The new engine is not yet wired into that UI; a compatibility adapter and end-to-end migration are still required.
+- CI verification of the new Mafia engine is pending.
+
 ## Verification on current application-code commit
 
 - Current `main` head: `276fe6c019115e4d7b98e000cb88483949f406f0`.

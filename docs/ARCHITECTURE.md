@@ -121,3 +121,10 @@ The Android and iOS host implementations must be tested in both directions. The 
 ## Serialization
 
 Engine state must be JSON-compatible and versioned by a persistence envelope. Serialization and migration are explicit; malformed or unknown versions must not silently overwrite recoverable data. Engine state is cloned at transport boundaries so consumers cannot mutate the authoritative copy.
+
+
+## Mafia engine migration status
+
+A pure Mafia engine has been added alongside the existing `MafiaSession`. It models the established role and phase rules, but the current UI still uses the legacy session implementation. Do not remove or bypass that implementation until the adapter is wired, legacy checkpoints are restored, and full-match tests pass.
+
+The Mafia projection distinguishes the active seat, unrelated viewers, and the explicitly assigned external moderator. Unauthorized viewers receive generic waiting phases during private role, night, and vote stages. They do not receive hidden role assignments, current actor identity, Detective results, private targets, or individual ballots.

@@ -121,8 +121,9 @@ export interface MafiaModeratorView {
   readonly voteTargetIds: readonly string[];
   readonly pendingEliminations: readonly MafiaPendingElimination[];
 }
+export type MafiaViewPhase = MafiaPhase | "waiting-role" | "waiting-night" | "waiting-day";
 export interface MafiaView {
-  readonly phase: MafiaPhase;
+  readonly phase: MafiaViewPhase;
   readonly moderatorMode: MafiaModeratorMode;
   readonly round: number;
   readonly roleIndex: number;
@@ -809,6 +810,27 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
     const investigationRole = state.phase === "detective-result" && (actorActive || moderator) && state.detectiveTargetId
       ? roleOf(state, state.detectiveTargetId)
       : null;
+    const rolePrivatePhases: MafiaPhase[] = ["role-handoff", "role-confirm", "role-card", "moderator-setup"];
+    const nightPrivatePhases: MafiaPhase[] = [
+      "mafia-handoff", "mafia-action", "silencer-handoff", "silencer-action",
+      "doctor-handoff", "doctor-action", "detective-handoff", "detective-action", "detective-result",
+      "sniper-handoff", "sniper-action",
+    ];
+    const dayPrivatePhases: MafiaPhase[] = [
+      "leader-handoff", "leader-reveal", "vote-handoff", "vote",
+    ];
+    const visiblePhase: MafiaViewPhase = moderator || actorActive
+      ? state.phase
+      : rolePrivatePhases.includes(state.phase)
+        ? "waiting-role"
+        : nightPrivatePhases.includes(state.phase)
+          ? "waiting-night"
+          : dayPrivatePhases.includes(state.phase)
+            ? "waiting-day"
+            : (state.phase === "boss-revenge-handoff" || state.phase === "boss-revenge-action" ||
+               state.phase === "good-boy-handoff" || state.phase === "good-boy-action")
+              ? (state.eliminationContinuation === "vote-result" ? "waiting-day" : "waiting-night")
+              : state.phase;
     const moderatorView: MafiaModeratorView | null = moderator ? {
       assignments: state.assignments,
       mafiaTargetId: state.mafiaTargetId,
@@ -839,12 +861,12 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
                     ? state.aliveIds.filter(id => id !== actorId).concat(NO_ELIMINATION_TARGET)
                     : [];
     return {
-      phase: state.phase,
+      phase: visiblePhase,
       moderatorMode: state.moderatorMode,
       round: state.round,
       roleIndex: state.roleIndex,
       aliveIds: [...state.aliveIds],
-      currentActorId: actorId,
+      currentActorId: canAct ? actorId : null,
       currentActorRole: canAct && actorId ? roleOf(state, actorId) : null,
       privateRole,
       privateMafiaTeammateIds: roleCardActive ? teammates : [],

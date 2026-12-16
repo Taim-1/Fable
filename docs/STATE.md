@@ -101,6 +101,12 @@
 - The legacy MafiaSession UI is still the active runtime. The new engine is not yet wired into that UI; a compatibility adapter and end-to-end migration are still required.
 - CI verification of the new Mafia engine is pending.
 
+## Mafia legacy checkpoint adapter
+
+- Added `createMafiaSession` and `restoreMafiaSession` to preserve current role assignment and old useSessionState fields as a validated engine snapshot.
+- Restores role assignments deterministically from the supplied RNG, private role phase, current night actions, investigations, sniper use, Good Leader prompts, ballots, pending elimination abilities, winner and award-claim state.
+- The adapter and its tests are not wired into the live MafiaSession yet. The legacy UI remains active until the next integration step.
+
 ## Verification on current application-code commit
 
 - Current `main` head: `276fe6c019115e4d7b98e000cb88483949f406f0`.

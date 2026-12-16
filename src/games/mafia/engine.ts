@@ -371,6 +371,13 @@ function validPhase(value: string): value is MafiaPhase {
   ].includes(value);
 }
 
+export function validateMafiaState(value: unknown): EngineResult<MafiaState> {
+  if (!value || typeof value !== "object" || !validState(value as MafiaState)) {
+    return fail("invalid-state", "The saved Mafia engine state is invalid.");
+  }
+  return { ok: true, value: value as MafiaState };
+}
+
 function validState(state: MafiaState): boolean {
   if (!state || typeof state !== "object" || state.schema !== 1 || state.gameId !== "mafia" ||
     !["pass", "external"].includes(state.moderatorMode) || !validPhase(state.phase) ||

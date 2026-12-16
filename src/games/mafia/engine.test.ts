@@ -264,6 +264,9 @@ describe("Mafia pure engine", () => {
     };
 
     for (const voter of voterIds) {
+      if (current.phase === "vote-handoff") {
+        current = must(roomAct(current, { type: "advance-handoff" }));
+      }
       const targetId = voter === leader || voter === citizens[0] ? mafiaBoss : citizens[0]!;
       const action: MafiaAction = {
         type: "submit-day-vote",
@@ -337,6 +340,9 @@ describe("Mafia pure engine", () => {
     };
 
     for (const voter of voterIds) {
+      if (current.phase === "vote-handoff") {
+        current = must(roomAct(current, { type: "advance-handoff" }));
+      }
       const targetId = voter === leader || voter === citizens[3] ? citizens[0]! : leader;
       const result = mafiaEngine.reduce(current, { type: "submit-day-vote", targetId }, {
         seat: current.moderatorSeat!,
@@ -346,7 +352,7 @@ describe("Mafia pure engine", () => {
       current = result.value;
     }
 
-    expect(current.phase).toBe("vote-result");
+    expect(current.phase).toBe("moderator-return");
     expect(current.voteOutcome).toMatchObject({ winnerId: leader, tied: false });
     expect(current.revealedGoodLeaderIds).toEqual([]);
   });
@@ -366,6 +372,9 @@ describe("Mafia pure engine", () => {
     };
 
     for (const voter of voterIds) {
+      if (firstRound.phase === "vote-handoff") {
+        firstRound = must(roomAct(firstRound, { type: "advance-handoff" }));
+      }
       const result = mafiaEngine.reduce(firstRound, {
         type: "submit-day-vote",
         targetId: NO_ELIMINATION_TARGET,
@@ -378,23 +387,29 @@ describe("Mafia pure engine", () => {
       firstRound = result.value;
     }
     expect(firstRound).toMatchObject({
-      phase: "vote-result",
+      phase: "moderator-return",
+      moderatorReturnDestination: "vote-result",
       voteOutcome: { noElimination: true },
       revealedGoodLeaderIds: [leader],
     });
 
-    const nextNight = roomAct(firstRound, { type: "advance-vote-result" }, 1250);
+    const returned = roomAct(firstRound, { type: "complete-moderator-return" }, 1249);
+    if (!returned.ok) throw new Error(returned.error.message);
+    const nextNight = roomAct(returned.value, { type: "advance-vote-result" }, 1250);
     if (!nextNight.ok) throw new Error(nextNight.error.message);
     expect(nextNight.value.revealedGoodLeaderIds).toEqual([leader]);
 
     let secondRound: MafiaState = {
       ...nextNight.value,
-      phase: "vote",
+      phase: "vote-handoff",
       voterIds: [],
       voteTargetIds: [],
       voterIndex: 0,
     };
     for (const voter of voterIds) {
+      if (secondRound.phase === "vote-handoff") {
+        secondRound = must(roomAct(secondRound, { type: "advance-handoff" }));
+      }
       const targetId = voter === leader || voter === citizens[0] ? mafiaBoss : citizens[0]!;
       const result = mafiaEngine.reduce(secondRound, { type: "submit-day-vote", targetId }, {
         seat: secondRound.moderatorSeat!,

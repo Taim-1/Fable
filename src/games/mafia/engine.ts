@@ -887,7 +887,7 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       roleIndex: state.roleIndex,
       aliveIds: state.phase === "moderator-return" ? state.players.map(player => player.id) : [...state.aliveIds],
       currentActorId: canAct ? actorId : null,
-      currentActorRole: canAct && actorId && !hiddenModeratorDetails ? roleOf(state, actorId) : null,
+      currentActorRole: canAct && actorId && (!hiddenModeratorDetails || actorActive) ? roleOf(state, actorId) : null,
       privateRole,
       privateMafiaTeammateIds: roleCardActive ? teammates : [],
       privateInvestigationRole: investigationRole,

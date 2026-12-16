@@ -70,8 +70,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 1. Introduce the shared engine, seat, result, and transport contracts.
 2. Use LocalTransport as the first adapter without changing existing session screens.
-3. Migrate one simple game at a time. Word Chain is the first migrated game: its existing session UI now delegates word validation, turn ownership, transition state, and view projection to the pure engine.
-4. Preserve old session checkpoints through a compatibility adapter that replays the previously accepted word list into the engine; compare the old and new visible outcomes during migration.
+3. Migrate one simple game at a time. Word Chain is the first migrated game; Most Likely To is the second. Their existing session UI now delegates word validation or vote acceptance, turn ownership, state transitions, and result projection to pure engines.
+4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, while Most Likely To replays its previous index-based ballot. Compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
 6. Migrate Mafia only after the permission model is covered by tests.
 7. Add Imposter Draw as a new engine using vector strokes.
@@ -88,6 +88,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 - The initial GameEngine and LocalTransport contracts now exist.
 - Word Chain now uses its pure engine from the existing StandardGameSession UI, with engine state saved through the existing session checkpoint mechanism.
 - Word Chain's old UI-only rules dependency has been removed from its session feature interface.
+- Most Likely To now uses its pure engine for vote authorization, ballot recording, turn rotation, tie resolution, and winner selection. Its viewer projection exposes the vote count and final outcome but never individual ballots.
+- Most Likely To restores its previous index-based vote checkpoint through a compatibility adapter.
 - Production LAN sockets and native Android/iOS adapters do not yet exist.
 
 ## Security invariants
@@ -95,6 +97,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 - The host is the sole authority for LAN state transitions, regardless of platform.
 - Clients send intents, never authoritative state mutations.
 - Each viewer receives only its own ViewModel.
+- Most Likely To's viewer projection must never include per-player ballots; it exposes only vote progress and the final public outcome.
 - Hidden information must not be included in broadcasts, snapshots, logs, or error messages.
 - Every inbound LAN message will be schema-validated, size-limited, rate-limited, and version-checked.
 - No external network destination is permitted at runtime.

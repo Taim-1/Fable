@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Last application-code commit fully validated by CI: 68ff2ba241f7098f51fe9d24d674a4292e02b1af
+- Last application-code commit fully validated by CI: 361eda596b060c6e16d058518b92aa711931f78b
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -35,6 +35,9 @@
 - LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field.
 - Word Chain's UI now delegates validation, turn ownership, state transitions, and view projection to its pure engine.
 - Word Chain engine state is persisted through useSessionState; old accepted-word-list checkpoints can be replayed and restored.
+- Most Likely To now delegates vote authorization, ballot acceptance, turn rotation, tie handling, and winner selection to its pure engine.
+- Most Likely To's viewer projection never exposes individual ballots; it exposes only turn metadata, vote count, and final outcome.
+- Most Likely To engine state is persisted through useSessionState; old index-based vote checkpoints can be replayed and restored.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
@@ -44,11 +47,16 @@
 - Added Seat and GameViewer contracts with device-scoped seat validation.
 - Added viewer-scoped GameTransport and LocalTransport for Pass & Play.
 - Added transport tests for seat authorization, viewer projection, action rejection, timestamps, state isolation, and subscriber behavior.
-- Migrated Word Chain as the first game: StandardGameSession now calls the pure engine through a small session adapter.
-- Added legacy checkpoint restoration by replaying the previously accepted word history.
-- Added integration coverage for a valid UI turn, next-player handoff, persisted engine state, and the existing wrong-letter round-ending flow.
+- Migrated Word Chain as the first game: StandardGameSession delegates word submissions to the pure engine through a small session adapter.
+- Added legacy Word Chain checkpoint restoration by replaying the previously accepted word history.
+- Added integration coverage for a valid UI turn, next-player handoff, persisted engine state, and existing wrong-letter/duplicate round-ending rules.
 - Removed Word Chain's old separate rules dependency from StandardGameFeatures and its session entry.
-- Existing Mafia and the other game screens/rules have not been migrated or modified.
+- Migrated Most Likely To as the second game: StandardGameSession delegates ballots and turn transitions to its pure engine.
+- Added legacy Most Likely checkpoint restoration by replaying index-based vote history.
+- Preserved self-voting and tie outcomes; added tests for seat authorization, corrupted checkpoint recovery, and a viewer projection that does not reveal individual ballots.
+- Added UI integration coverage for one ballot per player, self-voting, unique winner resolution, and persisted engine result.
+- Removed Most Likely To's old separate rules dependency from StandardGameFeatures and its session entry.
+- Mafia, Outside the Story, Who Am I, Guess the Word, Charades, and Draw & Guess remain on their existing session-level paths.
 
 ## Cross-platform LAN decision
 
@@ -61,14 +69,15 @@
 - Android permission handling follows target SDK requirements. For target SDK 37/API 37 and above, ACCESS_LOCAL_NETWORK is required for broad direct LAN access; do not add or request it when targeting SDK 36 or lower.
 - Real router, hotspot, permissions, background, and cross-platform device tests remain pending.
 
-## Verification on current code commit
+## Verification on current application-code commit
 
-- npm run typecheck: passed.
-- Unit tests: 55/55 test files passed, including the new valid Word Chain UI submission and persisted engine-state assertion.
-- Android QA: passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android sync, Gradle debug APK build, APK inspection, and artifact upload.
-- Debug QA APK size: 6,619,865 bytes. This is a debug QA build, not a production/store build.
-- GitHub Actions Android artifact: FABLE-Android-DEBUG-QA, artifact ID 17039630422.
-- Responsive Visual QA: failed. Remaining verified failures: bottom navigation's measured left edge is outside the viewport on multiple widths (values included -154, -158, -184, and -212); React emits an unrecognized fetchPriority prop warning. The Min/Max test labels were aligned to actual Minimum/Maximum copy, but layout and warning still fail the strict visual test.
+- CI on 361eda596b060c6e16d058518b92aa711931f78b: TypeScript typecheck passed; 57/57 test files and 484/484 tests passed.
+- Most Likely engine and adapter tests cover the supported roster range, unique winner, tie, self-vote, turn authorization, legacy ballot restoration, and corrupted checkpoint rejection.
+- The Most Likely UI integration test completes one ballot per player, includes a self-vote, confirms the winner, and verifies persisted engine state.
+- Android QA on the same commit passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android sync, Gradle debug APK build, APK inspection, and artifact upload.
+- Debug QA APK size: 6,621,010 bytes. This is a debug QA build, not a production/store build.
+- GitHub Actions Android artifact: FABLE-Android-DEBUG-QA, artifact ID 17040771504.
+- Responsive Visual QA: failed. The bottom navigation's measured left edge remains outside the viewport on multiple widths (values included -154, -158, -184, and -212); React also emits an unrecognized fetchPriority prop warning. These are existing layout/DOM issues, not failures in either migrated game.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
@@ -88,4 +97,4 @@
 
 ## Next step
 
-Continue Phase 1 by migrating the next low-risk game through the same engine contract. Do not start LAN sockets or the next product phase until remaining engine migrations, serialization, and secret-view tests have a reliable foundation.
+Continue Phase 1 by migrating the next low-risk game through the same engine contract. Word Chain and Most Likely To are now the first two migrations. Do not start LAN sockets or the next product phase until remaining engine migrations, serialization, and secret-view tests have a reliable foundation.

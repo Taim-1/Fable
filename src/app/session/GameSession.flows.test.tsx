@@ -126,6 +126,55 @@ describe('FABLE game flows — start to a round result', () => {
     expect(screen.getByRole('button', { name: /Start a fresh game night/ })).toBeTruthy();
   });
 
+  it('routes Charades scoring and next-player progression through the engine', async () => {
+    const players = makePlayers(3);
+    const { container } = renderSession('charades', players);
+    await clickButton(copy.start);
+
+    await revealStandardPlayer();
+    await clickButton(copy.correct);
+    await waitFor(() => {
+      const raw = localStorage.getItem(
+        'fable.v1.session-state.flow-charades.standard.charades-engine-state',
+      );
+      expect(raw).not.toBeNull();
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: {
+          readonly phase?: string;
+          readonly currentSeatIndex?: number;
+          readonly score?: number;
+          readonly streaks?: Readonly<Record<string, number>>;
+          readonly lastTurnResult?: { readonly outcome?: string; readonly points?: number };
+        };
+      };
+      expect(checkpoint.value).toMatchObject({
+        phase: 'turn-result',
+        currentSeatIndex: 0,
+        score: 1,
+        streaks: { 'player-1': 1 },
+        lastTurnResult: { outcome: 'correct', points: 1 },
+      });
+    });
+
+    await clickButton(copy.next);
+    expect(container.querySelector('.handoff-player')?.textContent).toBe(players[1]!.name);
+    await revealStandardPlayer();
+    await clickButton(copy.skip);
+    await waitFor(() => {
+      const raw = localStorage.getItem(
+        'fable.v1.session-state.flow-charades.standard.charades-engine-state',
+      );
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: { readonly currentSeatIndex?: number; readonly score?: number; readonly streaks?: Readonly<Record<string, number>>; };
+      };
+      expect(checkpoint.value).toMatchObject({
+        currentSeatIndex: 1,
+        score: 1,
+        streaks: { 'player-1': 1, 'player-2': 0 },
+      });
+    });
+  });
+
   it('routes Most Likely votes through the engine, preserves self-voting, and persists the result', async () => {
     const players = makePlayers(3);
     renderSession('most-likely', players);

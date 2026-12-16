@@ -27,6 +27,14 @@ import {
   submitMostLikelyVote,
 } from '@/games/most-likely/session-adapter';
 import type { MostLikelyState } from '@/games/most-likely/engine';
+import {
+  advanceCharadesTurn,
+  createCharadesSession,
+  getCharadesSessionView,
+  resolveCharadesTurn,
+  restoreCharadesSession,
+} from '@/games/charades/session-adapter';
+import type { CharadesState } from '@/games/charades/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -82,6 +90,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [chainWords,setChainWords]=useSessionState<readonly string[]>(sessionId,'standard.chain-words',[]);
  const [wordChainEngineState,setWordChainEngineState]=useSessionState<WordChainState|null>(sessionId,'standard.word-chain-engine-state',null);
  const [mostLikelyEngineState,setMostLikelyEngineState]=useSessionState<MostLikelyState|null>(sessionId,'standard.most-likely-engine-state',null);
+ const [charadesEngineState,setCharadesEngineState]=useSessionState<CharadesState|null>(sessionId,'standard.charades-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -122,7 +131,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(game.id==='outside'){const next=features.rules.outside!.selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=features.rules.who!.selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -212,18 +221,44 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
   if(game.id==='charades'){
-   const expiredTurn=features.rules.charades!.scoreCharade(false,charadesStreaks[currentPlayer.id]??0);
-   setCharadesStreaks(current=>({...current,[currentPlayer.id]:expiredTurn.nextStreak}));
+   const restored=charadesEngineState
+    ?{ok:true as const,value:charadesEngineState}
+    :restoreCharadesSession(players,charadesStreaks,score,playerIndex,'playing');
+   if(restored.ok){
+    const transition=resolveCharadesTurn(restored.value,currentPlayer.id,'timeout',Date.now());
+    if(transition.ok){
+     const view=getCharadesSessionView(transition.value);
+     setCharadesEngineState(transition.value);
+     setCharadesStreaks(transition.value.streaks);
+     setScore(view.score);
+    }else{
+     setError(copy.result);
+    }
+   }else{
+    setError(copy.result);
+   }
   }
   setResult(copy.result);
   setPhase('turn-result');
- },[timer,timerActive,game.id,charadesStreaks,currentPlayer.id,copy.result]);
+ },[timer,timerActive,game.id,charadesEngineState,charadesStreaks,score,playerIndex,players,currentPlayer.id,copy.result]);
 
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=features.rules.draw!.selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
+  if(game.id==='charades'){
+   const initialized=createCharadesSession(players,charadesStreaks);
+   if(!initialized.ok){
+    setError(copy.choose);
+    setResult(copy.choose);
+    setPhase('result');
+    return;
+   }
+   setCharadesEngineState(initialized.value);
+   setPhase('handoff');
+   return;
+  }
   if(game.id==='most-likely'){
    const initialized=createMostLikelySession(players);
    if(!initialized.ok){
@@ -403,13 +438,35 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   if(timedResultHandled.current)return;
   timedResultHandled.current=true;
   setTimerActive(false);
-  const charadeOutcome=game.id==='charades'
-   ?features.rules.charades!.scoreCharade(correct,charadesStreaks[currentPlayer.id]??0)
-   :null;
-  if(charadeOutcome){
-   setCharadesStreaks(current=>({...current,[currentPlayer.id]:charadeOutcome.nextStreak}));
+  if(game.id==='charades'){
+   const restored=charadesEngineState
+    ?{ok:true as const,value:charadesEngineState}
+    :restoreCharadesSession(players,charadesStreaks,score,playerIndex,'playing');
+   if(!restored.ok){
+    setError(copy.result);
+    return;
+   }
+   const transition=resolveCharadesTurn(
+    restored.value,
+    currentPlayer.id,
+    correct?'correct':'incorrect',
+    Date.now(),
+   );
+   if(!transition.ok){
+    setError(copy.result);
+    return;
+   }
+   const view=getCharadesSessionView(transition.value);
+   setCharadesEngineState(transition.value);
+   setCharadesStreaks(transition.value.streaks);
+   setScore(view.score);
+   const points=view.turnResult?.points??0;
+   if(points>0)onAward(currentPlayer.name,points,'charades');
+   setResult(correct?copy.correct:copy.result);
+   setPhase('turn-result');
+   return;
   }
-  const points=correct?(charadeOutcome?.points??1):0;
+  const points=correct?1:0;
   if(points>0){
    setScore(value=>value+points);
    onAward(currentPlayer.name,points,game.id);
@@ -426,10 +483,24 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   if(playerIndex<players.length-1){
    try{
     const drawn=await pool.draw(categoryBank);
+    if(game.id==='charades'){
+     const restored=charadesEngineState
+      ?{ok:true as const,value:charadesEngineState}
+      :restoreCharadesSession(players,charadesStreaks,score,playerIndex,'turn-result');
+     if(!restored.ok)throw new Error('The saved Charades state is invalid.');
+     const transition=advanceCharadesTurn(restored.value,currentPlayer.id,Date.now());
+     if(!transition.ok)throw new Error(transition.error.message);
+     const view=getCharadesSessionView(transition.value);
+     setCharadesEngineState(transition.value);
+     setCharadesStreaks(transition.value.streaks);
+     setScore(view.score);
+     setPlayerIndex(view.currentSeatIndex);
+    }else{
+     setPlayerIndex(value=>value+1);
+    }
     setChallenge(drawn.item.value);
     setCycle(drawn.cycle);
     setRemaining(drawn.remaining);
-    setPlayerIndex(value=>value+1);
     setTimer(timedLength);
     setTimerActive(false);
     setPhase('handoff');

@@ -83,7 +83,7 @@ export function HomeScreen({
       </header>
 
       <section className="home-v3-hero" aria-labelledby="home-v3-title">
-        <img className="home-v3-world" src="/brand/nightverse-world.webp" srcSet="/brand/nightverse-world-640.webp 640w, /brand/nightverse-world.webp 1600w" sizes="100vw" alt="" aria-hidden="true" width={1600} height={1068} loading="eager" fetchPriority="high" decoding="async"/>
+        <img className="home-v3-world" src="/brand/nightverse-world.webp" srcSet="/brand/nightverse-world-640.webp 640w, /brand/nightverse-world.webp 1600w" sizes="100vw" alt="" aria-hidden="true" width={1600} height={1068} loading="eager" decoding="async"/>
         <div className="home-v3-world-shade" aria-hidden="true"/>
         <div className="home-v3-hero-content">
           <span className="home-v3-eyebrow">{copy.homeEyebrow}</span>

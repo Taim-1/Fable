@@ -56,6 +56,7 @@ export interface LegacyMafiaCheckpoint {
     readonly ability: "boss-revenge" | "good-boy";
   }[];
   readonly eliminationContinuation: "day-report" | "vote-result";
+  readonly moderatorReturnDestination?: "vote-result" | "result" | null;
   readonly voterIndex: number;
   readonly votes: readonly string[];
   readonly voteVoters: readonly string[];
@@ -127,7 +128,7 @@ export function restoreMafiaSession(
     "doctor-handoff", "doctor-action", "detective-handoff", "detective-action", "detective-result",
     "sniper-handoff", "sniper-action", "leader-handoff", "leader-reveal",
     "boss-revenge-handoff", "boss-revenge-action", "good-boy-handoff", "good-boy-action",
-    "day-report", "day-discussion", "vote-handoff", "vote", "vote-result", "result",
+    "day-report", "day-discussion", "vote-handoff", "vote", "moderator-return", "vote-result", "result",
   ]);
   if (!knownPhases.has(legacy.phase)) {
     return { ok: false, error: { code: "invalid-state", message: "The saved Mafia phase is not recognized." } };
@@ -233,6 +234,9 @@ export function restoreMafiaSession(
     voterIndex: legacy.voterIndex,
     pendingEliminations: legacy.pendingEliminations.map(item => ({ ...item })),
     eliminationContinuation: legacy.eliminationContinuation,
+    moderatorReturnDestination: legacy.phase === "moderator-return"
+      ? (legacy.moderatorReturnDestination ?? (legacy.winner ? "result" : "vote-result"))
+      : null,
     lastEliminatedIds: [...(legacy.lastEliminatedIds ?? [])],
     nightSaved: legacy.nightSaved ?? false,
     voteOutcome: restoredVoteOutcome,

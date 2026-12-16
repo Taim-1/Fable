@@ -17,7 +17,7 @@ export type MafiaPhase =
   | "doctor-handoff" | "doctor-action" | "detective-handoff" | "detective-action" | "detective-result"
   | "sniper-handoff" | "sniper-action" | "leader-handoff" | "leader-reveal"
   | "boss-revenge-handoff" | "boss-revenge-action" | "good-boy-handoff" | "good-boy-action"
-  | "day-report" | "day-discussion" | "vote-handoff" | "vote" | "vote-result" | "result";
+  | "day-report" | "day-discussion" | "vote-handoff" | "vote" | "moderator-return" | "vote-result" | "result";
 
 export interface MafiaPlayer { readonly id: string; readonly name: string; }
 export interface MafiaConfig {
@@ -78,6 +78,7 @@ export interface MafiaState {
   readonly voterIndex: number;
   readonly pendingEliminations: readonly MafiaPendingElimination[];
   readonly eliminationContinuation: "day-report" | "vote-result";
+  readonly moderatorReturnDestination: "vote-result" | "result" | null;
   readonly lastEliminatedIds: readonly string[];
   readonly nightSaved: boolean;
   readonly voteOutcome: MafiaVoteOutcome | null;
@@ -108,6 +109,7 @@ export type MafiaAction =
   | { readonly type: "resolve-good-leader"; readonly reveal: boolean }
   | { readonly type: "resolve-elimination"; readonly targetId: string | null }
   | { readonly type: "advance-vote-result" }
+  | { readonly type: "complete-moderator-return" }
   | { readonly type: "claim-winner-award" };
 
 export interface MafiaModeratorView {
@@ -143,6 +145,7 @@ export interface MafiaView {
   readonly nightSaved: boolean;
   readonly canAdvanceHandoff: boolean;
   readonly canSubmitAction: boolean;
+  readonly canCompleteModeratorReturn: boolean;
   readonly canDeclareGoodLeaderAloud: boolean;
   readonly goodLeaderDeclarationConfirmed: boolean;
   readonly isModerator: boolean;
@@ -209,20 +212,35 @@ function finishEliminations(
   continuation: "day-report" | "vote-result",
 ): MafiaState {
   const winner = determineMafiaWinner(state.assignments, state.aliveIds);
-  if (!winner) return { ...state, phase: continuation, pendingEliminations: [], lastEliminatedIds: [...eliminatedIds] };
-  const winnerIds = state.players.filter(player =>
-    state.aliveIds.includes(player.id) &&
-    (winner === "mafia" ? isMafiaRole(roleOf(state, player.id)) : !isMafiaRole(roleOf(state, player.id))),
-  ).map(player => player.id);
-  return {
-    ...state,
-    phase: "result",
-    winner,
-    winnerAwardPlayerIds: winnerIds,
-    winnerAwardClaimed: false,
-    pendingEliminations: [],
-    lastEliminatedIds: [...eliminatedIds],
-  };
+  const completed: MafiaState = winner
+    ? {
+      ...state,
+      phase: "result",
+      winner,
+      winnerAwardPlayerIds: state.players.filter(player =>
+        state.aliveIds.includes(player.id) &&
+        (winner === "mafia" ? isMafiaRole(roleOf(state, player.id)) : !isMafiaRole(roleOf(state, player.id))),
+      ).map(player => player.id),
+      winnerAwardClaimed: false,
+      pendingEliminations: [],
+      lastEliminatedIds: [...eliminatedIds],
+    }
+    : {
+      ...state,
+      phase: continuation,
+      pendingEliminations: [],
+      lastEliminatedIds: [...eliminatedIds],
+    };
+
+  // External Moderator reviews aggregate outcomes only after the phone is returned.
+  if (state.moderatorMode === "external" && continuation === "vote-result") {
+    return {
+      ...completed,
+      phase: "moderator-return",
+      moderatorReturnDestination: winner ? "result" : "vote-result",
+    };
+  }
+  return { ...completed, moderatorReturnDestination: null };
 }
 
 function beginEliminationResolution(
@@ -246,11 +264,7 @@ function beginEliminationResolution(
   const first = queue[0]!;
   return {
     ...next,
-    phase: actionPhase(
-      next,
-      first.ability === "boss-revenge" ? "boss-revenge-handoff" : "good-boy-handoff",
-      first.ability === "boss-revenge" ? "boss-revenge-action" : "good-boy-action",
-    ),
+    phase: first.ability === "boss-revenge" ? "boss-revenge-handoff" : "good-boy-handoff",
   };
 }
 
@@ -322,11 +336,7 @@ function resolveEliminationAction(state: MafiaState, targetId: string | null): E
       ok: true,
       value: {
         ...next,
-        phase: actionPhase(
-          next,
-          first.ability === "boss-revenge" ? "boss-revenge-handoff" : "good-boy-handoff",
-          first.ability === "boss-revenge" ? "boss-revenge-action" : "good-boy-action",
-        ),
+        phase: first.ability === "boss-revenge" ? "boss-revenge-handoff" : "good-boy-handoff",
       },
     };
   }
@@ -363,7 +373,7 @@ function validPhase(value: string): value is MafiaPhase {
     "doctor-handoff", "doctor-action", "detective-handoff", "detective-action", "detective-result",
     "sniper-handoff", "sniper-action", "leader-handoff", "leader-reveal",
     "boss-revenge-handoff", "boss-revenge-action", "good-boy-handoff", "good-boy-action",
-    "day-report", "day-discussion", "vote-handoff", "vote", "vote-result", "result",
+    "day-report", "day-discussion", "vote-handoff", "vote", "moderator-return", "vote-result", "result",
   ].includes(value);
 }
 
@@ -394,6 +404,9 @@ function validState(state: MafiaState): boolean {
     !Number.isSafeInteger(state.sniperIndex) || state.sniperIndex < 0 ||
     !Number.isSafeInteger(state.leaderPromptIndex) || state.leaderPromptIndex < 0 ||
     !Number.isSafeInteger(state.voterIndex) || state.voterIndex < 0 ||
+    !(state.moderatorReturnDestination === null || state.moderatorReturnDestination === "vote-result" || state.moderatorReturnDestination === "result") ||
+    (state.phase === "moderator-return" && (state.moderatorMode !== "external" || state.moderatorReturnDestination === null)) ||
+    (state.phase !== "moderator-return" && state.moderatorReturnDestination !== null) ||
     !(state.winner === null || state.winner === "mafia" || state.winner === "town") ||
     !(state.voteOutcome === null || (
       typeof state.voteOutcome.tied === "boolean" &&
@@ -497,6 +510,7 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       voterIndex: 0,
       pendingEliminations: [],
       eliminationContinuation: "day-report",
+      moderatorReturnDestination: null,
       lastEliminatedIds: [],
       nightSaved: false,
       voteOutcome: null,
@@ -675,7 +689,8 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
           leaderPromptIds: [],
           leaderPromptIndex: 0,
           pendingLeaderVote: null,
-          phase: eligible.length ? actionPhase(state, "vote-handoff", "vote") : "vote-result",
+          phase: eligible.length ? "vote-handoff" : (state.moderatorMode === "external" ? "moderator-return" : "vote-result"),
+          moderatorReturnDestination: eligible.length ? null : (state.moderatorMode === "external" ? "vote-result" : null),
           voteOutcome: eligible.length ? null : { winnerId: null, tied: false, noElimination: true },
         };
         break;
@@ -698,7 +713,7 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
           : [...state.revealedGoodLeaderIds];
         const ballotState = { ...state, voterIds, voteTargetIds: targetIds, revealedGoodLeaderIds };
         if (voterIds.length < eligible.length) {
-          next = { ...ballotState, voterIndex: state.voterIndex + 1, phase: actionPhase(state, "vote-handoff", "vote") };
+          next = { ...ballotState, voterIndex: state.voterIndex + 1, phase: "vote-handoff" };
         } else {
           const resolved = resolveTownBallot(ballotState);
           if (!resolved.ok) return resolved;
@@ -729,11 +744,19 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
         }
         break;
       }
+      case "complete-moderator-return":
+        if (state.phase !== "moderator-return" || state.moderatorMode !== "external" ||
+          !roomControlRequired() || !state.moderatorReturnDestination) {
+          return fail("not-authorized", "Only the external moderator may review the returned daytime result.");
+        }
+        next = { ...state, phase: state.moderatorReturnDestination, moderatorReturnDestination: null };
+        break;
       case "advance-vote-result":
         if (state.phase !== "vote-result" || !roomControlRequired()) return fail("not-authorized", "Only the room controller may start the next night.");
         next = {
           ...state,
           phase: "night-intro",
+          moderatorReturnDestination: null,
           round: state.round + 1,
           nightKillerId: null,
           mafiaTargetId: null,
@@ -811,8 +834,13 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       "sniper-handoff", "sniper-action",
     ];
     const dayPrivatePhases: MafiaPhase[] = [
-      "leader-handoff", "leader-reveal", "vote-handoff", "vote",
+      "leader-handoff", "leader-reveal", "vote-handoff", "vote", "moderator-return",
     ];
+    const hiddenModeratorDetails = [
+      "leader-handoff", "leader-reveal", "vote-handoff", "vote", "moderator-return",
+      "boss-revenge-handoff", "boss-revenge-action", "good-boy-handoff", "good-boy-action",
+    ].includes(state.phase);
+    const hiddenBallotProgress = ["vote-handoff", "vote", "moderator-return"].includes(state.phase);
     const visiblePhase: MafiaViewPhase = moderator || actorActive
       ? state.phase
       : rolePrivatePhases.includes(state.phase)
@@ -825,7 +853,7 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
                state.phase === "good-boy-handoff" || state.phase === "good-boy-action")
               ? (state.eliminationContinuation === "vote-result" ? "waiting-day" : "waiting-night")
               : state.phase;
-    const moderatorView: MafiaModeratorView | null = moderator ? {
+    const moderatorView: MafiaModeratorView | null = moderator && !hiddenModeratorDetails ? {
       assignments: state.assignments,
       mafiaTargetId: state.mafiaTargetId,
       silencedTargetIds: state.silencedTargetIds,
@@ -857,9 +885,9 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       moderatorMode: state.moderatorMode,
       round: state.round,
       roleIndex: state.roleIndex,
-      aliveIds: [...state.aliveIds],
+      aliveIds: state.phase === "moderator-return" ? state.players.map(player => player.id) : [...state.aliveIds],
       currentActorId: canAct ? actorId : null,
-      currentActorRole: canAct && actorId ? roleOf(state, actorId) : null,
+      currentActorRole: canAct && actorId && !hiddenModeratorDetails ? roleOf(state, actorId) : null,
       privateRole,
       privateMafiaTeammateIds: roleCardActive ? teammates : [],
       privateInvestigationRole: investigationRole,
@@ -867,19 +895,20 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       silencedForDayIds: ["day-report", "day-discussion", "vote-handoff", "vote", "vote-result"].includes(state.phase)
         ? [...state.silencedForDayIds]
         : [],
-      eliminatedIds: [...state.lastEliminatedIds],
-      voteProgress: state.voterIds.length,
-      requiredVotes: eligibleVoters(state).length,
-      voteOutcome: state.voteOutcome,
-      winner: state.winner,
-      winnerAwardPlayerIds: [...state.winnerAwardPlayerIds],
-      winnerAwardClaimed: state.winnerAwardClaimed,
+      eliminatedIds: state.phase === "moderator-return" ? [] : [...state.lastEliminatedIds],
+      voteProgress: hiddenBallotProgress ? 0 : state.voterIds.length,
+      requiredVotes: hiddenBallotProgress ? 0 : eligibleVoters(state).length,
+      voteOutcome: state.phase === "moderator-return" ? null : state.voteOutcome,
+      winner: state.phase === "moderator-return" ? null : state.winner,
+      winnerAwardPlayerIds: state.phase === "moderator-return" ? [] : [...state.winnerAwardPlayerIds],
+      winnerAwardClaimed: state.phase === "moderator-return" ? false : state.winnerAwardClaimed,
       nightSaved: state.nightSaved,
       canAdvanceHandoff: [
         "mafia-handoff", "silencer-handoff", "doctor-handoff", "detective-handoff",
         "sniper-handoff", "leader-handoff", "boss-revenge-handoff", "good-boy-handoff", "vote-handoff",
       ].includes(state.phase) && canAct,
-      canSubmitAction: canAct && !state.phase.endsWith("handoff"),
+      canSubmitAction: canAct && !state.phase.endsWith("handoff") && state.phase !== "moderator-return",
+      canCompleteModeratorReturn: moderator && state.phase === "moderator-return",
       canDeclareGoodLeaderAloud: Boolean(
         canAct &&
         state.phase === "vote" &&
@@ -896,7 +925,7 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       ),
       isModerator: moderator,
       moderator: moderatorView,
-      publicRoleAssignments: state.phase === "result" || moderator ? state.assignments : null,
+      publicRoleAssignments: state.phase === "result" || (moderator && !hiddenModeratorDetails) ? state.assignments : null,
     };
   },
 };

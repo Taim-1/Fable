@@ -444,10 +444,61 @@ describe("Mafia pure engine", () => {
       activeSeatId: initial.moderatorSeat!.id,
     };
     const moderatorView = mafiaEngine.view(partialVote, moderatorViewer);
-    expect(moderatorView.moderator).not.toHaveProperty("voterIds");
-    expect(moderatorView.moderator).not.toHaveProperty("voteTargetIds");
-    expect(moderatorView.voteProgress).toBe(1);
+    expect(moderatorView.moderator).toBeNull();
+    expect(moderatorView.publicRoleAssignments).toBeNull();
+    expect(moderatorView.currentActorRole).toBeNull();
+    expect(moderatorView.voteProgress).toBe(0);
+    expect(moderatorView.requiredVotes).toBe(0);
   });
+  it("privately hands every External Moderator ballot to its voter and withholds results until phone return", () => {
+    const initial = create(6, "external", counts({ goodLeaders: 1 }));
+    const eligible = voters(initial);
+    const moderatorViewer: GameViewer = {
+      deviceId: initial.moderatorSeat!.deviceId,
+      seatIds: [initial.moderatorSeat!.id],
+      activeSeatId: initial.moderatorSeat!.id,
+    };
+    let state: MafiaState = { ...initial, phase: "day-discussion" };
+    state = must(roomAct(state, { type: "start-day-vote" }));
+    expect(state.phase).toBe("vote-handoff");
+
+    for (let index = 0; index < eligible.length; index += 1) {
+      const currentView = mafiaEngine.view(state, moderatorViewer);
+      expect(currentView.phase).toBe(state.phase);
+      expect(currentView.moderator).toBeNull();
+      expect(currentView.publicRoleAssignments).toBeNull();
+      expect(currentView.voteProgress).toBe(0);
+      expect(currentView.requiredVotes).toBe(0);
+      if (state.phase === "vote-handoff") state = must(roomAct(state, { type: "advance-handoff" }));
+      expect(state.phase).toBe("vote");
+      state = must(roomAct(state, { type: "submit-day-vote", targetId: NO_ELIMINATION_TARGET }));
+      if (index < eligible.length - 1) expect(state.phase).toBe("vote-handoff");
+    }
+
+    expect(state.phase).toBe("moderator-return");
+    expect(state.moderatorReturnDestination).toBe("vote-result");
+    const concealed = mafiaEngine.view(state, moderatorViewer);
+    expect(concealed).toMatchObject({
+      phase: "moderator-return",
+      voteOutcome: null,
+      winner: null,
+      winnerAwardPlayerIds: [],
+      publicRoleAssignments: null,
+      moderator: null,
+      eliminatedIds: [],
+    });
+    expect(concealed.aliveIds).toEqual(initial.aliveIds);
+
+    state = must(roomAct(state, { type: "complete-moderator-return" }));
+    expect(state.phase).toBe("vote-result");
+    expect(state.moderatorReturnDestination).toBeNull();
+    expect(mafiaEngine.view(state, moderatorViewer).voteOutcome).toEqual({
+      winnerId: null,
+      tied: false,
+      noElimination: true,
+    });
+  });
+
   it("keeps a Mafia kill target alive when a Doctor protects that player", () => {
     let state = playAllRoleCards(create(6, "pass", counts({ doctors: 1 }), () => 0.21));
     const begin = roomAct(state, { type: "begin-night" });
@@ -501,12 +552,14 @@ describe("Mafia pure engine", () => {
     expect(revenge).toMatchObject({
       ok: true,
       value: {
-        phase: "good-boy-action",
+        phase: "good-boy-handoff",
         pendingEliminations: [{ playerId: goodBoy, ability: "good-boy" }],
       },
     });
     if (!revenge.ok) return;
-    const noFollowUp = roomAct(revenge.value, { type: "resolve-elimination", targetId: null });
+    const goodBoyReady = roomAct(revenge.value, { type: "advance-handoff" });
+    if (!goodBoyReady.ok) throw new Error(goodBoyReady.error.message);
+    const noFollowUp = roomAct(goodBoyReady.value, { type: "resolve-elimination", targetId: null });
     expect(noFollowUp).toMatchObject({
       ok: true,
       value: {

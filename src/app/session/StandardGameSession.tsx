@@ -64,7 +64,7 @@ import {
   restoreDrawSession,
   startDrawDrawing,
 } from '@/games/draw/session-adapter';
-import type { DrawState } from '@/games/draw/engine';
+import { DRAWING_DURATION_SECONDS, type DrawState } from '@/games/draw/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -354,7 +354,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   setPhase('turn-result');
  },[timer,timerActive,game.id,wordEngineState,scores,charadesEngineState,charadesStreaks,drawEngineState,score,playerIndex,players,currentPlayer.id,copy.result]);
 
- const timedLength=game.id==='word'?45:60;
+ const timedLength=game.id==='word'?45:game.id==='draw'?DRAWING_DURATION_SECONDS:60;
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);

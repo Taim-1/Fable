@@ -411,6 +411,8 @@ describe('FABLE game flows — start to a round result', () => {
       await clickButton(copy.submit);
     }
 
+    // Return the device to the external moderator before revealing the ballot result.
+    await clickButton(copy.continue);
     await clickButton(copy.night);
     await clickButton(copy.continue);
 

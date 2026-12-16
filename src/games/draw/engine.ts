@@ -9,6 +9,10 @@ export interface DrawResult {
   readonly points: 0 | 1;
 }
 
+export function scoreDrawing(guessed: boolean): DrawResult {
+  return { guessed, points: guessed ? 1 : 0 };
+}
+
 export interface DrawInitialState {
   readonly phase?: DrawPhase;
   readonly score?: number;
@@ -197,10 +201,7 @@ export const drawEngine: GameEngine<
     if (state.phase !== "review" || typeof action.guessed !== "boolean") {
       return failure("conflict", "The Draw & Guess result is not ready to be resolved.");
     }
-    const lastResult: DrawResult = {
-      guessed: action.guessed,
-      points: action.guessed ? 1 : 0,
-    };
+    const lastResult = scoreDrawing(action.guessed);
     return {
       ok: true,
       value: {

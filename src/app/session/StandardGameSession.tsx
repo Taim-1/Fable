@@ -95,6 +95,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [roundNumber,setRoundNumber]=useSessionState(sessionId,'standard.round-number',1);
  const [remaining,setRemaining]=useSessionState(sessionId,'standard.remaining',pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useSessionState(sessionId,'standard.player-index',0);
+ const [lastDrawArtistIndex,setLastDrawArtistIndex]=useSessionState<number|null>(sessionId,'standard.last-draw-artist-index',null);
  const [outsiderIndex,setOutsiderIndex]=useSessionState(sessionId,'standard.outsider-index',0);
  const [identityIndex,setIdentityIndex]=useSessionState(sessionId,'standard.identity-index',0);
  const lastOutsiderIndex=useRef<number|null>(outsiderIndex);
@@ -135,7 +136,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const whoSessionView=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
  const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
- const lastDrawingArtist=useRef<number|null>(game.id==='draw'?playerIndex:null);
+ const lastDrawingArtist=useRef<number|null>(lastDrawArtistIndex);
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
@@ -158,7 +159,12 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
 
  const getCurrentDrawState=()=>{
   if(drawEngineState)return {ok:true as const,value:drawEngineState};
-  return restoreDrawSession(players,playerIndex,phase,score);
+  const restored=restoreDrawSession(players,playerIndex,phase,score);
+  if(restored.ok){
+   lastDrawingArtist.current=restored.value.artistSeatIndex;
+   setLastDrawArtistIndex(restored.value.artistSeatIndex);
+  }
+  return restored;
  };
 
  useEffect(()=>{
@@ -346,7 +352,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   }
   setResult(copy.result);
   setPhase('turn-result');
- },[timer,timerActive,game.id,wordEngineState,scores,charadesEngineState,charadesStreaks,score,playerIndex,players,currentPlayer.id,copy.result]);
+ },[timer,timerActive,game.id,wordEngineState,scores,charadesEngineState,charadesStreaks,drawEngineState,score,playerIndex,players,currentPlayer.id,copy.result]);
 
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{
@@ -359,6 +365,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    }
    const artist=initialized.value.artistSeatIndex;
    lastDrawingArtist.current=artist;
+   setLastDrawArtistIndex(artist);
    setDrawEngineState(initialized.value);
    setPlayerIndex(artist);
    setPhase('handoff');

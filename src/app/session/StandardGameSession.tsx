@@ -12,6 +12,14 @@ import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
+import {
+  createWordChainSession,
+  getWordChainRetryableValidation,
+  getWordChainSessionView,
+  restoreWordChainSession,
+  submitWordChainSession,
+} from '@/games/word-chain/session-adapter';
+import type { WordChainState } from '@/games/word-chain/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -65,6 +73,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const identityAnswerHandledQuestion=useRef<number|null>(null);
  const chainSubmissionKey=useRef<string|null>(null);
  const [chainWords,setChainWords]=useSessionState<readonly string[]>(sessionId,'standard.chain-words',[]);
+ const [wordChainEngineState,setWordChainEngineState]=useSessionState<WordChainState|null>(sessionId,'standard.word-chain-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -105,7 +114,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(game.id==='outside'){const next=features.rules.outside!.selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
    if(game.id==='who'){const next=features.rules.who!.selectIdentityPlayer(players.length,Math.random,lastIdentityIndex.current);lastIdentityIndex.current=next;setIdentityIndex(next);}
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -208,7 +217,22 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=features.rules.draw!.selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
   if(game.id==='most-likely'){voteSubmissionPending.current=false;setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');return;}
-  if(game.id==='word-chain'){setChainWords(challenge?[challenge.title[language]]:[]);setPhase('chain-play');return;}
+  if(game.id==='word-chain'){
+   const firstWord=challenge?.title[language]??'';
+   const initialized=createWordChainSession(players,language,firstWord);
+   if(!initialized.ok){
+    setError(copy.enterWord);
+    setResult(copy.enterWord);
+    setPhase('result');
+    return;
+   }
+   const view=getWordChainSessionView(initialized.value);
+   setWordChainEngineState(initialized.value);
+   setChainWords(view.words);
+   setPlayerIndex(initialized.value.currentSeatIndex);
+   setPhase('chain-play');
+   return;
+  }
   setPhase('handoff');
  };
 
@@ -338,27 +362,57 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const submitChainWord=()=>{
   const value=answer.trim();
   if(!value){setError(copy.enterWord);return;}
-  const submissionKey=`${roundNumber}:${chainWords.length}:${playerIndex}`;
-  if(chainSubmissionKey.current===submissionKey)return;
-  const previous=chainWords[chainWords.length-1]??'';
-  const validation=features.rules.wordChain!.validateNextWord(value,previous,chainWords,language);
-  if(features.rules.wordChain!.isRetryableChainInput(validation)){
-   setError(validation==='empty'?copy.enterWord:validation==='letters-only'?copy.lettersOnly:copy.oneWordOnly);
+
+  const restoredState=wordChainEngineState
+   ?{ok:true as const,value:wordChainEngineState}
+   :restoreWordChainSession(players,language,chainWords);
+  if(!restoredState.ok){
+   setError(copy.enterWord);
    return;
   }
-  // Lock this turn only after retryable input validation has passed.
-  chainSubmissionKey.current=submissionKey;
-  if(validation!=='valid'){
-   setResult(validation==='multiple-words'
-    ?copy.oneWordOnly
-    :validation==='duplicate'
-      ?(language==='ar'?'تكررت الكلمة عند '+currentPlayer.name:language==='fr'?'Mot répété par '+currentPlayer.name:language==='es'?'Palabra repetida por '+currentPlayer.name:currentPlayer.name+' repeated a word')
-      :(language==='ar'?'انتهت السلسلة عند '+currentPlayer.name:language==='fr'?'La chaîne s’arrête avec '+currentPlayer.name:language==='es'?'La cadena termina con '+currentPlayer.name:'The chain ends with '+currentPlayer.name));
-   setPhase('chain-result');return;
+
+  const engineState=restoredState.value;
+  if(!wordChainEngineState)setWordChainEngineState(engineState);
+
+  const activeSeat=engineState.seats[engineState.currentSeatIndex];
+  const activePlayer=activeSeat
+   ?players.find(player=>player.id===activeSeat.playerId)
+   :undefined;
+  if(!activeSeat||!activePlayer){
+   setError(copy.enterWord);
+   return;
   }
-  const next=[...chainWords,value];setChainWords(next);setAnswer('');setError('');onAward(currentPlayer.name,1,'word-chain');
-  setPlayerIndex(index=>(index+1)%players.length);
+
+  const submissionKey=roundNumber+':'+engineState.words.length+':'+activeSeat.id;
+  if(chainSubmissionKey.current===submissionKey)return;
+
+  const transition=submitWordChainSession(engineState,activePlayer.id,value,Date.now());
+  if(!transition.ok){
+   const validation=getWordChainRetryableValidation(transition.error);
+   setError(validation==='empty'?copy.enterWord:validation==='letters-only'?copy.lettersOnly:validation==='multiple-words'?copy.oneWordOnly:copy.enterWord);
+   return;
+  }
+
+  chainSubmissionKey.current=submissionKey;
+  const nextState=transition.value;
+  const view=getWordChainSessionView(nextState);
+  setWordChainEngineState(nextState);
+  setChainWords(view.words);
+  setPlayerIndex(nextState.currentSeatIndex);
+
+  if(view.phase==='ended'){
+   setResult(view.endReason==='duplicate'
+    ?(language==='ar'?'تكررت الكلمة عند '+activePlayer.name:language==='fr'?'Mot répété par '+activePlayer.name:language==='es'?'Palabra repetida por '+activePlayer.name:activePlayer.name+' repeated a word')
+    :(language==='ar'?'انتهت السلسلة عند '+activePlayer.name:language==='fr'?'La chaîne s’arrête avec '+activePlayer.name:language==='es'?'La cadena termina con '+activePlayer.name:'The chain ends with '+activePlayer.name));
+   setPhase('chain-result');
+   return;
+  }
+
+  setAnswer('');
+  setError('');
+  onAward(activePlayer.name,1,'word-chain');
  };
+
  const completeDrawing=(guessed:boolean)=>{
   if(drawingResultHandled.current)return;
   drawingResultHandled.current=true;

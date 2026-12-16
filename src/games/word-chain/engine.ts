@@ -39,8 +39,12 @@ export interface WordChainView {
   readonly endedBySeatId: string | null;
 }
 
-function failure(code: EngineError["code"], message: string): EngineResult<never> {
-  return { ok: false, error: { code, message } };
+function failure(
+  code: EngineError["code"],
+  message: string,
+  details?: Readonly<Record<string, string>>,
+): EngineResult<never> {
+  return { ok: false, error: { code, message, ...(details ? { details } : {}) } };
 }
 
 function isValidFirstWord(value: string, language: Language): boolean {
@@ -111,7 +115,11 @@ export const wordChainEngine: GameEngine<
     const validation = validateNextWord(action.word, previousWord, state.words, state.language);
 
     if (isRetryableChainInput(validation)) {
-      return failure("invalid-action", "The entry needs correction; the turn remains active.");
+      return failure(
+        "invalid-action",
+        "The entry needs correction; the turn remains active.",
+        { validation },
+      );
     }
 
     if (validation === "wrong-letter" || validation === "duplicate") {

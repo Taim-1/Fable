@@ -11,6 +11,7 @@ export type EngineErrorCode =
 export interface EngineError {
   readonly code: EngineErrorCode;
   readonly message: string;
+  readonly details?: Readonly<Record<string, string>>;
 }
 
 export type EngineResult<T> =

@@ -109,7 +109,13 @@ describe("Word Chain engine", () => {
       now: 100,
     });
 
-    expect(result.ok).toBe(false);
+    expect(result).toMatchObject({
+      ok: false,
+      error: {
+        code: "invalid-action",
+        details: { validation: "multiple-words" },
+      },
+    });
     expect(state.phase).toBe("playing");
     expect(state.currentSeatIndex).toBe(0);
     expect(state.words).toEqual(["apple"]);

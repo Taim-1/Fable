@@ -35,6 +35,15 @@ import {
   restoreCharadesSession,
 } from '@/games/charades/session-adapter';
 import type { CharadesState } from '@/games/charades/engine';
+import {
+  advanceWordTurn,
+  createWordSession,
+  getWordSessionView,
+  resolveWordTurn,
+  restoreWordSession,
+  startWordRound,
+} from '@/games/word/session-adapter';
+import type { WordState } from '@/games/word/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -91,6 +100,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [wordChainEngineState,setWordChainEngineState]=useSessionState<WordChainState|null>(sessionId,'standard.word-chain-engine-state',null);
  const [mostLikelyEngineState,setMostLikelyEngineState]=useSessionState<MostLikelyState|null>(sessionId,'standard.most-likely-engine-state',null);
  const [charadesEngineState,setCharadesEngineState]=useSessionState<CharadesState|null>(sessionId,'standard.charades-engine-state',null);
+ const [wordEngineState,setWordEngineState]=useSessionState<WordState|null>(sessionId,'standard.word-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -220,6 +230,24 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setPhase('draw-review');
    return;
   }
+  if(game.id==='word'){
+   const restored=wordEngineState
+    ?{ok:true as const,value:wordEngineState}
+    :restoreWordSession(players,scores,playerIndex,'playing');
+   if(restored.ok){
+    const transition=resolveWordTurn(restored.value,currentPlayer.id,'timeout',Date.now());
+    if(transition.ok){
+     const view=getWordSessionView(transition.value);
+     setWordEngineState(transition.value);
+     setScores(view.teamScores);
+     setScore(view.teamScores[0]+view.teamScores[1]);
+    }else{
+     setError(copy.result);
+    }
+   }else{
+    setError(copy.result);
+   }
+  }
   if(game.id==='charades'){
    const restored=charadesEngineState
     ?{ok:true as const,value:charadesEngineState}
@@ -240,13 +268,38 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   }
   setResult(copy.result);
   setPhase('turn-result');
- },[timer,timerActive,game.id,charadesEngineState,charadesStreaks,score,playerIndex,players,currentPlayer.id,copy.result]);
+ },[timer,timerActive,game.id,wordEngineState,scores,charadesEngineState,charadesStreaks,score,playerIndex,players,currentPlayer.id,copy.result]);
 
  const timedLength=game.id==='word'?45:60;
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
   if(game.id==='draw'){const artist=features.rules.draw!.selectDrawingPlayer(players.length,lastDrawingArtist.current);lastDrawingArtist.current=artist;setPlayerIndex(artist);setPhase('handoff');return;}
+  if(game.id==='word'){
+   const restored=wordEngineState
+    ?{ok:true as const,value:wordEngineState}
+    :createWordSession(players,scores);
+   if(!restored.ok){
+    setError(copy.choose);
+    setResult(copy.choose);
+    setPhase('result');
+    return;
+   }
+   const transition=startWordRound(restored.value,players[0]!.id,Date.now());
+   if(!transition.ok){
+    setError(copy.choose);
+    setResult(copy.choose);
+    setPhase('result');
+    return;
+   }
+   const view=getWordSessionView(transition.value);
+   setWordEngineState(transition.value);
+   setScores(view.teamScores);
+   setScore(view.teamScores[0]+view.teamScores[1]);
+   setPlayerIndex(view.currentSeatIndex);
+   setPhase('handoff');
+   return;
+  }
   if(game.id==='charades'){
    const initialized=createCharadesSession(players,charadesStreaks);
    if(!initialized.ok){
@@ -438,6 +491,34 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   if(timedResultHandled.current)return;
   timedResultHandled.current=true;
   setTimerActive(false);
+  if(game.id==='word'){
+   const restored=wordEngineState
+    ?{ok:true as const,value:wordEngineState}
+    :restoreWordSession(players,scores,playerIndex,'playing');
+   if(!restored.ok){
+    setError(copy.result);
+    return;
+   }
+   const transition=resolveWordTurn(
+    restored.value,
+    currentPlayer.id,
+    correct?'correct':'incorrect',
+    Date.now(),
+   );
+   if(!transition.ok){
+    setError(copy.result);
+    return;
+   }
+   const view=getWordSessionView(transition.value);
+   setWordEngineState(transition.value);
+   setScores(view.teamScores);
+   setScore(view.teamScores[0]+view.teamScores[1]);
+   const points=view.lastTurnResult?.points??0;
+   if(points>0)onAward(currentPlayer.name,points,'word');
+   setResult(correct?copy.correct:copy.result);
+   setPhase('turn-result');
+   return;
+  }
   if(game.id==='charades'){
    const restored=charadesEngineState
     ?{ok:true as const,value:charadesEngineState}
@@ -483,7 +564,19 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   if(playerIndex<players.length-1){
    try{
     const drawn=await pool.draw(categoryBank);
-    if(game.id==='charades'){
+    if(game.id==='word'){
+     const restored=wordEngineState
+      ?{ok:true as const,value:wordEngineState}
+      :restoreWordSession(players,scores,playerIndex,'turn-result');
+     if(!restored.ok)throw new Error('The saved Guess the Word state is invalid.');
+     const transition=advanceWordTurn(restored.value,currentPlayer.id,Date.now());
+     if(!transition.ok)throw new Error(transition.error.message);
+     const view=getWordSessionView(transition.value);
+     setWordEngineState(transition.value);
+     setScores(view.teamScores);
+     setScore(view.teamScores[0]+view.teamScores[1]);
+     setPlayerIndex(view.currentSeatIndex);
+    }else if(game.id==='charades'){
      const restored=charadesEngineState
       ?{ok:true as const,value:charadesEngineState}
       :restoreCharadesSession(players,charadesStreaks,score,playerIndex,'turn-result');

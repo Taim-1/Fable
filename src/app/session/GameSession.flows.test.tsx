@@ -126,6 +126,61 @@ describe('FABLE game flows — start to a round result', () => {
     expect(screen.getByRole('button', { name: /Start a fresh game night/ })).toBeTruthy();
   });
 
+  it('routes Guess the Word team scoring and turn progression through the engine', async () => {
+    const players = makePlayers(4);
+    const { container } = renderSession('word', players);
+    await clickButton(copy.start);
+
+    await revealStandardPlayer();
+    await clickButton(copy.correct);
+    await waitFor(() => {
+      const raw = localStorage.getItem(
+        'fable.v1.session-state.flow-word.standard.word-engine-state',
+      );
+      expect(raw).not.toBeNull();
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: {
+          readonly phase?: string;
+          readonly currentSeatIndex?: number;
+          readonly teamScores?: readonly number[];
+          readonly lastTurnResult?: { readonly outcome?: string; readonly teamIndex?: number; readonly points?: number };
+        };
+      };
+      expect(checkpoint.value).toMatchObject({
+        phase: 'turn-result',
+        currentSeatIndex: 0,
+        teamScores: [1, 0],
+        lastTurnResult: { outcome: 'correct', teamIndex: 0, points: 1 },
+      });
+    });
+
+    await clickButton(copy.next);
+    await waitFor(() => {
+      expect(container.querySelector('.handoff-player')?.textContent).toBe(players[1]!.name);
+    });
+    await revealStandardPlayer();
+    await clickButton(copy.skip);
+    await waitFor(() => {
+      const raw = localStorage.getItem(
+        'fable.v1.session-state.flow-word.standard.word-engine-state',
+      );
+      const checkpoint = JSON.parse(raw ?? 'null') as {
+        readonly value?: {
+          readonly phase?: string;
+          readonly currentSeatIndex?: number;
+          readonly teamScores?: readonly number[];
+          readonly lastTurnResult?: { readonly outcome?: string; readonly teamIndex?: number; readonly points?: number };
+        };
+      };
+      expect(checkpoint.value).toMatchObject({
+        phase: 'turn-result',
+        currentSeatIndex: 1,
+        teamScores: [1, 0],
+        lastTurnResult: { outcome: 'incorrect', teamIndex: 1, points: 0 },
+      });
+    });
+  });
+
   it('routes Charades scoring and next-player progression through the engine', async () => {
     const players = makePlayers(3);
     const { container } = renderSession('charades', players);

@@ -148,7 +148,8 @@ describe('FABLE game flows — start to a round result', () => {
     await clickButton(copy.start);
 
     const prompt = container.querySelector('.prompt-panel');
-    const normalizedWord = normalizeChainWord(prompt?.textContent?.trim() ?? '', 'en');
+    const openingWord = prompt?.textContent?.trim() ?? '';
+    const normalizedWord = normalizeChainWord(openingWord, 'en');
     const wordLetters = Array.from(normalizedWord);
     const lastLetter = wordLetters[wordLetters.length - 1] ?? 'a';
     const candidate = lastLetter + 'orbit';
@@ -172,7 +173,7 @@ describe('FABLE game flows — start to a round result', () => {
         readonly value?: { readonly currentSeatIndex?: number; readonly words?: readonly string[] };
       };
       expect(checkpoint.value?.currentSeatIndex).toBe(1);
-      expect(checkpoint.value?.words).toEqual([prompt?.textContent?.trim(), candidate]);
+      expect(checkpoint.value?.words).toEqual([openingWord, candidate]);
     });
   });
 

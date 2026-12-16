@@ -1,5 +1,5 @@
 import type { Player } from "@/domain/types";
-import type { EngineError, EngineResult } from "@/core/game-engine";
+import type { EngineResult } from "@/core/game-engine";
 import type { GameViewer } from "@/core/seat";
 import {
   mostLikelyEngine,
@@ -127,10 +127,4 @@ export function getMostLikelySessionView(state: MostLikelyState): MostLikelyView
   };
 
   return mostLikelyEngine.view(state, viewer);
-}
-
-export function getMostLikelyRetryableValidation(
-  error: EngineError,
-): string | null {
-  return error.details?.validation ?? null;
 }

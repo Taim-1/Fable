@@ -42,9 +42,12 @@ function failure(code: EngineError["code"], message: string): EngineResult<never
 function isConsistentState(state: MostLikelyState): boolean {
   if (
     !state ||
+    typeof state !== "object" ||
     state.schema !== 1 ||
     state.gameId !== "most-likely" ||
     !Array.isArray(state.seats) ||
+    state.seats.length < 3 ||
+    state.seats.length > 18 ||
     !Array.isArray(state.votes) ||
     !Array.isArray(state.winnerSeatIds) ||
     !Number.isSafeInteger(state.currentSeatIndex) ||
@@ -54,9 +57,27 @@ function isConsistentState(state: MostLikelyState): boolean {
     return false;
   }
 
-  return state.phase === "voting"
-    ? state.votes.length === state.currentSeatIndex
-    : state.phase === "ended" && state.votes.length === state.seats.length;
+  if (!validateSeatAssignments(state.seats).ok) return false;
+  const seatIds = new Set(state.seats.map(seat => seat.id));
+  if (
+    state.votes.some(targetSeatId => typeof targetSeatId !== "string" || !seatIds.has(targetSeatId)) ||
+    new Set(state.winnerSeatIds).size !== state.winnerSeatIds.length ||
+    state.winnerSeatIds.some(seatId => !seatIds.has(seatId)) ||
+    !Number.isSafeInteger(state.votesForWinner) ||
+    state.votesForWinner < 0
+  ) {
+    return false;
+  }
+
+  if (state.phase === "voting") {
+    return state.votes.length === state.currentSeatIndex &&
+      state.winnerSeatIds.length === 0 &&
+      state.votesForWinner === 0;
+  }
+  return state.phase === "ended" &&
+    state.votes.length === state.seats.length &&
+    state.winnerSeatIds.length > 0 &&
+    state.votesForWinner > 0;
 }
 
 export const mostLikelyEngine: GameEngine<

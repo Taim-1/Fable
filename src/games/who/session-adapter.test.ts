@@ -53,19 +53,19 @@ describe("Who Am I? session adapter", () => {
       .toMatchObject({ ok: true, value: { phase: "ready", identitySeatIndex: 0 } });
     expect(restoreWhoSession(makePlayers(3), "planet", "en", { ...base, phase: "reveal" }))
       .toMatchObject({ ok: true, value: { phase: "private-handoff", currentSeatIndex: 1 } });
-    expect(restoreWhoSession(makePlayers(3), "planet", "en", { ...base, phase: "who-question" }))
+    expect(restoreWhoSession(makePlayers(3), "planet", "en", { ...base, phase: "who-question", privatePassCount: 2 }))
       .toMatchObject({ ok: true, value: { phase: "question", currentSeatIndex: 0 } });
     expect(restoreWhoSession(makePlayers(3), "planet", "en", {
-      ...base, phase: "who-answer", questionCount: 2, currentQuestion: "Is it alive?",
+      ...base, phase: "who-answer", privatePassCount: 2, questionCount: 2, currentQuestion: "Is it alive?",
     })).toMatchObject({ ok: true, value: { phase: "answer", questionCount: 2, currentQuestion: "Is it alive?" } });
     expect(restoreWhoSession(makePlayers(3), "planet", "en", {
-      ...base, phase: "who-response", questionCount: 1, currentQuestion: "Is it alive?", response: false,
+      ...base, phase: "who-response", privatePassCount: 2, questionCount: 1, currentQuestion: "Is it alive?", response: false,
     })).toMatchObject({ ok: true, value: { phase: "response", questionCount: 1, lastResponse: false } });
     expect(restoreWhoSession(makePlayers(3), "planet", "en", {
-      ...base, phase: "who-guess", questionCount: 5,
+      ...base, phase: "who-guess", privatePassCount: 2, questionCount: 5,
     })).toMatchObject({ ok: true, value: { phase: "final-guess", questionCount: 5 } });
     expect(restoreWhoSession(makePlayers(3), "planet", "en", {
-      ...base, phase: "result", questionCount: 5, score: 3, guess: "planet",
+      ...base, phase: "result", privatePassCount: 2, questionCount: 5, score: 3, guess: "planet",
     })).toMatchObject({ ok: true, value: { phase: "ended", score: 3, lastGuessResult: { correct: true, points: 3 } } });
   });
 

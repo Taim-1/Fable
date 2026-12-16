@@ -407,15 +407,7 @@ describe('FABLE game flows — start to a round result', () => {
         expect(alternative).toBeTruthy();
         fireEvent.click(alternative!);
       } else {
-        await clickButton(new RegExp('^' + escapePattern(firstVoter) + '$'));
-      }
-      await clickButton(copy.submit);
-      if (vote < 2) {
-        await waitFor(() => {
-          expect(screen.getByRole('heading', { level: 2 }).textContent?.trim()).not.toBe(voter);
-        });
-      }
-    }
+        await clickButton(new RegExp('^' + escapePattern(firstVoter) + '
 
     await clickButton(copy.night);
     await clickButton(copy.continue);
@@ -456,14 +448,7 @@ describe('FABLE game flows — start to a round result', () => {
     const citizenToEliminate = nameForRole('Citizen');
 
     // Keep the Good Leader alive while the Mafia night action removes one Citizen.
-    await clickButton(new RegExp('^' + escapePattern(citizenToEliminate) + '
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
-  });
-});
-));
+    await clickButton(new RegExp('^' + escapePattern(citizenToEliminate) + '$'));
     await clickButton(copy.submit);
     await clickButton(copy.continue);
     await clickButton(copy.vote);
@@ -487,24 +472,10 @@ describe('FABLE game flows — start to a round result', () => {
         expect(screen.getByRole('button', { name: /No, I did not announce it/ })).toBeTruthy();
         fireEvent.click(yes);
         expect(yes.className).toContain('selected');
-        await clickButton(new RegExp('^' + escapePattern(weightedTarget) + '
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
-  });
-});
-));
+        await clickButton(new RegExp('^' + escapePattern(weightedTarget) + '$'));
       } else {
         expect(screen.queryByRole('button', { name: /Yes, I announced it aloud/ })).toBeNull();
-        await clickButton(new RegExp('^' + escapePattern(mafiaBossName) + '
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
-  });
-});
-));
+        await clickButton(new RegExp('^' + escapePattern(mafiaBossName) + '$'));
       }
 
       await clickButton(copy.submit);
@@ -520,6 +491,29 @@ describe('FABLE game flows — start to a round result', () => {
     expect(moderatorLog).not.toContain(leaderName);
     expect(moderatorLog).not.toContain(mafiaBossName);
     expect(moderatorLog).not.toContain('→');
+  });
+  it('keeps visible game controls discoverable as named buttons', async () => {
+    renderSession('word-chain', makePlayers(2));
+    const start = await screen.findByRole('button', { name: /^Start game/ });
+    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
+    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
+  });
+});
+));
+      }
+      await clickButton(copy.submit);
+    }
+
+    await clickButton(copy.night);
+    await clickButton(copy.continue);
+
+    const secondNightTarget = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
+    expect(secondNightTarget).toBeTruthy();
+    fireEvent.click(secondNightTarget!);
+    await clickButton(copy.submit);
+
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
   });
 
   it('keeps visible game controls discoverable as named buttons', async () => {

@@ -19,6 +19,9 @@
 - Skycity above a lake is the approved home-hero direction.
 - The hero tagline must be original and must not contain a game count; final wording is not selected.
 - One authoritative host per LAN room; either Android or iOS can host or join.
+- Host/join capability is symmetric: every Android and iOS build must be able to create a LAN room or join one, so Android is never fixed as sender/host and iOS is never fixed as receiver/client (or vice versa).
+- The room protocol is bidirectional after connection: the host publishes authoritative revisioned game updates and accepts player intents; joining devices send their intents/presence/acknowledgements and receive viewer-scoped updates. The host is selected by the player who creates the room, not by OS, while private projections remain seat/device-scoped.
+- Required pairing tests must cover both initiation directions for every cross-platform pairing, plus same-platform Android↔Android and iOS↔iOS.
 - A host device may own player seats, but host status never grants access to other players' private information.
 - Mafia supports automatic in-app moderation and external moderator modes.
 - Imposter Draw defaults to one continuous stroke per player.

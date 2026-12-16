@@ -95,7 +95,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [roundNumber,setRoundNumber]=useSessionState(sessionId,'standard.round-number',1);
  const [remaining,setRemaining]=useSessionState(sessionId,'standard.remaining',pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useSessionState(sessionId,'standard.player-index',0);
- const [lastDrawArtistIndex,setLastDrawArtistIndex]=useSessionState<number|null>(sessionId,'standard.last-draw-artist-index',null);
+ const [lastDrawArtistIndex,setLastDrawArtistIndex]=useSessionState<number|null>(sessionId,'standard.last-draw-artist-index',game.id==='draw'&&phase!=='loading'&&phase!=='intro'?playerIndex:null);
  const [outsiderIndex,setOutsiderIndex]=useSessionState(sessionId,'standard.outsider-index',0);
  const [identityIndex,setIdentityIndex]=useSessionState(sessionId,'standard.identity-index',0);
  const lastOutsiderIndex=useRef<number|null>(outsiderIndex);

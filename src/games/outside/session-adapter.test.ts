@@ -51,7 +51,7 @@ describe("Outside the Story session adapter", () => {
 
   it("uses the engine for the entire handoff, vote, and final-guess flow", () => {
     const players = makePlayers(4);
-    const created = createOutsideSession(players, "Moon Lantern", "en", null, () => 0);
+    const created = createOutsideSession(players, "Moon Lantern", "en", 0, () => 0);
     if (!created.ok) return;
     const discussion = completeHandoffs(players, created.value);
     const voting = startOutsideVoting(discussion, "player-1", 300);

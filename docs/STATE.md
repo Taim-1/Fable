@@ -77,7 +77,8 @@
 - Migrated Draw & Guess as the sixth game: the engine owns no-repeat artist selection, drawing/review/result phase transitions, artist authorization, and exact one-point/zero-point scoring; the existing Canvas2D UI and manual review remain intact.
 - Added legacy restore coverage for handoff, drawing, review, and result checkpoints, artist rotation persistence, secret/control projection tests, a drawing-history memory-bound test, and end-to-end persisted engine-result coverage.
 - Moved the eight-snapshot undo-history utility out of the removed legacy rules module and kept the existing toolbar, canvas snapshot, and undo/redo behavior unchanged.
-- Outside the Story engine and Pass & Play adapter are being introduced with deterministic outsider selection, viewer-scoped private word/outsider projections, turn-authorized handoffs and votes, legacy checkpoint replay, and existing score outcomes. The integration into StandardGameSession and CI verification are still pending.
+- Outside the Story has a pure engine and Pass & Play adapter. The engine owns deterministic no-repeat outsider selection, private handoffs, discussion/voting phases, ballots, caught/escaped/tied outcomes, scoring and the final guess. Viewer projections hide the word and outsider identity from unauthorized seats; legacy checkpoints are replayed into engine state.
+- StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer. CI verification of this integration is pending.
 - Mafia remains on its existing session-level path.
 
 

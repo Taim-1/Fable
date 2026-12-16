@@ -65,6 +65,17 @@ import {
   startDrawDrawing,
 } from '@/games/draw/session-adapter';
 import { DRAWING_DURATION_SECONDS, type DrawState } from '@/games/draw/engine';
+import {
+ advanceOutsideHandoff,
+ createOutsideSession,
+ getOutsideSessionView,
+ restoreOutsideSession,
+ startOutsideRound,
+ startOutsideVoting,
+ submitOutsideGuess,
+ submitOutsideVote,
+} from '@/games/outside/session-adapter';
+import type { OutsideState } from '@/games/outside/engine';
 
 type Phase =
  | 'loading'|'intro'|'handoff'|'reveal-confirm'|'reveal'|'discussion'|'vote-handoff'|'vote'|'guess'
@@ -125,6 +136,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [wordEngineState,setWordEngineState]=useSessionState<WordState|null>(sessionId,'standard.word-engine-state',null);
  const [whoEngineState,setWhoEngineState]=useSessionState<WhoState|null>(sessionId,'standard.who-engine-state',null);
  const [drawEngineState,setDrawEngineState]=useSessionState<DrawState|null>(sessionId,'standard.draw-engine-state',null);
+ const [outsideEngineState,setOutsideEngineState]=useSessionState<OutsideState|null>(sessionId,'standard.outside-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
  const [drawingData,setDrawingData]=useSessionState(sessionId,'standard.drawing-data','');
@@ -134,6 +146,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [identityQuestionCount,setIdentityQuestionCount]=useSessionState(sessionId,'standard.identity-question-count',0);
  const whoActiveSeatIndex=whoEngineState?.phase==='private-handoff'?playerIndex:(whoEngineState?.identitySeatIndex??playerIndex);
  const whoSessionView=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
+ const outsideSessionView=outsideEngineState?getOutsideSessionView(outsideEngineState):null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
  const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
  const lastDrawingArtist=useRef<number|null>(lastDrawArtistIndex);
@@ -167,6 +180,20 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   return restored;
  };
 
+ const getCurrentOutsideState=()=>{
+  if(outsideEngineState)return {ok:true as const,value:outsideEngineState};
+  if(!challenge)return {ok:false as const,error:{code:'invalid-state' as const,message:'The Outside the Story word card is unavailable.'}};
+  return restoreOutsideSession(players,challenge.title[language],language,{
+   outsiderIndex,
+   currentSeatIndex:playerIndex,
+   votes,
+   voteIndex,
+   phase,
+   score,
+   guess,
+  });
+ };
+
  useEffect(()=>{
   if(game.id!=='who'||whoEngineState||!challenge)return;
   const restored=restoreWhoSession(players,challenge.title[language],language,{
@@ -187,6 +214,28 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   if(restored.value.phase==='private-handoff')setPlayerIndex(restored.value.currentSeatIndex);
   else if(restored.value.phase!=='ready')setPlayerIndex(restored.value.identitySeatIndex);
  },[game.id,whoEngineState,challenge,players,language,identityIndex,playerIndex,privatePassCount,identityQuestionCount,phase,identityCurrentQuestion,identityResponse,score,guess]);
+
+ useEffect(()=>{
+  if(game.id!=='outside'||outsideEngineState||!challenge||!selectedCategory||phase==='loading'||phase==='category-select')return;
+  const restored=restoreOutsideSession(players,challenge.title[language],language,{
+   outsiderIndex,
+   currentSeatIndex:playerIndex,
+   votes,
+   voteIndex,
+   phase,
+   score,
+   guess,
+  });
+  if(!restored.ok){
+   setError(copy.result);
+   return;
+  }
+  setOutsideEngineState(restored.value);
+  setOutsiderIndex(restored.value.outsiderSeatIndex);
+  lastOutsiderIndex.current=restored.value.outsiderSeatIndex;
+  if(restored.value.phase==='private-handoff')setPlayerIndex(restored.value.currentSeatIndex);
+  if(restored.value.phase==='voting')setVoteIndex(restored.value.currentSeatIndex);
+ },[game.id,outsideEngineState,challenge,selectedCategory,players,language,outsiderIndex,playerIndex,votes,voteIndex,phase,score,guess,copy.result]);
 
  useEffect(()=>{
   if(phase!=='reveal')return;
@@ -211,7 +260,14 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(game.id==='outside'&&selectedCategory==='all')setOutsidePackStatus(features.outside!.getSelectionPackStatus('all'));
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setRoundNumber(value=>advanceRound?value+1:1);
-   if(game.id==='outside'){const next=features.rules.outside!.selectOutsider(players.length,Math.random,lastOutsiderIndex.current);lastOutsiderIndex.current=next;setOutsiderIndex(next);}
+   let nextOutsideEngineState:OutsideState|null=null;
+   if(game.id==='outside'){
+    const created=createOutsideSession(players,drawn.item.value.title[language],language,lastOutsiderIndex.current,()=>Math.random());
+    if(!created.ok)throw new Error(created.error.message);
+    nextOutsideEngineState=created.value;
+    lastOutsiderIndex.current=created.value.outsiderSeatIndex;
+    setOutsiderIndex(created.value.outsiderSeatIndex);
+   }
    if(game.id==='who'){
     const created=createWhoSession(players,drawn.item.value.title[language],language,lastIdentityIndex.current,()=>Math.random());
     if(!created.ok)throw new Error(created.error.message);
@@ -220,7 +276,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setWhoEngineState(created.value);
    }
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawEngineState(null);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawEngineState(null);setOutsideEngineState(nextOutsideEngineState);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
@@ -358,6 +414,17 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const startRound=()=>{
   setPlayerIndex(game.id==='who'?(identityIndex+1)%players.length:0);
   setPrivatePassCount(0);setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);
+  if(game.id==='outside'){
+   const restored=getCurrentOutsideState();
+   if(!restored.ok){setError(copy.choose);setResult(copy.choose);setPhase('result');return;}
+   const started=startOutsideRound(restored.value,players[0]!.id,Date.now());
+   if(!started.ok){setError(copy.choose);setResult(copy.choose);setPhase('result');return;}
+   setOutsideEngineState(started.value);
+   setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;
+   setPlayerIndex(started.value.currentSeatIndex);
+   setPhase('handoff');
+   return;
+  }
   if(game.id==='draw'){
    const initialized=createDrawSession(players,lastDrawingArtist.current,()=>Math.random());
    if(!initialized.ok){
@@ -488,13 +555,32 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setPhase(transition.value.phase==='question'?'who-question':'handoff');
    return;
   }
+  if(game.id==='outside'){
+   const restored=getCurrentOutsideState();
+   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const transition=advanceOutsideHandoff(restored.value,currentPlayer.id,Date.now());
+   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   setOutsideEngineState(transition.value);
+   if(transition.value.phase==='private-handoff')setPlayerIndex(transition.value.currentSeatIndex);
+   setPhase(transition.value.phase==='discussion'?'discussion':'handoff');
+   return;
+  }
   if(playerIndex<players.length-1){setPlayerIndex(index=>index+1);setPhase('handoff');return;}
   setPhase('discussion');
  };
 
  const startDiscussionVote=()=>{
   voteSubmissionPending.current=false;
-  setVotes([]);setVoteIndex(0);setVoteChoice(null);setPhase('vote-handoff');
+  setVotes([]);setVoteIndex(0);setVoteChoice(null);
+  if(game.id==='outside'){
+   const restored=getCurrentOutsideState();
+   if(!restored.ok){setError(copy.result);return;}
+   const started=startOutsideVoting(restored.value,players[0]!.id,Date.now());
+   if(!started.ok){setError(copy.result);return;}
+   setOutsideEngineState(started.value);
+   setVoteIndex(started.value.currentSeatIndex);
+  }
+  setPhase('vote-handoff');
  };
 
  const castVote=()=>{
@@ -560,6 +646,51 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
 
+  if(game.id==='outside'){
+   const restored=getCurrentOutsideState();
+   const voterPlayer=players[voteIndex];
+   const targetPlayer=players[voteChoice];
+   if(!restored.ok||!voterPlayer||!targetPlayer){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+   const transition=submitOutsideVote(restored.value,voterPlayer.id,targetPlayer.id,Date.now());
+   if(!transition.ok){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+   const nextState=transition.value;
+   const view=getOutsideSessionView(nextState);
+   setOutsideEngineState(nextState);
+   setVotes([...votes,voteChoice]);
+   setVoteChoice(null);
+   setError('');
+   if(view.phase==='voting'){
+    setVoteIndex(nextState.currentSeatIndex);
+    setPhase('vote-handoff');
+    return;
+   }
+   if(view.phase==='final-guess'){
+    for(const playerId of nextState.voteOutcome?.correctVoterSeatIds??[]){
+     const scorer=players.find(player=>player.id===playerId);
+     if(scorer)onAward(scorer.name,2,'outside');
+    }
+    setScore(view.score);
+    setResult(copy.caught);
+    setPhase('guess');
+    return;
+   }
+   if(view.voteOutcome==='escaped'){
+    const outsider=players.find(player=>player.id===nextState.seats[nextState.outsiderSeatIndex]!.playerId);
+    if(outsider)onAward(outsider.name,2,'outside');
+   }
+   setScore(view.score);
+   setResult(view.voteOutcome==='tie'?copy.tie:copy.escaped);
+   setPhase('result');
+   return;
+  }
   const next=[...votes,voteChoice];
   setVotes(next);
   setVoteChoice(null);
@@ -569,22 +700,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
 
-  if(game.id==='outside'){
-   const outcome=features.rules.outside!.resolveOutsiderVote(next,outsiderIndex);
-   if(outcome.caught){
-    const correctVotes=outcome.counts[outsiderIndex]??0;
-    next.forEach((vote,voterIndex)=>{
-     if(vote===outsiderIndex&&voterIndex!==vote)onAward(players[voterIndex]?.name??'',2,'outside');
-    });
-    setScore(correctVotes*2);setResult(copy.caught);setPhase('guess');
-   }
-   else{
-    if(!outcome.tie){onAward(players[outsiderIndex]?.name??'',2,'outside');setScore(2);}
-    setResult(outcome.tie?copy.tie:copy.escaped);setPhase('result');
-   }
-  }else{
-   setResult(copy.result);setPhase('result');
-  }
+  setResult(copy.result);setPhase('result');
  };
 
  const submitGuess=()=>{
@@ -605,9 +721,33 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setPhase('result');
    return;
   }
-  const correct=features.rules.outside!.isOutsideGuessCorrect(guess,challenge?.title[language]??'',language);
-  setResult(correct?copy.correct:copy.no);setScore(value=>value+(correct?3:0));
-  if(correct){const scorer=players[outsiderIndex];if(scorer)onAward(scorer.name,3,game.id);}
+  if(game.id==='outside'){
+   const restored=getCurrentOutsideState();
+   if(!restored.ok){
+    guessSubmissionPending.current=false;
+    setError(copy.result);setResult(copy.result);setPhase('result');
+    return;
+   }
+   const outsiderPlayer=players.find(player=>player.id===restored.value.seats[restored.value.outsiderSeatIndex]!.playerId);
+   if(!outsiderPlayer){
+    guessSubmissionPending.current=false;
+    setError(copy.result);
+    return;
+   }
+   const transition=submitOutsideGuess(restored.value,outsiderPlayer.id,guess,Date.now());
+   if(!transition.ok){
+    guessSubmissionPending.current=false;
+    setError(copy.result);
+    return;
+   }
+   const view=getOutsideSessionView(transition.value);
+   setOutsideEngineState(transition.value);
+   setScore(view.score);
+   setResult(view.guessResult?.correct?copy.correct:copy.no);
+   if(view.guessResult?.points)onAward(outsiderPlayer.name,view.guessResult.points,'outside');
+   setPhase('result');
+   return;
+  }
   setPhase('result');
  };
  const askIdentityQuestion=()=>{
@@ -903,7 +1043,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <span className="eyebrow">{game.id==='outside'?copy.topic:game.id==='who'?copy.guess:game.name[language]}</span>
     <h2>{currentPlayer.name}</h2>
     <div className="private-content">
-     {game.id==='outside'?(playerIndex===outsiderIndex?outsiderText:title):
+     {game.id==='outside'?(outsideSessionView?.isOutsider===true?outsiderText:outsideSessionView?.privateWord??'???'):
       game.id==='who'?(whoSessionView?.privateIdentity??'???'):
             game.id==='word'||game.id==='charades'||game.id==='draw'?title:title}
     </div>

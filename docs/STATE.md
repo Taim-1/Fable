@@ -80,7 +80,9 @@
 - CI on c29dcc9ffd9a2c6a2428cb3bc8cdddab28a6eacb: TypeScript typecheck passed; 59/59 test files and 502/502 tests passed.
 - Charades engine and adapter tests cover the 3–18 player roster, one-to-three-point scoring, streak caps and resets, timeout, turn authorization, next-player progression, legacy checkpoint restoration, and corrupted state rejection.
 - The Charades UI integration test verifies a correct turn, persisted engine score/streak, the next player's handoff, and an incorrect turn without points.
-- Android QA for this commit passed typecheck, unit tests, partial content validation, QA web build, and Capacitor Android synchronization; Gradle debug APK build and artifact inspection were still in progress when this state note was written.
+- Android QA for this commit passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android synchronization, Gradle debug APK build, APK inspection, and artifact upload.
+- Debug QA APK size: 6,221,784 bytes. This is a debug QA build for device testing, not a production/store release.
+- GitHub Actions Android artifact: `FABLE-Android-DEBUG-QA`, artifact ID `17039753747`; [run details](https://github.com/Taim-1/Fable/actions/runs/49887303471).
 - Responsive Visual QA: failed with eight existing layout/DOM assertions, including the bottom navigation extending outside the viewport at multiple phone/tablet widths and the unrecognized React `fetchPriority` prop warning. These are separate from the Charades engine migration; preserve all visual assertions while fixing them.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.

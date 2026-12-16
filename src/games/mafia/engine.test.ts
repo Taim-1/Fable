@@ -109,6 +109,8 @@ describe("Mafia pure engine", () => {
     expect(other.privateRole).toBeNull();
     expect(other.privateMafiaTeammateIds).toEqual([]);
     expect(other.currentActorRole).toBeNull();
+    expect(other.currentActorId).toBeNull();
+    expect(other.phase).toBe("waiting-role");
   });
 
   it("does not expose external moderator actions to the active player device", () => {
@@ -177,6 +179,38 @@ describe("Mafia pure engine", () => {
       .toBe(state.assignments.find(item => item.playerId === target)!.role);
     const unrelated = state.players.find(player => player.id !== detective)!.id;
     expect(mafiaEngine.view(state, viewFor(seatFor(state, unrelated))).privateInvestigationRole).toBeNull();
+  });
+
+  it("hands night-kill priority from Boss to regular Mafia to the Silencer", () => {
+    const initial = create(7, "external", counts({ regularMafia: 1, silencerMafia: 1 }));
+    const boss = initial.assignments.find(item => item.role === "mafia-boss")!.playerId;
+    const regular = initial.assignments.find(item => item.role === "mafia")!.playerId;
+    const silencer = initial.assignments.find(item => item.role === "silencer-mafia")!.playerId;
+    expect(roomAct(initial, { type: "begin-night" })).toMatchObject({
+      ok: true,
+      value: { nightKillerId: boss, phase: "mafia-action" },
+    });
+
+    const bossEliminated = {
+      ...initial,
+      phase: "night-intro" as const,
+      aliveIds: initial.aliveIds.filter(id => id !== boss),
+      round: 2,
+    };
+    expect(roomAct(bossEliminated as MafiaState, { type: "begin-night" })).toMatchObject({
+      ok: true,
+      value: { nightKillerId: regular, phase: "mafia-action" },
+    });
+
+    const standardMafiaEliminated = {
+      ...bossEliminated,
+      aliveIds: bossEliminated.aliveIds.filter(id => id !== regular),
+      round: 3,
+    };
+    expect(roomAct(standardMafiaEliminated as MafiaState, { type: "begin-night" })).toMatchObject({
+      ok: true,
+      value: { nightKillerId: silencer, phase: "mafia-action" },
+    });
   });
 
   it("lets a living Silencer both kill and silence when the Boss and regular Mafia are gone", () => {

@@ -82,15 +82,22 @@ describe("Draw & Guess engine", () => {
   });
 
   it("awards exactly one point for a guessed drawing and zero otherwise", () => {
-    const correct = act(act(act(createState(), { type: "start-drawing" }), { type: "finish-drawing" }), {
-      type: "resolve-drawing", guessed: true,
-    });
-    expect(correct).toMatchObject({ ok: true, value: { score: 1, lastResult: { points: 1 } } });
+    const resolveOutcome = (guessed: boolean) => {
+      const started = act(createState(), { type: "start-drawing" });
+      expect(started.ok).toBe(true);
+      if (!started.ok) return started;
+      const finished = act(started.value, { type: "finish-drawing" });
+      expect(finished.ok).toBe(true);
+      if (!finished.ok) return finished;
+      return act(finished.value, { type: "resolve-drawing", guessed });
+    };
 
-    const incorrect = act(act(act(createState(), { type: "start-drawing" }), { type: "finish-drawing" }), {
-      type: "resolve-drawing", guessed: false,
+    expect(resolveOutcome(true)).toMatchObject({
+      ok: true, value: { score: 1, lastResult: { guessed: true, points: 1 } },
     });
-    expect(incorrect).toMatchObject({ ok: true, value: { score: 0, lastResult: { points: 0 } } });
+    expect(resolveOutcome(false)).toMatchObject({
+      ok: true, value: { score: 0, lastResult: { guessed: false, points: 0 } },
+    });
   });
 
   it("rejects duplicate phase transitions and invalid outcomes", () => {

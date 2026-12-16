@@ -555,7 +555,8 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setWhoEngineState(transition.value);
    setScore(view.score);
    setResult(view.lastGuessResult?.correct?copy.correct:copy.no);
-   if(view.lastGuessResult?.points)onAward(identityPlayer.playerId===players[identityIndex]?.id?players[identityIndex]!.name:players[identityIndex]?.name??'',view.lastGuessResult.points,game.id);
+   const scorer=players.find(player=>player.id===identityPlayer.playerId);
+   if(scorer&&view.lastGuessResult?.points)onAward(scorer.name,view.lastGuessResult.points,game.id);
    setPhase('result');
    return;
   }

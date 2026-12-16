@@ -70,8 +70,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 1. Introduce the shared engine, seat, result, and transport contracts.
 2. Use LocalTransport as the first adapter without changing existing session screens.
-3. Migrate one simple game at a time. Word Chain is the first migrated game; Most Likely To is the second. Their existing session UI now delegates word validation or vote acceptance, turn ownership, state transitions, and result projection to pure engines.
-4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, while Most Likely To replays its previous index-based ballot. Compare the old and new visible outcomes during migration.
+3. Migrate one simple game at a time. Word Chain, Most Likely To, and Charades are the first three migrated games. Their existing session UI delegates word validation, vote acceptance, timed scoring, and turn transitions to pure engines.
+4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, and Charades restores its previous player index, round score, and per-player streaks. Compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
 6. Migrate Mafia only after the permission model is covered by tests.
 7. Add Imposter Draw as a new engine using vector strokes.
@@ -90,6 +90,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 - Word Chain's old UI-only rules dependency has been removed from its session feature interface.
 - Most Likely To now uses its pure engine for vote authorization, ballot recording, turn rotation, tie resolution, and winner selection. Its viewer projection exposes the vote count and final outcome but never individual ballots.
 - Most Likely To restores its previous index-based vote checkpoint through a compatibility adapter.
+- Charades now uses its pure engine for timed result scoring, timeout resets, per-player streaks, and player-turn progression. Its existing 60-second timer, one-to-three-point streak scoring, and pass-and-play UI remain unchanged.
+- Charades restores the legacy session checkpoint with its current player index, round score, and per-player streak values; the full streak map stays in engine state and the viewer projection exposes only the active player's current streak.
 - Production LAN sockets and native Android/iOS adapters do not yet exist.
 
 ## Security invariants
@@ -98,6 +100,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 - Clients send intents, never authoritative state mutations.
 - Each viewer receives only its own ViewModel.
 - Most Likely To's viewer projection must never include per-player ballots; it exposes only vote progress and the final public outcome.
+- Charades' viewer projection must not expose the complete per-player streak map; it exposes only the active seat's current streak.
 - Hidden information must not be included in broadcasts, snapshots, logs, or error messages.
 - Every inbound LAN message will be schema-validated, size-limited, rate-limited, and version-checked.
 - No external network destination is permitted at runtime.

@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Last application-code commit fully validated by CI: 361eda596b060c6e16d058518b92aa711931f78b
+- Latest application-code commit with successful typecheck and unit-test CI: c29dcc9ffd9a2c6a2428cb3bc8cdddab28a6eacb
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
@@ -38,6 +38,9 @@
 - Most Likely To now delegates vote authorization, ballot acceptance, turn rotation, tie handling, and winner selection to its pure engine.
 - Most Likely To's viewer projection never exposes individual ballots; it exposes only turn metadata, vote count, and final outcome.
 - Most Likely To engine state is persisted through useSessionState; old index-based vote checkpoints can be replayed and restored.
+- Charades now delegates timed correct/incorrect/timeout scoring, per-player streak updates, and next-player progression to its pure engine.
+- Charades preserves its 60-second timer and existing score formula (1 to 3 points for a correct result, zero for incorrect/timeout); player streaks carry across rounds while the round score resets for a new prompt.
+- Charades engine state is persisted through useSessionState; legacy checkpoints restore the old player index, round score, and per-player streaks.
 - Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
@@ -56,7 +59,10 @@
 - Preserved self-voting and tie outcomes; added tests for seat authorization, corrupted checkpoint recovery, and a viewer projection that does not reveal individual ballots.
 - Added UI integration coverage for one ballot per player, self-voting, unique winner resolution, and persisted engine result.
 - Removed Most Likely To's old separate rules dependency from StandardGameFeatures and its session entry.
-- Mafia, Outside the Story, Who Am I, Guess the Word, Charades, and Draw & Guess remain on their existing session-level paths.
+- Migrated Charades as the third game: the engine now owns timed scoring, streak resets, turn progression, and safe viewer projection while the existing 60-second Pass & Play flow remains intact.
+- Added legacy Charades checkpoint restoration and engine, adapter, and end-to-end session tests.
+- Removed Charades' old separate rules dependency from StandardGameFeatures and its session entry.
+- Outside the Story, Who Am I, Guess the Word, Draw & Guess, and Mafia remain on their existing session-level paths.
 
 ## Cross-platform LAN decision
 
@@ -71,13 +77,11 @@
 
 ## Verification on current application-code commit
 
-- CI on 361eda596b060c6e16d058518b92aa711931f78b: TypeScript typecheck passed; 57/57 test files and 484/484 tests passed.
-- Most Likely engine and adapter tests cover the supported roster range, unique winner, tie, self-vote, turn authorization, legacy ballot restoration, and corrupted checkpoint rejection.
-- The Most Likely UI integration test completes one ballot per player, includes a self-vote, confirms the winner, and verifies persisted engine state.
-- Android QA on the same commit passed typecheck, unit tests, partial content validation, QA web build, Capacitor Android sync, Gradle debug APK build, APK inspection, and artifact upload.
-- Debug QA APK size: 6,621,010 bytes. This is a debug QA build, not a production/store build.
-- GitHub Actions Android artifact: FABLE-Android-DEBUG-QA, artifact ID 17040771504.
-- Responsive Visual QA: failed. The bottom navigation's measured left edge remains outside the viewport on multiple widths (values included -154, -158, -184, and -212); React also emits an unrecognized fetchPriority prop warning. These are existing layout/DOM issues, not failures in either migrated game.
+- CI on c29dcc9ffd9a2c6a2428cb3bc8cdddab28a6eacb: TypeScript typecheck passed; 59/59 test files and 502/502 tests passed.
+- Charades engine and adapter tests cover the 3–18 player roster, one-to-three-point scoring, streak caps and resets, timeout, turn authorization, next-player progression, legacy checkpoint restoration, and corrupted state rejection.
+- The Charades UI integration test verifies a correct turn, persisted engine score/streak, the next player's handoff, and an incorrect turn without points.
+- Android QA for this commit passed typecheck, unit tests, partial content validation, QA web build, and Capacitor Android synchronization; Gradle debug APK build and artifact inspection were still in progress when this state note was written.
+- Responsive Visual QA: failed with eight existing layout/DOM assertions, including the bottom navigation extending outside the viewport at multiple phone/tablet widths and the unrecognized React `fetchPriority` prop warning. These are separate from the Charades engine migration; preserve all visual assertions while fixing them.
 - Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
 - No iOS/Xcode build has been run.
 - No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
@@ -97,4 +101,4 @@
 
 ## Next step
 
-Continue Phase 1 by migrating the next low-risk game through the same engine contract. Word Chain and Most Likely To are now the first two migrations. Do not start LAN sockets or the next product phase until remaining engine migrations, serialization, and secret-view tests have a reliable foundation.
+Continue Phase 1 by migrating the next low-risk game through the same engine contract. Word Chain, Most Likely To, and Charades are now the first three migrations. Do not start LAN sockets or the next product phase until the remaining game migrations, serialization, and secret-view tests have a reliable foundation.

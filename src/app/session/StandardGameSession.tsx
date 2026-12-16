@@ -552,11 +552,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setScore(value=>value+points);
    onAward(currentPlayer.name,points,game.id);
   }
-  if(game.id==='word')setScores(value=>{
-   const next:[number,number]=[value[0]??0,value[1]??0];
-   next[playerIndex%2]=(next[playerIndex%2]??0)+(correct?1:0);
-   return next;
-  });
   setResult(correct?copy.correct:copy.result);setPhase('turn-result');
  };
 

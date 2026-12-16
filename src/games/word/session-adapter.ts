@@ -4,7 +4,6 @@ import type { GameViewer } from "@/core/seat";
 import {
   wordEngine,
   type WordState,
-  type WordTeamIndex,
   type WordTurnOutcome,
   type WordView,
 } from "./engine";

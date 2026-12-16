@@ -114,6 +114,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
   const [winner, setWinner] = useSessionState<'mafia' | 'town' | null>(sessionId,'mafia.winner',null);
   const [voterIndex, setVoterIndex] = useSessionState(sessionId,'mafia.voter-index',0);
   const [voteTarget, setVoteTarget] = useSessionState(sessionId,'mafia.vote-target','');
+  const [goodLeaderDeclaredAloud, setGoodLeaderDeclaredAloud] = useSessionState(sessionId,'mafia.good-leader-declared-aloud',false);
   const [votes, setVotes] = useSessionState<readonly string[]>(sessionId,'mafia.votes',[]);
   const [voteVoters, setVoteVoters] = useSessionState<readonly string[]>(sessionId,'mafia.vote-voters',[]);
   const [round, setRound] = useSessionState(sessionId,'mafia.round',1);
@@ -195,7 +196,6 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
 
   const phaseForAction = (handoff: Phase, action: Phase): Phase => moderatorMode === 'pass' ? handoff : action;
   const actionPlayerName = (id: string | null) => players.find(player => player.id === id)?.name ?? '';
-  const voteTargetName = (id: string) => id === NO_ELIMINATION_TARGET ? setupCopy.noElimination : actionPlayerName(id);
   const currentSilenceNotice = silencedPlayers.length
     ? mafiaSessionCopy[language].silencedTodayPrefix + silencedPlayers.map(player => player.name).join(language === 'ar' ? '، ' : ', ')
     : '';
@@ -321,6 +321,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setWinner(null);
     setVoterIndex(0);
     setVoteTarget('');
+    setGoodLeaderDeclaredAloud(false);
     setVotes([]);
     setVoteVoters([]);
     setRound(1);
@@ -509,6 +510,7 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setVoteVoters([]);
     setVoterIndex(0);
     setVoteTarget('');
+    setGoodLeaderDeclaredAloud(false);
     setLeaderPromptIds([]);
     setLeaderPromptIndex(0);
     setPendingLeaderVote(null);
@@ -525,27 +527,22 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
     setLastVoteSubmittedBy(voterId);
     const nextTargets = [...votes, voteTarget];
     const nextVoters = [...voteVoters, voterId];
+    const declaredNow = roleFor(voterId) === 'good-leader' && goodLeaderDeclaredAloud;
+    const nextRevealedIds = declaredNow
+      ? [...new Set([...revealedGoodLeaderIds, voterId])]
+      : revealedGoodLeaderIds;
+    if (declaredNow) setRevealedGoodLeaderIds(nextRevealedIds);
     setVotes(nextTargets);
     setVoteVoters(nextVoters);
     setVoteTarget('');
+    setGoodLeaderDeclaredAloud(false);
     if (voterIndex < eligibleVoterIds.length - 1) {
       setVoterIndex(index => index + 1);
       setPhase(phaseForAction('vote-handoff', 'vote'));
       return;
     }
 
-    const promptedLeaders = roles
-      .filter(item => item.role === 'good-leader'
-        && alive.includes(item.playerId)
-        && nextTargets.includes(item.playerId)
-        && !revealedGoodLeaderIds.includes(item.playerId))
-      .map(item => item.playerId);
-    if (promptedLeaders.length) {
-      setLeaderPromptIds(promptedLeaders);
-      setLeaderPromptIndex(0);
-      setPendingLeaderVote({ voterIds: nextVoters, targetIds: nextTargets });
-      setPhase(phaseForAction('leader-handoff', 'leader-reveal'));
-    } else finishDayVote(nextVoters, nextTargets, revealedGoodLeaderIds);
+    finishDayVote(nextVoters, nextTargets, nextRevealedIds);
   };
 
   const completeGoodLeaderPrompt = (reveal: boolean) => {
@@ -595,8 +592,6 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
           {doctorTargets.length > 0 && <div><strong>{setupCopy.protectedLabel}</strong><span>{doctorTargets.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
           {(investigationLog.length > 0 || (detectiveTarget && currentDetectiveId)) && <div><strong>{setupCopy.investigationLabel}</strong><span>{[...investigationLog, ...(detectiveTarget && currentDetectiveId ? [{ detectiveId: currentDetectiveId, targetId: detectiveTarget }] : [])].map(item => actionPlayerName(item.detectiveId) + ' → ' + actionPlayerName(item.targetId) + ' (' + roleText[language][roleFor(item.targetId)] + ')').join(' · ')}</span></div>}
           {sniperShots.length > 0 && <div><strong>{roleText[language].sniper}</strong><span>{sniperShots.map(shot => actionPlayerName(shot.sniperId) + ' → ' + actionPlayerName(shot.targetId)).join(' · ')}</span></div>}
-          {revealedGoodLeaderIds.length > 0 && <div><strong>{roleText[language]['good-leader']}</strong><span>{revealedGoodLeaderIds.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')}</span></div>}
-          {votes.length > 0 && <div><strong>{setupCopy.voteLogLabel}</strong><span>{votes.map((targetId, index) => (players.find(player => player.id === voteVoters[index])?.name ?? '') + ' → ' + voteTargetName(targetId)).join(' · ')}</span></div>}
         </div>
         <div className="moderator-roster">{players.map(player => <div className={!alive.includes(player.id) ? 'moderator-player is-out' : 'moderator-player'} key={player.id}>
           <span><strong>{player.name}</strong><small>{roleText[language][roleFor(player.id)]}</small></span>
@@ -828,6 +823,15 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
       {phase === 'vote' && <div className="session-card">
         <span className="eyebrow">{copy.vote} · {voterIndex + 1}/{eligibleVoterIds.length}</span><h2>{currentVoter?.name}</h2>
         {currentVoter && silencedTargets.includes(currentVoter.id) && <div className="session-note silence-notice">{mafiaSessionCopy[language].silencedVoteHint}</div>}
+        {currentVoter && roleFor(currentVoter.id) === 'good-leader' && !revealedGoodLeaderIds.includes(currentVoter.id) && (
+          <div className="session-note good-leader-private-choice">
+            <p>{setupCopy.goodLeaderPrompt}</p>
+            <div className="choice-list">
+              <button type="button" className={goodLeaderDeclaredAloud ? 'choice selected' : 'choice'} onClick={() => setGoodLeaderDeclaredAloud(true)}>{setupCopy.goodLeaderReveal}</button>
+              <button type="button" className={!goodLeaderDeclaredAloud ? 'choice selected' : 'choice'} onClick={() => setGoodLeaderDeclaredAloud(false)}>{setupCopy.goodLeaderKeepSecret}</button>
+            </div>
+          </div>
+        )}
         <div className="choice-list">{activePlayers.filter(player => player.id !== currentVoter?.id).map(player => <button key={player.id} className={voteTarget === player.id ? 'choice selected' : 'choice'} onClick={() => setVoteTarget(player.id)}><span>{player.name}</span><i>{voteTarget === player.id ? '✓' : ''}</i></button>)}</div>
         <button type="button" className={voteTarget === NO_ELIMINATION_TARGET ? 'choice selected' : 'choice'} onClick={() => setVoteTarget(NO_ELIMINATION_TARGET)}>{setupCopy.noElimination}</button>
         <button className="primary-button" disabled={!voteTarget} onClick={castVote}>{copy.submit}</button>

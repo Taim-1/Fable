@@ -58,7 +58,7 @@ export const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     doctor: 'اختر لاعباً حياً لحمايته من القتل الليلي، ويمكنك حماية نفسك.',
     detective: 'افحص لاعباً حياً آخر لتعرف دوره سراً.',
     sniper: 'يمكنك اختيار لاعب حي واحد لإطلاق طلقة عليه ليلاً أو الامتناع. إذا أصبت مافيا يخرج الهدف وحده؛ وإذا أصبت بريئاً تخرج أنت والهدف.',
-    'good-leader': 'إذا حصلت على أصوات في تصويت النهار، يمكنك كشف هويتك. عند كشفها يصبح صوتك بثلاثة أصوات.',
+    'good-leader': 'يمكنك أثناء نقاش النهار أن تعلن هويتك شفهياً للمجموعة متى أردت. بعد ذلك، اختر «نعم» في شاشة تصويتك الخاصة ليُحسب صوتك بثلاثة. التطبيق لا يعلن هويتك ولا يكشف تصويتك.',
     'good-boy': 'إذا خرجت من اللعبة، اختر لاعباً حياً ليخرج معك، أو اختر ألا تأخذ أحداً.',
   },
   en: {
@@ -69,7 +69,7 @@ export const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     doctor: 'Choose one living player to protect from the night kill. You may protect yourself.',
     detective: 'Secretly inspect another living player to learn their role.',
     sniper: 'You may choose one living player to shoot at night or skip your shot. If you hit Mafia, only the target is eliminated; if you hit an innocent player, both you and the target are eliminated.',
-    'good-leader': 'If you receive votes during the daytime ballot, you may reveal your identity. Once revealed, your vote counts as three votes.',
+    'good-leader': 'During daytime discussion, you may announce your identity aloud whenever you choose. Then privately select “Yes” on your own ballot so your vote counts as three. The app does not announce your identity or reveal your vote.',
     'good-boy': 'If you are eliminated, choose one living player to leave with you, or choose nobody.',
   },
   fr: {
@@ -80,7 +80,7 @@ export const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     doctor: 'Choisis une personne vivante à protéger du meurtre nocturne. Tu peux te protéger toi-même.',
     detective: 'Examine secrètement une autre personne vivante pour découvrir son rôle.',
     sniper: 'Tu peux choisir une personne vivante à viser la nuit ou ne pas tirer. Si tu touches un membre de la Mafia, seule cette personne est éliminée ; si tu touches un innocent, vous êtes tous les deux éliminés.',
-    'good-leader': 'Si tu reçois des voix pendant le vote du jour, tu peux révéler ton identité. Une fois révélée, ta voix compte triple.',
+    'good-leader': 'Pendant la discussion du jour, tu peux annoncer ton identité à voix haute quand tu le souhaites. Ensuite, choisis « Oui » en privé sur ton bulletin pour que ta voix compte triple. L’application n’annonce pas ton identité et ne révèle pas ton vote.',
     'good-boy': 'Si tu es éliminé, choisis une personne vivante qui part avec toi, ou ne choisis personne.',
   },
   es: {
@@ -91,7 +91,7 @@ export const roleInstructions: Record<Language, Record<MafiaRole, string>> = {
     doctor: 'Elige a una persona viva para protegerla del asesinato nocturno. Puedes protegerte a ti mismo.',
     detective: 'Investiga en secreto a otra persona viva para conocer su rol.',
     sniper: 'Puedes elegir a una persona viva para disparar por la noche o no disparar. Si aciertas a alguien de la Mafia, solo esa persona queda eliminada; si aciertas a una persona inocente, ambos quedáis eliminados.',
-    'good-leader': 'Si recibes votos durante la votación diurna, puedes revelar tu identidad. Al revelarla, tu voto cuenta como tres.',
+    'good-leader': 'Durante el debate diurno, puedes anunciar tu identidad en voz alta cuando quieras. Después, selecciona «Sí» en privado en tu propia papeleta para que tu voto cuente como tres. La aplicación no anuncia tu identidad ni revela tu voto.',
     'good-boy': 'Si te eliminan, elige a una persona viva para que salga contigo, o no elijas a nadie.',
   },
 };
@@ -169,7 +169,7 @@ export const modeCopy: Record<Language, {
     investigationLabel: 'التحقيقات',
     voteLogLabel: 'أصوات النهار',
     invalidRoles: 'توزيع الأدوار غير صالح لهذا العدد من اللاعبين. خفّضوا بعض الأدوار أو أضيفوا لاعبين.',
-    noElimination: 'اختار المواطنون عدم إقصاء أحد هذا النهار.', goodLeaderPrompt: 'لقد حصلت على أصوات. هل تريد كشف هويتك؟', goodLeaderReveal: 'اكشف هويتك واجعل صوتك بثلاثة أصوات', goodLeaderKeepSecret: 'أبقِ هويتك سرية', bossRevengePrompt: 'لقد خرج شيخ المافيا. اختر لاعباً حياً لينتقم منه قبل انتهاء دوره.', goodBoyPrompt: 'لقد خرج الولد الطيب. اختر لاعباً حياً ليخرج معك، أو لا تأخذ أحداً.', goodBoyNobody: 'لا أحد، سأخرج وحدي', sniperSkip: 'تخطّي إطلاق النار',
+    noElimination: 'اختار المواطنون عدم إقصاء أحد هذا النهار.', goodLeaderPrompt: 'إذا أعلنت هويتك شفهياً أثناء النقاش، اختر «نعم» هنا قبل التصويت السري. وإلا اختر «لا».', goodLeaderReveal: 'نعم، أعلنت هويتي شفهياً · صوتي ×3', goodLeaderKeepSecret: 'لا، لم أعلن هويتي · صوتي ×1', bossRevengePrompt: 'لقد خرج شيخ المافيا. اختر لاعباً حياً لينتقم منه قبل انتهاء دوره.', goodBoyPrompt: 'لقد خرج الولد الطيب. اختر لاعباً حياً ليخرج معك، أو لا تأخذ أحداً.', goodBoyNobody: 'لا أحد، سأخرج وحدي', sniperSkip: 'تخطّي إطلاق النار',
   },
   en: {
     title: 'Game moderator',
@@ -203,7 +203,7 @@ export const modeCopy: Record<Language, {
     investigationLabel: 'Investigations',
     voteLogLabel: 'Day votes',
     invalidRoles: 'This role distribution does not fit the player count. Lower some role counts or add players.',
-    noElimination: 'The Citizens chose not to eliminate anyone today.', goodLeaderPrompt: 'You received votes. Would you like to reveal your identity?', goodLeaderReveal: 'Reveal your identity; your vote counts as three', goodLeaderKeepSecret: 'Keep your identity secret', bossRevengePrompt: 'The Mafia Boss has been eliminated. Choose one living player for the revenge action.', goodBoyPrompt: 'Good Boy has been eliminated. Choose one living player to leave with you, or choose nobody.', goodBoyNobody: 'Nobody — I leave alone', sniperSkip: 'Skip the shot',
+    noElimination: 'The Citizens chose not to eliminate anyone today.', goodLeaderPrompt: 'If you announced your identity aloud during discussion, select “Yes” here before your secret ballot. Otherwise, select “No”.', goodLeaderReveal: 'Yes, I announced it aloud · My vote ×3', goodLeaderKeepSecret: 'No, I did not announce it · My vote ×1', bossRevengePrompt: 'The Mafia Boss has been eliminated. Choose one living player for the revenge action.', goodBoyPrompt: 'Good Boy has been eliminated. Choose one living player to leave with you, or choose nobody.', goodBoyNobody: 'Nobody — I leave alone', sniperSkip: 'Skip the shot',
   },
   fr: {
     title: 'Mode arbitre',
@@ -237,7 +237,7 @@ export const modeCopy: Record<Language, {
     investigationLabel: 'Enquêtes',
     voteLogLabel: 'Votes du jour',
     invalidRoles: 'Cette répartition ne convient pas au nombre de joueurs. Réduisez certains rôles ou ajoutez des joueurs.',
-    noElimination: 'Les citoyens ont choisi de n’éliminer personne aujourd’hui.', goodLeaderPrompt: 'Tu as reçu des voix. Veux-tu révéler ton identité ?', goodLeaderReveal: 'Révéler ton identité ; ton vote comptera triple', goodLeaderKeepSecret: 'Garder ton identité secrète', bossRevengePrompt: 'Le Chef de la Mafia est éliminé. Choisis une personne vivante pour sa revanche.', goodBoyPrompt: 'Le Gentil garçon est éliminé. Choisis une personne vivante qui part avec toi, ou personne.', goodBoyNobody: 'Personne, je pars seul', sniperSkip: 'Ne pas tirer',
+    noElimination: 'Les citoyens ont choisi de n’éliminer personne aujourd’hui.', goodLeaderPrompt: 'Si tu as annoncé ton identité à voix haute pendant la discussion, choisis « Oui » ici avant ton vote secret. Sinon, choisis « Non ».', goodLeaderReveal: 'Oui, je l’ai annoncé à voix haute · Mon vote ×3', goodLeaderKeepSecret: 'Non, je ne l’ai pas annoncé · Mon vote ×1', bossRevengePrompt: 'Le Chef de la Mafia est éliminé. Choisis une personne vivante pour sa revanche.', goodBoyPrompt: 'Le Gentil garçon est éliminé. Choisis une personne vivante qui part avec toi, ou personne.', goodBoyNobody: 'Personne, je pars seul', sniperSkip: 'Ne pas tirer',
   },
   es: {
     title: 'Modo de moderación',
@@ -271,7 +271,7 @@ export const modeCopy: Record<Language, {
     investigationLabel: 'Investigaciones',
     voteLogLabel: 'Votos del día',
     invalidRoles: 'Esta distribución no encaja con el número de jugadores. Reduce algunos roles o añade jugadores.',
-    noElimination: 'Los ciudadanos han decidido no eliminar a nadie hoy.', goodLeaderPrompt: 'Has recibido votos. ¿Quieres revelar tu identidad?', goodLeaderReveal: 'Revelar tu identidad; tu voto contará como tres', goodLeaderKeepSecret: 'Mantener tu identidad en secreto', bossRevengePrompt: 'El Jefe de la Mafia ha sido eliminado. Elige a una persona viva para la venganza.', goodBoyPrompt: 'El Buen Chico ha sido eliminado. Elige a una persona viva que salga contigo, o a nadie.', goodBoyNobody: 'Nadie, salgo solo', sniperSkip: 'No disparar',
+    noElimination: 'Los ciudadanos han decidido no eliminar a nadie hoy.', goodLeaderPrompt: 'Si anunciaste tu identidad en voz alta durante el debate, selecciona «Sí» aquí antes de votar en secreto. Si no, selecciona «No».', goodLeaderReveal: 'Sí, lo anuncié en voz alta · Mi voto ×3', goodLeaderKeepSecret: 'No, no lo anuncié · Mi voto ×1', bossRevengePrompt: 'El Jefe de la Mafia ha sido eliminado. Elige a una persona viva para la venganza.', goodBoyPrompt: 'El Buen Chico ha sido eliminado. Elige a una persona viva que salga contigo, o a nadie.', goodBoyNobody: 'Nadie, salgo solo', sniperSkip: 'No disparar',
   },
 };
 

@@ -199,9 +199,6 @@ function authorizedActor(state: MafiaState, seat: Seat, actorId: string | null):
   if (state.moderatorMode === "external") return isModerator(state, seat);
   return Boolean(actorId && sameSeat(state.seats.find(item => item.playerId === actorId), seat));
 }
-function roomControl(state: MafiaState, seat: Seat): boolean {
-  return state.moderatorMode === "external" ? isModerator(state, seat) : sameSeat(state.seats[0], seat);
-}
 function actionPhase(state: MafiaState, handoff: MafiaPhase, action: MafiaPhase): MafiaPhase {
   return state.moderatorMode === "pass" ? handoff : action;
 }

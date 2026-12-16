@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cloneGameValue } from "@/core/game-engine";
-import { createViewerForDevice, type Seat } from "@/core/seat";
+import type { Seat } from "@/core/seat";
 import { mostLikelyEngine, type MostLikelyState } from "./engine";
 
 function makeSeats(count: number, deviceId = "device-1"): Seat[] {

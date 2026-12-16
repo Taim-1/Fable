@@ -111,6 +111,33 @@ describe("Mafia pure engine", () => {
     expect(other.currentActorRole).toBeNull();
   });
 
+  it("does not expose external moderator actions to the active player device", () => {
+    const initial = create(5, "external", counts({ detectives: 1 }));
+    const detective = initial.assignments.find(item => item.role === "detective")!.playerId;
+    const target = initial.aliveIds.find(id => id !== detective)!;
+    const privateActionState = {
+      ...initial,
+      phase: "detective-action" as const,
+      detectiveIndex: 0,
+    };
+    const playerView = mafiaEngine.view(privateActionState as MafiaState, viewFor(seatFor(privateActionState as MafiaState, detective)));
+    const moderatorView: GameViewer = {
+      deviceId: initial.moderatorSeat!.deviceId,
+      seatIds: [initial.moderatorSeat!.id],
+      activeSeatId: initial.moderatorSeat!.id,
+    };
+    expect(playerView.phase).toBe("waiting-night");
+    expect(playerView.currentActorId).toBeNull();
+    expect(playerView.currentActorRole).toBeNull();
+    expect(playerView.availableTargetIds).toEqual([]);
+    expect(JSON.stringify(playerView)).not.toContain(target);
+    expect(mafiaEngine.view(privateActionState as MafiaState, moderatorView)).toMatchObject({
+      phase: "detective-action",
+      isModerator: true,
+      availableTargetIds: privateActionState.aliveIds.filter(id => id !== detective),
+    });
+  });
+
   it("keeps all role assignments visible only to the explicit external moderator", () => {
     const state = create(5, "external");
     const moderator: GameViewer = {

@@ -789,7 +789,9 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       viewer?.activeSeatId === state.moderatorSeat.id,
     );
     const actorActive = Boolean(
-      actorSeat && viewer &&
+      state.moderatorMode === "pass" &&
+      actorSeat &&
+      viewer &&
       viewer.deviceId === actorSeat.deviceId &&
       viewer.activeSeatId === actorSeat.id &&
       viewer.seatIds.includes(actorSeat.id),

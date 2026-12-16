@@ -581,7 +581,13 @@ export function MafiaSession({ sessionId, game, players, language, onExit, onAwa
         variant="session"
       />
 
-      {moderatorMode === 'external' && phase !== 'intro' && <aside className="moderator-console">
+      {moderatorMode === 'external' &&
+        phase !== 'intro' &&
+        phase !== 'vote-handoff' &&
+        phase !== 'vote' &&
+        phase !== 'leader-handoff' &&
+        phase !== 'leader-reveal' &&
+        <aside className="moderator-console">
         <div className="moderator-console-heading"><span className="eyebrow">{setupCopy.moderatorTitle}</span><span className="moderator-console-stage">{stageLabel} · {round}</span></div>
         <p>{setupCopy.moderatorBody}</p>
         <div className="moderator-console-script">{moderatorPrompt(language, phase, setupCopy.moderatorBody)}</div>

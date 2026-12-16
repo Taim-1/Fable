@@ -395,7 +395,6 @@ describe('FABLE game flows — start to a round result', () => {
     await clickButton(copy.submit);
     await clickButton(copy.continue);
     await clickButton(copy.vote);
-
     let firstVoter = '';
     for (let vote = 0; vote < 3; vote += 1) {
       await clickButton(copy.continue);
@@ -407,28 +406,7 @@ describe('FABLE game flows — start to a round result', () => {
         expect(alternative).toBeTruthy();
         fireEvent.click(alternative!);
       } else {
-        await clickButton(new RegExp('^' + escapePattern(firstVoter) + '
-
-    await clickButton(copy.night);
-    await clickButton(copy.continue);
-
-    const secondNightTarget = container.querySelector<HTMLButtonElement>('.mafia-session .choice-list button');
-    expect(secondNightTarget).toBeTruthy();
-    fireEvent.click(secondNightTarget!);
-    await clickButton(copy.submit);
-
-    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
-    expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
-  });
-
-  it('keeps visible game controls discoverable as named buttons', async () => {
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
-  });
-});
-));
+        await clickButton(new RegExp('^' + escapePattern(firstVoter) + '$'));
       }
       await clickButton(copy.submit);
     }
@@ -445,17 +423,9 @@ describe('FABLE game flows — start to a round result', () => {
     expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
   });
 
-  it('keeps visible game controls discoverable as named buttons', async () => {
-    renderSession('word-chain', makePlayers(2));
-    const start = await screen.findByRole('button', { name: /^Start game/ });
-    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
-    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
-  });
-
   it('keeps Good Leader reveal and individual ballots private while applying the three-vote weight', async () => {
     const players = makePlayers(5);
     const { container } = renderSession('mafia', players);
-
     fireEvent.click(await screen.findByText('External moderator · Moderator screen'));
     await clickButton(/^Decrease Doctors/);
     await clickButton(/^Decrease Detectives/);
@@ -463,38 +433,23 @@ describe('FABLE game flows — start to a round result', () => {
     await clickButton(copy.start);
     await clickButton(copy.continue);
     await clickButton(copy.continue);
-
-    const rosterRows = () => Array.from(
-      container.querySelectorAll<HTMLElement>('.moderator-roster .moderator-player'),
-    );
+    const rosterRows = () => Array.from(container.querySelectorAll<HTMLElement>('.moderator-roster .moderator-player'));
     const nameForRole = (role: string) => {
       const row = rosterRows().find(item => item.querySelector('small')?.textContent?.trim() === role);
       const name = row?.querySelector('strong')?.textContent?.trim();
       expect(name).toBeTruthy();
       return name!;
     };
-
     const leaderName = nameForRole('Good Leader');
     const mafiaBossName = nameForRole('Mafia Boss');
     const citizenToEliminate = nameForRole('Citizen');
-
-    // Keep the Good Leader alive while the Mafia night action removes one Citizen.
     await clickButton(new RegExp('^' + escapePattern(citizenToEliminate) + '$'));
     await clickButton(copy.submit);
     await clickButton(copy.continue);
     await clickButton(copy.vote);
-
-    const remainingCitizens = rosterRows()
-      .filter(row =>
-        row.querySelector('small')?.textContent?.trim() === 'Citizen' &&
-        !row.classList.contains('is-out'),
-      )
-      .map(row => row.querySelector('strong')?.textContent?.trim() ?? '')
-      .filter(Boolean);
+    const remainingCitizens = rosterRows().filter(row => row.querySelector('small')?.textContent?.trim() === 'Citizen' && !row.classList.contains('is-out')).map(row => row.querySelector('strong')?.textContent?.trim() ?? '').filter(Boolean);
     expect(remainingCitizens).toHaveLength(2);
     const weightedTarget = remainingCitizens[0]!;
-
-    // Each player receives the phone privately. Only the Good Leader sees the yes/no control.
     for (let ballot = 0; ballot < 3; ballot += 1) {
       await clickButton(copy.continue);
       const voterName = screen.getByRole('heading', { level: 2 }).textContent?.trim() ?? '';
@@ -510,16 +465,18 @@ describe('FABLE game flows — start to a round result', () => {
       }
       await clickButton(copy.submit);
     }
-
-    expect(await screen.findByRole('heading', {
-      level: 2,
-      name: weightedTarget + ' · Out · Citizen',
-    })).toBeTruthy();
-
+    expect(await screen.findByRole('heading', { level: 2, name: weightedTarget + ' · Out · Citizen' })).toBeTruthy();
     const moderatorLog = container.querySelector('.moderator-action-log')?.textContent ?? '';
     expect(moderatorLog).not.toContain('Day votes');
     expect(moderatorLog).not.toContain(leaderName);
     expect(moderatorLog).not.toContain(mafiaBossName);
     expect(moderatorLog).not.toContain('→');
+  });
+
+  it('keeps visible game controls discoverable as named buttons', async () => {
+    renderSession('word-chain', makePlayers(2));
+    const start = await screen.findByRole('button', { name: /^Start game/ });
+    expect(start.getAttribute('aria-label') || start.textContent?.trim()).toMatch(/Start game/);
+    expect(screen.getAllByRole('heading', { name: GAME_BY_ID['word-chain'].name.en }).length).toBeGreaterThan(0);
   });
 });

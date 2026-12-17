@@ -18,7 +18,6 @@ import { VoteHandoffPanel, VoteTargetPanel } from '@/app/session/VoteSessionPane
 import { OutsideDiscussionPanel, OutsiderGuessPanel } from '@/app/session/OutsideSessionPanels';
 import { PrivateRevealConfirmPanel, PrivateRevealPanel, SessionHandoffPanel, SessionIntroPanel } from '@/app/session/SessionFlowPanels';
 import { StandardResultPanel } from '@/app/session/StandardResultPanel';
-import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 import {

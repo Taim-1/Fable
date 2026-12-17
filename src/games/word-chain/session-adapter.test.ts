@@ -95,6 +95,29 @@ describe("Word Chain session adapter", () => {
     });
   });
 
+  it("rejects a corrupted saved state before reading the active seat", () => {
+    expect(submitWordChainSession(
+      {
+        schema: 1,
+        gameId: "word-chain",
+        language: "en",
+        seats: [],
+        words: [],
+        currentSeatIndex: 0,
+        phase: "playing",
+        endedBySeatId: null,
+        endReason: null,
+        lastActionAt: null,
+      } as unknown as WordChainState,
+      "player-1",
+      "elephant",
+      100,
+    )).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+  });
+
   it("preserves the existing wrong-letter and duplicate end conditions", () => {
     const wrongLetterSession = createWordChainSession(makePlayers(2), "en", "apple");
     expect(wrongLetterSession.ok).toBe(true);

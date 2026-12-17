@@ -101,7 +101,11 @@ export function submitWordChainSession(
   word: string,
   now: number,
 ): EngineResult<WordChainState> {
-  const seat = state.seats[state.currentSeatIndex];
+  const validated = validateWordChainState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const seat = session.seats[session.currentSeatIndex];
   if (!seat || seat.playerId !== playerId) {
     return {
       ok: false,
@@ -115,16 +119,17 @@ export function submitWordChainSession(
   return dispatchLocalSnapshotAction(
     wordChainEngine,
     {
-      language: state.language,
-      seats: state.seats,
-      firstWord: state.words[0] ?? "",
+      language: session.language,
+      seats: session.seats,
+      firstWord: session.words[0] ?? "",
     },
     PASS_AND_PLAY_DEVICE_ID,
-    state.seats,
-    state,
+    session.seats,
+    session,
     seat.id,
     { type: "submit-word", word },
     now,
+    validateWordChainState,
   );
 }
 

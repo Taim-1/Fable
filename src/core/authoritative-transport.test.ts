@@ -115,6 +115,7 @@ describe("AuthoritativeTransport", () => {
       saved = state;
     });
     expect(transport.dispatch("android-seat", { type: "increment" }, 10).ok).toBe(true);
+    if (!saved) throw new Error("The accepted state was not persisted.");
     expect(saved).toMatchObject({ count: 1 });
     Reflect.set(saved, "count", 500);
     expect(transport.getView(viewerFor(seats[1]!))).toMatchObject({

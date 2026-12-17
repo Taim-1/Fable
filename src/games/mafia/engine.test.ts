@@ -602,6 +602,126 @@ describe("Mafia pure engine", () => {
     }
   });
 
+  it("withholds external moderator projections during private voting and elimination handoffs", () => {
+    const initial = create(9, "external", counts({
+      regularMafia: 1,
+      silencerMafia: 1,
+      doctors: 1,
+      detectives: 1,
+      snipers: 1,
+      goodLeaders: 1,
+      goodBoys: 1,
+    }), () => 0.42);
+    const idFor = (role: string) => initial.assignments.find(item => item.role === role)!.playerId;
+    const boss = idFor("mafia-boss");
+    const goodBoy = idFor("good-boy");
+    const leader = idFor("good-leader");
+    const detective = idFor("detective");
+    const voters = votersForPrivacy(initial);
+    const leaderVoterIndex = voters.indexOf(leader);
+    const moderatorSeat = initial.moderatorSeat!;
+    const moderatorViewer: GameViewer = {
+      deviceId: moderatorSeat.deviceId,
+      seatIds: [moderatorSeat.id],
+      activeSeatId: moderatorSeat.id,
+    };
+
+    const cases: { state: MafiaState; expectedPlayerPhase: string }[] = [
+      { state: { ...initial, phase: "leader-handoff", leaderPromptIds: [leader], leaderPromptIndex: 0 }, expectedPlayerPhase: "waiting-day" },
+      { state: { ...initial, phase: "leader-reveal", leaderPromptIds: [leader], leaderPromptIndex: 0 }, expectedPlayerPhase: "waiting-day" },
+      { state: { ...initial, phase: "vote-handoff", voterIndex: leaderVoterIndex }, expectedPlayerPhase: "waiting-day" },
+      { state: { ...initial, phase: "vote", voterIndex: leaderVoterIndex }, expectedPlayerPhase: "waiting-day" },
+      {
+        state: {
+          ...initial,
+          phase: "boss-revenge-handoff",
+          aliveIds: initial.aliveIds.filter(id => id !== boss),
+          pendingEliminations: [{ playerId: boss, ability: "boss-revenge" }],
+          lastEliminatedIds: [boss],
+          eliminationContinuation: "vote-result",
+        },
+        expectedPlayerPhase: "waiting-day",
+      },
+      {
+        state: {
+          ...initial,
+          phase: "boss-revenge-action",
+          aliveIds: initial.aliveIds.filter(id => id !== boss),
+          pendingEliminations: [{ playerId: boss, ability: "boss-revenge" }],
+          lastEliminatedIds: [boss],
+          eliminationContinuation: "vote-result",
+        },
+        expectedPlayerPhase: "waiting-day",
+      },
+      {
+        state: {
+          ...initial,
+          phase: "good-boy-handoff",
+          aliveIds: initial.aliveIds.filter(id => id !== goodBoy),
+          pendingEliminations: [{ playerId: goodBoy, ability: "good-boy" }],
+          lastEliminatedIds: [goodBoy],
+          eliminationContinuation: "vote-result",
+        },
+        expectedPlayerPhase: "waiting-day",
+      },
+      {
+        state: {
+          ...initial,
+          phase: "good-boy-action",
+          aliveIds: initial.aliveIds.filter(id => id !== goodBoy),
+          pendingEliminations: [{ playerId: goodBoy, ability: "good-boy" }],
+          lastEliminatedIds: [goodBoy],
+          eliminationContinuation: "vote-result",
+        },
+        expectedPlayerPhase: "waiting-day",
+      },
+      {
+        state: {
+          ...initial,
+          phase: "moderator-return",
+          moderatorReturnDestination: "vote-result",
+          voterIds: voters,
+          voteTargetIds: voters.map(() => NO_ELIMINATION_TARGET),
+          voterIndex: voters.length,
+          lastEliminatedIds: [detective],
+        },
+        expectedPlayerPhase: "waiting-day",
+      },
+    ];
+
+    for (const testCase of cases) {
+      const currentActor = testCase.state.phase === "leader-handoff" || testCase.state.phase === "leader-reveal"
+        ? leader
+        : testCase.state.phase === "vote-handoff" || testCase.state.phase === "vote"
+          ? leader
+          : testCase.state.phase.startsWith("boss-revenge")
+            ? boss
+            : testCase.state.phase.startsWith("good-boy")
+              ? goodBoy
+              : null;
+      const spectatorId = initial.players.find(player => player.id !== currentActor)!.id;
+      const playerProjection = mafiaEngine.view(testCase.state, viewFor(seatFor(testCase.state, spectatorId)));
+      expect(playerProjection.phase, testCase.state.phase).toBe(testCase.expectedPlayerPhase);
+      expect(playerProjection.currentActorId, testCase.state.phase).toBeNull();
+      expect(playerProjection.currentActorRole, testCase.state.phase).toBeNull();
+      expect(playerProjection.availableTargetIds, testCase.state.phase).toEqual([]);
+      expect(playerProjection.publicRoleAssignments, testCase.state.phase).toBeNull();
+
+      const moderatorProjection = mafiaEngine.view(testCase.state, moderatorViewer);
+      expect(moderatorProjection.phase).toBe(testCase.state.phase);
+      expect(moderatorProjection.moderator).toBeNull();
+      expect(moderatorProjection.currentActorRole).toBeNull();
+      expect(moderatorProjection.publicRoleAssignments).toBeNull();
+      expect(moderatorProjection.voteProgress).toBe(0);
+      expect(moderatorProjection.requiredVotes).toBe(0);
+      if (testCase.state.phase === "moderator-return") {
+        expect(moderatorProjection.voteOutcome).toBeNull();
+        expect(moderatorProjection.winner).toBeNull();
+        expect(moderatorProjection.eliminatedIds).toEqual([]);
+      }
+    }
+  });
+
   it("keeps a Mafia kill target alive when a Doctor protects that player", () => {
     let state = playAllRoleCards(create(6, "pass", counts({ doctors: 1 }), () => 0.21));
     const begin = roomAct(state, { type: "begin-night" });

@@ -536,7 +536,6 @@ describe("Mafia pure engine", () => {
     const sniper = idFor("sniper");
     const leader = idFor("good-leader");
     const goodBoy = idFor("good-boy");
-    const citizen = idFor("citizen");
     const voters = votersForPrivacy(initial);
     const leaderVoterIndex = voters.indexOf(leader);
     const targetForInvestigation = initial.players.find(player => player.id !== detective)!.id;

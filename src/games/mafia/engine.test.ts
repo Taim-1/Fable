@@ -300,10 +300,10 @@ describe("Mafia pure engine", () => {
       if (!expected.ok) throw new Error(expected.error.message);
       const leaderId = expected.value.assignments.find(item => item.role === "good-leader")!.playerId;
       const mafiaBossId = expected.value.assignments.find(item => item.role === "mafia-boss")!.playerId;
-      const firstNightTargetId = expected.value.players.find(player => player.id !== mafiaBossId)!.id;
+      const firstNightTargetId = expected.value.assignments.find(item => item.role === "citizen")!.playerId;
       const eligible = expected.value.aliveIds.filter(id => {
         const role = expected.value.assignments.find(item => item.playerId === id)!.role;
-        return role === "citizen" || role === "good-leader";
+        return id !== firstNightTargetId && (role === "citizen" || role === "good-leader");
       });
       const transport = new DevTransport(mafiaEngine, config, () => 0.41, distributedSeats);
       const host = transport.createEndpoint(hostDeviceId);

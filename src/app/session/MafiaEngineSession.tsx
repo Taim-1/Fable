@@ -9,13 +9,13 @@ import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
+import { LocalTransport } from '@/core/local-transport';
+import { createViewerForDevice } from '@/core/seat';
 import { createRandomSeed, createSeededRandom } from '@/core/seeded-random';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 import {
   createMafiaSession,
-  dispatchMafiaAction,
   getMafiaModeratorSeat,
-  getMafiaSessionView,
   restoreMafiaSession,
   type LegacyMafiaCheckpoint,
 } from '@/games/mafia/session-adapter';
@@ -28,8 +28,16 @@ import {
   type MafiaRole,
   type MafiaRoleCounts,
 } from '@/games/mafia/rules';
-import { validateMafiaState, type MafiaAction, type MafiaPhase, type MafiaState } from '@/games/mafia/engine';
-import type { Seat } from '@/core/seat';
+import {
+  mafiaEngine,
+  validateMafiaState,
+  type MafiaAction,
+  type MafiaConfig,
+  type MafiaPhase,
+  type MafiaState,
+  type MafiaView,
+} from '@/games/mafia/engine';
+import type { GameViewer, Seat } from '@/core/seat';
 
 interface Props {
   readonly sessionId?: string;
@@ -99,6 +107,35 @@ function seatForAction(state: MafiaState, action: MafiaAction): Seat | null {
   ].includes(action.type)) return state.seats[0] ?? null;
   const actorId = currentActorId(state);
   return state.seats.find(seat => seat.playerId === actorId) ?? state.seats[0] ?? null;
+}
+
+type MafiaLocalTransport = LocalTransport<MafiaConfig, MafiaState, MafiaAction, GameViewer, MafiaView>;
+
+function createMafiaLocalTransport(
+  state: MafiaState,
+  onCommit: (nextState: MafiaState) => void,
+): MafiaLocalTransport {
+  const deviceId = state.seats[0]?.deviceId ?? 'fable-pass-and-play';
+  const viewerSeats = [
+    ...state.seats,
+    ...(state.moderatorSeat ? [state.moderatorSeat] : []),
+  ];
+  const config: MafiaConfig = {
+    players: state.players,
+    seats: state.seats,
+    moderatorMode: state.moderatorMode,
+    roleCounts: state.roleCounts,
+    ...(state.moderatorSeat ? { moderatorSeat: state.moderatorSeat } : {}),
+  };
+  return new LocalTransport(
+    mafiaEngine,
+    config,
+    () => 0,
+    deviceId,
+    viewerSeats,
+    state,
+    onCommit,
+  );
 }
 
 function moderatorPrompt(language: Language, phase: MafiaPhase, fallback: string): string {
@@ -254,6 +291,14 @@ export function MafiaEngineSession({
   const awardProcessedRef = useRef(Boolean(activeState?.winnerAwardClaimed));
   const [error, setError] = useState('');
 
+  const localTransport = useMemo(() => {
+    if (!activeState) return null;
+    return createMafiaLocalTransport(activeState, nextState => {
+      engineStateRef.current = nextState;
+      setEngineState(nextState);
+    });
+  }, [activeState, setEngineState]);
+
   useEffect(() => {
     engineStateRef.current = activeState;
   }, [activeState]);
@@ -267,7 +312,7 @@ export function MafiaEngineSession({
 
   const dispatch = useCallback((action: MafiaAction): boolean => {
     const current = engineStateRef.current;
-    if (!current) {
+    if (!current || !localTransport) {
       setError(copy.result);
       return false;
     }
@@ -276,16 +321,14 @@ export function MafiaEngineSession({
       setError(copy.result);
       return false;
     }
-    const transition = dispatchMafiaAction(current, seat, action, Date.now());
+    const transition = localTransport.dispatch(seat.id, action, Date.now());
     if (!transition.ok) {
       setError(copy.result);
       return false;
     }
-    engineStateRef.current = transition.value;
-    setEngineState(transition.value);
     setError('');
     return true;
-  }, [copy.result, setEngineState]);
+  }, [copy.result, localTransport]);
 
   useEffect(() => {
     if (!activeState || activeState.phase !== 'role-card' || activeState.moderatorMode !== 'pass') return;
@@ -307,16 +350,15 @@ export function MafiaEngineSession({
     if (!activeState || activeState.phase !== 'result' || activeState.winnerAwardClaimed || awardProcessedRef.current) return;
     const seat = seatForAction(activeState, { type: 'claim-winner-award' });
     if (!seat) return;
-    const claimed = dispatchMafiaAction(activeState, seat, { type: 'claim-winner-award' }, Date.now());
+    if (!localTransport) return;
+    const claimed = localTransport.dispatch(seat.id, { type: 'claim-winner-award' }, Date.now());
     if (!claimed.ok) return;
     awardProcessedRef.current = true;
-    engineStateRef.current = claimed.value;
-    setEngineState(claimed.value);
-    claimed.value.winnerAwardPlayerIds.forEach(id => {
+    activeState.winnerAwardPlayerIds.forEach(id => {
       const player = players.find(item => item.id === id);
       if (player) onAward(player.name, 3, 'mafia');
     });
-  }, [activeState, onAward, players, setEngineState]);
+  }, [activeState, localTransport, onAward, players]);
 
   const [mafiaTarget, setMafiaTarget] = useState('');
   const [silencerTarget, setSilencerTarget] = useState('');
@@ -338,7 +380,14 @@ export function MafiaEngineSession({
       ? getMafiaModeratorSeat(activeState)
       : activeState.seats.find(seat => seat.playerId === currentActor) ?? activeState.seats[0] ?? null
     : null;
-  const view = activeState && viewSeat ? getMafiaSessionView(activeState, viewSeat) : null;
+  const transportSeats = activeState
+    ? [...activeState.seats, ...(activeState.moderatorSeat ? [activeState.moderatorSeat] : [])]
+    : [];
+  const viewer = activeState && viewSeat
+    ? createViewerForDevice(transportSeats, viewSeat.deviceId, viewSeat.id)
+    : null;
+  const viewResult = localTransport && viewer ? localTransport.getView(viewer) : null;
+  const view = viewResult?.ok ? viewResult.value : null;
   const currentActorPlayerId = view?.currentActorId ?? currentActor;
   const actionPlayerName = (id: string | null | undefined): string => players.find(player => player.id === id)?.name ?? '';
   const activePlayers = view?.aliveIds
@@ -401,14 +450,16 @@ export function MafiaEngineSession({
       setError(copy.result);
       return;
     }
-    const started = dispatchMafiaAction(created.value, seat, { type: 'start-match' }, Date.now());
+    const transport = createMafiaLocalTransport(created.value, nextState => {
+      engineStateRef.current = nextState;
+      setEngineState(nextState);
+    });
+    const started = transport.dispatch(seat.id, { type: 'start-match' }, Date.now());
     if (!started.ok) {
       setError(copy.result);
       return;
     }
-    engineStateRef.current = started.value;
     awardProcessedRef.current = false;
-    setEngineState(started.value);
     setError('');
   };
 

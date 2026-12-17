@@ -37,6 +37,8 @@ export class LocalTransport<
     rng: () => number,
     private readonly deviceId: string,
     seats: readonly Seat[],
+    initialState?: TState,
+    private readonly onCommit?: (state: TState) => void,
   ) {
     if (!deviceId.trim()) {
       this.#initializationError = {
@@ -66,7 +68,9 @@ export class LocalTransport<
     for (const seat of validation.value) this.seats.set(seat.id, seat);
 
     try {
-      const initial = engine.init(config, rng);
+      const initial = initialState === undefined
+        ? engine.init(config, rng)
+        : { ok: true as const, value: initialState };
       if (!initial.ok) {
         this.#initializationError = initial.error;
         return;
@@ -168,6 +172,16 @@ export class LocalTransport<
 
     this.#state = nextState.value;
     this.#revision += 1;
+    if (this.onCommit) {
+      const persistedState = cloneGameValue(this.#state);
+      if (persistedState.ok) {
+        try {
+          this.onCommit(persistedState.value);
+        } catch {
+          // Persistence notification failures must not undo an accepted engine action.
+        }
+      }
+    }
     for (const listener of this.listeners) {
       try {
         listener(this.#revision);

@@ -65,6 +65,37 @@ describe("LocalTransport", () => {
     expect("state" in transport).toBe(false);
   });
 
+  it("hydrates a saved state and reports isolated snapshots after accepted actions", () => {
+    const savedState: State = { count: 7, secret: "restored-private-value" };
+    const onCommit = vi.fn();
+    const transport = new LocalTransport(engine, null, () => 0.5, "device-1", seats, savedState, onCommit);
+    const viewer = {
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    };
+
+    expect(transport.getView(viewer)).toEqual({
+      ok: true,
+      value: { count: 7, ownSecret: "restored-private-value" },
+    });
+
+    expect(transport.dispatch("seat-a", { type: "increment" }, 101)).toEqual({
+      ok: true,
+      value: undefined,
+    });
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith({
+      count: 8,
+      secret: "restored-private-value",
+    });
+
+    savedState.count = 99;
+    expect(transport.getView(viewer)).toEqual({
+      ok: true,
+      value: { count: 8, ownSecret: "restored-private-value" },
+    });
+  });
+
   it("rejects a viewer that claims another device or another device's seats", () => {
     const transport = makeTransport();
     expect(transport.getView({

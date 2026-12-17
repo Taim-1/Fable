@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified application-code/test head: d1a04331333d8b8d011836d0929f8c745adc5207. The following commit updates this state document only.
+- Latest verified application-code/test head: 1343752d51fab7eb89fc10b84c045dfd7164ec10. The following commit updates this state document only.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -55,7 +55,11 @@
 - DevTransport now exists as an in-process, test-only multi-device simulator. Production LAN sockets and native Android/iOS adapters do not yet exist.
 - `src/core/room-protocol.ts` now defines protocol v1 message contracts for intents, resync requests, viewer-scoped snapshots and updates, and intent receipts. It validates exact message shapes, identifiers, revisions, JSON-safe payloads, protocol version and a 64 KiB UTF-8 message limit.
 - `RoomIntentSequencer` provides a host-side per-connection sequence/replay guard: duplicate, replayed, out-of-order and stale-base-revision intents are rejected or identified before dispatch. It has a bounded connection table and explicit release; the future host must still authenticate each connection and authorize its seat through GameTransport.
-- `RoomViewReplica` stores cloned viewer-scoped snapshots, accepts only the next contiguous revision, detects revision gaps and requests a fresh snapshot before resuming incremental updates. It is a reusable protocol helper, not a connected live client transport yet.
+- `RoomViewReplica` stores cloned viewer-scoped snapshots, accepts only the next contiguous revision, detects revision gaps and pauses incremental updates until a fresh snapshot is applied.
+- `AuthoritativeTransport` owns the single platform-neutral room engine state, validates all assigned seats, dispatches seat-scoped actions, persists cloned host snapshots and publishes revision changes. Its projections remain device/seat-scoped.
+- `RoomHostSession` coordinates authenticated peer registrations over a host-capable `GameTransport`: initial snapshots, per-peer viewer projections, intent receipts, replay/sequence checks, resynchronization, connection revocation and simulated reconnect snapshots.
+- `RoomClientSession` manages a peer's intent sequence, pending-message retransmission, receipts, viewer-scoped replica and automatic snapshot requests. It blocks new actions while waiting for resynchronization.
+- Host/client orchestration and `AuthoritativeTransport` currently run over in-memory test channels. No production socket, pairing handshake or device discovery is connected yet.
 
 ## Phase 1 progress
 
@@ -91,7 +95,7 @@
 
 ## Cross-platform LAN decision
 
-- The wire protocol and game rules are platform-neutral. The first protocol implementation lives in `src/core/room-protocol.ts`; it is not yet attached to a production socket or the active Mafia session.
+- The wire protocol and game rules are platform-neutral. `room-protocol.ts`, `AuthoritativeTransport`, `RoomHostSession` and `RoomClientSession` now form a tested platform-neutral host/client foundation, but are not yet wired to native LAN channels or the active Mafia session.
 - Android implementation is planned as a native Kotlin Capacitor plugin for host/client sockets and Android NSD discovery.
 - iOS implementation is planned as a native Swift Capacitor plugin with Apple's Network framework and Bonjour discovery.
 - Both platforms use the same service type, message framing, schema, version negotiation, authentication, rate limits, and viewer-safe projections.
@@ -119,27 +123,28 @@
 
 ## Verification on current main
 
-- Latest verified application-code/test head: d1a04331333d8b8d011836d0929f8c745adc5207. The following commit updates this state document only.
-- Quality workflow run 50090671500 passed on that exact head: TypeScript passed; 71/71 test files and 614/614 tests passed; the current partial offline word-library validator passed. The production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
-- Responsive Visual QA run 50090671533 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50090671533/artifacts/17131984712
-- The latest successful Android Debug QA package run 50088738235 was built from commit 89d1c8aea7a372b3b391fc68f7561f2f22365c84 and passed the web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload. Artifact: https://github.com/Taim-1/Fable/actions/runs/50088738235/artifacts/17133276109. This is a QA/debug APK, not a store release; later RoomViewReplica and test-only additions have not been shipped as a live network feature.
-- Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, snapshot recovery and isolation of cloned viewer state.
-- DevTransport tests verify device-scoped projections, Android/iOS host-role swapping, private role cards and night targets, private town ballots, stale previous-voter rejection, and the complete simulated Mafia night ability chain.
-- All cross-device coverage remains an in-process simulation. No live LAN sockets, device discovery, pairing/authentication handshake, native Android/iOS networking adapter, or physical Android↔iOS / same-platform test has been completed.
-- The Android debug artifact predates the full protocol helper integration; no iOS/Xcode build or native LAN adapter has been run.
+- Latest verified application-code/test head: 1343752d51fab7eb89fc10b84c045dfd7164ec10. The following commit updates this state document only.
+- Quality workflow run 50100036277 passed on that exact head: TypeScript passed; 74/74 test files and 637/637 tests passed; the current partial offline word-library validator passed. The full production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
+- Responsive Visual QA run 50100036400 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50100036400/artifacts/17138780475
+- Android Debug QA run 50099352551 passed web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload on commit 63abf34ee87db44cc722e09b429b83dffe3c4f9a. Artifact: https://github.com/Taim-1/Fable/actions/runs/50099352551/artifacts/17137577004. This is a QA/debug APK, not a Play Store release; it predates the new AuthoritativeTransport implementation added afterward.
+- Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, explicit snapshot recovery and cloned viewer isolation.
+- Host/client tests cover private initial snapshots, per-device update projections, seat/device authorization, duplicate receipts, out-of-order intents, stale revisions, resynchronization, retransmission, disconnect/reconnect, active-seat changes, channel send failures and a complete in-memory Host-to-Client exchange.
+- AuthoritativeTransport tests cover one shared engine state, Android/iOS seat dispatch, viewer-scoped private values, unauthorized projections, invalid actions/timestamps, cloned persistence callbacks and safe subscriber/persistence failures.
+- All cross-device coverage is still in-process. No live LAN sockets, discovery, authenticated pairing handshake, native Android/iOS networking adapter, or physical Android↔iOS / same-platform test has been completed.
+- The active Mafia Pass & Play route still uses LocalTransport. AuthoritativeTransport and the protocol Host/Client coordinators are not yet connected to the active Local Wi-Fi game route.
+- No iOS/Xcode build or native LAN adapter has been run. Runtime external-network blocking and a complete multi-device threat review are not yet proven.
 - Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
-- Runtime external-network blocking and a complete multi-device threat review are not yet proven.
-
 ## Known issues and remaining work
 
-1. Integrate `RoomIntentSequencer` and `RoomViewReplica` with a protocol-backed GameTransport host/client layer, including authenticated connection-to-seat binding, room membership lifecycle, acknowledgements, timeout handling and rate control.
-2. Add simulated disconnect/reconnect and host interruption tests. Snapshot-gap recovery is implemented as a reusable client helper, but it is not yet exercised through live sockets. Do not silently migrate host authority; the host-loss policy still needs an explicit product decision.
-3. Implement native Android Kotlin and iOS Swift host/join adapters using the same protocol, plus local discovery, pairing and required platform permissions.
-4. Test Android-host/iOS-join, iOS-host/Android-join, Android↔Android and iOS↔iOS on physical devices, including hotspot/router changes, background/foreground transitions and reconnection.
-5. Complete explicit runtime external-network blocking and the full multi-device security/privacy review.
-6. Implement Imposter Draw with vector strokes and one stroke per player by default.
-7. Complete the Outside word packs, backup/privacy review and final release validation.
+1. Connect the host/client coordinators to the Local Wi-Fi game flow through a room transport factory. Keep Pass & Play on LocalTransport and use one AuthoritativeTransport instance per LAN room.
+2. Define and implement authenticated room pairing, connection-to-device/seat binding, room membership lifecycle, handshake/version negotiation, rate limits, timeouts and channel backpressure. Current connectPeer registration assumes a trusted native adapter has already authenticated the peer.
+3. Implement native Android Kotlin host/join sockets and NSD discovery, plus the iOS Swift host/join adapter with Network framework and Bonjour. Add the required Local Network / Android permission declarations.
+4. Add live reconnect and host-interruption recovery. Snapshot resync is implemented and tested in memory; the host-loss policy must be explicitly decided rather than silently migrating authority.
+5. Test Android-host/iOS-join, iOS-host/Android-join, Android↔Android and iOS↔iOS on physical devices, including hotspot/router changes and background/foreground transitions.
+6. Complete explicit runtime external-network blocking and the full multi-device security/privacy review.
+7. Implement Imposter Draw with vector strokes and one stroke per player by default.
+8. Complete the Outside word packs, backup/privacy review and final release validation.
 
 ## Next step
 
-Next, integrate the protocol guards and snapshot replica into a transport-backed GameTransport implementation, then add authenticated pairing and native Kotlin/Swift host-and-join adapters. Preserve one authoritative host and per-seat private projections. Real-device Android↔iOS and same-platform tests must pass before claiming LAN broadcasting is ready.
+Wire AuthoritativeTransport, RoomHostSession and RoomClientSession into the Local Wi-Fi game flow, then add authenticated pairing and native Kotlin/Swift host-and-join adapters. Preserve one authoritative host and per-seat private projections. Real-device Android↔iOS and same-platform tests must pass before claiming LAN broadcasting is ready.

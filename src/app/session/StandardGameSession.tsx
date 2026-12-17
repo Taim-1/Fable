@@ -22,15 +22,7 @@ import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 import { useWordChainSession } from '@/app/session/useWordChainSession';
 import { useMostLikelySession } from '@/app/session/useMostLikelySession';
 import { useCharadesSession } from '@/app/session/useCharadesSession';
-import {
-  advanceWordTurn,
-  createWordSession,
-  getWordSessionView,
-  resolveWordTurn,
-  restoreWordSession,
-  startWordRound,
-} from '@/games/word/session-adapter';
-import type { WordState } from '@/games/word/engine';
+import { useWordSession } from '@/app/session/useWordSession';
 import {
   advanceWhoHandoff,
   answerWhoQuestion,
@@ -98,7 +90,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [answer,setAnswer]=useSessionState(sessionId,'standard.answer','');
  const [privatePassCount,setPrivatePassCount]=useSessionState(sessionId,'standard.private-pass-count',0);
  const [score,setScore]=useSessionState(sessionId,'standard.score',0);
- const [scores,setScores]=useSessionState<readonly number[]>(sessionId,'standard.scores',[0,0]);
  const [timer,setTimer]=useSessionState(sessionId,'standard.timer',game.id==='word'?45:60);
  const [timerActive,setTimerActive]=useSessionState(sessionId,'standard.timer-active',false);
  const [timerDeadlineMs,setTimerDeadlineMs]=useSessionState<number|null>(sessionId,'standard.timer-deadline',null);
@@ -107,7 +98,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const guessSubmissionPending=useRef(false);
  const drawingResultHandled=useRef(false);
  const identityAnswerHandledQuestion=useRef<number|null>(null);
- const [wordEngineState,setWordEngineState]=useSessionState<WordState|null>(sessionId,'standard.word-engine-state',null);
  const [whoEngineState,setWhoEngineState]=useSessionState<WhoState|null>(sessionId,'standard.who-engine-state',null);
  const [drawEngineState,setDrawEngineState]=useSessionState<DrawState|null>(sessionId,'standard.draw-engine-state',null);
  const [outsideEngineState,setOutsideEngineState]=useSessionState<OutsideState|null>(sessionId,'standard.outside-engine-state',null);
@@ -119,6 +109,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [identityResponse,setIdentityResponse]=useSessionState<boolean|null>(sessionId,'standard.identity-response',null);
  const [identityQuestionCount,setIdentityQuestionCount]=useSessionState(sessionId,'standard.identity-question-count',0);
  const charadesSession=useCharadesSession({
+  sessionId,
+  players,
+  onScore:setScore,
+  onPlayerIndex:setPlayerIndex,
+  onAward,
+ });
+ const wordSession=useWordSession({
   sessionId,
   players,
   onScore:setScore,
@@ -341,35 +338,16 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
   if(game.id==='word'){
-   const restored=wordEngineState
-    ?{ok:true as const,value:wordEngineState}
-    :restoreWordSession(players,scores,playerIndex,'playing');
-   if(restored.ok){
-    const transition=resolveWordTurn(restored.value,currentPlayer.id,'timeout',Date.now());
-    if(transition.ok){
-     const projected=getWordSessionView(transition.value);
-     if(!projected.ok){
-      setError(copy.result);
-     }else{
-      const view=projected.value;
-      setWordEngineState(transition.value);
-      setScores(view.teamScores);
-      setScore(view.teamScores[0]+view.teamScores[1]);
-     }
-    }else{
-     setError(copy.result);
-    }
-   }else{
-    setError(copy.result);
+    const resolved=wordSession.resolveTurn(currentPlayer.id,'timeout',playerIndex,'playing');
+    if(!resolved.ok)setError(copy.result);
    }
-  }
   if(game.id==='charades'){
     const resolved=charadesSession.resolveTurn(currentPlayer.id,'timeout',score,playerIndex,'playing');
     if(!resolved.ok)setError(copy.result);
    }
   setResult(copy.result);
   setPhase('turn-result');
- },[timer,timerActive,game.id,wordEngineState,scores,drawEngineState,score,playerIndex,players,currentPlayer.id,copy.result,charadesSession.resolveTurn]);
+ },[timer,timerActive,game.id,drawEngineState,score,playerIndex,players,currentPlayer.id,copy.result,charadesSession.resolveTurn,wordSession.resolveTurn]);
 
  const timedLength=game.id==='word'?45:game.id==='draw'?DRAWING_DURATION_SECONDS:60;
  const startRound=()=>{
@@ -416,38 +394,17 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
   if(game.id==='word'){
-   const restored=wordEngineState
-    ?{ok:true as const,value:wordEngineState}
-    :createWordSession(players,scores);
-   if(!restored.ok){
-    setError(copy.choose);
-    setResult(copy.choose);
-    setPhase('result');
+    const started=wordSession.startRound();
+    if(!started.ok){
+     setError(copy.choose);
+     setResult(copy.choose);
+     setPhase('result');
+     return;
+    }
+    setPhase('handoff');
     return;
    }
-   const transition=startWordRound(restored.value,players[0]!.id,Date.now());
-   if(!transition.ok){
-    setError(copy.choose);
-    setResult(copy.choose);
-    setPhase('result');
-    return;
-   }
-   const projected=getWordSessionView(transition.value);
-   if(!projected.ok){
-    setError(copy.choose);
-    setResult(copy.choose);
-    setPhase('result');
-    return;
-   }
-   const view=projected.value;
-   setWordEngineState(transition.value);
-   setScores(view.teamScores);
-   setScore(view.teamScores[0]+view.teamScores[1]);
-   setPlayerIndex(view.currentSeatIndex);
-   setPhase('handoff');
-   return;
-  }
-  if(game.id==='charades'){
+   if(game.id==='charades'){
     const initialized=charadesSession.initialize();
     if(!initialized.ok){
      setError(copy.choose);
@@ -711,39 +668,21 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   timedResultHandled.current=true;
   setTimerActive(false);
   if(game.id==='word'){
-   const restored=wordEngineState
-    ?{ok:true as const,value:wordEngineState}
-    :restoreWordSession(players,scores,playerIndex,'playing');
-   if(!restored.ok){
-    setError(copy.result);
+    const resolved=wordSession.resolveTurn(
+     currentPlayer.id,
+     correct?'correct':'incorrect',
+     playerIndex,
+     'playing',
+    );
+    if(!resolved.ok){
+     setError(copy.result);
+     return;
+    }
+    setResult(correct?copy.correct:copy.result);
+    setPhase('turn-result');
     return;
    }
-   const transition=resolveWordTurn(
-    restored.value,
-    currentPlayer.id,
-    correct?'correct':'incorrect',
-    Date.now(),
-   );
-   if(!transition.ok){
-    setError(copy.result);
-    return;
-   }
-   const projected=getWordSessionView(transition.value);
-   if(!projected.ok){
-    setError(copy.result);
-    return;
-   }
-   const view=projected.value;
-   setWordEngineState(transition.value);
-   setScores(view.teamScores);
-   setScore(view.teamScores[0]+view.teamScores[1]);
-   const points=view.lastTurnResult?.points??0;
-   if(points>0)onAward(currentPlayer.name,points,'word');
-   setResult(correct?copy.correct:copy.result);
-   setPhase('turn-result');
-   return;
-  }
-  if(game.id==='charades'){
+   if(game.id==='charades'){
     const resolved=charadesSession.resolveTurn(
      currentPlayer.id,
      correct?'correct':'incorrect',
@@ -772,20 +711,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    try{
     const drawn=await pool.draw(categoryBank);
     if(game.id==='word'){
-     const restored=wordEngineState
-      ?{ok:true as const,value:wordEngineState}
-      :restoreWordSession(players,scores,playerIndex,'turn-result');
-     if(!restored.ok)throw new Error('The saved Guess the Word state is invalid.');
-     const transition=advanceWordTurn(restored.value,currentPlayer.id,Date.now());
-     if(!transition.ok)throw new Error(transition.error.message);
-     const projected=getWordSessionView(transition.value);
-     if(!projected.ok)throw new Error(projected.error.message);
-     const view=projected.value;
-     setWordEngineState(transition.value);
-     setScores(view.teamScores);
-     setScore(view.teamScores[0]+view.teamScores[1]);
-     setPlayerIndex(view.currentSeatIndex);
-    }else if(game.id==='charades'){
+      const advanced=wordSession.advanceTurn(currentPlayer.id,playerIndex,'turn-result');
+      if(!advanced.ok)throw new Error(advanced.error.message);
+     }else if(game.id==='charades'){
       const advanced=charadesSession.advanceTurn(currentPlayer.id,score,playerIndex,'turn-result');
       if(!advanced.ok)throw new Error(advanced.error.message);
      }else{
@@ -993,7 +921,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     result={result}
     prompt={title}
     scoreLabel={copy.score}
-    scoreValue={game.id==='word'?(scores[0]??0)+' : '+(scores[1]??0):String(score)}
+    scoreValue={game.id==='word'?(wordSession.teamScores[0]??0)+' : '+(wordSession.teamScores[1]??0):String(score)}
     streakLabel={game.id==='charades'?copy.streak:undefined}
     streakValue={game.id==='charades'?String(charadesSession.streaks[currentPlayer.id]??0):undefined}
     tournament={tournament}

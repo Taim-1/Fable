@@ -240,7 +240,7 @@ export class RoomHostSession<TAction, TViewer extends GameViewer, TView> {
       acceptedIntent => this.applyIntent(peer, acceptedIntent),
     );
 
-    const receiptStatus = decision.status === "accepted"
+    const receiptStatus: "accepted" | "duplicate" | "rejected" = decision.status === "accepted"
       ? "accepted"
       : decision.status === "duplicate"
         ? "duplicate"

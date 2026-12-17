@@ -96,6 +96,33 @@ describe("LocalTransport", () => {
     });
   });
 
+  it("rejects a persisted snapshot when the supplied engine validator fails", () => {
+    const invalidSnapshot: State = { count: -1, secret: "invalid" };
+    const transport = new LocalTransport(
+      engine,
+      null,
+      () => 0.5,
+      "device-1",
+      seats,
+      invalidSnapshot,
+      undefined,
+      (value: unknown) => {
+        const candidate = value as State;
+        return candidate.count >= 0
+          ? { ok: true, value: candidate }
+          : { ok: false, error: { code: "invalid-state", message: "Invalid saved count." } };
+      },
+    );
+    expect(transport.getView({
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-a",
+    })).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state", message: "Invalid saved count." },
+    });
+    expect(transport.dispatch("seat-a", { type: "increment" }, 100).ok).toBe(false);
+  });
+
   it("rejects a viewer that claims another device or another device's seats", () => {
     const transport = makeTransport();
     expect(transport.getView({

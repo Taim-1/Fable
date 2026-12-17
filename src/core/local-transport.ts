@@ -3,6 +3,7 @@ import type {
   EngineError,
   EngineResult,
   GameEngine,
+  EngineResult,
   Seat,
 } from "./game-engine";
 import { cloneGameValue } from "./game-engine";
@@ -39,6 +40,7 @@ export class LocalTransport<
     seats: readonly Seat[],
     initialState?: TState,
     private readonly onCommit?: (state: TState) => void,
+    private readonly validateState?: (state: unknown) => EngineResult<TState>,
   ) {
     if (!deviceId.trim()) {
       this.#initializationError = {
@@ -75,7 +77,14 @@ export class LocalTransport<
         this.#initializationError = initial.error;
         return;
       }
-      const cloned = cloneGameValue(initial.value);
+      const validated = this.validateState
+        ? this.validateState(initial.value)
+        : { ok: true as const, value: initial.value };
+      if (!validated.ok) {
+        this.#initializationError = validated.error;
+        return;
+      }
+      const cloned = cloneGameValue(validated.value);
       if (!cloned.ok) {
         this.#initializationError = cloned.error;
         return;

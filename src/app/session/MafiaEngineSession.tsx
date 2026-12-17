@@ -135,6 +135,7 @@ function createMafiaLocalTransport(
     viewerSeats,
     state,
     onCommit,
+    validateMafiaState,
   );
 }
 

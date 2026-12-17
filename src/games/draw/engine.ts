@@ -105,6 +105,13 @@ function sameSeat(left: Seat | undefined, right: Seat | undefined): boolean {
   );
 }
 
+export function validateDrawState(state: unknown): EngineResult<DrawState> {
+  if (!isConsistentState(state as DrawState)) {
+    return failure("invalid-state", "The saved Draw & Guess state is not valid.");
+  }
+  return { ok: true, value: state as DrawState };
+}
+
 export const drawEngine: GameEngine<
   DrawConfig,
   DrawState,

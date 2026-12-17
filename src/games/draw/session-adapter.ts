@@ -1,8 +1,10 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult, RandomSource } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
 import {
   drawEngine,
+  validateDrawState,
   type DrawPhase,
   type DrawState,
   type DrawView,
@@ -77,22 +79,44 @@ export function restoreDrawSession(
     : invalidLegacyState("The saved Draw & Guess checkpoint cannot be restored safely.");
 }
 
-function artistSeat(state: DrawState, playerId: string) {
-  const seat = state.seats[state.artistSeatIndex];
-  return seat?.playerId === playerId ? seat : undefined;
+function configFromDrawState(state: DrawState) {
+  return {
+    seats: state.seats,
+    initialArtistSeatIndex: state.artistSeatIndex,
+    initialState: {
+      phase: state.phase,
+      score: state.score,
+      lastResult: state.lastResult,
+    },
+  };
 }
 
 function reduceForArtist(
   state: DrawState,
   playerId: string,
-  action: Parameters<typeof drawEngine.reduce>[1],
+  action: import("./engine").DrawAction,
   now: number,
 ): EngineResult<DrawState> {
-  const seat = artistSeat(state, playerId);
-  if (!seat) {
+  const validated = validateDrawState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const artist = session.seats[session.artistSeatIndex];
+  if (!artist || artist.playerId !== playerId) {
     return { ok: false, error: { code: "not-authorized", message: "Only the selected artist can advance this Draw & Guess round." } };
   }
-  return drawEngine.reduce(state, action, { seat, now });
+
+  return dispatchLocalSnapshotAction(
+    drawEngine,
+    configFromDrawState(session),
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    artist.id,
+    action,
+    now,
+    validateDrawState,
+  );
 }
 
 export function startDrawDrawing(state: DrawState, playerId: string, now: number): EngineResult<DrawState> {
@@ -112,12 +136,33 @@ export function resolveDrawResult(
   return reduceForArtist(state, playerId, { type: "resolve-drawing", guessed }, now);
 }
 
-export function getDrawSessionView(state: DrawState, activeSeatIndex = state.artistSeatIndex): DrawView {
-  const activeSeat = state.seats[activeSeatIndex];
+/** Project drawing controls through LocalTransport for the selected active seat. */
+export function getDrawSessionView(
+  state: DrawState,
+  activeSeatIndex = state.artistSeatIndex,
+): EngineResult<DrawView> {
+  const validated = validateDrawState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  if (!Number.isSafeInteger(activeSeatIndex) || activeSeatIndex < 0 || activeSeatIndex >= session.seats.length) {
+    return invalidLegacyState("The selected Draw & Guess viewer seat is invalid.");
+  }
+
+  const activeSeat = session.seats[activeSeatIndex]!;
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
-    ...(activeSeat ? { activeSeatId: activeSeat.id } : {}),
+    seatIds: session.seats.map(seat => seat.id),
+    activeSeatId: activeSeat.id,
   };
-  return drawEngine.view(state, viewer);
+
+  return getLocalSnapshotView(
+    drawEngine,
+    configFromDrawState(session),
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateDrawState,
+  );
 }

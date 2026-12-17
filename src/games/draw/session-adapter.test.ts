@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
+import type { DrawState, DrawView } from "./engine";
 import {
   createDrawSession,
   finishDrawDrawing,
@@ -8,6 +9,12 @@ import {
   restoreDrawSession,
   startDrawDrawing,
 } from "./session-adapter";
+
+function readDrawSessionView(state: DrawState, activeSeatIndex = state.artistSeatIndex): DrawView {
+  const projected = getDrawSessionView(state, activeSeatIndex);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 const makePlayers = (count = 3): readonly Player[] => Array.from({ length: count }, (_, index) => ({
   id: "player-" + (index + 1),
@@ -18,6 +25,30 @@ describe("Draw & Guess session adapter", () => {
   it("creates a fresh round without repeating the previous artist", () => {
     const created = createDrawSession(makePlayers(4), 0, () => 0);
     expect(created).toMatchObject({ ok: true, value: { phase: "ready", artistSeatIndex: 1 } });
+  });
+
+  it("rejects corrupted state and invalid viewer indexes before projecting a view", () => {
+    const invalid = {
+      schema: 1,
+      gameId: "draw",
+      seats: [],
+      artistSeatIndex: 0,
+      phase: "ready",
+      score: 0,
+      lastResult: null,
+      lastActionAt: null,
+    } as unknown as DrawState;
+    expect(getDrawSessionView(invalid)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+
+    const created = createDrawSession(makePlayers(), null, () => 0);
+    if (!created.ok) return;
+    expect(getDrawSessionView(created.value, 99)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
   });
 
   it("runs the private artist handoff, drawing, review, and result phases", () => {
@@ -72,7 +103,7 @@ describe("Draw & Guess session adapter", () => {
   it("projects controls only to the active artist seat", () => {
     const created = createDrawSession(makePlayers(), null, () => 0);
     if (!created.ok) return;
-    expect(getDrawSessionView(created.value, 0).canStart).toBe(true);
-    expect(getDrawSessionView(created.value, 1).canStart).toBe(false);
+    expect(readDrawSessionView(created.value, 0).canStart).toBe(true);
+    expect(readDrawSessionView(created.value, 1).canStart).toBe(false);
   });
 });

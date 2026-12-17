@@ -561,8 +561,10 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
    const transition=startDrawDrawing(restored.value,currentPlayer.id,Date.now());
    if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const projected=getDrawSessionView(transition.value);
+   if(!projected.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+   const view=projected.value;
    setDrawEngineState(transition.value);
-   const view=getDrawSessionView(transition.value);
    setPlayerIndex(view.artistSeatIndex);
    const deadline=createCountdownDeadline(timedLength,Date.now());
    setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;
@@ -1037,7 +1039,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   const artist=players.find(player=>player.id===artistSeat.playerId);
   const transition=resolveDrawResult(restored.value,artistSeat.playerId,guessed,Date.now());
   if(!transition.ok){drawingResultHandled.current=false;setError(copy.result);return;}
-  const view=getDrawSessionView(transition.value,transition.value.artistSeatIndex);
+  const projected=getDrawSessionView(transition.value,transition.value.artistSeatIndex);
+  if(!projected.ok){drawingResultHandled.current=false;setError(copy.result);return;}
+  const view=projected.value;
   setDrawEngineState(transition.value);
   setScore(view.score);
   if(guessed&&artist&&view.lastResult?.points)onAward(artist.name,view.lastResult.points,'draw');

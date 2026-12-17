@@ -14,6 +14,8 @@ import { WhoAnswerPanel, WhoGuessPanel, WhoQuestionPanel, WhoResponsePanel } fro
 import { DrawDrawingPanel, DrawReviewPanel } from '@/app/session/DrawSessionPanels';
 import { TimedPromptPanel, TimedTurnResultPanel } from '@/app/session/TimedSessionPanels';
 import { WordChainPlayPanel, WordChainResultPanel } from '@/app/session/WordChainSessionPanels';
+import { VoteHandoffPanel, VoteTargetPanel } from '@/app/session/VoteSessionPanels';
+import { OutsideDiscussionPanel, OutsiderGuessPanel } from '@/app/session/OutsideSessionPanels';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1130,10 +1132,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <button className="primary-button" onClick={revealNext}>{game.id==='who'?(whoSessionView?.completedHandoffs===players.length-2?copy.continue:copy.next):(playerIndex===players.length-1?copy.continue:copy.next)} <span>↗</span></button>
    </div>}
 
-   {phase==='discussion'&&<div className="session-card">
-    <span className="eyebrow">{copy.topic}</span><h2>{copy.topic}</h2><p>{copy.noRepeat}</p>
-    <button className="primary-button" onClick={startDiscussionVote}>{copy.vote} <span>↗</span></button>
-   </div>}
+   {phase==='discussion'&&<OutsideDiscussionPanel
+    eyebrow={copy.topic}
+    heading={copy.topic}
+    description={copy.noRepeat}
+    voteLabel={copy.vote}
+    onStartVoting={startDiscussionVote}
+   />}
 
    {phase==='who-question'&&<WhoQuestionPanel
     eyebrow={copy.guess+' · '+((whoSessionView?.questionCount??identityQuestionCount)+1)+'/5'}
@@ -1171,27 +1176,37 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     onSubmit={submitGuess}
    />}
 
-   {phase==='vote-handoff'&&<div className="session-card handoff-card">
-    <span className="step-label">{copy.vote} · {voteIndex+1}/{players.length}</span><p>{copy.pass}</p>
-    <strong className="handoff-player">{voter.name}</strong><small>{copy.private}</small>
-    <button className="primary-button" onClick={()=>{voteSubmissionPending.current=false;setPhase('vote')}}>{copy.continue} <span>↗</span></button>
-   </div>}
+   {phase==='vote-handoff'&&<VoteHandoffPanel
+    stepLabel={copy.vote+' · '+(voteIndex+1)+'/'+players.length}
+    passLabel={copy.pass}
+    voterName={voter.name}
+    privateLabel={copy.private}
+    continueLabel={copy.continue}
+    onContinue={()=>{voteSubmissionPending.current=false;setPhase('vote');}}
+   />}
 
-   {phase==='vote'&&<div className="session-card">
-    <span className="eyebrow">{copy.vote} · {voteIndex+1}/{players.length}</span><h2>{voter.name}</h2><p>{game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}</p>
-    <div className="choice-list">{players.map((person,index)=>(
-     <button key={person.id} className={voteChoice===index?'choice selected':'choice'} disabled={game.id==='outside'&&voteIndex===index} onClick={()=>setVoteChoice(index)}>
-      <span>{person.name}</span><i>{voteChoice===index?'✓':''}</i>
-     </button>
-    ))}</div>
-    <button className="primary-button" disabled={voteChoice===null} onClick={castVote}>{copy.submit} <span>↗</span></button>
-   </div>}
+   {phase==='vote'&&<VoteTargetPanel
+    eyebrow={copy.vote+' · '+(voteIndex+1)+'/'+players.length}
+    voterName={voter.name}
+    prompt={game.id==='most-likely'?(challenge?.prompt[language]??''):copy.choose}
+    players={players}
+    selectedIndex={voteChoice}
+    disabledIndex={game.id==='outside'?voteIndex:undefined}
+    submitLabel={copy.submit}
+    onSelect={setVoteChoice}
+    onSubmit={castVote}
+   />}
 
-   {phase==='guess'&&<div className="session-card">
-    <span className="eyebrow">{copy.outsider}</span><h2>{players[outsiderIndex]?.name}</h2><p>{copy.topic}</p>
-    <input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>
-    <button className="primary-button" disabled={!guess.trim()} onClick={submitGuess}>{copy.submit} <span>↗</span></button>
-   </div>}
+   {phase==='guess'&&<OutsiderGuessPanel
+    eyebrow={copy.outsider}
+    playerName={players[outsiderIndex]?.name}
+    prompt={copy.topic}
+    value={guess}
+    placeholder={copy.answer}
+    submitLabel={copy.submit}
+    onChange={setGuess}
+    onSubmit={submitGuess}
+   />}
 
    {phase==='timed'&&<TimedPromptPanel
     eyebrow={game.name[language]+' · '+currentPlayer.name}

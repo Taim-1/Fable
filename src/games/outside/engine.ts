@@ -260,6 +260,13 @@ function isActiveViewer(viewer: GameViewer, seat: Seat | undefined): boolean {
   );
 }
 
+export function validateOutsideState(state: unknown): EngineResult<OutsideState> {
+  if (!isConsistentState(state as OutsideState)) {
+    return failure("invalid-state", "The saved Outside the Story state is not valid.");
+  }
+  return { ok: true, value: state as OutsideState };
+}
+
 export const outsideEngine: GameEngine<
   OutsideConfig,
   OutsideState,

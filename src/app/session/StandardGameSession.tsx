@@ -147,7 +147,8 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const whoActiveSeatIndex=whoEngineState?.phase==='private-handoff'?playerIndex:(whoEngineState?.identitySeatIndex??playerIndex);
  const whoSessionProjection=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
  const whoSessionView=whoSessionProjection?.ok?whoSessionProjection.value:null;
- const outsideSessionView=outsideEngineState?getOutsideSessionView(outsideEngineState):null;
+ const outsideSessionProjection=outsideEngineState?getOutsideSessionView(outsideEngineState):null;
+ const outsideSessionView=outsideSessionProjection?.ok?outsideSessionProjection.value:null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
  const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
  const lastDrawingArtist=useRef<number|null>(lastDrawArtistIndex);
@@ -694,7 +695,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     return;
    }
    const nextState=transition.value;
-   const view=getOutsideSessionView(nextState);
+   const projected=getOutsideSessionView(nextState);
+   if(!projected.ok){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+   const view=projected.value;
    setOutsideEngineState(nextState);
    setVotes([...votes,voteChoice]);
    setVoteChoice(null);
@@ -774,7 +781,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setError(copy.result);
     return;
    }
-   const view=getOutsideSessionView(transition.value);
+   const projected=getOutsideSessionView(transition.value);
+   if(!projected.ok){
+    guessSubmissionPending.current=false;
+    setError(copy.result);
+    return;
+   }
+   const view=projected.value;
    setOutsideEngineState(transition.value);
    setScore(view.score);
    setResult(view.guessResult?.correct?copy.correct:copy.no);

@@ -1,8 +1,10 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult, RandomSource } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
 import {
   outsideEngine,
+  validateOutsideState,
   type OutsideState,
   type OutsideView,
 } from "./engine";
@@ -46,17 +48,41 @@ export function createOutsideSession(
   }, rng);
 }
 
+function configFromOutsideState(state: OutsideState) {
+  return {
+    seats: state.seats,
+    secretWord: state.secretWord,
+    language: state.language,
+    initialOutsiderSeatIndex: state.outsiderSeatIndex,
+  };
+}
+
 function reduceForPlayer(
   state: OutsideState,
   playerId: string,
-  action: Parameters<typeof outsideEngine.reduce>[1],
+  action: import("./engine").OutsideAction,
   now: number,
 ): EngineResult<OutsideState> {
-  const seat = state.seats.find(item => item.playerId === playerId);
+  const validated = validateOutsideState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const seat = session.seats.find(item => item.playerId === playerId);
   if (!seat) {
     return { ok: false, error: { code: "not-authorized", message: "This player is not assigned to the Outside the Story session." } };
   }
-  return outsideEngine.reduce(state, action, { seat, now });
+
+  return dispatchLocalSnapshotAction(
+    outsideEngine,
+    configFromOutsideState(session),
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    seat.id,
+    action,
+    now,
+    validateOutsideState,
+  );
 }
 
 export function startOutsideRound(state: OutsideState, playerId: string, now: number): EngineResult<OutsideState> {
@@ -77,11 +103,15 @@ export function submitOutsideVote(
   targetPlayerId: string,
   now: number,
 ): EngineResult<OutsideState> {
-  const targetSeat = state.seats.find(seat => seat.playerId === targetPlayerId);
+  const validated = validateOutsideState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const targetSeat = session.seats.find(seat => seat.playerId === targetPlayerId);
   if (!targetSeat) {
     return { ok: false, error: { code: "invalid-action", message: "The selected vote target is not in this session." } };
   }
-  return reduceForPlayer(state, voterPlayerId, { type: "cast-vote", targetSeatId: targetSeat.id }, now);
+  return reduceForPlayer(session, voterPlayerId, { type: "cast-vote", targetSeatId: targetSeat.id }, now);
 }
 
 export function submitOutsideGuess(
@@ -219,12 +249,29 @@ export function restoreOutsideSession(
 export function getOutsideSessionView(
   state: OutsideState,
   activeSeatIndex = state.currentSeatIndex,
-): OutsideView {
-  const activeSeat = state.seats[activeSeatIndex];
+): EngineResult<OutsideView> {
+  const validated = validateOutsideState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  if (!Number.isSafeInteger(activeSeatIndex) || activeSeatIndex < 0 || activeSeatIndex >= session.seats.length) {
+    return invalidLegacyState("The selected Outside the Story viewer seat is invalid.");
+  }
+
+  const activeSeat = session.seats[activeSeatIndex]!;
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
-    ...(activeSeat ? { activeSeatId: activeSeat.id } : {}),
+    seatIds: session.seats.map(seat => seat.id),
+    activeSeatId: activeSeat.id,
   };
-  return outsideEngine.view(state, viewer);
+
+  return getLocalSnapshotView(
+    outsideEngine,
+    configFromOutsideState(session),
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateOutsideState,
+  );
 }

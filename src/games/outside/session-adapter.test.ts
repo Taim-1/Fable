@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
-import type { OutsideState } from "./engine";
+import type { OutsideState, OutsideView } from "./engine";
 import {
   advanceOutsideHandoff,
   createOutsideSession,
@@ -11,6 +11,12 @@ import {
   submitOutsideGuess,
   submitOutsideVote,
 } from "./session-adapter";
+
+function readOutsideSessionView(state: OutsideState, activeSeatIndex = state.currentSeatIndex): OutsideView {
+  const projected = getOutsideSessionView(state, activeSeatIndex);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 function makePlayers(count = 4): readonly Pick<Player, "id">[] {
   return Array.from({ length: count }, (_, index) => ({ id: "player-" + (index + 1) }));
@@ -38,14 +44,41 @@ describe("Outside the Story session adapter", () => {
     const started = startOutsideRound(created.value, "player-1", 100);
     expect(started).toMatchObject({ ok: true, value: { phase: "private-handoff" } });
     if (!started.ok) return;
-    expect(getOutsideSessionView(started.value)).toMatchObject({
+    expect(readOutsideSessionView(started.value)).toMatchObject({
       privateWord: null, isOutsider: true, isYourTurn: true,
     });
 
     const next = advanceOutsideHandoff(started.value, "player-1", 200);
     if (!next.ok) return;
-    expect(getOutsideSessionView(next.value)).toMatchObject({
+    expect(readOutsideSessionView(next.value)).toMatchObject({
       privateWord: "Moon Lantern", isOutsider: false, currentSeatId: "player-2",
+    });
+  });
+
+  it("rejects corrupted checkpoints before action or view processing", () => {
+    const invalid = {
+      schema: 1,
+      gameId: "outside",
+      seats: [],
+      secretWord: "Moon Lantern",
+      language: "en",
+      outsiderSeatIndex: 0,
+      currentSeatIndex: 0,
+      phase: "ready",
+      completedHandoffs: 0,
+      votes: [],
+      voteOutcome: null,
+      guessResult: null,
+      score: 0,
+      lastActionAt: null,
+    } as unknown as OutsideState;
+    expect(getOutsideSessionView(invalid)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+    expect(startOutsideRound(invalid, "player-1", 100)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
     });
   });
 

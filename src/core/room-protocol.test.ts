@@ -7,6 +7,7 @@ import {
   serializeRoomMessage,
   validateRoomMessage,
   type RoomIntentMessage,
+  type RoomWireMessage,
 } from "./room-protocol";
 
 type Action = { readonly type: "advance"; readonly targetId: string };
@@ -29,7 +30,7 @@ function makeIntent(overrides: Partial<RoomIntentMessage<Action>> = {}): RoomInt
 
 describe("platform-neutral room protocol", () => {
   it("round-trips intents, resync requests, private snapshots, updates and receipts", () => {
-    const messages = [
+    const messages: RoomWireMessage<Action, View>[] = [
       makeIntent(),
       {
         type: "resync-request" as const,

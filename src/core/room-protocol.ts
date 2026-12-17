@@ -192,7 +192,7 @@ export function validateRoomMessage<TAction = unknown, TView = unknown>(
       return fail("invalid-message", "The room message type is not recognized.");
   }
 
-  return { ok: true, value: value as RoomWireMessage<TAction, TView> };
+  return { ok: true, value: value as unknown as RoomWireMessage<TAction, TView> };
 }
 
 /** Encode a validated message and enforce the same byte limit used by both platforms. */

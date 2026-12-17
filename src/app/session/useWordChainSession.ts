@@ -203,5 +203,11 @@ export function useWordChainSession({
     setWords,
   ]);
 
-  return { words, initialize, submit };
+  const reset = useCallback((): void => {
+    lastSubmissionKey.current = null;
+    setWords([]);
+    setEngineState(null);
+  }, [setWords, setEngineState]);
+
+  return { words, initialize, submit, reset };
 }

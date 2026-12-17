@@ -281,11 +281,11 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setWhoEngineState(created.value);
    }
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;chainSubmissionKey.current=null;setChainWords([]);setWordChainEngineState(null);setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawEngineState(null);setOutsideEngineState(nextOutsideEngineState);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;wordChainSession.reset();setMostLikelyEngineState(null);setCharadesEngineState(null);setWhoEngineState(null);setDrawEngineState(null);setOutsideEngineState(nextOutsideEngineState);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language,refreshAllPackStatus]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language,refreshAllPackStatus,wordChainSession.reset]);
 
  useEffect(()=>{
   if(game.id!=='outside'&&!gameBankReady){drawEffectKey.current=null;return;}
@@ -1150,15 +1150,15 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     placeholder={copy.answer}
     submitLabel={copy.submit}
     onChange={value=>{setAnswer(value);setError('');}}
-    onSubmit={submitChainWord}
+    onSubmit={()=>wordChainSession.submit(answer)}
    />}
    {phase==='chain-result'&&<WordChainResultPanel
     language={language}
     eyebrow={copy.result+' · '+copy.round+' '+roundNumber}
     result={result}
-    words={chainWords}
+    words={wordChainSession.words}
     scoreLabel={copy.score}
-    scoreValue={Math.max(0,chainWords.length-1)}
+    scoreValue={Math.max(0,wordChainSession.words.length-1)}
     tournament={tournament}
     onRepeatGame={()=>void drawNext(true)}
     onChangeGame={onExit}

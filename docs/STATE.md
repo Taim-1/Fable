@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified application-code/test head: 1343752d51fab7eb89fc10b84c045dfd7164ec10. The following commit updates this state document only.
+- Latest verified application-code/test head: 8beb64d5c90f428661fe0a24dd1c9f80d19ea462. This includes the Word Chain authorization and restored-state validation hardening.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -35,7 +35,7 @@
 - Storage includes localStorage, Capacitor Preferences mirroring, and IndexedDB support.
 - Eight game IDs are currently in the catalog; Imposter Draw is not yet registered.
 - GameEngine, EngineResult, EngineContext, RandomSource, Seat, GameViewer, and GameTransport abstractions exist.
-- LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field.
+- LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field. It is currently wired into the active Mafia Pass & Play route; the seven StandardGameSession game flows still invoke their pure engines through per-game session-adapter functions rather than a persistent GameTransport instance.
 - Word Chain's UI now delegates validation, turn ownership, state transitions, and view projection to its pure engine.
 - Word Chain engine state is persisted through useSessionState; old accepted-word-list checkpoints can be replayed and restored.
 - Most Likely To now delegates vote authorization, ballot acceptance, turn rotation, tie handling, and winner selection to its pure engine.
@@ -91,6 +91,9 @@
 - StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer.
 
 - Mafia is now engine-backed in the active app route. The previous MafiaSession.tsx is retained as a legacy reference, not the active router entry.
+- Word Chain now validates the complete saved-state shape before transitions, compares seat id, player id, and device id for every action, and authorizes `isYourTurn` using the assigned device and seat set. Tests cover forged player identity, forged viewer/device, inconsistent restored state, and actions after the round ends.
+- Charades has an explicit view-projection test confirming that its ViewModel exposes only the active player's current streak and never the complete per-player streak map.
+- `player-roster.ts` already enforces unique normalized player names and a 24-character maximum; `player-roster.test.ts` covers these roster constraints.
 
 
 ## Cross-platform LAN decision
@@ -123,28 +126,29 @@
 
 ## Verification on current main
 
-- Latest verified application-code/test head: 1343752d51fab7eb89fc10b84c045dfd7164ec10. The following commit updates this state document only.
-- Quality workflow run 50100036277 passed on that exact head: TypeScript passed; 74/74 test files and 637/637 tests passed; the current partial offline word-library validator passed. The full production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
-- Responsive Visual QA run 50100036400 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50100036400/artifacts/17138780475
-- Android Debug QA run 50099352551 passed web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload on commit 63abf34ee87db44cc722e09b429b83dffe3c4f9a. Artifact: https://github.com/Taim-1/Fable/actions/runs/50099352551/artifacts/17137577004. This is a QA/debug APK, not a Play Store release; it predates the new AuthoritativeTransport implementation added afterward.
+- Latest verified application-code/test head: 8beb64d5c90f428661fe0a24dd1c9f80d19ea462.
+- Quality workflow run 50108407183 passed on that exact head: TypeScript passed; 74/74 test files and 641/641 tests passed; the partial offline word-library validator passed. The full production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
+- Responsive Visual QA run 50108407046 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50108407046/artifacts/17140569740
+- Android Debug QA run 50108406945 was triggered on the same head. At the last verification it was still running the debug APK build, so no successful APK artifact is claimed for this code head. The older successful QA/debug APK remains based on commit 63abf34ee87db44cc722e09b429b83dffe3c4f9a and predates the new AuthoritativeTransport.
 - Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, explicit snapshot recovery and cloned viewer isolation.
 - Host/client tests cover private initial snapshots, per-device update projections, seat/device authorization, duplicate receipts, out-of-order intents, stale revisions, resynchronization, retransmission, disconnect/reconnect, active-seat changes, channel send failures and a complete in-memory Host-to-Client exchange.
 - AuthoritativeTransport tests cover one shared engine state, Android/iOS seat dispatch, viewer-scoped private values, unauthorized projections, invalid actions/timestamps, cloned persistence callbacks and safe subscriber/persistence failures.
 - All cross-device coverage is still in-process. No live LAN sockets, discovery, authenticated pairing handshake, native Android/iOS networking adapter, or physical Android↔iOS / same-platform test has been completed.
-- The active Mafia Pass & Play route still uses LocalTransport. AuthoritativeTransport and the protocol Host/Client coordinators are not yet connected to the active Local Wi-Fi game route.
+- The active Mafia Pass & Play route uses LocalTransport. The seven other game adapters currently use their pure engines directly; routing those sessions through a shared persistent transport boundary remains a Phase 1 integration task. AuthoritativeTransport and the protocol Host/Client coordinators are not yet connected to the active Local Wi-Fi game route.
 - No iOS/Xcode build or native LAN adapter has been run. Runtime external-network blocking and a complete multi-device threat review are not yet proven.
 - Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
 ## Known issues and remaining work
 
-1. Connect the host/client coordinators to the Local Wi-Fi game flow through a room transport factory. Keep Pass & Play on LocalTransport and use one AuthoritativeTransport instance per LAN room.
-2. Define and implement authenticated room pairing, connection-to-device/seat binding, room membership lifecycle, handshake/version negotiation, rate limits, timeouts and channel backpressure. Current connectPeer registration assumes a trusted native adapter has already authenticated the peer.
-3. Implement native Android Kotlin host/join sockets and NSD discovery, plus the iOS Swift host/join adapter with Network framework and Bonjour. Add the required Local Network / Android permission declarations.
-4. Add live reconnect and host-interruption recovery. Snapshot resync is implemented and tested in memory; the host-loss policy must be explicitly decided rather than silently migrating authority.
-5. Test Android-host/iOS-join, iOS-host/Android-join, Android↔Android and iOS↔iOS on physical devices, including hotspot/router changes and background/foreground transitions.
-6. Complete explicit runtime external-network blocking and the full multi-device security/privacy review.
-7. Implement Imposter Draw with vector strokes and one stroke per player by default.
-8. Complete the Outside word packs, backup/privacy review and final release validation.
+1. Phase 1 is not formally closed yet: `StandardGameSession.tsx` remains a large shared UI/session orchestrator, and only Mafia currently consumes a persistent LocalTransport instance. Continue the gradual game-by-game extraction and bring the other seven engine-backed session flows behind the same transport boundary without changing their visible behavior.
+2. Connect the host/client coordinators to the Local Wi-Fi game flow through a room transport factory. Keep Pass & Play on LocalTransport and use one AuthoritativeTransport instance per LAN room.
+3. Define and implement authenticated room pairing, connection-to-device/seat binding, room membership lifecycle, handshake/version negotiation, rate limits, timeouts and channel backpressure. Current connectPeer registration assumes a trusted native adapter has already authenticated the peer.
+4. Implement native Android Kotlin host/join sockets and NSD discovery, plus the iOS Swift host/join adapter with Network framework and Bonjour. Add the required Local Network / Android permission declarations.
+5. Add live reconnect and host-interruption recovery. Snapshot resync is implemented and tested in memory; the host-loss policy must be explicitly decided rather than silently migrating authority.
+6. Test Android-host/iOS-join, iOS-host/Android-join, Android↔Android and iOS↔iOS on physical devices, including hotspot/router changes and background/foreground transitions.
+7. Complete explicit runtime external-network blocking and the full multi-device security/privacy review.
+8. Implement Imposter Draw with vector strokes and one stroke per player by default.
+9. Complete the Outside word packs, backup/privacy review and final release validation.
 
 ## Next step
 
-Wire AuthoritativeTransport, RoomHostSession and RoomClientSession into the Local Wi-Fi game flow, then add authenticated pairing and native Kotlin/Swift host-and-join adapters. Preserve one authoritative host and per-seat private projections. Real-device Android↔iOS and same-platform tests must pass before claiming LAN broadcasting is ready.
+Finish the remaining Phase 1 transport-boundary and shared-session decomposition work before starting Phase 2. Once Phase 1 is formally closed, continue with measurable performance work. Local Wi-Fi host/client integration, authenticated pairing, native Kotlin/Swift adapters, and physical-device verification remain future Phase 7 work.

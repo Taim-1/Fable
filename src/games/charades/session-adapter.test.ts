@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
+import type { CharadesState, CharadesView } from "./engine";
 import {
   advanceCharadesTurn,
   createCharadesSession,
@@ -7,6 +8,12 @@ import {
   resolveCharadesTurn,
   restoreCharadesSession,
 } from "./session-adapter";
+
+function readCharadesView(state: CharadesState): CharadesView {
+  const projected = getCharadesSessionView(state);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 function makePlayers(count: number): Pick<Player, "id">[] {
   return Array.from({ length: count }, (_, index) => ({ id: "player-" + (index + 1) }));
@@ -22,13 +29,30 @@ describe("Charades session adapter", () => {
       { id: "player-2", playerId: "player-2", deviceId: "fable-pass-and-play" },
       { id: "player-3", playerId: "player-3", deviceId: "fable-pass-and-play" },
     ]);
-    expect(getCharadesSessionView(created.value)).toMatchObject({
+    expect(readCharadesView(created.value)).toMatchObject({
       phase: "playing",
       currentSeatId: "player-1",
       currentSeatIndex: 0,
       isYourTurn: true,
       score: 0,
       currentStreak: 0,
+    });
+  });
+
+  it("rejects a corrupted state before exposing a view", () => {
+    expect(getCharadesSessionView({
+      schema: 1,
+      gameId: "charades",
+      seats: [],
+      currentSeatIndex: 0,
+      phase: "playing",
+      score: 0,
+      streaks: {},
+      lastTurnResult: null,
+      lastActionAt: null,
+    } as unknown as CharadesState)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
     });
   });
 
@@ -39,7 +63,7 @@ describe("Charades session adapter", () => {
     const first = resolveCharadesTurn(created.value, "player-1", "correct", 100);
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(getCharadesSessionView(first.value)).toMatchObject({
+    expect(readCharadesView(first.value)).toMatchObject({
       phase: "turn-result",
       currentSeatId: "player-1",
       score: 1,
@@ -50,7 +74,7 @@ describe("Charades session adapter", () => {
     const second = advanceCharadesTurn(first.value, "player-1", 200);
     expect(second.ok).toBe(true);
     if (!second.ok) return;
-    expect(getCharadesSessionView(second.value)).toMatchObject({
+    expect(readCharadesView(second.value)).toMatchObject({
       phase: "playing",
       currentSeatId: "player-2",
       currentSeatIndex: 1,

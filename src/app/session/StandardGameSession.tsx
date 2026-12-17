@@ -395,10 +395,15 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(restored.ok){
     const transition=resolveCharadesTurn(restored.value,currentPlayer.id,'timeout',Date.now());
     if(transition.ok){
-     const view=getCharadesSessionView(transition.value);
-     setCharadesEngineState(transition.value);
-     setCharadesStreaks(transition.value.streaks);
-     setScore(view.score);
+     const projected=getCharadesSessionView(transition.value);
+     if(!projected.ok){
+      setError(copy.result);
+     }else{
+      const view=projected.value;
+      setCharadesEngineState(transition.value);
+      setCharadesStreaks(transition.value.streaks);
+      setScore(view.score);
+     }
     }else{
      setError(copy.result);
     }
@@ -855,7 +860,12 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setError(copy.result);
     return;
    }
-   const view=getCharadesSessionView(transition.value);
+   const projected=getCharadesSessionView(transition.value);
+   if(!projected.ok){
+    setError(copy.result);
+    return;
+   }
+   const view=projected.value;
    setCharadesEngineState(transition.value);
    setCharadesStreaks(transition.value.streaks);
    setScore(view.score);
@@ -896,7 +906,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
      if(!restored.ok)throw new Error('The saved Charades state is invalid.');
      const transition=advanceCharadesTurn(restored.value,currentPlayer.id,Date.now());
      if(!transition.ok)throw new Error(transition.error.message);
-     const view=getCharadesSessionView(transition.value);
+     const projected=getCharadesSessionView(transition.value);
+     if(!projected.ok)throw new Error(projected.error.message);
+     const view=projected.value;
      setCharadesEngineState(transition.value);
      setCharadesStreaks(transition.value.streaks);
      setScore(view.score);

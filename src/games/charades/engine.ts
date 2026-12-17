@@ -105,6 +105,13 @@ function isConsistentState(state: CharadesState): boolean {
     state.lastTurnResult !== null;
 }
 
+export function validateCharadesState(state: unknown): EngineResult<CharadesState> {
+  if (!isConsistentState(state as CharadesState)) {
+    return failure("invalid-state", "The saved Charades state is not valid.");
+  }
+  return { ok: true, value: state as CharadesState };
+}
+
 export const charadesEngine: GameEngine<
   CharadesConfig,
   CharadesState,

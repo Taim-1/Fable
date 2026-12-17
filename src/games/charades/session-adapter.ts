@@ -1,9 +1,10 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
-import { validateSeatAssignments } from "@/core/seat";
 import {
   charadesEngine,
+  validateCharadesState,
   type CharadesState,
   type CharadesTurnOutcome,
   type CharadesView,
@@ -74,26 +75,35 @@ export function resolveCharadesTurn(
   outcome: Exclude<CharadesTurnOutcome, "legacy">,
   now: number,
 ): EngineResult<CharadesState> {
-  if (
-    !state ||
-    typeof state !== "object" ||
-    !Array.isArray(state.seats) ||
-    !Number.isSafeInteger(state.currentSeatIndex) ||
-    state.currentSeatIndex < 0 ||
-    state.currentSeatIndex >= state.seats.length ||
-    !validateSeatAssignments(state.seats).ok
-  ) {
-    return invalidLegacyState("The saved Charades session is not valid.");
-  }
+  const validated = validateCharadesState(state);
+  if (!validated.ok) return validated;
 
-  const seat = state.seats[state.currentSeatIndex];
+  const session = validated.value;
+  const seat = session.seats[session.currentSeatIndex];
   if (!seat || seat.playerId !== playerId) {
     return {
       ok: false,
       error: { code: "not-authorized", message: "This player does not own the current Charades turn." },
     };
   }
-  return charadesEngine.reduce(state, { type: "resolve-turn", outcome }, { seat, now });
+
+  return dispatchLocalSnapshotAction(
+    charadesEngine,
+    {
+      seats: session.seats,
+      initialStreaks: session.streaks,
+      initialScore: session.score,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    seat.id,
+    { type: "resolve-turn", outcome },
+    now,
+    validateCharadesState,
+  );
 }
 
 export function advanceCharadesTurn(
@@ -101,34 +111,63 @@ export function advanceCharadesTurn(
   playerId: string,
   now: number,
 ): EngineResult<CharadesState> {
-  if (
-    !state ||
-    typeof state !== "object" ||
-    !Array.isArray(state.seats) ||
-    !Number.isSafeInteger(state.currentSeatIndex) ||
-    state.currentSeatIndex < 0 ||
-    state.currentSeatIndex >= state.seats.length ||
-    !validateSeatAssignments(state.seats).ok
-  ) {
-    return invalidLegacyState("The saved Charades session is not valid.");
-  }
+  const validated = validateCharadesState(state);
+  if (!validated.ok) return validated;
 
-  const seat = state.seats[state.currentSeatIndex];
+  const session = validated.value;
+  const seat = session.seats[session.currentSeatIndex];
   if (!seat || seat.playerId !== playerId) {
     return {
       ok: false,
       error: { code: "not-authorized", message: "This player does not own the current Charades turn." },
     };
   }
-  return charadesEngine.reduce(state, { type: "advance-turn" }, { seat, now });
+
+  return dispatchLocalSnapshotAction(
+    charadesEngine,
+    {
+      seats: session.seats,
+      initialStreaks: session.streaks,
+      initialScore: session.score,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    seat.id,
+    { type: "advance-turn" },
+    now,
+    validateCharadesState,
+  );
 }
 
-export function getCharadesSessionView(state: CharadesState): CharadesView {
-  const activeSeat = state.seats[state.currentSeatIndex]!;
+/** Project only the active player's streak through LocalTransport. */
+export function getCharadesSessionView(state: CharadesState): EngineResult<CharadesView> {
+  const validated = validateCharadesState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const activeSeat = session.seats[session.currentSeatIndex]!;
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
+    seatIds: session.seats.map(seat => seat.id),
     activeSeatId: activeSeat.id,
   };
-  return charadesEngine.view(state, viewer);
+
+  return getLocalSnapshotView(
+    charadesEngine,
+    {
+      seats: session.seats,
+      initialStreaks: session.streaks,
+      initialScore: session.score,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateCharadesState,
+  );
 }

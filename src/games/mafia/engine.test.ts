@@ -75,6 +75,9 @@ function voters(state: MafiaState): string[] {
     return role === "citizen" || role === "good-leader";
   });
 }
+function votersForPrivacy(state: MafiaState): string[] {
+  return voters(state);
+}
 
 describe("Mafia pure engine", () => {
   it("creates deterministic assignments and validates four to twenty players", () => {
@@ -512,6 +515,92 @@ describe("Mafia pure engine", () => {
       tied: false,
       noElimination: true,
     });
+  });
+
+  it("withholds every private Mafia phase from unrelated Pass & Play seats", () => {
+    const initial = create(9, "pass", counts({
+      regularMafia: 1,
+      silencerMafia: 1,
+      doctors: 1,
+      detectives: 1,
+      snipers: 1,
+      goodLeaders: 1,
+      goodBoys: 1,
+    }), () => 0.42);
+    const idFor = (role: string) => initial.assignments.find(item => item.role === role)!.playerId;
+    const indexFor = (playerId: string) => initial.players.findIndex(player => player.id === playerId);
+    const boss = idFor("mafia-boss");
+    const silencer = idFor("silencer-mafia");
+    const doctor = idFor("doctor");
+    const detective = idFor("detective");
+    const sniper = idFor("sniper");
+    const leader = idFor("good-leader");
+    const goodBoy = idFor("good-boy");
+    const citizen = idFor("citizen");
+    const voters = votersForPrivacy(initial);
+    const leaderVoterIndex = voters.indexOf(leader);
+    const targetForInvestigation = initial.players.find(player => player.id !== detective)!.id;
+
+    const cases: { state: MafiaState; expectedPhase: string; actorId: string }[] = [
+      { state: { ...initial, phase: "role-handoff", roleIndex: indexFor(leader) }, expectedPhase: "waiting-role", actorId: leader },
+      { state: { ...initial, phase: "role-confirm", roleIndex: indexFor(leader) }, expectedPhase: "waiting-role", actorId: leader },
+      { state: { ...initial, phase: "role-card", roleIndex: indexFor(leader) }, expectedPhase: "waiting-role", actorId: leader },
+      { state: { ...initial, phase: "mafia-handoff", nightKillerId: boss }, expectedPhase: "waiting-night", actorId: boss },
+      { state: { ...initial, phase: "mafia-action", nightKillerId: boss }, expectedPhase: "waiting-night", actorId: boss },
+      { state: { ...initial, phase: "silencer-handoff", silencerIndex: 0 }, expectedPhase: "waiting-night", actorId: silencer },
+      { state: { ...initial, phase: "silencer-action", silencerIndex: 0 }, expectedPhase: "waiting-night", actorId: silencer },
+      { state: { ...initial, phase: "doctor-handoff", doctorIndex: 0 }, expectedPhase: "waiting-night", actorId: doctor },
+      { state: { ...initial, phase: "doctor-action", doctorIndex: 0 }, expectedPhase: "waiting-night", actorId: doctor },
+      { state: { ...initial, phase: "detective-handoff", detectiveIndex: 0 }, expectedPhase: "waiting-night", actorId: detective },
+      { state: { ...initial, phase: "detective-action", detectiveIndex: 0 }, expectedPhase: "waiting-night", actorId: detective },
+      { state: { ...initial, phase: "detective-result", detectiveIndex: 0, detectiveTargetId: targetForInvestigation }, expectedPhase: "waiting-night", actorId: detective },
+      { state: { ...initial, phase: "sniper-handoff", sniperIdsForNight: [sniper], sniperIndex: 0 }, expectedPhase: "waiting-night", actorId: sniper },
+      { state: { ...initial, phase: "sniper-action", sniperIdsForNight: [sniper], sniperIndex: 0 }, expectedPhase: "waiting-night", actorId: sniper },
+      { state: { ...initial, phase: "leader-handoff", leaderPromptIds: [leader], leaderPromptIndex: 0 }, expectedPhase: "waiting-day", actorId: leader },
+      { state: { ...initial, phase: "leader-reveal", leaderPromptIds: [leader], leaderPromptIndex: 0 }, expectedPhase: "waiting-day", actorId: leader },
+      { state: { ...initial, phase: "vote-handoff", voterIndex: leaderVoterIndex }, expectedPhase: "waiting-day", actorId: leader },
+      { state: { ...initial, phase: "vote", voterIndex: leaderVoterIndex }, expectedPhase: "waiting-day", actorId: leader },
+      {
+        state: {
+          ...initial,
+          phase: "boss-revenge-action",
+          aliveIds: initial.aliveIds.filter(id => id !== boss),
+          pendingEliminations: [{ playerId: boss, ability: "boss-revenge" }],
+          lastEliminatedIds: [boss],
+          eliminationContinuation: "day-report",
+        },
+        expectedPhase: "waiting-night",
+        actorId: boss,
+      },
+      {
+        state: {
+          ...initial,
+          phase: "good-boy-action",
+          aliveIds: initial.aliveIds.filter(id => id !== goodBoy),
+          pendingEliminations: [{ playerId: goodBoy, ability: "good-boy" }],
+          lastEliminatedIds: [goodBoy],
+          eliminationContinuation: "day-report",
+        },
+        expectedPhase: "waiting-night",
+        actorId: goodBoy,
+      },
+    ];
+
+    for (const testCase of cases) {
+      const spectatorId = initial.players.find(player => player.id !== testCase.actorId)!.id;
+      const projection = mafiaEngine.view(testCase.state, viewFor(seatFor(testCase.state, spectatorId)));
+      expect(projection.phase, testCase.state.phase).toBe(testCase.expectedPhase);
+      expect(projection.currentActorId, testCase.state.phase).toBeNull();
+      expect(projection.currentActorRole, testCase.state.phase).toBeNull();
+      expect(projection.privateRole, testCase.state.phase).toBeNull();
+      expect(projection.privateMafiaTeammateIds, testCase.state.phase).toEqual([]);
+      expect(projection.privateInvestigationRole, testCase.state.phase).toBeNull();
+      expect(projection.availableTargetIds, testCase.state.phase).toEqual([]);
+      expect(projection.moderator, testCase.state.phase).toBeNull();
+      expect(projection.publicRoleAssignments, testCase.state.phase).toBeNull();
+      expect(JSON.stringify(projection), testCase.state.phase).not.toContain("good-leader");
+      expect(JSON.stringify(projection), testCase.state.phase).not.toContain("detective-result");
+    }
   });
 
   it("keeps a Mafia kill target alive when a Doctor protects that player", () => {

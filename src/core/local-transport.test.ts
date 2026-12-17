@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GameEngine } from "@/core/game-engine";
-import { LocalTransport } from "@/core/local-transport";
+import { dispatchLocalSnapshotAction, LocalTransport } from "@/core/local-transport";
 import { createViewerForDevice } from "@/core/seat";
 import type { GameViewer, Seat } from "@/core/seat";
 
@@ -42,6 +42,65 @@ function makeTransport(): LocalTransport<null, State, Action, GameViewer, View> 
 }
 
 describe("LocalTransport", () => {
+
+  it("dispatches persisted snapshots through the LocalTransport authorization and commit boundary", () => {
+    const savedState = { count: 4, secret: "snapshot-secret" };
+    const accepted = dispatchLocalSnapshotAction(
+      engine,
+      null,
+      "device-1",
+      seats,
+      savedState,
+      "seat-a",
+      { type: "increment" },
+      123,
+    );
+
+    expect(accepted).toEqual({
+      ok: true,
+      value: { count: 5, secret: "snapshot-secret" },
+    });
+    expect(savedState).toEqual({ count: 4, secret: "snapshot-secret" });
+  });
+
+  it("does not commit or mutate a persisted snapshot when LocalTransport rejects an action", () => {
+    const savedState = { count: 4, secret: "snapshot-secret" };
+    const rejected = dispatchLocalSnapshotAction(
+      engine,
+      null,
+      "device-1",
+      seats,
+      savedState,
+      "seat-b",
+      { type: "increment" },
+      123,
+    );
+
+    expect(rejected).toMatchObject({
+      ok: false,
+      error: { code: "not-authorized" },
+    });
+    expect(savedState).toEqual({ count: 4, secret: "snapshot-secret" });
+  });
+
+  it("preserves engine validation errors through the snapshot transport bridge", () => {
+    const rejected = dispatchLocalSnapshotAction(
+      engine,
+      null,
+      "device-1",
+      seats,
+      { count: 0, secret: "private" },
+      "seat-a",
+      { type: "reject" },
+      123,
+    );
+
+    expect(rejected).toMatchObject({
+      ok: false,
+      error: { code: "invalid-action", message: "Rejected." },
+    });
+  });
+
   it("keeps raw state private and returns active-seat-specific projections", () => {
     const transport = makeTransport();
     const viewerA = {

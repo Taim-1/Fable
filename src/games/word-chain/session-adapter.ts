@@ -1,5 +1,6 @@
 import type { Player, Language } from "@/domain/types";
 import type { EngineError, EngineResult } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
 import {
   wordChainEngine,
@@ -110,13 +111,20 @@ export function submitWordChainSession(
     };
   }
 
-  return wordChainEngine.reduce(state, {
-    type: "submit-word",
-    word,
-  }, {
-    seat,
+  return dispatchLocalSnapshotAction(
+    wordChainEngine,
+    {
+      language: state.language,
+      seats: state.seats,
+      firstWord: state.words[0] ?? "",
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    state.seats,
+    state,
+    seat.id,
+    { type: "submit-word", word },
     now,
-  });
+  );
 }
 
 /** Return the same view model used by the future device-scoped transports. */

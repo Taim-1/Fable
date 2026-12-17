@@ -205,3 +205,58 @@ export class LocalTransport<
     return () => this.listeners.delete(listener);
   }
 }
+
+
+/**
+ * Dispatch one action through LocalTransport while a session incrementally
+ * migrates from UI-owned checkpoints to a transport-owned runtime.
+ *
+ * The current session checkpoint remains the durable snapshot between renders.
+ * Each accepted action is still authorized, reduced, cloned, and committed by
+ * LocalTransport. This bridge is Pass & Play only; LAN sessions must use a
+ * long-lived authoritative room transport instead.
+ */
+export function dispatchLocalSnapshotAction<
+  TConfig,
+  TState,
+  TAction,
+  TView,
+>(
+  engine: GameEngine<TConfig, TState, TAction, GameViewer, TView>,
+  config: TConfig,
+  deviceId: string,
+  seats: readonly Seat[],
+  state: TState,
+  seatId: string,
+  action: TAction,
+  now: number,
+  validateState?: (state: unknown) => EngineResult<TState>,
+): EngineResult<TState> {
+  let committedState: TState | undefined;
+  const transport = new LocalTransport(
+    engine,
+    config,
+    () => 0,
+    deviceId,
+    seats,
+    state,
+    nextState => {
+      committedState = nextState;
+    },
+    validateState,
+  );
+
+  const dispatched = transport.dispatch(seatId, action, now);
+  if (!dispatched.ok) return { ok: false, error: dispatched.error };
+  if (committedState === undefined) {
+    return {
+      ok: false,
+      error: {
+        code: "invalid-state",
+        message: "The local transport accepted an action without committing a snapshot.",
+      },
+    };
+  }
+
+  return cloneGameValue(committedState);
+}

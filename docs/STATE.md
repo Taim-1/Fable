@@ -36,7 +36,7 @@
 - Eight game IDs are currently in the catalog; Imposter Draw is not yet registered.
 - GameEngine, EngineResult, EngineContext, RandomSource, Seat, GameViewer, and GameTransport abstractions exist.
 - LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field. It is currently wired into the active Mafia Pass & Play route; the seven StandardGameSession game flows still invoke their pure engines through per-game session-adapter functions rather than a persistent GameTransport instance.
-- Word Chain's UI now delegates validation, turn ownership, state transitions, and view projection to its pure engine.
+- Word Chain's UI delegates validation, turn ownership, state transitions, and view projection to its pure engine. Accepted Pass & Play actions now cross the shared LocalTransport authorization/clone/commit boundary through a snapshot migration bridge; the session checkpoint remains the durable snapshot between renders.
 - Word Chain engine state is persisted through useSessionState; old accepted-word-list checkpoints can be replayed and restored.
 - Most Likely To now delegates vote authorization, ballot acceptance, turn rotation, tie handling, and winner selection to its pure engine.
 - Most Likely To's viewer projection never exposes individual ballots; it exposes only turn metadata, vote count, and final outcome.
@@ -68,6 +68,7 @@
 - Added Seat and GameViewer contracts with device-scoped seat validation.
 - Added viewer-scoped GameTransport and LocalTransport for Pass & Play, plus a test-only DevTransport with device-scoped endpoints over one authoritative state.
 - Added LocalTransport and DevTransport tests for seat authorization, viewer projection, action rejection, timestamps, revision notifications, state isolation, and subscriber behavior.
+- Added a typed snapshot-action bridge for incremental Pass & Play migration. Word Chain now dispatches accepted actions through LocalTransport; tests verify accepted commits, unauthorized actions, rejected transitions, and preservation of the caller's saved snapshot.
 - Migrated Word Chain as the first game: StandardGameSession delegates word submissions to the pure engine through a small session adapter.
 - Added legacy Word Chain checkpoint restoration by replaying the previously accepted word history.
 - Added integration coverage for a valid UI turn, next-player handoff, persisted engine state, and existing wrong-letter/duplicate round-ending rules.
@@ -139,7 +140,7 @@
 - Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
 ## Known issues and remaining work
 
-1. Phase 1 is not formally closed yet: `StandardGameSession.tsx` remains a large shared UI/session orchestrator, and only Mafia currently consumes a persistent LocalTransport instance. Continue the gradual game-by-game extraction and bring the other seven engine-backed session flows behind the same transport boundary without changing their visible behavior.
+1. Phase 1 is not formally closed yet: `StandardGameSession.tsx` remains a large shared UI/session orchestrator. Mafia uses a session-owned LocalTransport; Word Chain now uses the shared LocalTransport snapshot bridge for every accepted action. Migrate the remaining six StandardGameSession game flows through the same boundary, then continue extracting game-specific presentation and orchestration without changing visible behavior.
 2. Connect the host/client coordinators to the Local Wi-Fi game flow through a room transport factory. Keep Pass & Play on LocalTransport and use one AuthoritativeTransport instance per LAN room.
 3. Define and implement authenticated room pairing, connection-to-device/seat binding, room membership lifecycle, handshake/version negotiation, rate limits, timeouts and channel backpressure. Current connectPeer registration assumes a trusted native adapter has already authenticated the peer.
 4. Implement native Android Kotlin host/join sockets and NSD discovery, plus the iOS Swift host/join adapter with Network framework and Bonjour. Add the required Local Network / Android permission declarations.

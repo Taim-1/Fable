@@ -87,7 +87,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage uses localStorage with native Preferences mirroring and additional IndexedDB support.
 - The initial GameEngine and LocalTransport contracts now exist.
-- Word Chain now uses its pure engine from the existing StandardGameSession UI, with engine state saved through the existing session checkpoint mechanism.
+- Word Chain now uses its pure engine from the existing StandardGameSession UI, with engine state saved through the existing session checkpoint mechanism. During the incremental migration, accepted Pass & Play actions pass through a LocalTransport snapshot bridge so seat authorization, reducer invocation, cloning, and commit notifications share the same transport boundary. This bridge is not a LAN implementation.
 - Word Chain's old UI-only rules dependency has been removed from its session feature interface.
 - Most Likely To now uses its pure engine for vote authorization, ballot recording, turn rotation, tie resolution, and winner selection. Its viewer projection exposes the vote count and final outcome but never individual ballots.
 - Most Likely To restores its previous index-based vote checkpoint through a compatibility adapter.

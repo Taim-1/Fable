@@ -425,6 +425,28 @@ describe('FABLE game flows — start to a round result', () => {
     expect(screen.getAllByRole('heading', { name: copy.mafia }).length).toBeGreaterThan(0);
   });
 
+  it('migrates a saved legacy Mafia result into the engine and clears the legacy phase when replaying', async () => {
+    const prefix = 'fable.v1.session-state.flow-mafia.mafia.';
+    const save = (key: string, value: unknown) => localStorage.setItem(prefix + key, JSON.stringify({ schema: 1, value }));
+    save('phase', 'result');
+    save('role-seed', 187654321);
+    save('winner', 'town');
+    save('award-claimed', true);
+
+    renderSession('mafia', makePlayers(5));
+    expect(await screen.findByRole('button', { name: /Continue with score/ })).toBeTruthy();
+    await clickButton(copy.continueWithScore);
+    await clickButton(copy.repeatCurrentGame);
+
+    expect(await screen.findByRole('button', { name: /^Start game/ })).toBeTruthy();
+    await waitFor(() => {
+      const legacyPhase = JSON.parse(localStorage.getItem(prefix + 'phase') ?? 'null') as { value?: string } | null;
+      const engineCheckpoint = JSON.parse(localStorage.getItem(prefix + 'engine-state') ?? 'null') as { value?: unknown } | null;
+      expect(legacyPhase?.value).toBe('intro');
+      expect(engineCheckpoint?.value).toBeNull();
+    });
+  });
+
   it('keeps Good Leader reveal and individual ballots private while applying the three-vote weight', async () => {
     const players = makePlayers(5);
     const { container } = renderSession('mafia', players);

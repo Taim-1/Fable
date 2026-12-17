@@ -98,7 +98,7 @@ describe('WhoAmISessionPanels', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /Submit/ })).toBeDisabled();
+    expect((screen.getByRole('button', { name: /Submit/ }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Submit/ }));
     expect(onSubmit).not.toHaveBeenCalled();
   });

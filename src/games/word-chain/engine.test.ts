@@ -99,6 +99,22 @@ describe("Word Chain engine", () => {
     });
   });
 
+  it("rejects a forged current seat with a mismatched player identity", () => {
+    const state = initialize(makeSeats(2));
+    const result = wordChainEngine.reduce(state, {
+      type: "submit-word",
+      word: "elephant",
+    }, {
+      seat: { ...state.seats[0]!, playerId: "another-player" },
+      now: 100,
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: "not-authorized" },
+    });
+  });
+
   it("keeps recoverable formatting errors from consuming a turn", () => {
     const state = initialize(makeSeats(2));
     const result = wordChainEngine.reduce(state, {
@@ -186,18 +202,69 @@ describe("Word Chain engine", () => {
     expect(restoredResult).toEqual(originalResult);
   });
 
-  it("projects the active turn only to the selected seat on a shared device", () => {
-    const seats = makeSeats(2);
+  it("projects the active turn only to the correctly assigned device and seat", () => {
+    const seats = [
+      { id: "seat-1", playerId: "player-1", deviceId: "device-1" },
+      { id: "seat-2", playerId: "player-2", deviceId: "device-2" },
+    ];
     const state = initialize(seats);
-    const viewer = {
+    const ownerViewer = {
       ...createViewerForDevice(seats, "device-1"),
       activeSeatId: "seat-1",
     };
+    const forgedViewer = {
+      deviceId: "device-2",
+      seatIds: ["seat-2"],
+      activeSeatId: "seat-1",
+    };
+    const unassignedViewer = {
+      deviceId: "device-1",
+      seatIds: [],
+      activeSeatId: "seat-1",
+    };
 
-    expect(wordChainEngine.view(state, viewer)).toMatchObject({
+    expect(wordChainEngine.view(state, ownerViewer)).toMatchObject({
       currentSeatId: "seat-1",
       isYourTurn: true,
       words: ["apple"],
     });
+    expect(wordChainEngine.view(state, forgedViewer).isYourTurn).toBe(false);
+    expect(wordChainEngine.view(state, unassignedViewer).isYourTurn).toBe(false);
+  });
+
+  it("rejects malformed and inconsistent restored states", () => {
+    const state = initialize(makeSeats(2));
+    expect(wordChainEngine.reduce(
+      { ...state, currentSeatIndex: 3 },
+      { type: "submit-word", word: "elephant" },
+      { seat: state.seats[0]!, now: 100 },
+    )).toMatchObject({ ok: false, error: { code: "invalid-state" } });
+
+    expect(wordChainEngine.reduce(
+      { ...state, words: ["apple", "APPLE"] },
+      { type: "submit-word", word: "elephant" },
+      { seat: state.seats[0]!, now: 100 },
+    )).toMatchObject({ ok: false, error: { code: "invalid-state" } });
+  });
+
+  it("rejects actions after the round has ended", () => {
+    const state = initialize(makeSeats(2));
+    const ended = wordChainEngine.reduce(state, {
+      type: "submit-word",
+      word: "house",
+    }, {
+      seat: state.seats[0]!,
+      now: 100,
+    });
+    expect(ended.ok).toBe(true);
+    if (!ended.ok) return;
+
+    expect(wordChainEngine.reduce(ended.value, {
+      type: "submit-word",
+      word: "elephant",
+    }, {
+      seat: ended.value.seats[0]!,
+      now: 200,
+    })).toMatchObject({ ok: false, error: { code: "conflict" } });
   });
 });

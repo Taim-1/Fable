@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cloneGameValue } from "@/core/game-engine";
-import type { Seat } from "@/core/seat";
+import { createViewerForDevice, type Seat } from "@/core/seat";
 import { charadesEngine, type CharadesState } from "./engine";
 
 function makeSeats(count: number, deviceId = "device-1"): Seat[] {
@@ -103,6 +103,24 @@ describe("Charades engine", () => {
       ok: false,
       error: { code: "conflict" },
     });
+  });
+
+  it("projects one active-player streak without exposing the per-player streak map", () => {
+    const seats = makeSeats(3);
+    const state = initialize(seats, {
+      "player-1": 5,
+      "player-2": 11,
+      "player-3": 2,
+    });
+    const viewer = {
+      ...createViewerForDevice(seats, "device-1"),
+      activeSeatId: "seat-1",
+    };
+    const view = charadesEngine.view(state, viewer);
+
+    expect(view.currentStreak).toBe(5);
+    expect(view).not.toHaveProperty("streaks");
+    expect(JSON.stringify(view)).not.toContain('"player-2":11');
   });
 
   it("restores identically after JSON cloning", () => {

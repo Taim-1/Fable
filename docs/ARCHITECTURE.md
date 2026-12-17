@@ -73,7 +73,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 3. Migrate one game at a time. Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, Draw & Guess, and Outside the Story now use pure engines. Their existing session UI delegates validation, ballots, timed scoring, team scoring, private handoffs, question flow, artist selection, drawing phases, outsider selection, vote resolution, scoring and final guessing to those engines.
 4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, Charades restores its previous player index, round score, and per-player streaks, Guess the Word restores its two team totals and active player index, Who Am I? restores its selected identity, completed private handoffs, question count, active question, response, and final score, Draw & Guess restores its selected artist and drawing/review/result phase, and Outside the Story replays its outsider index, completed private handoffs, ballot list, vote index, final guess and score. Drawing snapshots and Outside category/content selection remain in session UI state. Compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
-6. Migrate Mafia only after the permission model is covered by tests.
+6. Migrate Mafia after the permission model is covered by tests. **Completed:** the active Mafia route now uses the pure Mafia engine, viewer-scoped projections, legacy checkpoint restoration, and LocalTransport for Pass & Play.
 7. Add Imposter Draw as a new engine using vector strokes.
 8. Add native Android and iOS LAN adapters against the same protocol; validate host/client in both OS directions.
 
@@ -82,7 +82,8 @@ The Android and iOS host implementations must be tested in both directions. The 
 - React 18, TypeScript 5.7, Vite 5, Capacitor 6.
 - Eight existing games; Imposter Draw is not yet in the catalog.
 - GameSession is already a lazy-loading router.
-- StandardGameSession continues to orchestrate shared UI and session-only state; MafiaEngineSession is now the active Mafia route and delegates game rules and transitions to the pure Mafia engine.
+- GameSession is a lazy-loading router with a separate entry module for each of the eight existing games. StandardGameSession remains the shared UI/session orchestrator for seven games; its full visual/interaction decomposition into smaller game-specific presentation modules is still a follow-up within the gradual migration.
+- MafiaEngineSession is the active Mafia route and delegates game rules and transitions to the pure Mafia engine.
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage uses localStorage with native Preferences mirroring and additional IndexedDB support.
 - The initial GameEngine and LocalTransport contracts now exist.
@@ -131,4 +132,4 @@ Legacy MafiaSession.tsx remains as a reference implementation, but it is no long
 
 The viewer projection distinguishes the active Pass & Play seat, unrelated viewers and the explicitly assigned external moderator. Private roles, Detective results, action targets and ballots are projected only to the appropriate active seat or moderator context. In External Moderator mode, the console is omitted during private voting and elimination-ability stages. Each daytime voter gets a private handoff; the moderator sees neither individual targets nor ballot progress. Once the final ballot and any chained elimination ability are complete, the phone must be returned before the aggregate result or endgame role list is exposed.
 
-The current session dispatches actions through its adapter directly; it is not yet wired through LocalTransport or a LAN GameTransport. DevTransport verifies device-scoped projections, Android/iOS host-direction swaps, private night-target handoffs, and External Moderator projections across simulated endpoints. It does not simulate physical network traffic. Before Local Wi-Fi is enabled for Mafia, expand it to full-match scenarios and then wire the session to GameTransport.
+The active session creates a LocalTransport for Pass & Play, dispatches typed MafiaAction commands through it, and renders the viewer-scoped MafiaView returned by that transport. This is still a one-device implementation; the room host/client coordinators and native LAN channels are not connected to the active Local Wi-Fi route. DevTransport verifies device-scoped projections, Android/iOS host-direction swaps, private night-target handoffs, and External Moderator projections across simulated endpoints. It does not simulate physical network traffic.

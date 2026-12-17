@@ -1,7 +1,7 @@
 import type { Language } from "@/domain/types";
 import type { EngineContext, EngineError, EngineResult, GameEngine, RandomSource } from "@/core/game-engine";
 import type { GameViewer, Seat } from "@/core/seat";
-import { validateSeatAssignments } from "@/core/seat";
+import { isViewerAuthorized, validateSeatAssignments } from "@/core/seat";
 import { isRetryableChainInput, normalizeChainWord, validateNextWord } from "./rules";
 
 export interface WordChainConfig {
@@ -49,9 +49,52 @@ function failure(
 
 function isValidFirstWord(value: string, language: Language): boolean {
   const trimmed = value.trim();
-  if (!trimmed || /\s/u.test(trimmed)) return false;
+  if (!trimmed || /\\s/u.test(trimmed)) return false;
   const normalized = normalizeChainWord(trimmed, language);
-  return !!normalized && /^\p{L}+$/u.test(normalized);
+  return !!normalized && /^\\p{L}+$/u.test(normalized);
+}
+
+function isConsistentState(state: WordChainState): boolean {
+  if (
+    !state ||
+    typeof state !== "object" ||
+    state.schema !== 1 ||
+    state.gameId !== "word-chain" ||
+    !["ar", "en", "fr", "es"].includes(state.language) ||
+    !Array.isArray(state.seats) ||
+    state.seats.length < 2 ||
+    state.seats.length > 18 ||
+    !Array.isArray(state.words) ||
+    state.words.length === 0 ||
+    !Number.isSafeInteger(state.currentSeatIndex) ||
+    state.currentSeatIndex < 0 ||
+    state.currentSeatIndex >= state.seats.length ||
+    !["playing", "ended"].includes(state.phase) ||
+    !(state.lastActionAt === null || (Number.isFinite(state.lastActionAt) && state.lastActionAt >= 0))
+  ) {
+    return false;
+  }
+
+  if (!validateSeatAssignments(state.seats).ok) return false;
+
+  const normalizedWords = new Set<string>();
+  for (const word of state.words) {
+    if (typeof word !== "string" || !isValidFirstWord(word, state.language)) return false;
+    const normalized = normalizeChainWord(word, state.language);
+    if (!normalized || normalizedWords.has(normalized)) return false;
+    normalizedWords.add(normalized);
+  }
+
+  if (state.phase === "playing") {
+    return state.endedBySeatId === null && state.endReason === null;
+  }
+
+  const currentSeat = state.seats[state.currentSeatIndex];
+  return (
+    (state.endReason === "wrong-letter" || state.endReason === "duplicate") &&
+    currentSeat !== undefined &&
+    state.endedBySeatId === currentSeat.id
+  );
 }
 
 export const wordChainEngine: GameEngine<
@@ -96,18 +139,34 @@ export const wordChainEngine: GameEngine<
     action: WordChainAction,
     context: EngineContext,
   ): EngineResult<WordChainState> {
-    if (!state || state.schema !== 1 || state.gameId !== "word-chain" || state.phase !== "playing") {
-      return failure("invalid-state", "Word Chain is not in a playable state.");
+    if (!isConsistentState(state)) {
+      return failure("invalid-state", "The saved Word Chain state is not valid.");
+    }
+    if (state.phase !== "playing") {
+      return failure("conflict", "Word Chain has already ended.");
     }
     if (!action || action.type !== "submit-word" || typeof action.word !== "string") {
       return failure("invalid-action", "A word submission is required.");
     }
-    if (!Number.isFinite(context.now) || context.now < 0) {
-      return failure("invalid-action", "The authoritative action time is invalid.");
+    if (
+      !context ||
+      !context.seat ||
+      typeof context.seat.id !== "string" ||
+      typeof context.seat.playerId !== "string" ||
+      typeof context.seat.deviceId !== "string" ||
+      !Number.isFinite(context.now) ||
+      context.now < 0
+    ) {
+      return failure("invalid-action", "The authoritative action context is invalid.");
     }
 
     const currentSeat = state.seats[state.currentSeatIndex];
-    if (!currentSeat || currentSeat.id !== context.seat.id || currentSeat.deviceId !== context.seat.deviceId) {
+    if (
+      !currentSeat ||
+      currentSeat.id !== context.seat.id ||
+      currentSeat.playerId !== context.seat.playerId ||
+      currentSeat.deviceId !== context.seat.deviceId
+    ) {
       return failure("not-authorized", "This seat does not own the current turn.");
     }
 
@@ -123,36 +182,43 @@ export const wordChainEngine: GameEngine<
     }
 
     if (validation === "wrong-letter" || validation === "duplicate") {
-      return {
-        ok: true,
-        value: {
-          ...state,
-          phase: "ended",
-          endedBySeatId: currentSeat.id,
-          endReason: validation,
-          lastActionAt: context.now,
-        },
+      const ended: WordChainState = {
+        ...state,
+        phase: "ended",
+        endedBySeatId: currentSeat.id,
+        endReason: validation,
+        lastActionAt: context.now,
       };
+      return isConsistentState(ended)
+        ? { ok: true, value: ended }
+        : failure("invalid-state", "The Word Chain result could not be recorded safely.");
     }
 
-    return {
-      ok: true,
-      value: {
-        ...state,
-        words: [...state.words, action.word.trim()],
-        currentSeatIndex: (state.currentSeatIndex + 1) % state.seats.length,
-        lastActionAt: context.now,
-      },
+    const nextState: WordChainState = {
+      ...state,
+      words: [...state.words, action.word.trim()],
+      currentSeatIndex: (state.currentSeatIndex + 1) % state.seats.length,
+      lastActionAt: context.now,
     };
+    return isConsistentState(nextState)
+      ? { ok: true, value: nextState }
+      : failure("invalid-state", "The Word Chain entry could not be recorded safely.");
   },
 
   view(state: WordChainState, viewer: GameViewer): WordChainView {
     const currentSeat = state.seats[state.currentSeatIndex];
+    const isCurrentViewer = Boolean(
+      currentSeat &&
+      viewer &&
+      isViewerAuthorized(viewer, state.seats, currentSeat.deviceId) &&
+      viewer.activeSeatId === currentSeat.id,
+    );
+
     return {
       phase: state.phase,
       words: [...state.words],
       currentSeatId: currentSeat?.id ?? null,
-      isYourTurn: !!currentSeat && viewer.activeSeatId === currentSeat.id,
+      isYourTurn: isCurrentViewer && state.phase === "playing",
       endReason: state.endReason,
       endedBySeatId: state.endedBySeatId,
     };

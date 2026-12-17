@@ -1,7 +1,9 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
 import {
+  validateWordState,
   wordEngine,
   type WordState,
   type WordTurnOutcome,
@@ -79,14 +81,32 @@ export function startWordRound(
   firstPlayerId: string,
   now: number,
 ): EngineResult<WordState> {
-  const firstSeat = state.seats[0];
+  const validated = validateWordState(state);
+  if (!validated.ok) return validated;
+  const session = validated.value;
+  const firstSeat = session.seats[0];
   if (!firstSeat || firstSeat.playerId !== firstPlayerId) {
     return {
       ok: false,
       error: { code: "not-authorized", message: "The first player seat must start the Guess the Word round." },
     };
   }
-  return wordEngine.reduce(state, { type: "start-round" }, { seat: firstSeat, now });
+  return dispatchLocalSnapshotAction(
+    wordEngine,
+    {
+      seats: session.seats,
+      initialTeamScores: session.teamScores,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    firstSeat.id,
+    { type: "start-round" },
+    now,
+    validateWordState,
+  );
 }
 
 export function resolveWordTurn(
@@ -95,14 +115,32 @@ export function resolveWordTurn(
   outcome: Exclude<WordTurnOutcome, "legacy">,
   now: number,
 ): EngineResult<WordState> {
-  const seat = state?.seats?.[state.currentSeatIndex];
+  const validated = validateWordState(state);
+  if (!validated.ok) return validated;
+  const session = validated.value;
+  const seat = session.seats[session.currentSeatIndex];
   if (!seat || seat.playerId !== playerId) {
     return {
       ok: false,
       error: { code: "not-authorized", message: "This player does not own the current Guess the Word turn." },
     };
   }
-  return wordEngine.reduce(state, { type: "resolve-turn", outcome }, { seat, now });
+  return dispatchLocalSnapshotAction(
+    wordEngine,
+    {
+      seats: session.seats,
+      initialTeamScores: session.teamScores,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    seat.id,
+    { type: "resolve-turn", outcome },
+    now,
+    validateWordState,
+  );
 }
 
 export function advanceWordTurn(
@@ -110,22 +148,57 @@ export function advanceWordTurn(
   playerId: string,
   now: number,
 ): EngineResult<WordState> {
-  const seat = state?.seats?.[state.currentSeatIndex];
+  const validated = validateWordState(state);
+  if (!validated.ok) return validated;
+  const session = validated.value;
+  const seat = session.seats[session.currentSeatIndex];
   if (!seat || seat.playerId !== playerId) {
     return {
       ok: false,
       error: { code: "not-authorized", message: "This player does not own the current Guess the Word turn." },
     };
   }
-  return wordEngine.reduce(state, { type: "advance-turn" }, { seat, now });
+  return dispatchLocalSnapshotAction(
+    wordEngine,
+    {
+      seats: session.seats,
+      initialTeamScores: session.teamScores,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    seat.id,
+    { type: "advance-turn" },
+    now,
+    validateWordState,
+  );
 }
 
-export function getWordSessionView(state: WordState): WordView {
-  const activeSeat = state.seats[state.currentSeatIndex]!;
+/** Project team scores and active-turn metadata through LocalTransport. */
+export function getWordSessionView(state: WordState): EngineResult<WordView> {
+  const validated = validateWordState(state);
+  if (!validated.ok) return validated;
+  const session = validated.value;
+  const activeSeat = session.seats[session.currentSeatIndex]!;
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
+    seatIds: session.seats.map(seat => seat.id),
     activeSeatId: activeSeat.id,
   };
-  return wordEngine.view(state, viewer);
+  return getLocalSnapshotView(
+    wordEngine,
+    {
+      seats: session.seats,
+      initialTeamScores: session.teamScores,
+      currentSeatIndex: session.currentSeatIndex,
+      initialPhase: session.phase,
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateWordState,
+  );
 }

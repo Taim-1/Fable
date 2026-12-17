@@ -377,10 +377,15 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    if(restored.ok){
     const transition=resolveWordTurn(restored.value,currentPlayer.id,'timeout',Date.now());
     if(transition.ok){
-     const view=getWordSessionView(transition.value);
-     setWordEngineState(transition.value);
-     setScores(view.teamScores);
-     setScore(view.teamScores[0]+view.teamScores[1]);
+     const projected=getWordSessionView(transition.value);
+     if(!projected.ok){
+      setError(copy.result);
+     }else{
+      const view=projected.value;
+      setWordEngineState(transition.value);
+      setScores(view.teamScores);
+      setScore(view.teamScores[0]+view.teamScores[1]);
+     }
     }else{
      setError(copy.result);
     }
@@ -476,7 +481,14 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setPhase('result');
     return;
    }
-   const view=getWordSessionView(transition.value);
+   const projected=getWordSessionView(transition.value);
+   if(!projected.ok){
+    setError(copy.choose);
+    setResult(copy.choose);
+    setPhase('result');
+    return;
+   }
+   const view=projected.value;
    setWordEngineState(transition.value);
    setScores(view.teamScores);
    setScore(view.teamScores[0]+view.teamScores[1]);
@@ -832,7 +844,12 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setError(copy.result);
     return;
    }
-   const view=getWordSessionView(transition.value);
+   const projected=getWordSessionView(transition.value);
+   if(!projected.ok){
+    setError(copy.result);
+    return;
+   }
+   const view=projected.value;
    setWordEngineState(transition.value);
    setScores(view.teamScores);
    setScore(view.teamScores[0]+view.teamScores[1]);
@@ -894,7 +911,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
      if(!restored.ok)throw new Error('The saved Guess the Word state is invalid.');
      const transition=advanceWordTurn(restored.value,currentPlayer.id,Date.now());
      if(!transition.ok)throw new Error(transition.error.message);
-     const view=getWordSessionView(transition.value);
+     const projected=getWordSessionView(transition.value);
+     if(!projected.ok)throw new Error(projected.error.message);
+     const view=projected.value;
      setWordEngineState(transition.value);
      setScores(view.teamScores);
      setScore(view.teamScores[0]+view.teamScores[1]);

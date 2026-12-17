@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
+import type { WordState, WordView } from "./engine";
 import {
   advanceWordTurn,
   createWordSession,
@@ -8,6 +9,12 @@ import {
   restoreWordSession,
   startWordRound,
 } from "./session-adapter";
+
+function readWordSessionView(state: WordState): WordView {
+  const projected = getWordSessionView(state);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 function makePlayers(count: number): Pick<Player, "id">[] {
   return Array.from({ length: count }, (_, index) => ({ id: "player-" + (index + 1) }));
@@ -21,10 +28,26 @@ describe("Guess the Word session adapter", () => {
       value: { phase: "ready", currentSeatIndex: 0, teamScores: [2, 5] },
     });
     if (!created.ok) return;
-    expect(getWordSessionView(created.value)).toMatchObject({
+    expect(readWordSessionView(created.value)).toMatchObject({
       currentSeatId: "player-1",
       currentTeamIndex: 0,
       teamScores: [2, 5],
+    });
+  });
+
+  it("rejects a corrupted state before projecting a view", () => {
+    expect(getWordSessionView({
+      schema: 1,
+      gameId: "word",
+      seats: [],
+      currentSeatIndex: 0,
+      phase: "ready",
+      teamScores: [0, 0],
+      lastTurnResult: null,
+      lastActionAt: null,
+    } as unknown as WordState)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
     });
   });
 
@@ -35,7 +58,7 @@ describe("Guess the Word session adapter", () => {
       value: { phase: "playing", currentSeatIndex: 2, teamScores: [3, 4] },
     });
     if (!restored.ok) return;
-    expect(getWordSessionView(restored.value)).toMatchObject({
+    expect(readWordSessionView(restored.value)).toMatchObject({
       currentSeatId: "player-3",
       currentTeamIndex: 0,
       teamScores: [3, 4],

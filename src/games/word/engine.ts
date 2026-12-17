@@ -93,6 +93,13 @@ function isConsistentState(state: WordState): boolean {
     state.lastTurnResult !== null;
 }
 
+export function validateWordState(state: unknown): EngineResult<WordState> {
+  if (!isConsistentState(state as WordState)) {
+    return failure("invalid-state", "The saved Guess the Word state is not valid.");
+  }
+  return { ok: true, value: state as WordState };
+}
+
 export const wordEngine: GameEngine<
   WordConfig,
   WordState,

@@ -72,11 +72,12 @@ export class DevTransport<
   }
 
   createEndpoint(deviceId: string): GameTransport<TAction, TViewer, TView> {
+    const transport = this;
     const assignedSeats = [...this.seats.values()].filter(seat => seat.deviceId === deviceId);
 
     return {
       get revision(): number {
-        return this.#readRevision();
+        return transport.#revision;
       },
 
       getView: (viewer: TViewer): EngineResult<TView> => {
@@ -174,7 +175,4 @@ export class DevTransport<
     };
   }
 
-  #readRevision(): number {
-    return this.#revision;
-  }
 }

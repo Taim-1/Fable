@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { serializeGameState } from "@/core/game-engine";
+import { createViewerForDevice } from "@/core/seat";
 import type { GameViewer, Seat } from "@/core/seat";
+import { DevTransport } from "@/core/dev-transport";
 import { mafiaEngine, type MafiaAction, type MafiaState } from "./engine";
 import { defaultMafiaRoleCounts, NO_ELIMINATION_TARGET, type MafiaRoleCounts } from "./rules";
 
@@ -100,6 +102,77 @@ describe("Mafia pure engine", () => {
     expect(roomAct(external, { type: "start-match" })).toMatchObject({ ok: true, value: { phase: "moderator-setup" } });
     expect(mafiaEngine.reduce(external, { type: "continue-moderator-setup" }, { seat: external.seats[0]!, now: 1 }))
       .toMatchObject({ ok: false, error: { code: "not-authorized" } });
+  });
+
+  it("supports private Mafia role handoffs when Android and iOS swap host and joining roles", () => {
+    for (const hostDeviceId of ["android-device", "ios-device"] as const) {
+      const joiningDeviceId = hostDeviceId === "android-device" ? "ios-device" : "android-device";
+      const players = makePlayers(5);
+      const distributedSeats = makeSeats(players.length).map((seat, index) => ({
+        ...seat,
+        deviceId: index === 0 ? hostDeviceId : joiningDeviceId,
+      }));
+      const transport = new DevTransport(
+        mafiaEngine,
+        {
+          players,
+          seats: distributedSeats,
+          moderatorMode: "pass" as const,
+          roleCounts: counts(),
+        },
+        () => 0.42,
+        distributedSeats,
+      );
+      const host = transport.createEndpoint(hostDeviceId);
+      const joining = transport.createEndpoint(joiningDeviceId);
+      const hostSeat = distributedSeats[0]!;
+      const joiningSeat = distributedSeats[1]!;
+      const hostViewer = createViewerForDevice(distributedSeats, hostDeviceId, hostSeat.id);
+      const joiningViewer = createViewerForDevice(distributedSeats, joiningDeviceId, joiningSeat.id);
+      expect(host.dispatch(hostSeat.id, { type: "start-match" }, 10).ok).toBe(true);
+      expect(host.getView(hostViewer)).toMatchObject({
+        ok: true,
+        value: { phase: "role-handoff", currentActorId: hostSeat.playerId },
+      });
+      expect(joining.getView(joiningViewer)).toMatchObject({
+        ok: true,
+        value: {
+          phase: "waiting-role",
+          currentActorId: null,
+          privateRole: null,
+          privateMafiaTeammateIds: [],
+        },
+      });
+
+      expect(host.dispatch(hostSeat.id, { type: "reveal-role" }, 11).ok).toBe(true);
+      expect(host.dispatch(hostSeat.id, { type: "confirm-role" }, 12).ok).toBe(true);
+      const privateHostView = host.getView(hostViewer);
+      expect(privateHostView).toMatchObject({ ok: true, value: { phase: "role-card" } });
+      if (!privateHostView.ok) throw new Error(privateHostView.error.message);
+      expect(privateHostView.value.privateRole).toBeTruthy();
+
+      expect(joining.getView(joiningViewer)).toMatchObject({
+        ok: true,
+        value: { phase: "waiting-role", privateRole: null, privateMafiaTeammateIds: [] },
+      });
+      expect(host.dispatch(hostSeat.id, { type: "advance-role-card" }, 13).ok).toBe(true);
+
+      expect(joining.getView(joiningViewer)).toMatchObject({
+        ok: true,
+        value: { phase: "role-handoff", currentActorId: joiningSeat.playerId },
+      });
+      expect(host.dispatch(joiningSeat.id, { type: "reveal-role" }, 14).ok).toBe(false);
+      expect(joining.dispatch(joiningSeat.id, { type: "reveal-role" }, 15).ok).toBe(true);
+      expect(joining.dispatch(joiningSeat.id, { type: "confirm-role" }, 16).ok).toBe(true);
+      const privateJoiningView = joining.getView(joiningViewer);
+      expect(privateJoiningView).toMatchObject({ ok: true, value: { phase: "role-card" } });
+      if (!privateJoiningView.ok) throw new Error(privateJoiningView.error.message);
+      expect(privateJoiningView.value.privateRole).toBeTruthy();
+      expect(host.getView(hostViewer)).toMatchObject({
+        ok: true,
+        value: { phase: "waiting-role", currentActorId: null, privateRole: null },
+      });
+    }
   });
 
   it("reveals role cards only to the active player", () => {

@@ -1,1 +1,1 @@
-export { MafiaSession as default } from '../MafiaSession';
+export { MafiaEngineSession as default } from '../MafiaEngineSession';

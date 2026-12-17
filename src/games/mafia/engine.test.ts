@@ -187,6 +187,100 @@ describe("Mafia pure engine", () => {
     }
   });
 
+  it("keeps night targets private when Mafia and Doctor act on different simulated devices", () => {
+    for (const hostDeviceId of ["android-device", "ios-device"] as const) {
+      const joiningDeviceId = hostDeviceId === "android-device" ? "ios-device" : "android-device";
+      const players = makePlayers(6);
+      const roleCounts = counts({ doctors: 1 });
+      const distributedSeats = makeSeats(players.length).map((seat, index) => ({
+        ...seat,
+        deviceId: index === 0 ? hostDeviceId : joiningDeviceId,
+      }));
+      const expected = mafiaEngine.init({
+        players,
+        seats: distributedSeats,
+        moderatorMode: "pass",
+        roleCounts,
+      }, () => 0.37);
+      if (!expected.ok) throw new Error(expected.error.message);
+      const bossId = expected.value.assignments.find(item => item.role === "mafia-boss")!.playerId;
+      const doctorId = expected.value.assignments.find(item => item.role === "doctor")!.playerId;
+      const transport = new DevTransport(
+        mafiaEngine,
+        { players, seats: distributedSeats, moderatorMode: "pass" as const, roleCounts },
+        () => 0.37,
+        distributedSeats,
+      );
+      const host = transport.createEndpoint(hostDeviceId);
+      const joining = transport.createEndpoint(joiningDeviceId);
+      const endpointFor = (seat: Seat) => seat.deviceId === hostDeviceId ? host : joining;
+      const roomController = distributedSeats[0]!;
+
+      expect(host.dispatch(roomController.id, { type: "start-match" }, 100).ok).toBe(true);
+      for (let index = 0; index < distributedSeats.length; index += 1) {
+        const seat = distributedSeats[index]!;
+        const endpoint = endpointFor(seat);
+        expect(endpoint.dispatch(seat.id, { type: "reveal-role" }, 110 + index * 3).ok).toBe(true);
+        expect(endpoint.dispatch(seat.id, { type: "confirm-role" }, 111 + index * 3).ok).toBe(true);
+        expect(endpoint.dispatch(seat.id, { type: "advance-role-card" }, 112 + index * 3).ok).toBe(true);
+      }
+      expect(host.dispatch(roomController.id, { type: "begin-night" }, 200).ok).toBe(true);
+
+      const bossSeat = distributedSeats.find(seat => seat.playerId === bossId)!;
+      const bossEndpoint = endpointFor(bossSeat);
+      const bossViewer = createViewerForDevice(distributedSeats, bossSeat.deviceId, bossSeat.id);
+      expect(bossEndpoint.getView(bossViewer)).toMatchObject({
+        ok: true,
+        value: { phase: "mafia-handoff", currentActorId: bossId },
+      });
+
+      const nonBossSeat = distributedSeats.find(seat => seat.deviceId !== bossSeat.deviceId)!;
+      const nonBossEndpoint = endpointFor(nonBossSeat);
+      const nonBossViewer = createViewerForDevice(distributedSeats, nonBossSeat.deviceId, nonBossSeat.id);
+      expect(nonBossEndpoint.getView(nonBossViewer)).toMatchObject({
+        ok: true,
+        value: {
+          phase: "waiting-night",
+          currentActorId: null,
+          currentActorRole: null,
+          availableTargetIds: [],
+          moderator: null,
+        },
+      });
+
+      expect(bossEndpoint.dispatch(bossSeat.id, { type: "advance-handoff" }, 201).ok).toBe(true);
+      expect(bossEndpoint.dispatch(bossSeat.id, { type: "submit-mafia-kill", targetId: doctorId }, 202).ok).toBe(true);
+
+      const doctorSeat = distributedSeats.find(seat => seat.playerId === doctorId)!;
+      const doctorEndpoint = endpointFor(doctorSeat);
+      const doctorViewer = createViewerForDevice(distributedSeats, doctorSeat.deviceId, doctorSeat.id);
+      expect(doctorEndpoint.getView(doctorViewer)).toMatchObject({
+        ok: true,
+        value: { phase: "doctor-handoff", currentActorId: doctorId },
+      });
+
+      const observerSeat = distributedSeats.find(seat => seat.deviceId !== doctorSeat.deviceId)!;
+      const observerEndpoint = endpointFor(observerSeat);
+      const observerViewer = createViewerForDevice(distributedSeats, observerSeat.deviceId, observerSeat.id);
+      const observerProjection = observerEndpoint.getView(observerViewer);
+      expect(observerProjection).toMatchObject({
+        ok: true,
+        value: {
+          phase: "waiting-night",
+          currentActorId: null,
+          currentActorRole: null,
+          availableTargetIds: [],
+          moderator: null,
+          publicRoleAssignments: null,
+        },
+      });
+      if (observerProjection.ok) {
+        expect(observerProjection.value).not.toHaveProperty("mafiaTargetId");
+        expect(observerProjection.value).not.toHaveProperty("doctorTargetIds");
+      }
+    }
+  });
+
   it("reveals role cards only to the active player", () => {
     let state = must(roomAct(create(), { type: "start-match" }));
     state = must(act(state, { type: "reveal-role" }, "p1"));

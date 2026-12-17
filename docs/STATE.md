@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified application-code/test head: 8beb64d5c90f428661fe0a24dd1c9f80d19ea462. This includes the Word Chain authorization and restored-state validation hardening.
+- Latest verified application-code/test head: 1100b0db39001b61280e6c9bb908f51ae77f7f22. This includes Word Chain seat/viewer authorization hardening and the LocalTransport snapshot-action bridge.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -35,7 +35,7 @@
 - Storage includes localStorage, Capacitor Preferences mirroring, and IndexedDB support.
 - Eight game IDs are currently in the catalog; Imposter Draw is not yet registered.
 - GameEngine, EngineResult, EngineContext, RandomSource, Seat, GameViewer, and GameTransport abstractions exist.
-- LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field. It is currently wired into the active Mafia Pass & Play route; the seven StandardGameSession game flows still invoke their pure engines through per-game session-adapter functions rather than a persistent GameTransport instance.
+- LocalTransport is implemented for Pass & Play and keeps engine state in an ECMAScript private field. It is currently wired into the active Mafia Pass & Play route; the six remaining StandardGameSession game flows still invoke their pure engines through per-game session-adapter functions rather than a LocalTransport boundary.
 - Word Chain's UI delegates validation, turn ownership, state transitions, and view projection to its pure engine. Accepted Pass & Play actions now cross the shared LocalTransport authorization/clone/commit boundary through a snapshot migration bridge; the session checkpoint remains the durable snapshot between renders.
 - Word Chain engine state is persisted through useSessionState; old accepted-word-list checkpoints can be replayed and restored.
 - Most Likely To now delegates vote authorization, ballot acceptance, turn rotation, tie handling, and winner selection to its pure engine.
@@ -68,7 +68,7 @@
 - Added Seat and GameViewer contracts with device-scoped seat validation.
 - Added viewer-scoped GameTransport and LocalTransport for Pass & Play, plus a test-only DevTransport with device-scoped endpoints over one authoritative state.
 - Added LocalTransport and DevTransport tests for seat authorization, viewer projection, action rejection, timestamps, revision notifications, state isolation, and subscriber behavior.
-- Added a typed snapshot-action bridge for incremental Pass & Play migration. Word Chain now dispatches accepted actions through LocalTransport; tests verify accepted commits, unauthorized actions, rejected transitions, and preservation of the caller's saved snapshot.
+- Added a typed snapshot-action bridge for incremental Pass & Play migration. Word Chain now dispatches accepted actions through LocalTransport; tests verify accepted commits, unauthorized actions, rejected transitions, and preservation of the caller's saved snapshot. The bridge constructs an in-process transport around the current checkpoint per action and is explicitly transitional; it is not the final long-lived LAN transport.
 - Migrated Word Chain as the first game: StandardGameSession delegates word submissions to the pure engine through a small session adapter.
 - Added legacy Word Chain checkpoint restoration by replaying the previously accepted word history.
 - Added integration coverage for a valid UI turn, next-player handoff, persisted engine state, and existing wrong-letter/duplicate round-ending rules.
@@ -127,10 +127,10 @@
 
 ## Verification on current main
 
-- Latest verified application-code/test head: 8beb64d5c90f428661fe0a24dd1c9f80d19ea462.
-- Quality workflow run 50108407183 passed on that exact head: TypeScript passed; 74/74 test files and 641/641 tests passed; the partial offline word-library validator passed. The full production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
-- Responsive Visual QA run 50108407046 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50108407046/artifacts/17140569740
-- Android Debug QA run 50108406945 passed on the same head: web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection, and artifact upload all succeeded. Artifact: https://github.com/Taim-1/Fable/actions/runs/50108406945/artifacts/17142520305 (6,240,415 bytes). This is a QA/debug APK, not a Play Store release.
+- Latest verified application-code/test head: 1100b0db39001b61280e6c9bb908f51ae77f7f22.
+- Quality workflow run 50112248605 passed on that exact head: TypeScript passed; 74/74 test files and 644/644 tests passed; the partial offline word-library validator passed. The full production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
+- Responsive Visual QA run 50112248649 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50112248649/artifacts/17143127945
+- Android Debug QA run 50112248749 is still building the debug APK on this code head. Web asset verification and Capacitor synchronization succeeded; no APK artifact is claimed until Gradle build, inspection and upload complete.
 - Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, explicit snapshot recovery and cloned viewer isolation.
 - Host/client tests cover private initial snapshots, per-device update projections, seat/device authorization, duplicate receipts, out-of-order intents, stale revisions, resynchronization, retransmission, disconnect/reconnect, active-seat changes, channel send failures and a complete in-memory Host-to-Client exchange.
 - AuthoritativeTransport tests cover one shared engine state, Android/iOS seat dispatch, viewer-scoped private values, unauthorized projections, invalid actions/timestamps, cloned persistence callbacks and safe subscriber/persistence failures.

@@ -379,7 +379,7 @@ describe("Mafia pure engine", () => {
         expect(observerProjection).toMatchObject({
           ok: true,
           value: {
-            phase: "waiting-vote",
+            phase: "waiting-day",
             currentActorId: null,
             currentActorRole: null,
             voteProgress: 0,

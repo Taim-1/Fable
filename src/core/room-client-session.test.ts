@@ -8,7 +8,6 @@ import {
   ROOM_PROTOCOL_VERSION,
   parseRoomMessage,
   serializeRoomMessage,
-  type RoomWireMessage,
 } from "./room-protocol";
 
 type Action = { readonly type: "increment" } | { readonly type: "reject" };
@@ -128,21 +127,6 @@ function receipt(
     status,
     revision,
   };
-}
-
-function viewerFor(seat: Seat): GameViewer {
-  return {
-    deviceId: seat.deviceId,
-    seatIds: seats.filter(item => item.deviceId === seat.deviceId).map(item => item.id),
-    activeSeatId: seat.id,
-  };
-}
-
-function decode(serialized: string[]): RoomWireMessage<Action, View>[] {
-  return serialized.flatMap(value => {
-    const parsed = parseRoomMessage<Action, View>(value);
-    return parsed.ok ? [parsed.value] : [];
-  });
 }
 
 describe("RoomClientSession", () => {

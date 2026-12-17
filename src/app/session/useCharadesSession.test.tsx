@@ -43,19 +43,19 @@ function Harness({
       <output data-testid="player-index">{playerIndex}</output>
       <output data-testid="phase">{phase}</output>
       <output data-testid="error">{error}</output>
-      <output data-testid="streak">{session.streaks.p1 ?? 0}</output>
+      <output data-testid="streak">{session.streaks[players[playerIndex]?.id ?? ''] ?? 0}</output>
       <button type="button" onClick={() => {
         const created = session.initialize();
         if (created.ok) setPhase('playing');
         else setError(created.error.message);
       }}>Start</button>
       <button type="button" onClick={() => {
-        const result = session.resolveTurn('p1', 'correct', score, playerIndex, 'playing');
+        const result = session.resolveTurn(players[playerIndex]!.id, 'correct', score, playerIndex, 'playing');
         if (result.ok) setPhase('turn-result');
         else setError(result.error.message);
       }}>Correct</button>
       <button type="button" onClick={() => {
-        const result = session.advanceTurn('p1', score, playerIndex, 'turn-result');
+        const result = session.advanceTurn(players[playerIndex]!.id, score, playerIndex, 'turn-result');
         if (result.ok) setPhase('playing');
         else setError(result.error.message);
       }}>Next player</button>

@@ -17,6 +17,7 @@ import { WordChainPlayPanel, WordChainResultPanel } from '@/app/session/WordChai
 import { VoteHandoffPanel, VoteTargetPanel } from '@/app/session/VoteSessionPanels';
 import { OutsideDiscussionPanel, OutsiderGuessPanel } from '@/app/session/OutsideSessionPanels';
 import { PrivateRevealConfirmPanel, PrivateRevealPanel, SessionHandoffPanel, SessionIntroPanel } from '@/app/session/SessionFlowPanels';
+import { StandardResultPanel } from '@/app/session/StandardResultPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1288,20 +1289,20 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     onRestartNight={()=>{if(onResetTournament())onExit();}}
    />}
 
-   {phase==='result'&&<div className="session-card result-card">
-    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber} · FABLE</span><h2>{result||copy.result}</h2>
-    {game.id==='outside'&&<p>{copy.topic}: {challenge?.title[language]}</p>}
-    {game.id==='most-likely'&&<p>{challenge?.prompt[language]}</p>}
-    {game.id==='draw'&&drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
-    <div className="score-strip"><span>{copy.score}</span><strong>{score}</strong></div>
-    {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions
-     language={language}
-     onRepeatGame={()=>void drawNext(true)}
-     onChangeGame={onExit}
-     onRestartNight={()=>{if(onResetTournament())onExit();}}
-    />
-   </div>}
+   {phase==='result'&&<StandardResultPanel
+    language={language}
+    eyebrow={copy.result+' · '+copy.round+' '+roundNumber+' · FABLE'}
+    heading={result||copy.result}
+    subtitle={game.id==='outside'?(copy.topic+': '+(challenge?.title[language]??'')):game.id==='most-likely'?(challenge?.prompt[language]??''):undefined}
+    drawingPreview={game.id==='draw'?drawingData:null}
+    drawingAlt={copy.draw}
+    scoreLabel={copy.score}
+    scoreValue={score}
+    tournament={tournament}
+    onRepeatGame={()=>void drawNext(true)}
+    onChangeGame={onExit}
+    onRestartNight={()=>{if(onResetTournament())onExit();}}
+   />}
 
    {phase!=='category-select'&&<footer className="session-footer">
     {game.id!=='outside'&&<span>{copy.remaining}: {remaining}</span>}<span>{copy.round} {cycle}</span>

@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified application-code head: cc2026d092e1459c018927a03b34d53bf52da292. The following commit updates this state document only.
+- Latest verified application-code/test head: d1a04331333d8b8d011836d0929f8c745adc5207. The following commit updates this state document only.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -53,6 +53,9 @@
 - Draw & Guess now delegates no-repeat artist selection, drawing/review/result phases, artist authorization, and 1-point/0-point scoring to its pure engine.
 - Draw & Guess persists the last artist across rounds, restores old artist/phase/score checkpoints, and keeps prompt text, canvas snapshots, drawing tools, and the eight-entry undo history outside engine state.
 - DevTransport now exists as an in-process, test-only multi-device simulator. Production LAN sockets and native Android/iOS adapters do not yet exist.
+- `src/core/room-protocol.ts` now defines protocol v1 message contracts for intents, resync requests, viewer-scoped snapshots and updates, and intent receipts. It validates exact message shapes, identifiers, revisions, JSON-safe payloads, protocol version and a 64 KiB UTF-8 message limit.
+- `RoomIntentSequencer` provides a host-side per-connection sequence/replay guard: duplicate, replayed, out-of-order and stale-base-revision intents are rejected or identified before dispatch. It has a bounded connection table and explicit release; the future host must still authenticate each connection and authorize its seat through GameTransport.
+- `RoomViewReplica` stores cloned viewer-scoped snapshots, accepts only the next contiguous revision, detects revision gaps and requests a fresh snapshot before resuming incremental updates. It is a reusable protocol helper, not a connected live client transport yet.
 
 ## Phase 1 progress
 
@@ -88,7 +91,7 @@
 
 ## Cross-platform LAN decision
 
-- The wire protocol and game rules are platform-neutral.
+- The wire protocol and game rules are platform-neutral. The first protocol implementation lives in `src/core/room-protocol.ts`; it is not yet attached to a production socket or the active Mafia session.
 - Android implementation is planned as a native Kotlin Capacitor plugin for host/client sockets and Android NSD discovery.
 - iOS implementation is planned as a native Swift Capacitor plugin with Apple's Network framework and Bonjour discovery.
 - Both platforms use the same service type, message framing, schema, version negotiation, authentication, rate limits, and viewer-safe projections.
@@ -116,27 +119,27 @@
 
 ## Verification on current main
 
-- Current verified application-code/test head: cc2026d092e1459c018927a03b34d53bf52da292.
-- Android QA was built from the same application-code head: cc2026d092e1459c018927a03b34d53bf52da292.
-- Quality checks passed: TypeScript, 70/70 test files and 599/599 tests. The offline word-library validator passed its current partial-library validation; the full production build remains gated.
-- Mafia privacy coverage checks every private Pass & Play phase and External Moderator handoffs, including role cards, night actions, Detective results, Good Leader declaration, ballots, chained elimination choices and moderator return.
-- DevTransport tests verify device-scoped views, dispatch authorization, shared revision notifications, Android/iOS host-role swapping, private role handoffs and night targets, a simulated Mafia night kill followed by private town ballots, stale previous-voter rejection, and the final aggregate ballot result. This is an in-process simulation, not LAN networking.
-- Responsive Visual QA passed on the verified application-code head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50057068439/artifacts/17118696435
-- Android Debug QA passed web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload on cc2026d092e1459c018927a03b34d53bf52da292. Artifact: https://github.com/Taim-1/Fable/actions/runs/50057068531/artifacts/17117478224. This is a debug QA package, not a Play Store release.
+- Latest verified application-code/test head: d1a04331333d8b8d011836d0929f8c745adc5207. The following commit updates this state document only.
+- Quality workflow run 50090671500 passed on that exact head: TypeScript passed; 71/71 test files and 614/614 tests passed; the current partial offline word-library validator passed. The production build was intentionally skipped and remains gated until all eight category packs and curated in-app fallbacks are complete.
+- Responsive Visual QA run 50090671533 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50090671533/artifacts/17131984712
+- The latest successful Android Debug QA package run 50088738235 was built from commit 89d1c8aea7a372b3b391fc68f7561f2f22365c84 and passed the web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload. Artifact: https://github.com/Taim-1/Fable/actions/runs/50088738235/artifacts/17133276109. This is a QA/debug APK, not a store release; later RoomViewReplica and test-only additions have not been shipped as a live network feature.
+- Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, snapshot recovery and isolation of cloned viewer state.
+- DevTransport tests verify device-scoped projections, Android/iOS host-role swapping, private role cards and night targets, private town ballots, stale previous-voter rejection, and the complete simulated Mafia night ability chain.
+- All cross-device coverage remains an in-process simulation. No live LAN sockets, device discovery, pairing/authentication handshake, native Android/iOS networking adapter, or physical Android↔iOS / same-platform test has been completed.
+- The Android debug artifact predates the full protocol helper integration; no iOS/Xcode build or native LAN adapter has been run.
 - Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
-- No iOS/Xcode build or native LAN adapter has been run. No physical Android↔iOS host/client, hotspot, router, or device-level network test has been run.
-- Mafia is active on the pure engine and MafiaEngineSession now depends on GameTransport; LocalTransport remains its current Pass & Play implementation. DevTransport is still only a simulator, not a live network transport.
 - Runtime external-network blocking and a complete multi-device threat review are not yet proven.
 
 ## Known issues and remaining work
 
-1. Expand DevTransport with chained role abilities, duplicate and out-of-order intents, simulated disconnect/reconnect, snapshot resync and host interruption recovery.
-2. Preserve the GameTransport boundary while introducing the platform-neutral LAN protocol and a host/client transport factory.
-3. Implement native Android Kotlin and iOS Swift LAN host/client adapters using the same platform-neutral protocol. Test Android-host/iOS-client, iOS-host/Android-client, Android↔Android and iOS↔iOS on real devices.
-4. Add schema/version negotiation, message-size limits, rate control, reconnection, failure injection, and explicit runtime external-network blocking.
-5. Implement Imposter Draw with vector strokes and one stroke per player by default.
-6. Complete the Outside word packs, external-network protections, backup/privacy review and final release validation.
+1. Integrate `RoomIntentSequencer` and `RoomViewReplica` with a protocol-backed GameTransport host/client layer, including authenticated connection-to-seat binding, room membership lifecycle, acknowledgements, timeout handling and rate control.
+2. Add simulated disconnect/reconnect and host interruption tests. Snapshot-gap recovery is implemented as a reusable client helper, but it is not yet exercised through live sockets. Do not silently migrate host authority; the host-loss policy still needs an explicit product decision.
+3. Implement native Android Kotlin and iOS Swift host/join adapters using the same protocol, plus local discovery, pairing and required platform permissions.
+4. Test Android-host/iOS-join, iOS-host/Android-join, Android↔Android and iOS↔iOS on physical devices, including hotspot/router changes, background/foreground transitions and reconnection.
+5. Complete explicit runtime external-network blocking and the full multi-device security/privacy review.
+6. Implement Imposter Draw with vector strokes and one stroke per player by default.
+7. Complete the Outside word packs, backup/privacy review and final release validation.
 
 ## Next step
 
-Continue testing failure recovery and the full Mafia ability chain through DevTransport. Then implement the shared wire protocol and native Kotlin/Swift host-and-join adapters, preserving authoritative host state and viewer-scoped projections. Real-device Android↔iOS and same-platform pairing tests must follow before claiming LAN broadcasting is ready.
+Next, integrate the protocol guards and snapshot replica into a transport-backed GameTransport implementation, then add authenticated pairing and native Kotlin/Swift host-and-join adapters. Preserve one authoritative host and per-seat private projections. Real-device Android↔iOS and same-platform tests must pass before claiming LAN broadcasting is ready.

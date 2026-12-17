@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified application-code/test head: c867f18fcc937bfed9b1937f388ec0365995d287. All seven non-Mafia games managed by StandardGameSession now submit accepted actions and obtain viewer projections through the shared LocalTransport snapshot bridge. Presentation extraction includes Outside category/discussion/guess, all Who Am I? phases, Draw & Guess drawing/review, timed prompt/turn-result, Word Chain play/result, shared voting/handoff, private session intro/handoff/reveal, and shared standard result panels.
+- Latest verified application-code/test head: 25124334aa12b7be594478047d8031a84b10ba01. All seven non-Mafia games managed by StandardGameSession route actions and viewer projections through the shared LocalTransport snapshot bridge. Presentation panels are extracted for Outside category/discussion/guess, Who Am I? question/answer/response/guess, Draw & Guess drawing/review, Word/Charades timed prompt/result, Word Chain play/result, shared voting/handoff, session intro/private reveal, and shared round results. Content-bank loading has a dedicated hook, and Word Chain's state, initialization, submission, retry/duplicate handling, scoring callback and reset now live in `useWordChainSession`.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -59,6 +59,8 @@
 - Outside discussion and final-guess screens now live in `OutsideSessionPanels.tsx`, with localized labels and controlled guess input kept in the session layer.
 - Common session intro, phone handoff, private reveal confirmation, and private reveal card presentation now live in `SessionFlowPanels.tsx`. The session retains the reveal timing, phase changes, viewer-scoped secret selection and auto-hide lifecycle.
 - The shared multi-game end-of-round result screen now lives in `StandardResultPanel.tsx`; it receives the already-computed subtitle, optional drawing preview, score, tournament standings and completion callbacks from the session orchestrator.
+- Standard content loading now lives in `useStandardSessionContent.ts`: it manages regular content-bank loading, Outside category-pack loading and fallback, all-category pool lifecycle, pack status refresh and release. Hook tests cover loading, fallback, pool disposal and status refresh.
+- Word Chain orchestration now lives in `useWordChainSession.ts`: it owns its persisted engine snapshot and accepted words, initializes rounds, validates submissions, blocks duplicate in-flight submissions, maps retryable errors, projects outcomes, awards points and resets its state. It deliberately preserves the existing `standard.chain-words` and `standard.word-chain-engine-state` storage keys. Four controller tests cover accepted words, retryable input, duplicate termination and checkpoint restoration.
 - Draw & Guess now delegates no-repeat artist selection, drawing/review/result phases, artist authorization, and 1-point/0-point scoring to its pure engine.
 - Draw & Guess persists the last artist across rounds, restores old artist/phase/score checkpoints, and keeps prompt text, canvas snapshots, drawing tools, and the eight-entry undo history outside engine state.
 - DevTransport now exists as an in-process, test-only multi-device simulator. Production LAN sockets and native Android/iOS adapters do not yet exist.
@@ -136,20 +138,21 @@
 
 ## Verification on current main
 
-- Latest verified application-code/test head: c867f18fcc937bfed9b1937f388ec0365995d287.
-- Quality workflow run 50124860360 passed on this exact head: TypeScript passed; 83/83 test files and 679/679 tests passed. The full offline word-library check confirms the eight 12,500-entry packs are incomplete, so the production build was intentionally skipped.
-- Responsive Visual QA run 50124860410 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50124860410/artifacts/17149940631
-- Android Debug QA run 50124860399 passed on the same head: web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection, and artifact upload all succeeded. Artifact: https://github.com/Taim-1/Fable/actions/runs/50124860399/artifacts/17147499524.
+- Latest verified application-code/test head: 25124334aa12b7be594478047d8031a84b10ba01.
+- Quality workflow run 50128954857 passed on this exact head: TypeScript passed; 85/85 test files and 687/687 tests passed. The full offline word-library validator confirms the release threshold is not yet met: every one of the eight categories must contain exactly 12,500 validated source entries (100,000 total). The production build was intentionally skipped.
+- Responsive Visual QA run 50128954941 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50128954941/artifacts/17152181678
+- Android Debug QA run 50128954643 passed on the same head: web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection, and artifact upload all succeeded. Artifact: https://github.com/Taim-1/Fable/actions/runs/50128954643/artifacts/17150337798. This is a QA debug APK, not a store release.
 - Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, explicit snapshot recovery and cloned viewer isolation.
 - Host/client tests cover private initial snapshots, per-device update projections, seat/device authorization, duplicate receipts, out-of-order intents, stale revisions, resynchronization, retransmission, disconnect/reconnect, active-seat changes, channel send failures and a complete in-memory Host-to-Client exchange.
 - AuthoritativeTransport tests cover one shared engine state, Android/iOS seat dispatch, viewer-scoped private values, unauthorized projections, invalid actions/timestamps, cloned persistence callbacks and safe subscriber/persistence failures.
 - All cross-device coverage is still in-process. No live LAN sockets, discovery, authenticated pairing handshake, native Android/iOS networking adapter, or physical Android↔iOS / same-platform test has been completed.
 - The active Mafia Pass & Play route uses a session-scoped LocalTransport. All seven other game adapters route accepted Pass & Play actions and viewer-scoped projections through transitional LocalTransport snapshot bridges. These bridges are reconstructed around the latest durable UI checkpoint per operation; converting them into long-lived session-owned transports remains a later architectural improvement. AuthoritativeTransport and the protocol Host/Client coordinators are not yet connected to the active Local Wi-Fi game route.
 - No iOS/Xcode build or native LAN adapter has been run. Runtime external-network blocking and a complete multi-device threat review are not yet proven.
-- Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
+- Production release remains gated until the Outside library contains all eight validated category packs of 12,500 entries each (100,000 total).
+
 ## Known issues and remaining work
 
-1. Phase 1 is not formally closed yet: all seven StandardGameSession game adapters now route actions and viewer projections through the shared LocalTransport snapshot bridge, while Mafia uses a session-owned LocalTransport. Presentation extraction now includes the shared standard result panel. The remaining focus is decomposing state ownership, restoration and game-specific orchestration into smaller hooks/modules, then proving saved-session and visible behavior unchanged.
+1. Phase 1 is not formally closed yet: all seven StandardGameSession game adapters use the transitional LocalTransport snapshot bridge, while Mafia uses a session-owned LocalTransport. The major game presentation panels, content-loading hook, and Word Chain controller are extracted. The remaining focus is extracting the other six games' state restoration and action orchestration into focused controllers/hooks, reducing the shared parent to composition and session lifecycle, and proving saved-session and visible behavior unchanged.
 2. Connect the host/client coordinators to the Local Wi-Fi game flow through a room transport factory. Keep Pass & Play on LocalTransport and use one AuthoritativeTransport instance per LAN room.
 3. Define and implement authenticated room pairing, connection-to-device/seat binding, room membership lifecycle, handshake/version negotiation, rate limits, timeouts and channel backpressure. Current connectPeer registration assumes a trusted native adapter has already authenticated the peer.
 4. Implement native Android Kotlin host/join sockets and NSD discovery, plus the iOS Swift host/join adapter with Network framework and Bonjour. Add the required Local Network / Android permission declarations.

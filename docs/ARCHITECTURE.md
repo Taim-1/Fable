@@ -81,12 +81,20 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 All seven game flows hosted by `StandardGameSession` now submit accepted actions through `dispatchLocalSnapshotAction` and read viewer-scoped projections through `getLocalSnapshotView`. Each helper reconstructs an in-process `LocalTransport` from the latest session checkpoint for one operation. The checkpoint remains durable in the existing session state layer. This closes the per-operation transport boundary migration, but it is intentionally transitional: a persistent session-owned LocalTransport is a separate follow-up, and this bridge does not create sockets, discover peers, or provide LAN networking. The active Mafia route already owns its LocalTransport for the life of the session.
 
+### Session orchestration decomposition
+
+- Presentation extraction is in place for Outside category selection/discussion/final guess; Who Am I? question/answer/response/final guess; Draw & Guess drawing/review; Word and Charades timed prompts/results; Word Chain play/result; shared voting/handoff; session intro/private reveal; and shared round results. These panels receive display data and callbacks; game rules and state transitions remain in engines/adapters.
+- `useStandardSessionContent` owns regular content loading, Outside category-bank fallback, all-category pool lifecycle, pack-status refresh and category release.
+- `useWordChainSession` owns Word Chain's existing persisted state keys, round initialization, action submission, retryable input handling, duplicate-result handling, scoring callback and reset. The original checkpoint keys are preserved so existing saved sessions remain readable.
+- `StandardGameSession` still orchestrates the other six games' state restoration and transitions, shared timing, scoring and phase composition. Extract those controllers one game at a time, keeping legacy checkpoint keys and visible outcomes stable; do not close Phase 1 until regression coverage proves the boundary is complete.
+
+
 ## Current implementation baseline
 
 - React 18, TypeScript 5.7, Vite 5, Capacitor 6.
 - Eight existing games; Imposter Draw is not yet in the catalog.
 - GameSession is already a lazy-loading router.
-- GameSession is a lazy-loading router with a separate entry module for each of the eight existing games. StandardGameSession remains the shared UI/session orchestrator for seven games; its full visual/interaction decomposition into smaller game-specific presentation modules is still a follow-up within the gradual migration.
+- GameSession is a lazy-loading router with a separate entry module for each of the eight existing games. StandardGameSession remains the shared session orchestrator for seven games, but its major visual flows have been extracted into game-specific and shared presentation modules. Its remaining work is primarily state restoration, game-specific action orchestration, timers, score lifecycle and composition cleanup.
 - MafiaEngineSession is the active Mafia route and delegates game rules and transitions to the pure Mafia engine.
 - Outside category selection/discussion/final-guess, Who Am I? question/answer/response/final-guess, Draw & Guess drawing/review, shared Word/Charades timed prompt/turn-result, Word Chain play/result, shared voting/handoff, session intro/private reveal, and the standard multi-game result screen are now extracted into small presentation modules; the parent session retains orchestration, state, scoring, privacy timing, and callbacks.
 - DrawingBoard uses Canvas2D and ImageData snapshots.

@@ -39,7 +39,6 @@ function Harness({
     players,
     legacyPlayerIndex: playerIndex,
     legacyPhase: phase,
-    legacyScore: score,
     onScore: setScore,
     onPlayerIndex: setPlayerIndex,
     onAward,

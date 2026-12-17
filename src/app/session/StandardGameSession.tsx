@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { ContentCard, ContentItem } from '@/domain/types';
-import type { OutsideCategoryPackStatus } from '@/data/outside-loader';
+import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
+import type { ContentCard } from '@/domain/types';
 import { createCountdownDeadline, getCountdownRemaining } from '@/core/countdown';
-import { UniquePool } from '@/core/unique-pool';
+import { useStandardSessionContent } from '@/app/session/useStandardSessionContent';
 import { messages } from '@/i18n/messages';
-import type { OutsideAllPoolLike, StandardGameSessionProps } from './session-types';
+import type { StandardGameSessionProps } from './session-types';
 import type { OutsideSelectionId } from '@/data/outside-categories';
 import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
@@ -92,22 +91,14 @@ type Phase =
 export function StandardGameSession({sessionId,game,players,language,onExit,onAward,tournament,onResetTournament,features}:StandardGameSessionProps):JSX.Element {
  const copy=messages[language];
  const [selectedCategory,setSelectedCategory]=useSessionState<OutsideSelectionId|null>(sessionId,'standard.selected-category',null);
- const [outsideCategoryBank,setOutsideCategoryBank]=useState<readonly ContentItem<ContentCard>[]>([]);
- const [outsideReadyCategory,setOutsideReadyCategory]=useState<OutsideSelectionId|null>(null);
- const [outsidePackStatus,setOutsidePackStatus]=useState<OutsideCategoryPackStatus>('loading');
- const [gameBank,setGameBank]=useState<readonly ContentItem<ContentCard>[]>([]);
- const [gameBankReady,setGameBankReady]=useState(game.id==='outside');
- const bank=game.id==='outside'?outsideCategoryBank:gameBank;
- useEffect(()=>{
-  let active=true;
-  if(game.id==='outside'){setGameBank([]);setGameBankReady(true);return ()=>{active=false;};}
-  setGameBank([]);setGameBankReady(false);
-  void features.loadContentBank().then(items=>{if(active){setGameBank(items);setGameBankReady(true);}})
-   .catch(()=>{if(active){setGameBank([]);setGameBankReady(true);}});
-  return ()=>{active=false;};
- },[game.id,features.loadContentBank]);
- const categoryBank=useMemo(()=>game.id==='outside'&&selectedCategory&&selectedCategory!=='all'?bank.filter(item=>item.value.category===selectedCategory):bank,[bank,game.id,selectedCategory]);
- const pool=useMemo(()=>new UniquePool<ContentCard>(game.id,game.id==='outside'?(selectedCategory??'unselected'):undefined),[game.id,selectedCategory]);
+ const {
+  categoryBank,
+  pool,
+  gameBankReady,
+  outsideReadyCategory,
+  outsidePackStatus,
+  outsideAllPoolRef,
+ }=useStandardSessionContent({gameId:game.id,selectedCategory,language,features});
  const [challenge,setChallenge]=useSessionState<ContentCard|null>(sessionId,'standard.challenge',null);
  const [phase,setPhase]=useSessionState<Phase>(sessionId,'standard.phase',game.id==='outside'?'category-select':'loading');
  const [cycle,setCycle]=useSessionState(sessionId,'standard.cycle',pool.cycle);
@@ -158,7 +149,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const outsideSessionProjection=outsideEngineState?getOutsideSessionView(outsideEngineState):null;
  const outsideSessionView=outsideSessionProjection?.ok?outsideSessionProjection.value:null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
- const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
  const lastDrawingArtist=useRef<number|null>(lastDrawArtistIndex);
  
  const currentPlayer=players[playerIndex]??players[0]!;
@@ -291,47 +281,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
  },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language]);
-
- useEffect(()=>{
-  if(game.id!=='outside'||!selectedCategory){
-   outsideAllPoolRef.current?.dispose();
-   outsideAllPoolRef.current=null;
-   setOutsideReadyCategory(null);
-   setOutsidePackStatus('loading');
-   setOutsideCategoryBank([]);
-   return;
-  }
-  if(selectedCategory==='all'){
-   outsideAllPoolRef.current?.dispose();
-   const allPool=features.outside!.createAllPool(language);
-   outsideAllPoolRef.current=allPool;
-   setOutsideCategoryBank([]);
-   setOutsidePackStatus(features.outside!.getSelectionPackStatus('all'));
-   setOutsideReadyCategory('all');
-   return ()=>{
-    allPool.dispose();
-    if(outsideAllPoolRef.current===allPool)outsideAllPoolRef.current=null;
-   };
-  }
-  outsideAllPoolRef.current?.dispose();
-  outsideAllPoolRef.current=null;
-  let active=true;
-  setOutsidePackStatus('loading');
-  void features.outside!.loadSelectionBank(selectedCategory,language).then(items=>{
-   if(active){
-    setOutsideCategoryBank(items);
-    setOutsidePackStatus(features.outside!.getSelectionPackStatus(selectedCategory));
-    setOutsideReadyCategory(selectedCategory);
-   }
-  }).catch(()=>{
-   if(!active)return;
-   const fallback=features.outside!.getStarterBank(selectedCategory,language);
-   setOutsideCategoryBank(fallback);
-   setOutsidePackStatus('starter');
-   setOutsideReadyCategory(selectedCategory);
-  });
-  return ()=>{active=false;features.outside!.releaseCategoryBank(selectedCategory);};
- },[game.id,selectedCategory,language]);
 
  useEffect(()=>{
   if(game.id!=='outside'&&!gameBankReady){drawEffectKey.current=null;return;}

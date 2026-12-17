@@ -19,14 +19,7 @@ import { PrivateRevealConfirmPanel, PrivateRevealPanel, SessionHandoffPanel, Ses
 import { StandardResultPanel } from '@/app/session/StandardResultPanel';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
-import {
-  createWordChainSession,
-  getWordChainRetryableValidation,
-  getWordChainSessionView,
-  restoreWordChainSession,
-  submitWordChainSession,
-} from '@/games/word-chain/session-adapter';
-import type { WordChainState } from '@/games/word-chain/engine';
+import { useWordChainSession } from '@/app/session/useWordChainSession';
 import {
   createMostLikelySession,
   getMostLikelySessionView,
@@ -128,9 +121,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const guessSubmissionPending=useRef(false);
  const drawingResultHandled=useRef(false);
  const identityAnswerHandledQuestion=useRef<number|null>(null);
- const chainSubmissionKey=useRef<string|null>(null);
- const [chainWords,setChainWords]=useSessionState<readonly string[]>(sessionId,'standard.chain-words',[]);
- const [wordChainEngineState,setWordChainEngineState]=useSessionState<WordChainState|null>(sessionId,'standard.word-chain-engine-state',null);
  const [mostLikelyEngineState,setMostLikelyEngineState]=useSessionState<MostLikelyState|null>(sessionId,'standard.most-likely-engine-state',null);
  const [charadesEngineState,setCharadesEngineState]=useSessionState<CharadesState|null>(sessionId,'standard.charades-engine-state',null);
  const [wordEngineState,setWordEngineState]=useSessionState<WordState|null>(sessionId,'standard.word-engine-state',null);
@@ -144,6 +134,20 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [identityCurrentQuestion,setIdentityCurrentQuestion]=useSessionState(sessionId,'standard.identity-current-question','');
  const [identityResponse,setIdentityResponse]=useSessionState<boolean|null>(sessionId,'standard.identity-response',null);
  const [identityQuestionCount,setIdentityQuestionCount]=useSessionState(sessionId,'standard.identity-question-count',0);
+ const wordChainSession=useWordChainSession({
+  sessionId,
+  players,
+  language,
+  firstWord:challenge?.title[language]??'',
+  roundNumber,
+  errorMessages:{enterWord:copy.enterWord,lettersOnly:copy.lettersOnly,oneWordOnly:copy.oneWordOnly},
+  onError:setError,
+  onResult:setResult,
+  onPhase:setPhase,
+  onPlayerIndex:setPlayerIndex,
+  onClearAnswer:()=>setAnswer(''),
+  onAward,
+ });
  const whoActiveSeatIndex=whoEngineState?.phase==='private-handoff'?playerIndex:(whoEngineState?.identitySeatIndex??playerIndex);
  const whoSessionProjection=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
  const whoSessionView=whoSessionProjection?.ok?whoSessionProjection.value:null;
@@ -483,25 +487,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
   if(game.id==='word-chain'){
-   const firstWord=challenge?.title[language]??'';
-   const initialized=createWordChainSession(players,language,firstWord);
-   if(!initialized.ok){
-    setError(copy.enterWord);
-    setResult(copy.enterWord);
-    setPhase('result');
-    return;
-   }
-   const projected=getWordChainSessionView(initialized.value);
-   if(!projected.ok){
-    setError(copy.enterWord);
-    setResult(copy.enterWord);
-    setPhase('result');
-    return;
-   }
-   setWordChainEngineState(initialized.value);
-   setChainWords(projected.value.words);
-   setPlayerIndex(initialized.value.currentSeatIndex);
-   setPhase('chain-play');
+   wordChainSession.initialize();
    return;
   }
   setPhase('handoff');
@@ -933,65 +919,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   await drawNext(true);
  };
 
- const submitChainWord=()=>{
-  const value=answer.trim();
-  if(!value){setError(copy.enterWord);return;}
-
-  const restoredState=wordChainEngineState
-   ?{ok:true as const,value:wordChainEngineState}
-   :restoreWordChainSession(players,language,chainWords);
-  if(!restoredState.ok){
-   setError(copy.enterWord);
-   return;
-  }
-
-  const engineState=restoredState.value;
-  if(!wordChainEngineState)setWordChainEngineState(engineState);
-
-  const activeSeat=engineState.seats[engineState.currentSeatIndex];
-  const activePlayer=activeSeat
-   ?players.find(player=>player.id===activeSeat.playerId)
-   :undefined;
-  if(!activeSeat||!activePlayer){
-   setError(copy.enterWord);
-   return;
-  }
-
-  const submissionKey=roundNumber+':'+engineState.words.length+':'+activeSeat.id;
-  if(chainSubmissionKey.current===submissionKey)return;
-
-  const transition=submitWordChainSession(engineState,activePlayer.id,value,Date.now());
-  if(!transition.ok){
-   const validation=getWordChainRetryableValidation(transition.error);
-   setError(validation==='empty'?copy.enterWord:validation==='letters-only'?copy.lettersOnly:validation==='multiple-words'?copy.oneWordOnly:copy.enterWord);
-   return;
-  }
-
-  chainSubmissionKey.current=submissionKey;
-  const nextState=transition.value;
-  const projected=getWordChainSessionView(nextState);
-  if(!projected.ok){
-   setError(copy.enterWord);
-   return;
-  }
-  const view=projected.value;
-  setWordChainEngineState(nextState);
-  setChainWords(view.words);
-  setPlayerIndex(nextState.currentSeatIndex);
-
-  if(view.phase==='ended'){
-   setResult(view.endReason==='duplicate'
-    ?(language==='ar'?'تكررت الكلمة عند '+activePlayer.name:language==='fr'?'Mot répété par '+activePlayer.name:language==='es'?'Palabra repetida por '+activePlayer.name:activePlayer.name+' repeated a word')
-    :(language==='ar'?'انتهت السلسلة عند '+activePlayer.name:language==='fr'?'La chaîne s’arrête avec '+activePlayer.name:language==='es'?'La cadena termina con '+activePlayer.name:'The chain ends with '+activePlayer.name));
-   setPhase('chain-result');
-   return;
-  }
-
-  setAnswer('');
-  setError('');
-  onAward(activePlayer.name,1,'word-chain');
- };
-
  const finishDrawing=()=>{
   const restored=getCurrentDrawState();
   if(!restored.ok){setError(copy.result);return;}
@@ -1216,7 +1143,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    {phase==='chain-play'&&<WordChainPlayPanel
     eyebrow={game.name[language]+' · '+currentPlayer.name}
     lastWordHeading={language==='ar'?'آخر كلمة':language==='fr'?'Dernier mot':language==='es'?'Última palabra':'Last word'}
-    lastWord={chainWords[chainWords.length-1]??challenge?.title[language]}
+    lastWord={wordChainSession.words[wordChainSession.words.length-1]??challenge?.title[language]}
     prompt={challenge?.prompt[language]??''}
     value={answer}
     error={error}

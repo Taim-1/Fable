@@ -3,6 +3,7 @@ import {
   MAX_ROOM_MESSAGE_BYTES,
   ROOM_PROTOCOL_VERSION,
   RoomIntentSequencer,
+  RoomViewReplica,
   parseRoomMessage,
   serializeRoomMessage,
   validateRoomMessage,

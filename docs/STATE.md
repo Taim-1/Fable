@@ -4,10 +4,10 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest application-code commit with successful typecheck and unit-test CI: e84785fd51983974f663cf6f8eae150d3a056efa
+- Latest application-code commit with successful typecheck and unit-test CI: 2b81190be88e37eef783c23e92a0f8805ff3af8c
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
-- iOS: approved as a future first-class target; no iOS native project or adapter has been added yet.
+- iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
 
 ## Approved product decisions
 
@@ -30,7 +30,7 @@
 ## Existing implementation
 
 - GameSession is already a lazy-loading router.
-- StandardGameSession and MafiaSession still contain substantial session orchestration and UI logic.
+- StandardGameSession continues to orchestrate shared UI and session-only state; the active Mafia route now uses MafiaEngineSession and delegates game rules and transitions to the pure Mafia engine.
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage includes localStorage, Capacitor Preferences mirroring, and IndexedDB support.
 - Eight game IDs are currently in the catalog; Imposter Draw is not yet registered.
@@ -83,7 +83,7 @@
 - Outside the Story has a pure engine and Pass & Play adapter. The engine owns deterministic no-repeat outsider selection, private handoffs, discussion/voting phases, ballots, caught/escaped/tied outcomes, scoring and the final guess. Viewer projections hide the word and outsider identity from unauthorized seats; legacy checkpoints are replayed into engine state.
 - StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer.
 
-- Mafia remains on its existing session-level path.
+- Mafia is now engine-backed in the active app route. The previous MafiaSession.tsx is retained as a legacy reference, not the active router entry.
 
 
 ## Cross-platform LAN decision
@@ -97,55 +97,44 @@
 - Android permission handling follows target SDK requirements. For target SDK 37/API 37 and above, ACCESS_LOCAL_NETWORK is required for broad direct LAN access; do not add or request it when targeting SDK 36 or lower.
 - Real router, hotspot, permissions, background, and cross-platform device tests remain pending.
 
-## Phase 1 — Mafia engine groundwork
+## Phase 1 — Mafia engine migration
 
-- A pure Mafia engine now models deterministic role assignment, the existing Pass & Play and External Moderator modes, private role cards, ordered night actions, private Detective results, Sniper one-shot state, Good Leader reveal and weighted votes, elimination abilities, winner outcomes, and one-time winner award claims.
-- The engine's viewer projection returns generic waiting phases to unauthorized viewers during role handoffs, night actions, and voting. Current actor IDs, role labels, investigation results, ballots, and role assignments are scoped to the active seat or explicit moderator.
-- Good Sheikh/Good Leader rule: the living leader may choose to announce their identity verbally at any point during the daytime discussion. The app never announces the identity to the table. On their own private ballot turn, only the leader sees the optional Yes/No control to confirm whether they announced themselves; this is not triggered by votes targeting them. If confirmed, only their own ballot weighs three in this and later rounds; otherwise it remains one and the choice can be reconsidered in a later round. All eligible voters receive a private phone handoff in both moderator modes. Individual ballot targets and the leader's confirmation are not shown in the moderator log or to other players. The role grants no immunity and no extra action.
-- The legacy MafiaSession UI is still the active runtime. The new engine is not yet wired into that UI; a compatibility adapter and end-to-end migration are still required. In External Moderator mode, the moderator console is hidden during private voter/role handoffs and elimination-ability choices. After daytime voting and any chained elimination choices, the last holder must return the phone to the moderator before the aggregate result or endgame role list is shown. Individual ballot targets, eligible-voter counts, and Good Leader confirmation remain hidden.
-- CI verification of the new Mafia engine is pending.
+- A pure Mafia engine models deterministic role assignment, the existing Pass & Play and External Moderator modes, private role cards, ordered night actions, private Detective results, Sniper one-shot state, Good Leader reveal and weighted votes, elimination abilities, winner outcomes, and one-time winner award claims.
+- The active MafiaSessionEntry now routes to MafiaEngineSession. The engine state is persisted as one authoritative snapshot; the UI submits typed MafiaAction commands through the session adapter and renders a viewer-scoped MafiaView.
+- Existing role, night, day, ballot, elimination, moderator, winner and award transitions remain engine-owned. The legacy MafiaSession.tsx remains in the repository as a reference and is no longer the active session route.
+- The compatibility adapter restores saved legacy useSessionState fields into a validated engine snapshot without rerolling roles. Replaying a migrated match clears the old phase marker so a finished legacy result cannot reopen over a new match.
+- Good Sheikh/Good Leader rule: the living leader may choose to announce their identity verbally at any point during daytime discussion. The app never announces the identity to the table. On their own private ballot turn, only the leader sees the optional Yes/No control to confirm whether they announced themselves; this is not triggered by votes targeting them. If confirmed, only their own ballot weighs three in this and later rounds; otherwise it remains one and they may announce in a later round. The role grants no immunity or extra action.
+- In External Moderator mode, each eligible voter receives a private phone handoff. Individual targets, Good Leader confirmation and ballot progress are not shown to other players or the moderator. The moderator console is hidden during private voter and elimination-ability stages. After the last ballot and any chained elimination ability, the phone must be returned before the aggregate outcome or endgame role list is exposed.
+- Mafia is currently dispatched through its session adapter directly. It is not yet wired to LocalTransport or a LAN GameTransport, and multi-device authority and cross-device privacy remain pending.
 
-## Mafia legacy checkpoint adapter
+## Mafia engine adapter and active session
 
-- Added `createMafiaSession` and `restoreMafiaSession` to preserve current role assignment and old useSessionState fields as a validated engine snapshot.
-- Restores role assignments deterministically from the supplied RNG, private role phase, current night actions, investigations, sniper use, Good Leader prompts, ballots, pending elimination abilities, winner and award-claim state.
-- The adapter and its tests are not wired into the live MafiaSession yet. The legacy UI remains active until the next integration step.
+- createMafiaSession creates a deterministic game state from the selected role distribution and saved role seed.
+- restoreMafiaSession validates and restores old session checkpoints, including active role/night/day/ballot phases, revealed Good Leader state, pending eliminations, winner and phone-return destination.
+- MafiaEngineSession persists the full match snapshot under mafia.engine-state. Temporary selection controls stay in the UI and only accepted submissions are dispatched to the engine.
+- The engine and UI integration are covered by full-match, private ballot, weighted Good Leader, phone-return, legacy checkpoint restoration and replay-reset tests.
 
 ## Verification on current application-code commit
 
-- Current `main` head: `276fe6c019115e4d7b98e000cb88483949f406f0`.
-- CI quality checks on this head: TypeScript typecheck passed; 67/67 test files and 557/557 tests passed.
-- New Outside coverage includes 13 engine tests, 4 adapter tests, viewer-scoped private card checks, no-repeat selection, turn authorization, caught/escaped/tied scoring, final guessing, legacy checkpoint replay, and a complete StandardGameSession flow through voting and persisted engine result.
-- Android QA has not yet produced a successful APK for the Outside integration commit. The previous Android workflow stopped during tests before Gradle; an APK must be rebuilt after the next application-code changes.
-- Responsive Visual QA for the latest head is pending; the previously observed eight layout/warning failures remain open until a new report confirms otherwise.
-- Older baseline CI on `e84785fd51983974f663cf6f8eae150d3a056efa`: TypeScript typecheck passed; 65/65 test files and 540/540 tests passed.
-- Draw & Guess engine and adapter coverage includes the 3–18 player catalog range, non-repeating artist rotation, artist-seat authorization, device-scoped view controls, drawing/review/result phase rules, one-point/zero-point outcomes, legacy checkpoint restoration, and malformed state rejection.
-- Draw & Guess's session integration test verifies the 60-second drawing/review flow reaches the persisted engine result with the correct one-point award.
-- DrawingBoard retains its current Canvas2D drawing controls and eight-snapshot undo history; prompt and image data remain in session UI state rather than the engine.
-- The Draw & Guess engine stores its artist seat, phase, score, and last outcome; the prompt and canvas image remain outside engine state.
-- The 60-second drawing duration is exported by the Draw & Guess engine and used by the existing countdown UI.
-- Who Am I? engine and adapter tests cover 2–20 seats, non-repeating identity selection, one private reveal per non-subject seat, device-bound secret projections, five yes/no answers, normalized Arabic and Latin guesses, exact three-point scoring, authorization, duplicate-action rejection, legacy restoration, and malformed state rejection.
-- Guess the Word engine and adapter tests continue to cover the 4–20 player roster, alternating team assignment, correct/incorrect/timeout scoring, next-round score retention, turn authorization, and legacy checkpoint restoration.
-- Android QA on application-code commit `e84785fd51983974f663cf6f8eae150d3a056efa` passed QA web build, Capacitor Android synchronization, Gradle debug APK build, APK inspection, and artifact upload.
-- Debug QA APK size: 6,627,812 bytes. Artifact: `FABLE-Android-DEBUG-QA`, ID `17046463864`; [download artifact](https://github.com/Taim-1/Fable/actions/runs/49900581208/artifacts/17046463864) · [run details](https://github.com/Taim-1/Fable/actions/runs/49900581208). This is a debug QA build for device testing, not a production/store release.
-- Responsive Visual QA on this migration still fails eight existing assertions across small phone/tablet layouts and Arabic setup, including bottom navigation viewport bounds and the React `fetchPriority` warning. These are unrelated to the Draw & Guess engine changes; preserve assertions while fixing the layout and warning.
-- Production release build remains gated because the full Outside library still does not contain exactly 100,000 validated concepts.
-- No iOS/Xcode build has been run.
-- No LAN, hotspot, Android/iOS host-client, or device-level performance tests have been run.
-- External-network blocking is not yet implemented or proven.
+- Current main application-code head: 2b81190be88e37eef783c23e92a0f8805ff3af8c.
+- Quality checks passed: TypeScript, 69/69 test files and 587/587 tests. The current offline word-library validator also passed.
+- Mafia flow coverage passed for a complete match, private Good Leader announcement and weighted ballot, external moderator phone return, and migration/replay of a saved legacy result.
+- Responsive Visual QA passed. Artifact: https://github.com/Taim-1/Fable/actions/runs/50036571510/artifacts/17107820429
+- Android Debug QA passed web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload. APK size: 6,640,551 bytes. Artifact: https://github.com/Taim-1/Fable/actions/runs/50036571554/artifacts/17107806931. This is a debug QA package, not a Play Store release.
+- Production release remains gated: Outside currently lacks the eight validated category packs of 12,500 entries each (100,000 total).
+- No iOS/Xcode build or native LAN adapter has been run. No Android↔iOS host/client, hotspot, router or device-level network test has been run.
+- Mafia is active on the pure engine and legacy checkpoints migrate through the adapter, but it is not yet wired to LocalTransport or GameTransport.
+- Runtime external-network blocking and a complete multi-device threat review are not yet proven.
 
 ## Known issues and remaining work
 
-1. Complete visual QA repairs: investigate the off-viewport bottom navigation and correct the React fetchPriority warning without weakening layout checks.
-2. Add DevTransport for deterministic multi-device flow tests.
-3. Add generic engine persistence envelopes and recovery/migration tests across games.
-4. Migrate Mafia without changing its role rules, night sequence, moderator modes, ballot behavior, or scoring.
-5. Add role-specific secret-leak tests before wiring Mafia to a multi-device transport.
-6. Implement Imposter Draw with vector strokes and one stroke per player by default.
-7. Implement and device-test native Android and iOS LAN host/client adapters using the same protocol.
-8. Add runtime message schemas, limits, rate control, reconnection, and failure injection.
-9. Complete the word library, external-network protections, backup/privacy review, and visual QA.
+1. Add role-specific secret-leak tests for every private Mafia stage and deterministic multi-device tests through a DevTransport implementation.
+2. Wire Mafia and the other game adapters through the shared GameTransport contract before enabling Local Wi-Fi play.
+3. Implement native Android Kotlin and iOS Swift LAN host/client adapters using the same platform-neutral protocol. Test Android-host/iOS-client, iOS-host/Android-client, Android↔Android and iOS↔iOS.
+4. Add schema/version negotiation, message-size limits, rate control, reconnection, failure injection, and explicit runtime external-network blocking.
+5. Implement Imposter Draw with vector strokes and one stroke per player by default.
+6. Complete the Outside word packs, external-network protections, backup/privacy review and final release validation.
 
 ## Next step
 
-Continue Phase 1 by migrating Mafia through the same engine contract. Seven games now use pure engines: Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, Draw & Guess, and Outside the Story. Keep the existing rules, role flows, automatic/external moderator modes, and scoring unchanged. Do not start LAN sockets or the next product phase until Mafia's secret-view tests, generic persistence, and transport integration have a reliable foundation.
+Continue Phase 1 with DevTransport and role-specific privacy tests for every private Mafia stage. Then wire Mafia and the other game adapters through the shared GameTransport contract. Once deterministic multi-device tests pass, implement the native Android and iOS LAN adapters and verify every host/client direction. The platform-neutral protocol must keep the host authoritative while each device receives only its own viewer-scoped projection.

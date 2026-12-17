@@ -82,7 +82,7 @@ The Android and iOS host implementations must be tested in both directions. The 
 - React 18, TypeScript 5.7, Vite 5, Capacitor 6.
 - Eight existing games; Imposter Draw is not yet in the catalog.
 - GameSession is already a lazy-loading router.
-- StandardGameSession and MafiaSession still contain substantial orchestration and UI logic.
+- StandardGameSession continues to orchestrate shared UI and session-only state; MafiaEngineSession is now the active Mafia route and delegates game rules and transitions to the pure Mafia engine.
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage uses localStorage with native Preferences mirroring and additional IndexedDB support.
 - The initial GameEngine and LocalTransport contracts now exist.
@@ -125,6 +125,10 @@ Engine state must be JSON-compatible and versioned by a persistence envelope. Se
 
 ## Mafia engine migration status
 
-A pure Mafia engine has been added alongside the existing `MafiaSession`. It models the established role and phase rules, but the current UI still uses the legacy session implementation. Do not remove or bypass that implementation until the adapter is wired, legacy checkpoints are restored, and full-match tests pass.
+The active MafiaSessionEntry routes to MafiaEngineSession, which uses the pure Mafia engine and compatibility adapter as its source of truth. It persists one validated engine snapshot, translates UI interactions to MafiaAction commands through the adapter, and renders the existing Pass & Play and External Moderator flows from a viewer-scoped MafiaView.
 
-The Mafia projection distinguishes the active Pass & Play seat, unrelated viewers, and the explicitly assigned external moderator. In External mode only the moderator can see private-stage actions or targets. Unauthorized viewers receive generic waiting phases during role, night, and vote stages, without hidden role assignments, current actor identity, Detective results, private targets, or individual ballots.
+Legacy MafiaSession.tsx remains as a reference implementation, but it is no longer the active route. Existing checkpoints are restored by restoreMafiaSession; after migration, the engine snapshot is authoritative. Replaying a finished match resets the legacy phase marker so a stale pre-migration result cannot override the new match.
+
+The viewer projection distinguishes the active Pass & Play seat, unrelated viewers and the explicitly assigned external moderator. Private roles, Detective results, action targets and ballots are projected only to the appropriate active seat or moderator context. In External Moderator mode, the console is omitted during private voting and elimination-ability stages. Each daytime voter gets a private handoff; the moderator sees neither individual targets nor ballot progress. Once the final ballot and any chained elimination ability are complete, the phone must be returned before the aggregate result or endgame role list is exposed.
+
+The current session dispatches actions through its adapter directly; it is not yet wired through LocalTransport or a LAN GameTransport. Before Local Wi-Fi is enabled for Mafia, add deterministic DevTransport coverage and verify that remote clients receive only their own viewer-scoped projections.

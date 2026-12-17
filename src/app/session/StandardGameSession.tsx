@@ -13,6 +13,7 @@ import { OutsideCategorySelectPanel } from '@/app/session/OutsideCategorySelectP
 import { WhoAnswerPanel, WhoGuessPanel, WhoQuestionPanel, WhoResponsePanel } from '@/app/session/WhoAmISessionPanels';
 import { DrawDrawingPanel, DrawReviewPanel } from '@/app/session/DrawSessionPanels';
 import { TimedPromptPanel, TimedTurnResultPanel } from '@/app/session/TimedSessionPanels';
+import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 import {

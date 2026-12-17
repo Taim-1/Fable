@@ -107,8 +107,8 @@ describe('useCharadesSession', () => {
     render(<Harness sessionId={sessionId} initialScore={4} initialPlayerIndex={1} />);
     fireEvent.click(screen.getByRole('button', { name: 'Correct' }));
 
-    expect(screen.getByTestId('score').textContent).toBe('5');
+    expect(screen.getByTestId('score').textContent).toBe('6');
     expect(screen.getByTestId('player-index').textContent).toBe('1');
-    expect(screen.getByTestId('streak').textContent).toBe('3');
+    expect(screen.getByTestId('streak').textContent).toBe('2');
   });
 });

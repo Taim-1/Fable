@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
+import type { MostLikelyState, MostLikelyView } from "./engine";
 import {
   createMostLikelySession,
   getMostLikelySessionView,
   restoreMostLikelySession,
   submitMostLikelyVote,
 } from "./session-adapter";
+
+function readMostLikelyView(state: MostLikelyState): MostLikelyView {
+  const projected = getMostLikelySessionView(state);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 function makePlayers(count: number): Pick<Player, "id">[] {
   return Array.from({ length: count }, (_, index) => ({
@@ -25,7 +32,7 @@ describe("Most Likely session adapter", () => {
       { id: "player-2", playerId: "player-2", deviceId: "fable-pass-and-play" },
       { id: "player-3", playerId: "player-3", deviceId: "fable-pass-and-play" },
     ]);
-    expect(getMostLikelySessionView(created.value)).toMatchObject({
+    expect(readMostLikelyView(created.value)).toMatchObject({
       phase: "voting",
       currentSeatId: "player-1",
       isYourTurn: true,
@@ -41,7 +48,7 @@ describe("Most Likely session adapter", () => {
     const first = submitMostLikelyVote(created.value, "player-1", "player-2", 100);
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(getMostLikelySessionView(first.value)).toMatchObject({
+    expect(readMostLikelyView(first.value)).toMatchObject({
       phase: "voting",
       currentSeatId: "player-2",
       votesCast: 1,
@@ -50,7 +57,7 @@ describe("Most Likely session adapter", () => {
     const second = submitMostLikelyVote(first.value, "player-2", "player-2", 200);
     expect(second.ok).toBe(true);
     if (!second.ok) return;
-    expect(getMostLikelySessionView(second.value)).toMatchObject({
+    expect(readMostLikelyView(second.value)).toMatchObject({
       phase: "voting",
       currentSeatId: "player-3",
       votesCast: 2,
@@ -59,7 +66,7 @@ describe("Most Likely session adapter", () => {
     const third = submitMostLikelyVote(second.value, "player-3", "player-2", 300);
     expect(third.ok).toBe(true);
     if (!third.ok) return;
-    expect(getMostLikelySessionView(third.value)).toMatchObject({
+    expect(readMostLikelyView(third.value)).toMatchObject({
       phase: "ended",
       currentSeatId: null,
       winnerSeatIds: ["player-2"],
@@ -98,7 +105,7 @@ describe("Most Likely session adapter", () => {
       state = result.value;
     }
 
-    expect(getMostLikelySessionView(state)).toMatchObject({
+    expect(readMostLikelyView(state)).toMatchObject({
       phase: "ended",
       winnerSeatIds: ["player-1", "player-2", "player-3"],
       votesForWinner: 1,
@@ -134,6 +141,23 @@ describe("Most Likely session adapter", () => {
     });
   });
 
+  it("rejects corrupted saved state before projecting a view", () => {
+    expect(getMostLikelySessionView({
+      schema: 1,
+      gameId: "most-likely",
+      seats: [],
+      votes: [],
+      currentSeatIndex: 0,
+      phase: "voting",
+      winnerSeatIds: [],
+      votesForWinner: 0,
+      lastActionAt: null,
+    } as unknown as MostLikelyState)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+  });
+
   it("restores an old index-based ballot checkpoint", () => {
     const restored = restoreMostLikelySession(
       makePlayers(3),
@@ -145,7 +169,7 @@ describe("Most Likely session adapter", () => {
 
     expect(restored.value.votes).toEqual(["player-2", "player-2"]);
     expect(restored.value.currentSeatIndex).toBe(2);
-    expect(getMostLikelySessionView(restored.value)).toMatchObject({
+    expect(readMostLikelyView(restored.value)).toMatchObject({
       phase: "voting",
       currentSeatId: "player-3",
       votesCast: 2,

@@ -80,6 +80,13 @@ function isConsistentState(state: MostLikelyState): boolean {
     state.votesForWinner > 0;
 }
 
+export function validateMostLikelyState(state: unknown): EngineResult<MostLikelyState> {
+  if (!isConsistentState(state as MostLikelyState)) {
+    return failure("invalid-state", "The saved Most Likely state is not valid.");
+  }
+  return { ok: true, value: state as MostLikelyState };
+}
+
 export const mostLikelyEngine: GameEngine<
   MostLikelyConfig,
   MostLikelyState,

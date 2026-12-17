@@ -1,9 +1,10 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
-import { validateSeatAssignments } from "@/core/seat";
 import {
   mostLikelyEngine,
+  validateMostLikelyState,
   type MostLikelyState,
   type MostLikelyView,
 } from "./engine";
@@ -85,25 +86,11 @@ export function submitMostLikelyVote(
   targetPlayerId: string,
   now: number,
 ): EngineResult<MostLikelyState> {
-  if (
-    !state ||
-    typeof state !== "object" ||
-    !Array.isArray(state.seats) ||
-    !Number.isSafeInteger(state.currentSeatIndex) ||
-    state.currentSeatIndex < 0 ||
-    state.currentSeatIndex >= state.seats.length ||
-    !validateSeatAssignments(state.seats).ok
-  ) {
-    return {
-      ok: false,
-      error: {
-        code: "invalid-state",
-        message: "The saved Most Likely session is not valid.",
-      },
-    };
-  }
+  const validated = validateMostLikelyState(state);
+  if (!validated.ok) return validated;
 
-  const voterSeat = state.seats[state.currentSeatIndex];
+  const session = validated.value;
+  const voterSeat = session.seats[session.currentSeatIndex];
   if (!voterSeat || voterSeat.playerId !== voterPlayerId) {
     return {
       ok: false,
@@ -114,7 +101,7 @@ export function submitMostLikelyVote(
     };
   }
 
-  const targetSeat = state.seats.find(seat => seat.playerId === targetPlayerId);
+  const targetSeat = session.seats.find(seat => seat.playerId === targetPlayerId);
   if (!targetSeat) {
     return {
       ok: false,
@@ -125,25 +112,41 @@ export function submitMostLikelyVote(
     };
   }
 
-  return mostLikelyEngine.reduce(state, {
-    type: "cast-vote",
-    targetSeatId: targetSeat.id,
-  }, {
-    seat: voterSeat,
+  return dispatchLocalSnapshotAction(
+    mostLikelyEngine,
+    { seats: session.seats },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    voterSeat.id,
+    { type: "cast-vote", targetSeatId: targetSeat.id },
     now,
-  });
+    validateMostLikelyState,
+  );
 }
 
-/** Project only turn metadata and the final outcome; individual ballots stay private. */
-export function getMostLikelySessionView(state: MostLikelyState): MostLikelyView {
-  const activeSeat = state.phase === "voting"
-    ? state.seats[state.currentSeatIndex]
+/** Project turn metadata and outcome through LocalTransport; ballots remain private. */
+export function getMostLikelySessionView(state: MostLikelyState): EngineResult<MostLikelyView> {
+  const validated = validateMostLikelyState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const activeSeat = session.phase === "voting"
+    ? session.seats[session.currentSeatIndex]
     : undefined;
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
+    seatIds: session.seats.map(seat => seat.id),
     ...(activeSeat ? { activeSeatId: activeSeat.id } : {}),
   };
 
-  return mostLikelyEngine.view(state, viewer);
+  return getLocalSnapshotView(
+    mostLikelyEngine,
+    { seats: session.seats },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateMostLikelyState,
+  );
 }

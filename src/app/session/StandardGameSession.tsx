@@ -628,7 +628,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    }
 
    const nextState=transition.value;
-   const view=getMostLikelySessionView(nextState);
+   const projected=getMostLikelySessionView(nextState);
+   if(!projected.ok){
+    voteSubmissionPending.current=false;
+    setError(copy.choose);
+    return;
+   }
+   const view=projected.value;
    setMostLikelyEngineState(nextState);
    setVotes([...votes,voteChoice]);
    setVoteChoice(null);

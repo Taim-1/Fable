@@ -10,6 +10,7 @@ import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { LocalTransport } from '@/core/local-transport';
+import type { GameTransport } from '@/core/game-transport';
 import { createViewerForDevice } from '@/core/seat';
 import { createRandomSeed, createSeededRandom } from '@/core/seeded-random';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -109,12 +110,12 @@ function seatForAction(state: MafiaState, action: MafiaAction): Seat | null {
   return state.seats.find(seat => seat.playerId === actorId) ?? state.seats[0] ?? null;
 }
 
-type MafiaLocalTransport = LocalTransport<MafiaConfig, MafiaState, MafiaAction, GameViewer, MafiaView>;
+type MafiaGameTransport = GameTransport<MafiaAction, GameViewer, MafiaView>;
 
 function createMafiaLocalTransport(
   state: MafiaState,
   onCommit: (nextState: MafiaState) => void,
-): MafiaLocalTransport {
+): MafiaGameTransport {
   const deviceId = state.seats[0]?.deviceId ?? 'fable-pass-and-play';
   const viewerSeats = [
     ...state.seats,

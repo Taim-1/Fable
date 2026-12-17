@@ -66,7 +66,7 @@ describe("LocalTransport", () => {
   });
 
   it("hydrates a saved state and reports isolated snapshots after accepted actions", () => {
-    const savedState: State = { count: 7, secret: "restored-private-value" };
+    const savedState = { count: 7, secret: "restored-private-value" };
     const onCommit = vi.fn();
     const transport = new LocalTransport(engine, null, () => 0.5, "device-1", seats, savedState, onCommit);
     const viewer = {

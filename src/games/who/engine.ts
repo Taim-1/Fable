@@ -201,6 +201,13 @@ function authorizedIdentitySeat(state: WhoState, context: EngineContext): boolea
   return isSameSeat(state.seats[state.identitySeatIndex], context.seat);
 }
 
+export function validateWhoState(state: unknown): EngineResult<WhoState> {
+  if (!isConsistentState(state as WhoState)) {
+    return failure("invalid-state", "The saved Who Am I? state is not valid.");
+  }
+  return { ok: true, value: state as WhoState };
+}
+
 export const whoEngine: GameEngine<
   WhoConfig,
   WhoState,

@@ -1,8 +1,10 @@
 import type { Player } from "@/domain/types";
 import type { EngineResult, RandomSource } from "@/core/game-engine";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
 import {
   whoEngine,
+  validateWhoState,
   type WhoPhase,
   type WhoState,
   type WhoView,
@@ -136,16 +138,59 @@ function seatForPlayer(state: WhoState, playerId: string) {
   return state.seats.find(seat => seat.playerId === playerId);
 }
 
+function configFromWhoState(state: WhoState) {
+  return {
+    seats: state.seats,
+    identity: state.identity,
+    language: state.language,
+    initialIdentitySeatIndex: state.identitySeatIndex,
+    initialState: {
+      phase: state.phase,
+      currentSeatIndex: state.currentSeatIndex,
+      completedHandoffs: state.completedHandoffs,
+      questionCount: state.questionCount,
+      currentQuestion: state.currentQuestion,
+      lastResponse: state.lastResponse,
+      score: state.score,
+      lastGuessResult: state.lastGuessResult,
+    },
+  };
+}
+
+function dispatchWhoAction(
+  state: WhoState,
+  playerId: string,
+  action: import("./engine").WhoAction,
+  now: number,
+): EngineResult<WhoState> {
+  const validated = validateWhoState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const seat = seatForPlayer(session, playerId);
+  if (!seat) {
+    return { ok: false, error: { code: "not-authorized", message: "The selected player is not in this session." } };
+  }
+
+  return dispatchLocalSnapshotAction(
+    whoEngine,
+    configFromWhoState(session),
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    seat.id,
+    action,
+    now,
+    validateWhoState,
+  );
+}
+
 export function startWhoRound(
   state: WhoState,
   starterPlayerId: string,
   now: number,
 ): EngineResult<WhoState> {
-  const seat = seatForPlayer(state, starterPlayerId);
-  if (!seat || seat.id !== state.seats[0]?.id) {
-    return { ok: false, error: { code: "not-authorized", message: "The first player seat must start the Who Am I? round." } };
-  }
-  return whoEngine.reduce(state, { type: "start-round" }, { seat, now });
+  return dispatchWhoAction(state, starterPlayerId, { type: "start-round" }, now);
 }
 
 export function advanceWhoHandoff(
@@ -153,11 +198,7 @@ export function advanceWhoHandoff(
   playerId: string,
   now: number,
 ): EngineResult<WhoState> {
-  const seat = state.seats[state.currentSeatIndex];
-  if (!seat || seat.playerId !== playerId) {
-    return { ok: false, error: { code: "not-authorized", message: "Only the current reveal player can advance the handoff." } };
-  }
-  return whoEngine.reduce(state, { type: "advance-handoff" }, { seat, now });
+  return dispatchWhoAction(state, playerId, { type: "advance-handoff" }, now);
 }
 
 export function askWhoQuestion(
@@ -166,9 +207,7 @@ export function askWhoQuestion(
   question: string,
   now: number,
 ): EngineResult<WhoState> {
-  const seat = seatForPlayer(state, playerId);
-  if (!seat) return { ok: false, error: { code: "not-authorized", message: "The selected identity player is not in this session." } };
-  return whoEngine.reduce(state, { type: "ask-question", question }, { seat, now });
+  return dispatchWhoAction(state, playerId, { type: "ask-question", question }, now);
 }
 
 export function answerWhoQuestion(
@@ -177,9 +216,7 @@ export function answerWhoQuestion(
   answer: boolean,
   now: number,
 ): EngineResult<WhoState> {
-  const seat = seatForPlayer(state, playerId);
-  if (!seat) return { ok: false, error: { code: "not-authorized", message: "The selected identity player is not in this session." } };
-  return whoEngine.reduce(state, { type: "answer-question", answer }, { seat, now });
+  return dispatchWhoAction(state, playerId, { type: "answer-question", answer }, now);
 }
 
 export function continueWhoQuestions(
@@ -187,9 +224,7 @@ export function continueWhoQuestions(
   playerId: string,
   now: number,
 ): EngineResult<WhoState> {
-  const seat = seatForPlayer(state, playerId);
-  if (!seat) return { ok: false, error: { code: "not-authorized", message: "The selected identity player is not in this session." } };
-  return whoEngine.reduce(state, { type: "continue-questions" }, { seat, now });
+  return dispatchWhoAction(state, playerId, { type: "continue-questions" }, now);
 }
 
 export function submitWhoGuess(
@@ -198,17 +233,36 @@ export function submitWhoGuess(
   guess: string,
   now: number,
 ): EngineResult<WhoState> {
-  const seat = seatForPlayer(state, playerId);
-  if (!seat) return { ok: false, error: { code: "not-authorized", message: "The selected identity player is not in this session." } };
-  return whoEngine.reduce(state, { type: "submit-guess", guess }, { seat, now });
+  return dispatchWhoAction(state, playerId, { type: "submit-guess", guess }, now);
 }
 
-export function getWhoSessionView(state: WhoState, activeSeatIndex = state.currentSeatIndex): WhoView {
-  const activeSeat = state.seats[activeSeatIndex];
+/** Return identity details only to the explicitly selected active private-handoff seat. */
+export function getWhoSessionView(
+  state: WhoState,
+  activeSeatIndex = state.currentSeatIndex,
+): EngineResult<WhoView> {
+  const validated = validateWhoState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  if (!Number.isSafeInteger(activeSeatIndex) || activeSeatIndex < 0 || activeSeatIndex >= session.seats.length) {
+    return invalidLegacyState("The selected Who Am I? viewer seat is invalid.");
+  }
+
+  const activeSeat = session.seats[activeSeatIndex]!;
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
-    ...(activeSeat ? { activeSeatId: activeSeat.id } : {}),
+    seatIds: session.seats.map(seat => seat.id),
+    activeSeatId: activeSeat.id,
   };
-  return whoEngine.view(state, viewer);
+
+  return getLocalSnapshotView(
+    whoEngine,
+    configFromWhoState(session),
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateWhoState,
+  );
 }

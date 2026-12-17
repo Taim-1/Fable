@@ -145,7 +145,8 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [identityResponse,setIdentityResponse]=useSessionState<boolean|null>(sessionId,'standard.identity-response',null);
  const [identityQuestionCount,setIdentityQuestionCount]=useSessionState(sessionId,'standard.identity-question-count',0);
  const whoActiveSeatIndex=whoEngineState?.phase==='private-handoff'?playerIndex:(whoEngineState?.identitySeatIndex??playerIndex);
- const whoSessionView=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
+ const whoSessionProjection=whoEngineState?getWhoSessionView(whoEngineState,whoActiveSeatIndex):null;
+ const whoSessionView=whoSessionProjection?.ok?whoSessionProjection.value:null;
  const outsideSessionView=outsideEngineState?getOutsideSessionView(outsideEngineState):null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
  const outsideAllPoolRef=useRef<OutsideAllPoolLike|null>(null);
@@ -741,7 +742,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
    const transition=submitWhoGuess(restored.value,identityPlayer.playerId,guess,Date.now());
    if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
-   const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+   const projected=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  if(!projected.ok){setError(copy.result);return;}
+  const view=projected.value;
    setWhoEngineState(transition.value);
    setScore(view.score);
    setResult(view.lastGuessResult?.correct?copy.correct:copy.no);
@@ -787,7 +790,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
   const transition=askWhoQuestion(restored.value,identityPlayer.playerId,question,Date.now());
   if(!transition.ok){setError(copy.result);return;}
-  const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  const projected=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  if(!projected.ok){setError(copy.result);return;}
+  const view=projected.value;
   setWhoEngineState(transition.value);
   setIdentityCurrentQuestion(view.currentQuestion??question);
   setIdentityQuestion('');
@@ -802,7 +807,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
   const transition=answerWhoQuestion(restored.value,identityPlayer.playerId,yes,Date.now());
   if(!transition.ok){setError(copy.result);return;}
-  const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  const projected=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  if(!projected.ok){setError(copy.result);return;}
+  const view=projected.value;
   setWhoEngineState(transition.value);
   setIdentityResponse(view.lastResponse);
   setIdentityQuestionCount(view.questionCount);
@@ -814,7 +821,9 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   const identityPlayer=restored.value.seats[restored.value.identitySeatIndex]!;
   const transition=continueWhoQuestions(restored.value,identityPlayer.playerId,Date.now());
   if(!transition.ok){setError(copy.result);return;}
-  const view=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  const projected=getWhoSessionView(transition.value,transition.value.identitySeatIndex);
+  if(!projected.ok){setError(copy.result);return;}
+  const view=projected.value;
   setWhoEngineState(transition.value);
   setIdentityResponse(null);
   setIdentityCurrentQuestion('');

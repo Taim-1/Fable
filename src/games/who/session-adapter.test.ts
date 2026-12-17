@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
+import type { WhoState, WhoView } from "./engine";
 import {
   advanceWhoHandoff,
   askWhoQuestion,
@@ -8,6 +9,12 @@ import {
   restoreWhoSession,
   startWhoRound,
 } from "./session-adapter";
+
+function readWhoSessionView(state: WhoState, activeSeatIndex = state.currentSeatIndex): WhoView {
+  const projected = getWhoSessionView(state, activeSeatIndex);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 const makePlayers = (count = 4): readonly Player[] => Array.from({ length: count }, (_, index) => ({
   id: "player-" + (index + 1),
@@ -27,7 +34,7 @@ describe("Who Am I? session adapter", () => {
     const started = startWhoRound(created.value, "player-1", 100);
     expect(started).toMatchObject({ ok: true, value: { phase: "private-handoff", currentSeatIndex: 1 } });
     if (!started.ok) return;
-    const firstView = getWhoSessionView(started.value);
+    const firstView = readWhoSessionView(started.value);
     expect(firstView.privateIdentity).toBe("planet");
     const first = advanceWhoHandoff(started.value, "player-2", 200);
     expect(first).toMatchObject({ ok: true, value: { phase: "private-handoff", currentSeatIndex: 2, completedHandoffs: 1 } });
@@ -87,13 +94,36 @@ describe("Who Am I? session adapter", () => {
     });
   });
 
+  it("rejects corrupted state before returning a view", () => {
+    expect(getWhoSessionView({
+      schema: 1,
+      gameId: "who",
+      seats: [],
+      identity: "planet",
+      language: "en",
+      identitySeatIndex: 0,
+      currentSeatIndex: 0,
+      phase: "ready",
+      completedHandoffs: 0,
+      questionCount: 0,
+      currentQuestion: null,
+      lastResponse: null,
+      score: 0,
+      lastGuessResult: null,
+      lastActionAt: null,
+    } as unknown as WhoState)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+  });
+
   it("allows only the active authorized seat to receive a private identity projection", () => {
     const created = createWhoSession(makePlayers(3), "planet", "en", null, () => 0);
     if (!created.ok) return;
     const started = startWhoRound(created.value, "player-1", 100);
     if (!started.ok) return;
-    expect(getWhoSessionView(started.value, 1).privateIdentity).toBe("planet");
-    expect(getWhoSessionView(started.value, 0).privateIdentity).toBeNull();
-    expect(getWhoSessionView(started.value, 2).privateIdentity).toBeNull();
+    expect(readWhoSessionView(started.value, 1).privateIdentity).toBe("planet");
+    expect(readWhoSessionView(started.value, 0).privateIdentity).toBeNull();
+    expect(readWhoSessionView(started.value, 2).privateIdentity).toBeNull();
   });
 });

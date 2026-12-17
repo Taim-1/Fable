@@ -1256,8 +1256,9 @@ describe("Mafia pure engine", () => {
     const dispatch = (seat: Seat, action: MafiaAction) =>
       endpointFor(seat).dispatch(seat.id, action, now++);
 
-    function expectOtherDeviceToSeeOnlyWaitingNight(actorSeat: Seat) {
-      const observerSeat = distributedSeats.find(seat => seat.deviceId !== actorSeat.deviceId)!;
+    function expectOtherDeviceToSeeOnlyWaitingNight(currentActorId: string) {
+      const currentActorSeat = distributedSeats.find(seat => seat.playerId === currentActorId)!;
+      const observerSeat = distributedSeats.find(seat => seat.deviceId !== currentActorSeat.deviceId)!;
       const projection = endpointFor(observerSeat).getView(viewerFor(observerSeat));
       expect(projection).toMatchObject({
         ok: true,
@@ -1287,6 +1288,7 @@ describe("Mafia pure engine", () => {
 
     function submitPrivateNightAction(
       playerId: string,
+      nextActorId: string,
       handoffPhase: string,
       actionPhase: string,
       action: MafiaAction,
@@ -1308,7 +1310,7 @@ describe("Mafia pure engine", () => {
       expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
 
       expect(dispatch(actorSeat, action)).toMatchObject({ ok: true });
-      expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
+      expectOtherDeviceToSeeOnlyWaitingNight(nextActorId);
     }
 
     expect(dispatch(roomController, { type: "start-match" })).toMatchObject({ ok: true });
@@ -1320,19 +1322,22 @@ describe("Mafia pure engine", () => {
     expect(dispatch(roomController, { type: "begin-night" })).toMatchObject({ ok: true });
 
     submitPrivateNightAction(
-      playerForRole("mafia-boss"),
+      bossId,
+      silencerId,
       "mafia-handoff",
       "mafia-action",
       { type: "submit-mafia-kill", targetId: protectedCitizenId },
     );
     submitPrivateNightAction(
       silencerId,
+      doctorId,
       "silencer-handoff",
       "silencer-action",
       { type: "submit-silencer-target", targetId: silencedCitizenId },
     );
     submitPrivateNightAction(
       doctorId,
+      detectiveId,
       "doctor-handoff",
       "doctor-action",
       { type: "submit-doctor-target", targetId: protectedCitizenId },
@@ -1345,7 +1350,7 @@ describe("Mafia pure engine", () => {
       ok: true,
       value: { phase: "detective-handoff", currentActorId: detectiveId },
     });
-    expectOtherDeviceToSeeOnlyWaitingNight(detectiveSeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(detectiveId);
     expect(dispatch(detectiveSeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
     expect(detectiveEndpoint.getView(detectiveViewer)).toMatchObject({
       ok: true,
@@ -1363,12 +1368,13 @@ describe("Mafia pure engine", () => {
         privateInvestigationRole: "mafia-boss",
       },
     });
-    expectOtherDeviceToSeeOnlyWaitingNight(detectiveSeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(detectiveId);
     expect(dispatch(detectiveSeat, { type: "close-investigation" })).toMatchObject({ ok: true });
-    expectOtherDeviceToSeeOnlyWaitingNight(detectiveSeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(sniperId);
 
     submitPrivateNightAction(
       sniperId,
+      bossId,
       "sniper-handoff",
       "sniper-action",
       { type: "submit-sniper-shot", targetId: bossId },
@@ -1381,18 +1387,18 @@ describe("Mafia pure engine", () => {
       ok: true,
       value: { phase: "boss-revenge-handoff", currentActorId: bossId },
     });
-    expectOtherDeviceToSeeOnlyWaitingNight(bossSeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(bossId);
     expect(dispatch(bossSeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
     expect(bossEndpoint.getView(bossViewer)).toMatchObject({
       ok: true,
       value: { phase: "boss-revenge-action", currentActorId: bossId },
     });
-    expectOtherDeviceToSeeOnlyWaitingNight(bossSeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(bossId);
     expect(dispatch(bossSeat, {
       type: "resolve-elimination",
       targetId: goodBoyId,
     })).toMatchObject({ ok: true });
-    expectOtherDeviceToSeeOnlyWaitingNight(bossSeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(goodBoyId);
 
     const goodBoySeat = distributedSeats.find(seat => seat.playerId === goodBoyId)!;
     const goodBoyEndpoint = endpointFor(goodBoySeat);
@@ -1401,13 +1407,13 @@ describe("Mafia pure engine", () => {
       ok: true,
       value: { phase: "good-boy-handoff", currentActorId: goodBoyId },
     });
-    expectOtherDeviceToSeeOnlyWaitingNight(goodBoySeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(goodBoyId);
     expect(dispatch(goodBoySeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
     expect(goodBoyEndpoint.getView(goodBoyViewer)).toMatchObject({
       ok: true,
       value: { phase: "good-boy-action", currentActorId: goodBoyId },
     });
-    expectOtherDeviceToSeeOnlyWaitingNight(goodBoySeat);
+    expectOtherDeviceToSeeOnlyWaitingNight(goodBoyId);
     expect(dispatch(goodBoySeat, {
       type: "resolve-elimination",
       targetId: null,

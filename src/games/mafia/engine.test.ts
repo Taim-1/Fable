@@ -311,9 +311,6 @@ describe("Mafia pure engine", () => {
       const endpointFor = (seat: Seat) => seat.deviceId === hostDeviceId ? host : joining;
       const viewerFor = (seat: Seat) => createViewerForDevice(distributedSeats, seat.deviceId, seat.id);
       const roomController = distributedSeats[0]!;
-      const observerSeat = distributedSeats.find(seat => seat.deviceId !== hostDeviceId)!;
-      const observerEndpoint = endpointFor(observerSeat);
-      const observerViewer = viewerFor(observerSeat);
 
       expect(host.dispatch(roomController.id, { type: "start-match" }, 10).ok).toBe(true);
       for (let index = 0; index < distributedSeats.length; index += 1) {
@@ -343,6 +340,9 @@ describe("Mafia pure engine", () => {
         const voterSeat = distributedSeats.find(seat => seat.playerId === voterId)!;
         const voterEndpoint = endpointFor(voterSeat);
         const voterViewer = viewerFor(voterSeat);
+        const observerSeat = distributedSeats.find(seat => seat.deviceId !== voterSeat.deviceId)!;
+        const observerEndpoint = endpointFor(observerSeat);
+        const observerViewer = viewerFor(observerSeat);
         const activeView = voterEndpoint.getView(voterViewer);
         expect(activeView).toMatchObject({
           ok: true,

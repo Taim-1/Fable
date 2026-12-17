@@ -12,7 +12,7 @@ import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { OutsideCategorySelectPanel } from '@/app/session/OutsideCategorySelectPanel';
 import { WhoAnswerPanel, WhoGuessPanel, WhoQuestionPanel, WhoResponsePanel } from '@/app/session/WhoAmISessionPanels';
 import { DrawDrawingPanel, DrawReviewPanel } from '@/app/session/DrawSessionPanels';
-import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
+import { TimedPromptPanel, TimedTurnResultPanel } from '@/app/session/TimedSessionPanels';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
 import {
@@ -1191,28 +1191,34 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <button className="primary-button" disabled={!guess.trim()} onClick={submitGuess}>{copy.submit} <span>↗</span></button>
    </div>}
 
-   {phase==='timed'&&<div className="session-card timed-card">
-    <span className="eyebrow">{game.name[language]} · {currentPlayer.name}</span>
-    <div className="timer-dial"><strong>{timer}</strong><small>{copy.time}</small></div>
-    <div className="prompt-panel">{title}</div>
-    <p>{game.id==='charades'?copy.private:copy.answer}</p>
-    <div className="button-row"><button className="secondary-button" onClick={()=>submitTimedResult(false)}>{copy.skip}</button><button className="primary-button" onClick={()=>submitTimedResult(true)}>{copy.correct}</button></div>
-   </div>}
+   {phase==='timed'&&<TimedPromptPanel
+    eyebrow={game.name[language]+' · '+currentPlayer.name}
+    timer={timer}
+    timeLabel={copy.time}
+    prompt={title}
+    description={game.id==='charades'?copy.private:copy.answer}
+    skipLabel={copy.skip}
+    correctLabel={copy.correct}
+    onResolve={submitTimedResult}
+   />}
 
-   {phase==='turn-result'&&<div className="session-card result-card">
-    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber}</span><h2>{result}</h2><p>{title}</p>
-    <div className="score-strip"><span>{copy.score}</span><strong>{game.id==='word'?(scores[0]??0)+' : '+(scores[1]??0):score}</strong></div>
-    {game.id==='charades'&&<div className="score-strip"><span>{copy.streak}</span><strong>{charadesStreaks[currentPlayer.id]??0}</strong></div>}
-    {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    {playerIndex===players.length-1
-      ? <RoundCompletionActions
-     language={language}
-     onRepeatGame={()=>void drawNext(true)}
-     onChangeGame={onExit}
-     onRestartNight={()=>{if(onResetTournament())onExit();}}
-    />
-      : <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{copy.next} <span>↗</span></button>}
-   </div>}
+   {phase==='turn-result'&&<TimedTurnResultPanel
+    language={language}
+    eyebrow={copy.result+' · '+copy.round+' '+roundNumber}
+    result={result}
+    prompt={title}
+    scoreLabel={copy.score}
+    scoreValue={game.id==='word'?(scores[0]??0)+' : '+(scores[1]??0):String(score)}
+    streakLabel={game.id==='charades'?copy.streak:undefined}
+    streakValue={game.id==='charades'?String(charadesStreaks[currentPlayer.id]??0):undefined}
+    tournament={tournament}
+    isLastPlayer={playerIndex===players.length-1}
+    nextLabel={copy.next}
+    onNext={()=>void nextTimedPlayer()}
+    onRepeatGame={()=>void drawNext(true)}
+    onChangeGame={onExit}
+    onRestartNight={()=>{if(onResetTournament())onExit();}}
+   />}
 
    {phase==='drawing'&&<DrawDrawingPanel
     eyebrow={copy.draw+' · '+timer+'s'}

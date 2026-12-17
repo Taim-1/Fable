@@ -1206,4 +1206,230 @@ describe("Mafia pure engine", () => {
     expect(act(claimed.value, { type: "claim-winner-award" })).toMatchObject({ ok: false, error: { code: "conflict" } });
     expect(serializeGameState(claimed.value)).toMatchObject({ ok: true });
   });
+  it("keeps the full night ability chain private across Android and iOS endpoints", () => {
+    const hostDeviceId = "android-device";
+    const joiningDeviceId = "ios-device";
+    const players = makePlayers(10);
+    const roleCounts = counts({
+      regularMafia: 1,
+      silencerMafia: 1,
+      doctors: 1,
+      detectives: 1,
+      snipers: 1,
+      goodBoys: 1,
+    });
+    const distributedSeats = makeSeats(players.length).map((seat, index) => ({
+      ...seat,
+      deviceId: index % 2 === 0 ? hostDeviceId : joiningDeviceId,
+    }));
+    const config = {
+      players,
+      seats: distributedSeats,
+      moderatorMode: "pass" as const,
+      roleCounts,
+    };
+    const expected = mafiaEngine.init(config, () => 0.37);
+    if (!expected.ok) throw new Error(expected.error.message);
+
+    const playerForRole = (role: string) =>
+      expected.value.assignments.find(item => item.role === role)!.playerId;
+    const bossId = playerForRole("mafia-boss");
+    const silencerId = playerForRole("silencer-mafia");
+    const doctorId = playerForRole("doctor");
+    const detectiveId = playerForRole("detective");
+    const sniperId = playerForRole("sniper");
+    const goodBoyId = playerForRole("good-boy");
+    const citizens = expected.value.assignments
+      .filter(item => item.role === "citizen")
+      .map(item => item.playerId);
+    const protectedCitizenId = citizens[0]!;
+    const silencedCitizenId = citizens[1]!;
+
+    const transport = new DevTransport(mafiaEngine, config, () => 0.37, distributedSeats);
+    const host = transport.createEndpoint(hostDeviceId);
+    const joining = transport.createEndpoint(joiningDeviceId);
+    const endpointFor = (seat: Seat) => seat.deviceId === hostDeviceId ? host : joining;
+    const viewerFor = (seat: Seat) => createViewerForDevice(distributedSeats, seat.deviceId, seat.id);
+    const roomController = distributedSeats[0]!;
+    let now = 10;
+
+    const dispatch = (seat: Seat, action: MafiaAction) =>
+      endpointFor(seat).dispatch(seat.id, action, now++);
+
+    function expectOtherDeviceToSeeOnlyWaitingNight(actorSeat: Seat) {
+      const observerSeat = distributedSeats.find(seat => seat.deviceId !== actorSeat.deviceId)!;
+      const projection = endpointFor(observerSeat).getView(viewerFor(observerSeat));
+      expect(projection).toMatchObject({
+        ok: true,
+        value: {
+          phase: "waiting-night",
+          currentActorId: null,
+          currentActorRole: null,
+          privateRole: null,
+          privateMafiaTeammateIds: [],
+          privateInvestigationRole: null,
+          availableTargetIds: [],
+          moderator: null,
+          publicRoleAssignments: null,
+        },
+      });
+      if (projection.ok) {
+        expect(projection.value).not.toHaveProperty("mafiaTargetId");
+        expect(projection.value).not.toHaveProperty("silencedTargetIds");
+        expect(projection.value).not.toHaveProperty("doctorTargetIds");
+        expect(projection.value).not.toHaveProperty("investigationLog");
+        expect(projection.value).not.toHaveProperty("sniperShots");
+        expect(projection.value).not.toHaveProperty("pendingEliminations");
+        expect(projection.value).not.toHaveProperty("voteTargetIds");
+        expect(projection.value).not.toHaveProperty("voterIds");
+      }
+    }
+
+    function submitPrivateNightAction(
+      playerId: string,
+      handoffPhase: string,
+      actionPhase: string,
+      action: MafiaAction,
+    ) {
+      const actorSeat = distributedSeats.find(seat => seat.playerId === playerId)!;
+      const endpoint = endpointFor(actorSeat);
+      const viewer = viewerFor(actorSeat);
+      expect(endpoint.getView(viewer)).toMatchObject({
+        ok: true,
+        value: { phase: handoffPhase, currentActorId: playerId },
+      });
+      expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
+
+      expect(dispatch(actorSeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
+      expect(endpoint.getView(viewer)).toMatchObject({
+        ok: true,
+        value: { phase: actionPhase, currentActorId: playerId, canSubmitAction: true },
+      });
+      expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
+
+      expect(dispatch(actorSeat, action)).toMatchObject({ ok: true });
+      expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
+    }
+
+    expect(dispatch(roomController, { type: "start-match" })).toMatchObject({ ok: true });
+    for (const seat of distributedSeats) {
+      expect(dispatch(seat, { type: "reveal-role" })).toMatchObject({ ok: true });
+      expect(dispatch(seat, { type: "confirm-role" })).toMatchObject({ ok: true });
+      expect(dispatch(seat, { type: "advance-role-card" })).toMatchObject({ ok: true });
+    }
+    expect(dispatch(roomController, { type: "begin-night" })).toMatchObject({ ok: true });
+
+    submitPrivateNightAction(
+      playerForRole("mafia-boss"),
+      "mafia-handoff",
+      "mafia-action",
+      { type: "submit-mafia-kill", targetId: protectedCitizenId },
+    );
+    submitPrivateNightAction(
+      silencerId,
+      "silencer-handoff",
+      "silencer-action",
+      { type: "submit-silencer-target", targetId: silencedCitizenId },
+    );
+    submitPrivateNightAction(
+      doctorId,
+      "doctor-handoff",
+      "doctor-action",
+      { type: "submit-doctor-target", targetId: protectedCitizenId },
+    );
+
+    const detectiveSeat = distributedSeats.find(seat => seat.playerId === detectiveId)!;
+    const detectiveEndpoint = endpointFor(detectiveSeat);
+    const detectiveViewer = viewerFor(detectiveSeat);
+    expect(detectiveEndpoint.getView(detectiveViewer)).toMatchObject({
+      ok: true,
+      value: { phase: "detective-handoff", currentActorId: detectiveId },
+    });
+    expectOtherDeviceToSeeOnlyWaitingNight(detectiveSeat);
+    expect(dispatch(detectiveSeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
+    expect(detectiveEndpoint.getView(detectiveViewer)).toMatchObject({
+      ok: true,
+      value: { phase: "detective-action", currentActorId: detectiveId },
+    });
+    expect(dispatch(detectiveSeat, {
+      type: "submit-detective-target",
+      targetId: bossId,
+    })).toMatchObject({ ok: true });
+    expect(detectiveEndpoint.getView(detectiveViewer)).toMatchObject({
+      ok: true,
+      value: {
+        phase: "detective-result",
+        currentActorId: detectiveId,
+        privateInvestigationRole: "mafia-boss",
+      },
+    });
+    expectOtherDeviceToSeeOnlyWaitingNight(detectiveSeat);
+    expect(dispatch(detectiveSeat, { type: "close-investigation" })).toMatchObject({ ok: true });
+    expectOtherDeviceToSeeOnlyWaitingNight(detectiveSeat);
+
+    submitPrivateNightAction(
+      sniperId,
+      "sniper-handoff",
+      "sniper-action",
+      { type: "submit-sniper-shot", targetId: bossId },
+    );
+
+    const bossSeat = distributedSeats.find(seat => seat.playerId === bossId)!;
+    const bossEndpoint = endpointFor(bossSeat);
+    const bossViewer = viewerFor(bossSeat);
+    expect(bossEndpoint.getView(bossViewer)).toMatchObject({
+      ok: true,
+      value: { phase: "boss-revenge-handoff", currentActorId: bossId },
+    });
+    expectOtherDeviceToSeeOnlyWaitingNight(bossSeat);
+    expect(dispatch(bossSeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
+    expect(bossEndpoint.getView(bossViewer)).toMatchObject({
+      ok: true,
+      value: { phase: "boss-revenge-action", currentActorId: bossId },
+    });
+    expectOtherDeviceToSeeOnlyWaitingNight(bossSeat);
+    expect(dispatch(bossSeat, {
+      type: "resolve-elimination",
+      targetId: goodBoyId,
+    })).toMatchObject({ ok: true });
+    expectOtherDeviceToSeeOnlyWaitingNight(bossSeat);
+
+    const goodBoySeat = distributedSeats.find(seat => seat.playerId === goodBoyId)!;
+    const goodBoyEndpoint = endpointFor(goodBoySeat);
+    const goodBoyViewer = viewerFor(goodBoySeat);
+    expect(goodBoyEndpoint.getView(goodBoyViewer)).toMatchObject({
+      ok: true,
+      value: { phase: "good-boy-handoff", currentActorId: goodBoyId },
+    });
+    expectOtherDeviceToSeeOnlyWaitingNight(goodBoySeat);
+    expect(dispatch(goodBoySeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
+    expect(goodBoyEndpoint.getView(goodBoyViewer)).toMatchObject({
+      ok: true,
+      value: { phase: "good-boy-action", currentActorId: goodBoyId },
+    });
+    expectOtherDeviceToSeeOnlyWaitingNight(goodBoySeat);
+    expect(dispatch(goodBoySeat, {
+      type: "resolve-elimination",
+      targetId: null,
+    })).toMatchObject({ ok: true });
+
+    const finalView = host.getView(viewerFor(roomController));
+    expect(finalView).toMatchObject({
+      ok: true,
+      value: {
+        phase: "day-report",
+        nightSaved: true,
+        currentActorId: null,
+      },
+    });
+    if (finalView.ok) {
+      expect(finalView.value.aliveIds).toContain(protectedCitizenId);
+      expect(finalView.value.aliveIds).not.toContain(bossId);
+      expect(finalView.value.aliveIds).not.toContain(goodBoyId);
+      expect(finalView.value.eliminatedIds).toContain(bossId);
+      expect(finalView.value.eliminatedIds).toContain(goodBoyId);
+    }
+    expect(transport.revision).toBeGreaterThan(20);
+  });
+
 });

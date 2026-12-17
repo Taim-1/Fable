@@ -299,6 +299,8 @@ describe("Mafia pure engine", () => {
       const expected = mafiaEngine.init(config, () => 0.41);
       if (!expected.ok) throw new Error(expected.error.message);
       const leaderId = expected.value.assignments.find(item => item.role === "good-leader")!.playerId;
+      const mafiaBossId = expected.value.assignments.find(item => item.role === "mafia-boss")!.playerId;
+      const firstNightTargetId = expected.value.players.find(player => player.id !== mafiaBossId)!.id;
       const eligible = expected.value.aliveIds.filter(id => {
         const role = expected.value.assignments.find(item => item.playerId === id)!.role;
         return role === "citizen" || role === "good-leader";
@@ -321,10 +323,21 @@ describe("Mafia pure engine", () => {
         expect(endpoint.dispatch(seat.id, { type: "confirm-role" }, 21 + index * 3).ok).toBe(true);
         expect(endpoint.dispatch(seat.id, { type: "advance-role-card" }, 22 + index * 3).ok).toBe(true);
       }
-      expect(host.dispatch(roomController.id, { type: "advance-day-report" }, 100).ok).toBe(true);
-      expect(host.dispatch(roomController.id, { type: "start-day-vote" }, 101).ok).toBe(true);
+      expect(host.dispatch(roomController.id, { type: "begin-night" }, 100).ok).toBe(true);
+      const bossSeat = distributedSeats.find(seat => seat.playerId === mafiaBossId)!;
+      const bossEndpoint = endpointFor(bossSeat);
+      const bossView = bossEndpoint.getView(viewerFor(bossSeat));
+      if (bossView.ok && bossView.value.phase === "mafia-handoff") {
+        expect(bossEndpoint.dispatch(bossSeat.id, { type: "advance-handoff" }, 101).ok).toBe(true);
+      }
+      expect(bossEndpoint.dispatch(bossSeat.id, {
+        type: "submit-mafia-kill",
+        targetId: firstNightTargetId,
+      }, 102).ok).toBe(true);
+      expect(host.dispatch(roomController.id, { type: "advance-day-report" }, 103).ok).toBe(true);
+      expect(host.dispatch(roomController.id, { type: "start-day-vote" }, 104).ok).toBe(true);
 
-      let now = 102;
+      let now = 105;
       let previousVoterSeat: Seat | null = null;
       for (const voterId of eligible) {
         const voterSeat = distributedSeats.find(seat => seat.playerId === voterId)!;

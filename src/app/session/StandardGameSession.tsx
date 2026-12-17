@@ -16,6 +16,7 @@ import { TimedPromptPanel, TimedTurnResultPanel } from '@/app/session/TimedSessi
 import { WordChainPlayPanel, WordChainResultPanel } from '@/app/session/WordChainSessionPanels';
 import { VoteHandoffPanel, VoteTargetPanel } from '@/app/session/VoteSessionPanels';
 import { OutsideDiscussionPanel, OutsiderGuessPanel } from '@/app/session/OutsideSessionPanels';
+import { PrivateRevealConfirmPanel, PrivateRevealPanel, SessionHandoffPanel, SessionIntroPanel } from '@/app/session/SessionFlowPanels';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1096,41 +1097,43 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
 
    {phase==='loading'&&<div className="session-card"><span className="loader-orbit"/><p>{copy.loading}</p></div>}
 
-   {phase==='intro'&&<div className="session-card session-intro">
-    <span className="session-emblem">✦</span><span className="eyebrow">{copy.round} · {roundNumber}</span>
-    <h2>{game.name[language]}</h2><p>{game.description[language]}</p>
-    <div className="session-note">{copy.noRepeat}</div>
-    {game.id==='outside'&&<div className={'outside-pack-status outside-pack-status--'+outsidePackStatus} role="status">{outsidePackStatus==='complete'?copy.outsidePackReady:outsidePackStatus==='loading'?copy.outsidePackLoading:copy.outsidePackStarter}</div>}
-    <button className="primary-button" onClick={startRound}>{copy.start} <span>↗</span></button>
-   </div>}
+   {phase==='intro'&&<SessionIntroPanel
+    eyebrow={copy.round+' · '+roundNumber}
+    gameName={game.name[language]}
+    description={game.description[language]}
+    note={copy.noRepeat}
+    statusClassName={game.id==='outside'?'outside-pack-status outside-pack-status--'+outsidePackStatus:undefined}
+    statusMessage={game.id==='outside'?(outsidePackStatus==='complete'?copy.outsidePackReady:outsidePackStatus==='loading'?copy.outsidePackLoading:copy.outsidePackStarter):undefined}
+    startLabel={copy.start}
+    onStart={startRound}
+   />}
 
-   {phase==='handoff'&&<div className="session-card handoff-card">
-    <span className="step-label">{game.name[language]} · {playerIndex+1}/{players.length}</span>
-    <p>{copy.pass}</p><strong className="handoff-player">{currentPlayer.name}</strong>
-    <small>{copy.private}</small>
-    <button className="primary-button" onClick={continueHandoff}>{copy.reveal} <span>↗</span></button>
-   </div>}
+   {phase==='handoff'&&<SessionHandoffPanel
+    stepLabel={game.name[language]+' · '+(playerIndex+1)+'/'+players.length}
+    passLabel={copy.pass}
+    playerName={currentPlayer.name}
+    privateLabel={copy.private}
+    revealLabel={copy.reveal}
+    onReveal={continueHandoff}
+   />}
 
-   {phase==='reveal-confirm'&&<div className="session-card private-confirm-card">
-    <span className="session-emblem">✦</span>
-    <span className="eyebrow">{game.name[language]} · {currentPlayer.name}</span>
-    <h2>{currentPlayer.name}</h2>
-    <p>{copy.revealConfirmDescription}</p>
-    <button type="button" className="primary-button" onClick={confirmPrivateReveal}>{copy.revealConfirmAction}</button>
-   </div>}
+   {phase==='reveal-confirm'&&<PrivateRevealConfirmPanel
+    gameName={game.name[language]}
+    playerName={currentPlayer.name}
+    description={copy.revealConfirmDescription}
+    revealActionLabel={copy.revealConfirmAction}
+    onConfirm={confirmPrivateReveal}
+   />}
 
-   {phase==='reveal'&&<div className="session-card private-card">
-    <span className="eyebrow">{game.id==='outside'?copy.topic:game.id==='who'?copy.guess:game.name[language]}</span>
-    <h2>{currentPlayer.name}</h2>
-    <div className="private-content">
-     {game.id==='outside'?(outsideSessionView?.isOutsider===true?outsiderText:outsideSessionView?.privateWord??'???'):
-      game.id==='who'?(whoSessionView?.privateIdentity??'???'):
-            game.id==='word'||game.id==='charades'||game.id==='draw'?title:title}
-    </div>
-    <p>{copy.private}</p>
-    <small className="private-card-auto-hide">{copy.privateCardAutoHideHint}</small>
-    <button className="primary-button" onClick={revealNext}>{game.id==='who'?(whoSessionView?.completedHandoffs===players.length-2?copy.continue:copy.next):(playerIndex===players.length-1?copy.continue:copy.next)} <span>↗</span></button>
-   </div>}
+   {phase==='reveal'&&<PrivateRevealPanel
+    eyebrow={game.id==='outside'?copy.topic:game.id==='who'?copy.guess:game.name[language]}
+    playerName={currentPlayer.name}
+    privateValue={game.id==='outside'?(outsideSessionView?.isOutsider===true?outsiderText:outsideSessionView?.privateWord??'???'):game.id==='who'?(whoSessionView?.privateIdentity??'???'):title}
+    privateLabel={copy.private}
+    autoHideHint={copy.privateCardAutoHideHint}
+    continueLabel={game.id==='who'?(whoSessionView?.completedHandoffs===players.length-2?copy.continue:copy.next):(playerIndex===players.length-1?copy.continue:copy.next)}
+    onContinue={revealNext}
+   />}
 
    {phase==='discussion'&&<OutsideDiscussionPanel
     eyebrow={copy.topic}

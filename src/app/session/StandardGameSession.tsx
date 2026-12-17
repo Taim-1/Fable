@@ -11,6 +11,7 @@ import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { OutsideCategorySelectPanel } from '@/app/session/OutsideCategorySelectPanel';
 import { WhoAnswerPanel, WhoGuessPanel, WhoQuestionPanel, WhoResponsePanel } from '@/app/session/WhoAmISessionPanels';
+import { DrawDrawingPanel, DrawReviewPanel } from '@/app/session/DrawSessionPanels';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1213,18 +1214,28 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
       : <button className="primary-button" onClick={()=>void nextTimedPlayer()}>{copy.next} <span>↗</span></button>}
    </div>}
 
-   {phase==='drawing'&&<div className="session-card drawing-card">
-    <span className="eyebrow">{copy.draw} · {timer}s</span><h2>{currentPlayer.name}</h2><p>{title}</p>
-    <p className="drawing-hint">{copy.noRepeat}</p>
-    {features.DrawingBoard ? <features.DrawingBoard language={language} onSnapshot={setDrawingData}/> : null}
-    <button className="primary-button" onClick={finishDrawing}>{copy.finish} <span>↗</span></button>
-   </div>}
+   {phase==='drawing'&&<DrawDrawingPanel
+    eyebrow={copy.draw+' · '+timer+'s'}
+    playerName={currentPlayer.name}
+    title={title}
+    hint={copy.noRepeat}
+    language={language}
+    DrawingBoard={features.DrawingBoard}
+    onSnapshot={setDrawingData}
+    finishLabel={copy.finish}
+    onFinish={finishDrawing}
+   />}
 
-   {phase==='draw-review'&&<div className="session-card">
-    <span className="eyebrow">{copy.result}</span><h2>{copy.draw}</h2><p>{title}</p>
-    {drawingData&&<img className="drawing-preview" src={drawingData} alt={copy.draw}/>}
-    <div className="button-row"><button className="secondary-button" onClick={()=>completeDrawing(false)}>{copy.no}</button><button className="primary-button" onClick={()=>completeDrawing(true)}>{copy.yes}</button></div>
-   </div>}
+   {phase==='draw-review'&&<DrawReviewPanel
+    eyebrow={copy.result}
+    heading={copy.draw}
+    title={title}
+    drawingData={drawingData}
+    imageAlt={copy.draw}
+    noLabel={copy.no}
+    yesLabel={copy.yes}
+    onComplete={completeDrawing}
+   />}
 
    {phase==='chain-play'&&<div className="session-card">
     <span className="eyebrow">{game.name[language]} · {currentPlayer.name}</span>

@@ -281,6 +281,120 @@ describe("Mafia pure engine", () => {
     }
   });
 
+  it("routes private town ballots between Android and iOS endpoints without leaking targets or progress", () => {
+    for (const hostDeviceId of ["android-device", "ios-device"] as const) {
+      const joiningDeviceId = hostDeviceId === "android-device" ? "ios-device" : "android-device";
+      const players = makePlayers(7);
+      const roleCounts = counts({ goodLeaders: 1 });
+      const distributedSeats = makeSeats(players.length).map((seat, index) => ({
+        ...seat,
+        deviceId: index % 2 === 0 ? hostDeviceId : joiningDeviceId,
+      }));
+      const config = {
+        players,
+        seats: distributedSeats,
+        moderatorMode: "pass" as const,
+        roleCounts,
+      };
+      const expected = mafiaEngine.init(config, () => 0.41);
+      if (!expected.ok) throw new Error(expected.error.message);
+      const leaderId = expected.value.assignments.find(item => item.role === "good-leader")!.playerId;
+      const eligible = expected.value.aliveIds.filter(id => {
+        const role = expected.value.assignments.find(item => item.playerId === id)!.role;
+        return role === "citizen" || role === "good-leader";
+      });
+      const transport = new DevTransport(mafiaEngine, config, () => 0.41, distributedSeats);
+      const host = transport.createEndpoint(hostDeviceId);
+      const joining = transport.createEndpoint(joiningDeviceId);
+      const endpointFor = (seat: Seat) => seat.deviceId === hostDeviceId ? host : joining;
+      const viewerFor = (seat: Seat) => createViewerForDevice(distributedSeats, seat.deviceId, seat.id);
+      const roomController = distributedSeats[0]!;
+      const observerSeat = distributedSeats.find(seat => seat.deviceId !== hostDeviceId)!;
+      const observerEndpoint = endpointFor(observerSeat);
+      const observerViewer = viewerFor(observerSeat);
+
+      expect(host.dispatch(roomController.id, { type: "start-match" }, 10).ok).toBe(true);
+      for (let index = 0; index < distributedSeats.length; index += 1) {
+        const seat = distributedSeats[index]!;
+        const endpoint = endpointFor(seat);
+        expect(endpoint.dispatch(seat.id, { type: "reveal-role" }, 20 + index * 3).ok).toBe(true);
+        expect(endpoint.dispatch(seat.id, { type: "confirm-role" }, 21 + index * 3).ok).toBe(true);
+        expect(endpoint.dispatch(seat.id, { type: "advance-role-card" }, 22 + index * 3).ok).toBe(true);
+      }
+      expect(host.dispatch(roomController.id, { type: "advance-day-report" }, 100).ok).toBe(true);
+      expect(host.dispatch(roomController.id, { type: "start-day-vote" }, 101).ok).toBe(true);
+
+      let now = 102;
+      let previousVoterSeat: Seat | null = null;
+      for (const voterId of eligible) {
+        const voterSeat = distributedSeats.find(seat => seat.playerId === voterId)!;
+        const voterEndpoint = endpointFor(voterSeat);
+        const voterViewer = viewerFor(voterSeat);
+        const activeView = voterEndpoint.getView(voterViewer);
+        expect(activeView).toMatchObject({
+          ok: true,
+          value: { phase: "vote-handoff", currentActorId: voterId },
+        });
+        expect(observerEndpoint.getView(observerViewer)).toMatchObject({
+          ok: true,
+          value: {
+            phase: "waiting-vote",
+            currentActorId: null,
+            voteProgress: 0,
+            requiredVotes: 0,
+          },
+        });
+
+        if (previousVoterSeat) {
+          expect(endpointFor(previousVoterSeat).dispatch(
+            previousVoterSeat.id,
+            { type: "submit-day-vote", targetId: NO_ELIMINATION_TARGET },
+            now,
+          ).ok).toBe(false);
+        }
+
+        expect(voterEndpoint.dispatch(voterSeat.id, { type: "advance-handoff" }, now++)).toMatchObject({
+          ok: true,
+        });
+        expect(voterEndpoint.dispatch(voterSeat.id, {
+          type: "submit-day-vote",
+          targetId: NO_ELIMINATION_TARGET,
+          ...(voterId === leaderId ? { declaredGoodLeaderAloud: true } : {}),
+        }, now++)).toMatchObject({ ok: true });
+
+        const observerProjection = observerEndpoint.getView(observerViewer);
+        expect(observerProjection).toMatchObject({
+          ok: true,
+          value: {
+            phase: "waiting-vote",
+            currentActorId: null,
+            currentActorRole: null,
+            voteProgress: 0,
+            requiredVotes: 0,
+          },
+        });
+        if (observerProjection.ok) {
+          expect(observerProjection.value).not.toHaveProperty("voteTargetIds");
+          expect(observerProjection.value).not.toHaveProperty("voterIds");
+          expect(JSON.stringify(observerProjection.value)).not.toContain(NO_ELIMINATION_TARGET);
+        }
+        previousVoterSeat = voterSeat;
+      }
+
+      const finalView = host.getView(viewerFor(roomController));
+      expect(finalView).toMatchObject({
+        ok: true,
+        value: {
+          phase: "vote-result",
+          voteOutcome: { noElimination: true },
+          voteProgress: eligible.length,
+          requiredVotes: eligible.length,
+        },
+      });
+      expect(transport.revision).toBeGreaterThan(eligible.length);
+    }
+  });
+
   it("keeps the External Moderator console and secret night target off player devices", () => {
     const hostDeviceId = "android-device";
     const joiningDeviceId = "ios-device";

@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest application-code commit with successful typecheck and unit-test CI: 2b81190be88e37eef783c23e92a0f8805ff3af8c
+- Latest verified main commit: 014a1a8dfb1561681a03281ad0604ec3e82b31a1. Latest runtime application-code commit used for the QA APK: 7d8e4b08718b359aa801e479fd7e78168fb18eb7.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -52,15 +52,15 @@
 - Who Am I? legacy checkpoints restore completed handoffs, question count, active question, yes/no response, final-guess phase, and result score.
 - Draw & Guess now delegates no-repeat artist selection, drawing/review/result phases, artist authorization, and 1-point/0-point scoring to its pure engine.
 - Draw & Guess persists the last artist across rounds, restores old artist/phase/score checkpoints, and keeps prompt text, canvas snapshots, drawing tools, and the eight-entry undo history outside engine state.
-- Production LAN sockets, DevTransport, and native Android/iOS adapters do not yet exist.
+- DevTransport now exists as an in-process, test-only multi-device simulator. Production LAN sockets and native Android/iOS adapters do not yet exist.
 
 ## Phase 1 progress
 
 - Added shared GameEngine and classified result contracts.
 - Added safe JSON serialization, deserialization, and clone helpers for engine state.
 - Added Seat and GameViewer contracts with device-scoped seat validation.
-- Added viewer-scoped GameTransport and LocalTransport for Pass & Play.
-- Added transport tests for seat authorization, viewer projection, action rejection, timestamps, state isolation, and subscriber behavior.
+- Added viewer-scoped GameTransport and LocalTransport for Pass & Play, plus a test-only DevTransport with device-scoped endpoints over one authoritative state.
+- Added LocalTransport and DevTransport tests for seat authorization, viewer projection, action rejection, timestamps, revision notifications, state isolation, and subscriber behavior.
 - Migrated Word Chain as the first game: StandardGameSession delegates word submissions to the pure engine through a small session adapter.
 - Added legacy Word Chain checkpoint restoration by replaying the previously accepted word history.
 - Added integration coverage for a valid UI turn, next-player handoff, persisted engine state, and existing wrong-letter/duplicate round-ending rules.
@@ -105,7 +105,7 @@
 - The compatibility adapter restores saved legacy useSessionState fields into a validated engine snapshot without rerolling roles. Replaying a migrated match clears the old phase marker so a finished legacy result cannot reopen over a new match.
 - Good Sheikh/Good Leader rule: the living leader may choose to announce their identity verbally at any point during daytime discussion. The app never announces the identity to the table. On their own private ballot turn, only the leader sees the optional Yes/No control to confirm whether they announced themselves; this is not triggered by votes targeting them. If confirmed, only their own ballot weighs three in this and later rounds; otherwise it remains one and they may announce in a later round. The role grants no immunity or extra action.
 - In External Moderator mode, each eligible voter receives a private phone handoff. Individual targets, Good Leader confirmation and ballot progress are not shown to other players or the moderator. The moderator console is hidden during private voter and elimination-ability stages. After the last ballot and any chained elimination ability, the phone must be returned before the aggregate outcome or endgame role list is exposed.
-- Mafia is currently dispatched through its session adapter directly. It is not yet wired to LocalTransport or a LAN GameTransport, and multi-device authority and cross-device privacy remain pending.
+- Mafia is currently dispatched through its session adapter directly. It is not yet wired to LocalTransport or a LAN GameTransport. DevTransport now verifies symmetric Android/iOS role handoffs, but full multi-device Mafia actions and production LAN authority remain pending.
 
 ## Mafia engine adapter and active session
 
@@ -114,27 +114,29 @@
 - MafiaEngineSession persists the full match snapshot under mafia.engine-state. Temporary selection controls stay in the UI and only accepted submissions are dispatched to the engine.
 - The engine and UI integration are covered by full-match, private ballot, weighted Good Leader, phone-return, legacy checkpoint restoration and replay-reset tests.
 
-## Verification on current application-code commit
+## Verification on current main
 
-- Current main application-code head: 2b81190be88e37eef783c23e92a0f8805ff3af8c.
-- Quality checks passed: TypeScript, 69/69 test files and 587/587 tests. The current offline word-library validator also passed.
-- Mafia flow coverage passed for a complete match, private Good Leader announcement and weighted ballot, external moderator phone return, and migration/replay of a saved legacy result.
-- Responsive Visual QA passed. Artifact: https://github.com/Taim-1/Fable/actions/runs/50036571510/artifacts/17107820429
-- Android Debug QA passed web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload. APK size: 6,640,551 bytes. Artifact: https://github.com/Taim-1/Fable/actions/runs/50036571554/artifacts/17107806931. This is a debug QA package, not a Play Store release.
-- Production release remains gated: Outside currently lacks the eight validated category packs of 12,500 entries each (100,000 total).
-- No iOS/Xcode build or native LAN adapter has been run. No Android↔iOS host/client, hotspot, router or device-level network test has been run.
-- Mafia is active on the pure engine and legacy checkpoints migrate through the adapter, but it is not yet wired to LocalTransport or GameTransport.
+- Current main test/QA head: 014a1a8dfb1561681a03281ad0604ec3e82b31a1.
+- Runtime application-code commit used for the Android QA APK: 7d8e4b08718b359aa801e479fd7e78168fb18eb7. The newer 014a commit only strengthened role-projection tests.
+- Quality checks on current main passed: TypeScript, 70/70 test files and 594/594 tests. The offline word-library validator also passed its current partial-library validation.
+- Mafia privacy coverage checks every private Pass & Play phase and the External Moderator handoffs, including role cards, night actions, Detective results, Good Leader declaration, ballots, chained elimination choices and moderator return.
+- DevTransport tests verify device-scoped views, dispatch authorization, shared revision notifications, and Mafia role handoffs with Android and iOS swapping host/joining roles. This is an in-process simulation, not LAN networking.
+- Responsive Visual QA passed on current main. Artifact: https://github.com/Taim-1/Fable/actions/runs/50040756642/artifacts/17108673767
+- Android Debug QA passed web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload on runtime commit 7d8e4b08718b359aa801e479fd7e78168fb18eb7. APK size: 6,640,515 bytes. Artifact: https://github.com/Taim-1/Fable/actions/runs/50040398475/artifacts/17109495791. This is a debug QA package, not a Play Store release.
+- Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
+- No iOS/Xcode build or native LAN adapter has been run. No physical Android↔iOS host/client, hotspot, router, or device-level network test has been run.
+- Mafia is active on the pure engine and its viewer projections are exercised by DevTransport, but the live session adapter is not yet wired through LocalTransport or GameTransport.
 - Runtime external-network blocking and a complete multi-device threat review are not yet proven.
 
 ## Known issues and remaining work
 
-1. Add role-specific secret-leak tests for every private Mafia stage and deterministic multi-device tests through a DevTransport implementation.
-2. Wire Mafia and the other game adapters through the shared GameTransport contract before enabling Local Wi-Fi play.
-3. Implement native Android Kotlin and iOS Swift LAN host/client adapters using the same platform-neutral protocol. Test Android-host/iOS-client, iOS-host/Android-client, Android↔Android and iOS↔iOS.
+1. Expand DevTransport scenarios to cover complete Mafia night/day actions, external moderation, disconnections, rejected/stale commands and reconnect recovery across simulated devices.
+2. Wire MafiaEngineSession through the shared GameTransport contract while retaining the existing persistence and viewer-scoped privacy rules.
+3. Implement native Android Kotlin and iOS Swift LAN host/client adapters using the same platform-neutral protocol. Test Android-host/iOS-client, iOS-host/Android-client, Android↔Android and iOS↔iOS on real devices.
 4. Add schema/version negotiation, message-size limits, rate control, reconnection, failure injection, and explicit runtime external-network blocking.
 5. Implement Imposter Draw with vector strokes and one stroke per player by default.
 6. Complete the Outside word packs, external-network protections, backup/privacy review and final release validation.
 
 ## Next step
 
-Continue Phase 1 with DevTransport and role-specific privacy tests for every private Mafia stage. Then wire Mafia and the other game adapters through the shared GameTransport contract. Once deterministic multi-device tests pass, implement the native Android and iOS LAN adapters and verify every host/client direction. The platform-neutral protocol must keep the host authoritative while each device receives only its own viewer-scoped projection.
+Use DevTransport to exercise full Mafia actions across simulated Android/iOS endpoints in both host directions, then connect MafiaEngineSession through the shared GameTransport abstraction. Preserve the authoritative host model and viewer-scoped projections. Only after these transport-level tests pass should the native Android and iOS LAN adapters and real-device pairing tests begin.

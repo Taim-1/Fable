@@ -40,7 +40,7 @@ A seat is a player position owned by a device. A device may own multiple seats. 
 
 - `LocalTransport`: in-process implementation for Pass & Play.
 - `LanTransport`: future platform-neutral host-authoritative LAN endpoint.
-- `DevTransport`: future deterministic test transport for multiple simulated devices.
+- `DevTransport`: test-only deterministic in-process transport that simulates multiple device endpoints over one authoritative state; it opens no sockets and is not a production LAN implementation.
 
 The transport interface is viewer-scoped. It accepts seat-scoped intents and exposes only the current viewer's projection or a revision notification. A LAN client does not own or receive the engine's full state.
 
@@ -131,4 +131,4 @@ Legacy MafiaSession.tsx remains as a reference implementation, but it is no long
 
 The viewer projection distinguishes the active Pass & Play seat, unrelated viewers and the explicitly assigned external moderator. Private roles, Detective results, action targets and ballots are projected only to the appropriate active seat or moderator context. In External Moderator mode, the console is omitted during private voting and elimination-ability stages. Each daytime voter gets a private handoff; the moderator sees neither individual targets nor ballot progress. Once the final ballot and any chained elimination ability are complete, the phone must be returned before the aggregate result or endgame role list is exposed.
 
-The current session dispatches actions through its adapter directly; it is not yet wired through LocalTransport or a LAN GameTransport. Before Local Wi-Fi is enabled for Mafia, add deterministic DevTransport coverage and verify that remote clients receive only their own viewer-scoped projections.
+The current session dispatches actions through its adapter directly; it is not yet wired through LocalTransport or a LAN GameTransport. DevTransport now verifies device-scoped projections and role handoffs with Android/iOS swapping host and joining roles, but it does not simulate physical network traffic. Before Local Wi-Fi is enabled for Mafia, expand DevTransport to complete action flows and then wire the session to GameTransport.

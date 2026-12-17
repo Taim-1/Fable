@@ -142,7 +142,7 @@ export function MafiaEngineSession({
   const [engineState, setEngineState] = useSessionState<MafiaState | null>(sessionId, 'mafia.engine-state', null);
 
   // Read legacy fields only to migrate existing saved matches once into the engine snapshot.
-  const [legacyPhase] = useSessionState<string>(sessionId, 'mafia.phase', 'intro');
+  const [legacyPhase, setLegacyPhase] = useSessionState<string>(sessionId, 'mafia.phase', 'intro');
   const [legacyRoleIndex] = useSessionState(sessionId, 'mafia.role-index', 0);
   const [legacyAlive] = useSessionState<readonly string[]>(sessionId, 'mafia.alive', players.map(player => player.id));
   const [legacyMafiaTarget] = useSessionState(sessionId, 'mafia.mafia-target', '');
@@ -416,6 +416,7 @@ export function MafiaEngineSession({
     engineStateRef.current = null;
     awardProcessedRef.current = false;
     setEngineState(null);
+    setLegacyPhase('intro');
     setRoleSeed(createRandomSeed());
     setMafiaTarget('');
     setSilencerTarget('');

@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified application-code/test head: fc1c4d79ca2863db0875e0975963475ce0038c71. All seven non-Mafia games managed by StandardGameSession now submit accepted actions and obtain viewer projections through the shared LocalTransport snapshot bridge. Outside category selection, the four Who Am I? phase panels, the Draw & Guess drawing/review panels, and the shared timed prompt/turn-result panels are extracted into dedicated presentation modules with interaction tests.
+- Latest verified application-code/test head: 7fd782bd3493974dcb06a7dbcbe19081d04a046b. All seven non-Mafia games managed by StandardGameSession now submit accepted actions and obtain viewer projections through the shared LocalTransport snapshot bridge. Outside category selection, the four Who Am I? phase panels, the Draw & Guess drawing/review panels, the shared timed prompt/turn-result panels, and the Word Chain play/result panels are extracted into dedicated presentation modules with interaction tests.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -54,6 +54,7 @@
 - Outside category selection now lives in `OutsideCategorySelectPanel.tsx`; tests cover localized category rendering and the normal/all category selection callbacks.
 - Draw & Guess drawing and review screens now live in `DrawSessionPanels.tsx`; tests cover drawing-board snapshot forwarding, finish actions, optional image preview, and yes/no review callbacks.
 - The timed prompt and timed turn-result UI shared by Word and Charades now lives in `TimedSessionPanels.tsx`; tests cover skip/correct callbacks, timer/prompt rendering, score/streak display, the five-entry tournament preview, next-player progression and score-preserving completion actions.
+- Word Chain's live play and chain-result panels now live in `WordChainSessionPanels.tsx`; tests cover current-word/prompt rendering, input/error state, submission gating, ordered accepted words, score, five-entry tournament ranking and the same score-preserving completion actions.
 - Draw & Guess now delegates no-repeat artist selection, drawing/review/result phases, artist authorization, and 1-point/0-point scoring to its pure engine.
 - Draw & Guess persists the last artist across rounds, restores old artist/phase/score checkpoints, and keeps prompt text, canvas snapshots, drawing tools, and the eight-entry undo history outside engine state.
 - DevTransport now exists as an in-process, test-only multi-device simulator. Production LAN sockets and native Android/iOS adapters do not yet exist.
@@ -131,10 +132,10 @@
 
 ## Verification on current main
 
-- Latest verified application-code/test head: fc1c4d79ca2863db0875e0975963475ce0038c71.
-- Quality workflow run 50120872767 passed on this exact head: TypeScript passed; 78/78 test files and 666/666 tests passed. The full offline word-library check confirms the eight 12,500-entry packs are incomplete, so the production build was intentionally skipped.
-- Responsive Visual QA run 50120872910 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50120872910/artifacts/17147613611
-- Android Debug QA run 50120872703 passed on the same head: web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection, and artifact upload all succeeded. Artifact: https://github.com/Taim-1/Fable/actions/runs/50120872703/artifacts/17147209658.
+- Latest verified application-code/test head: 7fd782bd3493974dcb06a7dbcbe19081d04a046b.
+- Quality workflow run 50121760127 passed on this exact head: TypeScript passed; 79/79 test files and 668/668 tests passed. The full offline word-library check confirms the eight 12,500-entry packs are incomplete, so the production build was intentionally skipped.
+- Responsive Visual QA run 50121759933 passed on the same head. Artifact: pending artifact lookup.
+- Android Debug QA run 50121759805 is still building the QA debug APK. Web asset verification and Capacitor synchronization succeeded; Gradle build, APK inspection and artifact upload are not yet confirmed.
 - Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, explicit snapshot recovery and cloned viewer isolation.
 - Host/client tests cover private initial snapshots, per-device update projections, seat/device authorization, duplicate receipts, out-of-order intents, stale revisions, resynchronization, retransmission, disconnect/reconnect, active-seat changes, channel send failures and a complete in-memory Host-to-Client exchange.
 - AuthoritativeTransport tests cover one shared engine state, Android/iOS seat dispatch, viewer-scoped private values, unauthorized projections, invalid actions/timestamps, cloned persistence callbacks and safe subscriber/persistence failures.
@@ -144,7 +145,7 @@
 - Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
 ## Known issues and remaining work
 
-1. Phase 1 is not formally closed yet: all seven StandardGameSession game adapters now route actions and viewer projections through the shared LocalTransport snapshot bridge, while Mafia uses a session-owned LocalTransport. Presentation extraction currently covers Outside category selection, all four Who Am I? phases, Draw & Guess drawing/review, and the shared Word/Charades timed prompt and turn-result panels. The remaining Phase 1 focus is extracting Word Chain and Outside phases plus remaining shared result/handoff UI and orchestration, then proving no visible behavior or saved-session behavior changed.
+1. Phase 1 is not formally closed yet: all seven StandardGameSession game adapters now route actions and viewer projections through the shared LocalTransport snapshot bridge, while Mafia uses a session-owned LocalTransport. Presentation extraction currently covers Outside category selection, all four Who Am I? phases, Draw & Guess drawing/review, shared Word/Charades timed prompt and turn-result panels, and Word Chain play/result. The remaining Phase 1 focus is extracting Outside discussion/vote/guess phases and remaining shared intro/handoff/reveal UI plus orchestration, then proving no visible behavior or saved-session behavior changed.
 2. Connect the host/client coordinators to the Local Wi-Fi game flow through a room transport factory. Keep Pass & Play on LocalTransport and use one AuthoritativeTransport instance per LAN room.
 3. Define and implement authenticated room pairing, connection-to-device/seat binding, room membership lifecycle, handshake/version negotiation, rate limits, timeouts and channel backpressure. Current connectPeer registration assumes a trusted native adapter has already authenticated the peer.
 4. Implement native Android Kotlin host/join sockets and NSD discovery, plus the iOS Swift host/join adapter with Network framework and Bonjour. Add the required Local Network / Android permission declarations.

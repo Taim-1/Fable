@@ -49,9 +49,9 @@ function failure(
 
 function isValidFirstWord(value: string, language: Language): boolean {
   const trimmed = value.trim();
-  if (!trimmed || /\\s/u.test(trimmed)) return false;
+  if (!trimmed || /\s/u.test(trimmed)) return false;
   const normalized = normalizeChainWord(trimmed, language);
-  return !!normalized && /^\\p{L}+$/u.test(normalized);
+  return !!normalized && /^\p{L}+$/u.test(normalized);
 }
 
 function isConsistentState(state: WordChainState): boolean {

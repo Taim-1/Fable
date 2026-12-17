@@ -17,7 +17,10 @@ const item: ContentItem<ContentCard> = {
   },
 };
 
-function createFeatures(overrides: Partial<StandardGameFeatures> = {}) {
+function createFeatures(overrides: {
+  readonly loadContentBank?: StandardGameFeatures['loadContentBank'];
+  readonly outside?: Partial<NonNullable<StandardGameFeatures['outside']>>;
+} = {}) {
   const allPool = {
     draw: vi.fn().mockResolvedValue({ item, cycle: 2, remaining: 4 }),
     dispose: vi.fn(),
@@ -29,12 +32,12 @@ function createFeatures(overrides: Partial<StandardGameFeatures> = {}) {
     getStarterBank: vi.fn(() => [item]),
     loadSelectionBank: vi.fn().mockResolvedValue([item]),
     releaseCategoryBank: vi.fn(),
+    ...overrides.outside,
   };
   const features: StandardGameFeatures = {
-    loadContentBank: vi.fn().mockResolvedValue([item]),
+    loadContentBank: overrides.loadContentBank ?? vi.fn().mockResolvedValue([item]),
     rules: {},
     outside,
-    ...overrides,
   };
   return { features, allPool, outside };
 }
@@ -96,12 +99,7 @@ describe('useStandardSessionContent', () => {
   it('falls back to the curated starter bank when a category pack fails', async () => {
     const { features, outside } = createFeatures({
       outside: {
-        categories: [],
-        createAllPool: vi.fn(() => ({ draw: vi.fn(), dispose: vi.fn() })),
-        getSelectionPackStatus: vi.fn(() => 'missing' as const),
-        getStarterBank: vi.fn(() => [item]),
         loadSelectionBank: vi.fn().mockRejectedValue(new Error('pack unavailable')),
-        releaseCategoryBank: vi.fn(),
       },
     });
     render(<Harness gameId="outside" selectedCategory="food" features={features} />);
@@ -111,7 +109,7 @@ describe('useStandardSessionContent', () => {
       expect(screen.getByTestId('pack-status').textContent).toBe('starter');
       expect(screen.getByTestId('bank-size').textContent).toBe('1');
     });
-    expect(outside.getStarterBank).not.toHaveBeenCalled();
+    expect(outside.getStarterBank).toHaveBeenCalledWith('food', 'en');
   });
 
   it('creates and disposes the all-category pool while exposing it to the draw flow', async () => {

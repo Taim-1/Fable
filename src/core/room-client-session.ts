@@ -4,7 +4,6 @@ import {
   RoomViewReplica,
   parseRoomMessage,
   serializeRoomMessage,
-  type RoomHostMessage,
   type RoomIntentMessage,
 } from "./room-protocol";
 

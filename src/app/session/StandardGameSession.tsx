@@ -35,15 +35,8 @@ import {
   submitWhoGuess,
 } from '@/games/who/session-adapter';
 import type { WhoState } from '@/games/who/engine';
-import {
-  createDrawSession,
-  finishDrawDrawing,
-  getDrawSessionView,
-  resolveDrawResult,
-  restoreDrawSession,
-  startDrawDrawing,
-} from '@/games/draw/session-adapter';
-import { DRAWING_DURATION_SECONDS, type DrawState } from '@/games/draw/engine';
+import { DRAWING_DURATION_SECONDS } from '@/games/draw/engine';
+import { useDrawSession } from '@/app/session/useDrawSession';
 import {
  advanceOutsideHandoff,
  createOutsideSession,
@@ -78,7 +71,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const [roundNumber,setRoundNumber]=useSessionState(sessionId,'standard.round-number',1);
  const [remaining,setRemaining]=useSessionState(sessionId,'standard.remaining',pool.remaining(categoryBank));
  const [playerIndex,setPlayerIndex]=useSessionState(sessionId,'standard.player-index',0);
- const [lastDrawArtistIndex,setLastDrawArtistIndex]=useSessionState<number|null>(sessionId,'standard.last-draw-artist-index',game.id==='draw'&&phase!=='loading'&&phase!=='intro'?playerIndex:null);
  const [outsiderIndex,setOutsiderIndex]=useSessionState(sessionId,'standard.outsider-index',0);
  const [identityIndex,setIdentityIndex]=useSessionState(sessionId,'standard.identity-index',0);
  const lastOutsiderIndex=useRef<number|null>(outsiderIndex);
@@ -96,10 +88,8 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const timedResultHandled=useRef(false);
  const voteSubmissionPending=useRef(false);
  const guessSubmissionPending=useRef(false);
- const drawingResultHandled=useRef(false);
  const identityAnswerHandledQuestion=useRef<number|null>(null);
  const [whoEngineState,setWhoEngineState]=useSessionState<WhoState|null>(sessionId,'standard.who-engine-state',null);
- const [drawEngineState,setDrawEngineState]=useSessionState<DrawState|null>(sessionId,'standard.draw-engine-state',null);
  const [outsideEngineState,setOutsideEngineState]=useSessionState<OutsideState|null>(sessionId,'standard.outside-engine-state',null);
  const [error,setError]=useSessionState(sessionId,'standard.error','');
  const [result,setResult]=useSessionState(sessionId,'standard.result','');
@@ -118,6 +108,16 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const wordSession=useWordSession({
   sessionId,
   players,
+  onScore:setScore,
+  onPlayerIndex:setPlayerIndex,
+  onAward,
+ });
+ const drawSession=useDrawSession({
+  sessionId,
+  players,
+  legacyPlayerIndex:playerIndex,
+  legacyPhase:phase,
+  legacyScore:score,
   onScore:setScore,
   onPlayerIndex:setPlayerIndex,
   onAward,
@@ -157,7 +157,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
  const outsideSessionProjection=outsideEngineState?getOutsideSessionView(outsideEngineState):null;
  const outsideSessionView=outsideSessionProjection?.ok?outsideSessionProjection.value:null;
  const drawEffectKey=useRef<string|null>(challenge&&phase!=='loading'&&phase!=='category-select'?`${game.id}:${selectedCategory??'all'}:${language}`:null);
- const lastDrawingArtist=useRef<number|null>(lastDrawArtistIndex);
  
  const currentPlayer=players[playerIndex]??players[0]!;
  const voter=players[voteIndex]??players[0]!;
@@ -178,15 +177,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   });
  };
 
- const getCurrentDrawState=()=>{
-  if(drawEngineState)return {ok:true as const,value:drawEngineState};
-  const restored=restoreDrawSession(players,playerIndex,phase,score);
-  if(restored.ok){
-   lastDrawingArtist.current=restored.value.artistSeatIndex;
-   setLastDrawArtistIndex(restored.value.artistSeatIndex);
-  }
-  return restored;
- };
+;
 
  const getCurrentOutsideState=()=>{
   if(outsideEngineState)return {ok:true as const,value:outsideEngineState};
@@ -284,11 +275,11 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setWhoEngineState(created.value);
    }
    setPlayerIndex(0);setVotes([]);setVoteIndex(0);setVoteChoice(null);voteSubmissionPending.current=false;setGuess('');setAnswer('');
-   setScore(0);guessSubmissionPending.current=false;drawingResultHandled.current=false;identityAnswerHandledQuestion.current=null;wordChainSession.reset();mostLikelySession.reset();charadesSession.reset();setWhoEngineState(null);setDrawEngineState(null);setOutsideEngineState(nextOutsideEngineState);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
+   setScore(0);guessSubmissionPending.current=false;identityAnswerHandledQuestion.current=null;wordChainSession.reset();mostLikelySession.reset();charadesSession.reset();setWhoEngineState(null);drawSession.reset();setOutsideEngineState(nextOutsideEngineState);setDrawingData('');setIdentityQuestion('');setIdentityCurrentQuestion('');setIdentityResponse(null);setIdentityQuestionCount(0);setTimer(game.id==='word'?45:60);
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language,refreshAllPackStatus,wordChainSession.reset,mostLikelySession.reset,charadesSession.reset]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language,refreshAllPackStatus,wordChainSession.reset,mostLikelySession.reset,charadesSession.reset,drawSession.reset]);
 
  useEffect(()=>{
   if(game.id!=='outside'&&!gameBankReady){drawEffectKey.current=null;return;}
@@ -329,15 +320,12 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   timedResultHandled.current=true;
   setTimerActive(false);
   if(game.id==='draw'){
-   const restored=getCurrentDrawState();
-   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
-   const transition=finishDrawDrawing(restored.value,currentPlayer.id,Date.now());
-   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
-   setDrawEngineState(transition.value);
-   setPhase('draw-review');
-   return;
-  }
-  if(game.id==='word'){
+    const finished=drawSession.finishDrawing(currentPlayer.id,playerIndex,phase,score);
+    if(!finished.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+    setPhase('draw-review');
+    return;
+   }
+   if(game.id==='word'){
     const resolved=wordSession.resolveTurn(currentPlayer.id,'timeout',playerIndex,'playing');
     if(!resolved.ok)setError(copy.result);
    }
@@ -347,7 +335,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    }
   setResult(copy.result);
   setPhase('turn-result');
- },[timer,timerActive,game.id,drawEngineState,score,playerIndex,players,currentPlayer.id,copy.result,charadesSession.resolveTurn,wordSession.resolveTurn]);
+ },[timer,timerActive,game.id,score,playerIndex,phase,players,currentPlayer.id,copy.result,charadesSession.resolveTurn,wordSession.resolveTurn,drawSession.finishDrawing]);
 
  const timedLength=game.id==='word'?45:game.id==='draw'?DRAWING_DURATION_SECONDS:60;
  const startRound=()=>{
@@ -365,19 +353,15 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    return;
   }
   if(game.id==='draw'){
-   const initialized=createDrawSession(players,lastDrawingArtist.current,()=>Math.random());
-   if(!initialized.ok){
-    setError(copy.choose);setResult(copy.choose);setPhase('result');return;
+    const initialized=drawSession.initializeRound();
+    if(!initialized.ok){
+     setError(copy.choose);setResult(copy.choose);setPhase('result');return;
+    }
+    setPlayerIndex(initialized.value.artistSeatIndex);
+    setPhase('handoff');
+    return;
    }
-   const artist=initialized.value.artistSeatIndex;
-   lastDrawingArtist.current=artist;
-   setLastDrawArtistIndex(artist);
-   setDrawEngineState(initialized.value);
-   setPlayerIndex(artist);
-   setPhase('handoff');
-   return;
-  }
-  if(game.id==='who'){
+   if(game.id==='who'){
    const restored=getCurrentWhoState();
    if(!restored.ok){
     setError(copy.choose);setResult(copy.choose);setPhase('result');return;
@@ -435,19 +419,13 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('timed');return;
   }
   if(game.id==='draw'){
-   const restored=getCurrentDrawState();
-   if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
-   const transition=startDrawDrawing(restored.value,currentPlayer.id,Date.now());
-   if(!transition.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
-   const projected=getDrawSessionView(transition.value);
-   if(!projected.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
-   const view=projected.value;
-   setDrawEngineState(transition.value);
-   setPlayerIndex(view.artistSeatIndex);
-   const deadline=createCountdownDeadline(timedLength,Date.now());
-   setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;
-  }
-  if(game.id==='who'){
+    const started=drawSession.startDrawing(currentPlayer.id,playerIndex,phase,score);
+    if(!started.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
+    setPlayerIndex(started.value.artistSeatIndex);
+    const deadline=createCountdownDeadline(timedLength,Date.now());
+    setTimerDeadlineMs(deadline);setTimer(timedLength);setTimerActive(true);setPhase('drawing');return;
+   }
+   if(game.id==='who'){
    const restored=getCurrentWhoState();
    if(!restored.ok){setError(copy.result);setResult(copy.result);setPhase('result');return;}
    const transition=advanceWhoHandoff(restored.value,currentPlayer.id,Date.now());
@@ -735,33 +713,18 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   await drawNext(true);
  };
 
- const finishDrawing=()=>{
-  const restored=getCurrentDrawState();
-  if(!restored.ok){setError(copy.result);return;}
-  const transition=finishDrawDrawing(restored.value,currentPlayer.id,Date.now());
-  if(!transition.ok){setError(copy.result);return;}
-  setDrawEngineState(transition.value);
-  setTimerActive(false);
-  setPhase('draw-review');
- };
- const completeDrawing=(guessed:boolean)=>{
-  if(drawingResultHandled.current)return;
-  drawingResultHandled.current=true;
-  const restored=getCurrentDrawState();
-  if(!restored.ok){drawingResultHandled.current=false;setError(copy.result);return;}
-  const artistSeat=restored.value.seats[restored.value.artistSeatIndex]!;
-  const artist=players.find(player=>player.id===artistSeat.playerId);
-  const transition=resolveDrawResult(restored.value,artistSeat.playerId,guessed,Date.now());
-  if(!transition.ok){drawingResultHandled.current=false;setError(copy.result);return;}
-  const projected=getDrawSessionView(transition.value,transition.value.artistSeatIndex);
-  if(!projected.ok){drawingResultHandled.current=false;setError(copy.result);return;}
-  const view=projected.value;
-  setDrawEngineState(transition.value);
-  setScore(view.score);
-  if(guessed&&artist&&view.lastResult?.points)onAward(artist.name,view.lastResult.points,'draw');
-  setResult(guessed?copy.correct:copy.no);
-  setPhase('result');
- };
+const finishDrawing=()=>{
+   const finished=drawSession.finishDrawing(currentPlayer.id,playerIndex,phase,score);
+   if(!finished.ok){setError(copy.result);return;}
+   setTimerActive(false);
+   setPhase('draw-review');
+  };
+const completeDrawing=(guessed:boolean)=>{
+   const resolved=drawSession.resolveResult(guessed,playerIndex,phase,score);
+   if(!resolved.ok){setError(copy.result);return;}
+   setResult(guessed?copy.correct:copy.no);
+   setPhase('result');
+  };
  const title=challenge?.title[language]??game.name[language];
  const outsiderText=language==='ar'?'أنت برا السالفة':language==='fr'?'Tu es l’intrus':language==='es'?'Eres el infiltrado':'You are the outsider';
  

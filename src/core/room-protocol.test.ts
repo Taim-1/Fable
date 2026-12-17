@@ -285,7 +285,7 @@ describe("RoomViewReplica", () => {
     incoming.privateTarget = "tampered-source";
 
     const returned = replica.getView()!;
-    returned.privateTarget = "tampered-reader";
+    Reflect.set(returned, "privateTarget", "tampered-reader");
     expect(replica.getView()).toEqual({
       phase: "private-role",
       privateTarget: "player-a",

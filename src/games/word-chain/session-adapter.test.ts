@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domain/types";
+import type { WordChainState, WordChainView } from "./engine";
 import {
   createWordChainSession,
   getWordChainRetryableValidation,
@@ -7,6 +8,12 @@ import {
   restoreWordChainSession,
   submitWordChainSession,
 } from "./session-adapter";
+
+function readWordChainView(state: WordChainState): WordChainView {
+  const projected = readWordChainView(state);
+  if (!projected.ok) throw new Error(projected.error.message);
+  return projected.value;
+}
 
 function makePlayers(count: number): Pick<Player, "id">[] {
   return Array.from({ length: count }, (_, index) => ({
@@ -26,7 +33,7 @@ describe("Word Chain session adapter", () => {
       { id: "player-2", playerId: "player-2", deviceId: "fable-pass-and-play" },
       { id: "player-3", playerId: "player-3", deviceId: "fable-pass-and-play" },
     ]);
-    expect(getWordChainSessionView(created.value)).toMatchObject({
+    expect(readWordChainView(created.value)).toMatchObject({
       currentSeatId: "player-1",
       isYourTurn: true,
       words: ["apple"],
@@ -41,7 +48,7 @@ describe("Word Chain session adapter", () => {
     const first = submitWordChainSession(created.value, "player-1", "elephant", 100);
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(getWordChainSessionView(first.value)).toMatchObject({
+    expect(readWordChainView(first.value)).toMatchObject({
       words: ["apple", "elephant"],
       currentSeatId: "player-2",
       phase: "playing",
@@ -50,7 +57,7 @@ describe("Word Chain session adapter", () => {
     const second = submitWordChainSession(first.value, "player-2", "tree", 200);
     expect(second.ok).toBe(true);
     if (!second.ok) return;
-    expect(getWordChainSessionView(second.value)).toMatchObject({
+    expect(readWordChainView(second.value)).toMatchObject({
       words: ["apple", "elephant", "tree"],
       currentSeatId: "player-3",
       phase: "playing",
@@ -137,6 +144,24 @@ describe("Word Chain session adapter", () => {
     });
   });
 
+  it("rejects invalid state before exposing a view projection", () => {
+    expect(getWordChainSessionView({
+      schema: 1,
+      gameId: "word-chain",
+      language: "en",
+      seats: [],
+      words: [],
+      currentSeatIndex: 0,
+      phase: "playing",
+      endedBySeatId: null,
+      endReason: null,
+      lastActionAt: null,
+    } as unknown as WordChainState)).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state" },
+    });
+  });
+
   it("restores a legacy saved word list by replaying the accepted history", () => {
     const restored = restoreWordChainSession(
       makePlayers(3),
@@ -149,7 +174,7 @@ describe("Word Chain session adapter", () => {
 
     expect(restored.value.words).toEqual(["apple", "elephant", "tree"]);
     expect(restored.value.currentSeatIndex).toBe(2);
-    expect(getWordChainSessionView(restored.value)).toMatchObject({
+    expect(readWordChainView(restored.value)).toMatchObject({
       currentSeatId: "player-3",
       phase: "playing",
     });

@@ -514,9 +514,15 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     setPhase('result');
     return;
    }
-   const view=getWordChainSessionView(initialized.value);
+   const projected=getWordChainSessionView(initialized.value);
+   if(!projected.ok){
+    setError(copy.enterWord);
+    setResult(copy.enterWord);
+    setPhase('result');
+    return;
+   }
    setWordChainEngineState(initialized.value);
-   setChainWords(view.words);
+   setChainWords(projected.value.words);
    setPlayerIndex(initialized.value.currentSeatIndex);
    setPhase('chain-play');
    return;
@@ -944,7 +950,12 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
 
   chainSubmissionKey.current=submissionKey;
   const nextState=transition.value;
-  const view=getWordChainSessionView(nextState);
+  const projected=getWordChainSessionView(nextState);
+  if(!projected.ok){
+   setError(copy.enterWord);
+   return;
+  }
+  const view=projected.value;
   setWordChainEngineState(nextState);
   setChainWords(view.words);
   setPlayerIndex(nextState.currentSeatIndex);

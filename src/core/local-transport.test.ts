@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GameEngine } from "@/core/game-engine";
-import { dispatchLocalSnapshotAction, LocalTransport } from "@/core/local-transport";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView, LocalTransport } from "@/core/local-transport";
 import { createViewerForDevice } from "@/core/seat";
 import type { GameViewer, Seat } from "@/core/seat";
 
@@ -61,6 +61,50 @@ describe("LocalTransport", () => {
       value: { count: 5, secret: "snapshot-secret" },
     });
     expect(savedState).toEqual({ count: 4, secret: "snapshot-secret" });
+  });
+
+  it("projects a saved snapshot through LocalTransport with viewer-scoped data", () => {
+    const savedState = { count: 6, secret: "projection-secret" };
+    const projected = getLocalSnapshotView(
+      engine,
+      null,
+      "device-1",
+      seats,
+      savedState,
+      {
+        ...createViewerForDevice(seats, "device-1"),
+        activeSeatId: "seat-b",
+      },
+    );
+
+    expect(projected).toEqual({ ok: true, value: { count: 6 } });
+    expect(savedState).toEqual({ count: 6, secret: "projection-secret" });
+    expect(JSON.stringify(projected)).not.toContain("projection-secret");
+  });
+
+  it("rejects invalid saved state before projecting it", () => {
+    const projected = getLocalSnapshotView(
+      engine,
+      null,
+      "device-1",
+      seats,
+      { count: -1, secret: "invalid" },
+      {
+        ...createViewerForDevice(seats, "device-1"),
+        activeSeatId: "seat-a",
+      },
+      (value: unknown) => {
+        const candidate = value as State;
+        return candidate.count >= 0
+          ? { ok: true, value: candidate }
+          : { ok: false, error: { code: "invalid-state", message: "Invalid saved count." } };
+      },
+    );
+
+    expect(projected).toMatchObject({
+      ok: false,
+      error: { code: "invalid-state", message: "Invalid saved count." },
+    });
   });
 
   it("does not commit or mutate a persisted snapshot when LocalTransport rejects an action", () => {

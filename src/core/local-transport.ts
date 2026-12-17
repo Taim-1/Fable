@@ -208,6 +208,40 @@ export class LocalTransport<
 
 
 /**
+ * Project a saved Pass & Play checkpoint through the same viewer authorization
+ * and clone boundary used by a live LocalTransport instance.
+ *
+ * The checkpoint remains owned by the current session during this migration.
+ * This helper is not a persistent room transport and does not provide LAN.
+ */
+export function getLocalSnapshotView<
+  TConfig,
+  TState,
+  TAction,
+  TView,
+>(
+  engine: GameEngine<TConfig, TState, TAction, GameViewer, TView>,
+  config: TConfig,
+  deviceId: string,
+  seats: readonly Seat[],
+  state: TState,
+  viewer: GameViewer,
+  validateState?: (state: unknown) => EngineResult<TState>,
+): EngineResult<TView> {
+  const transport = new LocalTransport(
+    engine,
+    config,
+    () => 0,
+    deviceId,
+    seats,
+    state,
+    undefined,
+    validateState,
+  );
+  return transport.getView(viewer);
+}
+
+/**
  * Dispatch one action through LocalTransport while a session incrementally
  * migrates from UI-owned checkpoints to a transport-owned runtime.
  *

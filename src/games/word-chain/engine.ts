@@ -97,6 +97,13 @@ function isConsistentState(state: WordChainState): boolean {
   );
 }
 
+export function validateWordChainState(state: unknown): EngineResult<WordChainState> {
+  if (!isConsistentState(state as WordChainState)) {
+    return failure("invalid-state", "The saved Word Chain state is not valid.");
+  }
+  return { ok: true, value: state as WordChainState };
+}
+
 export const wordChainEngine: GameEngine<
   WordChainConfig,
   WordChainState,

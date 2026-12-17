@@ -1,8 +1,9 @@
 import type { Player, Language } from "@/domain/types";
 import type { EngineError, EngineResult } from "@/core/game-engine";
-import { dispatchLocalSnapshotAction } from "@/core/local-transport";
+import { dispatchLocalSnapshotAction, getLocalSnapshotView } from "@/core/local-transport";
 import type { GameViewer } from "@/core/seat";
 import {
+  validateWordChainState,
   wordChainEngine,
   type WordChainState,
   type WordChainView,
@@ -127,15 +128,32 @@ export function submitWordChainSession(
   );
 }
 
-/** Return the same view model used by the future device-scoped transports. */
-export function getWordChainSessionView(state: WordChainState): WordChainView {
-  const activeSeat = state.seats[state.currentSeatIndex];
+/** Project the saved session through the shared Pass & Play transport boundary. */
+export function getWordChainSessionView(state: WordChainState): EngineResult<WordChainView> {
+  const validated = validateWordChainState(state);
+  if (!validated.ok) return validated;
+
+  const session = validated.value;
+  const activeSeat = session.seats[session.currentSeatIndex];
   const viewer: GameViewer = {
     deviceId: PASS_AND_PLAY_DEVICE_ID,
-    seatIds: state.seats.map(seat => seat.id),
+    seatIds: session.seats.map(seat => seat.id),
     ...(activeSeat ? { activeSeatId: activeSeat.id } : {}),
   };
-  return wordChainEngine.view(state, viewer);
+
+  return getLocalSnapshotView(
+    wordChainEngine,
+    {
+      language: session.language,
+      seats: session.seats,
+      firstWord: session.words[0] ?? "",
+    },
+    PASS_AND_PLAY_DEVICE_ID,
+    session.seats,
+    session,
+    viewer,
+    validateWordChainState,
+  );
 }
 
 export function getWordChainRetryableValidation(

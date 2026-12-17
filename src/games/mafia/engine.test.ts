@@ -351,7 +351,7 @@ describe("Mafia pure engine", () => {
         expect(observerEndpoint.getView(observerViewer)).toMatchObject({
           ok: true,
           value: {
-            phase: "waiting-vote",
+            phase: "waiting-day",
             currentActorId: null,
             voteProgress: 0,
             requiredVotes: 0,

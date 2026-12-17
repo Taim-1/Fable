@@ -268,6 +268,10 @@ describe("RoomClientSession", () => {
     if (!rejected.ok) throw new Error(rejected.error.message);
     expect(client.receive(rejected.value)).toBe("receipt-rejected");
     expect(client.sequence).toBe(1);
+    expect(client.submit("android-seat", { type: "increment" })).toEqual({
+      ok: false,
+      reason: "awaiting-snapshot",
+    });
 
     const request = parseRoomMessage<Action, View>(sent[sent.length - 1]!);
     expect(request).toMatchObject({ ok: true, value: { type: "resync-request" } });

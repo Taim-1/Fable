@@ -374,6 +374,11 @@ export class RoomViewReplica<TView> {
     return this.awaitingSnapshot;
   }
 
+  /** Freeze incremental updates until a fresh authoritative snapshot is applied. */
+  requireSnapshot(): void {
+    this.awaitingSnapshot = true;
+  }
+
   /** Return an isolated copy so a UI component cannot mutate replica state. */
   getView(): TView | null {
     if (this.currentView === undefined) return null;

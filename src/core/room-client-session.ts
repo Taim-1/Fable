@@ -154,6 +154,7 @@ export class RoomClientSession<TAction, TView> {
 
   /** Request a full viewer-scoped snapshot, for example after a failed resync send. */
   requestSnapshot(): boolean {
+    this.replica.requireSnapshot();
     this.nextResyncNumber += 1;
     const message = {
       type: "resync-request" as const,

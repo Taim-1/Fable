@@ -358,7 +358,6 @@ export function MafiaEngineSession({
     ? getLivingRoleIds(assignments, aliveIds, 'detective')[activeState.detectiveIndex] ?? null
     : null;
   const currentSniperId = activeState?.sniperIdsForNight[activeState.sniperIndex] ?? null;
-  const currentRole = view?.privateRole ?? view?.currentActorRole ?? 'citizen';
   const currentSilenceNotice = view?.silencedForDayIds.length
     ? mafiaSessionCopy[language].silencedTodayPrefix + view.silencedForDayIds.map(actionPlayerName).join(language === 'ar' ? '، ' : ', ')
     : '';
@@ -530,7 +529,6 @@ export function MafiaEngineSession({
         : [];
     return eliminatedText(removed);
   };
-  const voteResult = activeState?.voteOutcome ? voteResultText() : dayReportText();
 
   const moderatorView = view?.moderator ?? null;
   const moderatorAssignments = moderatorView?.assignments ?? view?.publicRoleAssignments ?? [];
@@ -1027,7 +1025,7 @@ export function MafiaEngineSession({
         <div className="session-card">
           <h2>{copy.result}</h2>
           <p>{legacyRestore.error.message}</p>
-          <button className="primary-button" onClick={resetMatch}>{copy.restart}</button>
+          <button className="primary-button" onClick={resetMatch}>{copy.start}</button>
         </div>
       )}
       <footer className="session-footer">

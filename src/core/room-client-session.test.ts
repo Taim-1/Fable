@@ -8,7 +8,6 @@ import {
   ROOM_PROTOCOL_VERSION,
   parseRoomMessage,
   serializeRoomMessage,
-  type RoomIntentMessage,
   type RoomWireMessage,
 } from "./room-protocol";
 
@@ -191,7 +190,6 @@ describe("RoomClientSession", () => {
       ok: false,
       reason: "intent-pending",
     });
-    client.dispose?.();
   });
 
   it("advances its sequence only after an accepted or duplicate receipt", () => {
@@ -365,12 +363,15 @@ describe("RoomClientSession", () => {
 
   it("integrates with RoomHostSession for a complete in-memory host-to-client exchange", () => {
     const transport = createMemoryTransport();
-    let host: RoomHostSession<Action, GameViewer, View>;
+    let host: RoomHostSession<Action, GameViewer, View> | null = null;
     const client = new RoomClientSession<Action, View>(
       "fable-room",
       "android-connection",
       ["android-seat"],
-      serialized => host.receive("android-connection", serialized),
+      serialized => {
+        if (!host) throw new Error("The room host has not been initialized.");
+        host.receive("android-connection", serialized);
+      },
     );
     host = new RoomHostSession<Action, GameViewer, View>("fable-room", transport, () => 100);
     expect(host.connectPeer(
@@ -391,6 +392,6 @@ describe("RoomClientSession", () => {
     expect(client.revision).toBe(1);
     expect(client.sequence).toBe(2);
     expect(client.hasPendingIntent).toBe(false);
-    host.dispose();
+    host?.dispose();
   });
 });

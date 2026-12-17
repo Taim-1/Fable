@@ -70,12 +70,16 @@ The Android and iOS host implementations must be tested in both directions. The 
 
 1. Introduce the shared engine, seat, result, and transport contracts.
 2. Use LocalTransport as the first adapter without changing existing session screens.
-3. Migrate one game at a time. Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, Draw & Guess, and Outside the Story now use pure engines. Their existing session UI delegates validation, ballots, timed scoring, team scoring, private handoffs, question flow, artist selection, drawing phases, outsider selection, vote resolution, scoring and final guessing to those engines.
+3. Migrate one game at a time. Word Chain, Most Likely To, Charades, Guess the Word, Who Am I?, Draw & Guess, and Outside the Story now use pure engines. Their existing session UI delegates validation, ballots, timed scoring, team scoring, private handoffs, question flow, artist selection, drawing phases, outsider selection, vote resolution, scoring and final guessing to those engines. All seven adapters also route accepted session actions through `dispatchLocalSnapshotAction` and view projections through `getLocalSnapshotView`, using a transitional per-operation LocalTransport snapshot bridge.
 4. Preserve old session checkpoints through compatibility adapters: Word Chain replays its accepted word list, Most Likely To replays its previous index-based ballot, Charades restores its previous player index, round score, and per-player streaks, Guess the Word restores its two team totals and active player index, Who Am I? restores its selected identity, completed private handoffs, question count, active question, response, and final score, Draw & Guess restores its selected artist and drawing/review/result phase, and Outside the Story replays its outsider index, completed private handoffs, ballot list, vote index, final guess and score. Drawing snapshots and Outside category/content selection remain in session UI state. Compare the old and new visible outcomes during migration.
 5. Add per-viewer secret-leak tests before migrating hidden-information games.
 6. Migrate Mafia after the permission model is covered by tests. **Completed:** the active Mafia route now uses the pure Mafia engine, viewer-scoped projections, legacy checkpoint restoration, and LocalTransport for Pass & Play.
 7. Add Imposter Draw as a new engine using vector strokes.
 8. Add native Android and iOS LAN adapters against the same protocol; validate host/client in both OS directions.
+
+### Pass & Play snapshot bridge status
+
+All seven game flows hosted by `StandardGameSession` now submit accepted actions through `dispatchLocalSnapshotAction` and read viewer-scoped projections through `getLocalSnapshotView`. Each helper reconstructs an in-process `LocalTransport` from the latest session checkpoint for one operation. The checkpoint remains durable in the existing session state layer. This closes the per-operation transport boundary migration, but it is intentionally transitional: a persistent session-owned LocalTransport is a separate follow-up, and this bridge does not create sockets, discover peers, or provide LAN networking. The active Mafia route already owns its LocalTransport for the life of the session.
 
 ## Current implementation baseline
 

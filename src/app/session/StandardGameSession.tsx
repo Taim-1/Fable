@@ -9,6 +9,7 @@ import type { OutsideSelectionId } from '@/data/outside-categories';
 import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
+import { OutsideCategorySelectPanel } from '@/app/session/OutsideCategorySelectPanel';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1076,17 +1077,16 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     />
     <GameRulesPanel gameId={game.id} language={language}/>
 
-   {phase==='category-select'&&<div className="session-card category-select-card">
-    <span className="eyebrow">{copy.category} · 9</span><h2>{copy.chooseCategory}</h2>
-    <p>{game.description[language]}</p>
-    <div className="outside-category-grid">{features.outside!.categories.map(category=>(
-     <button type="button" key={category.id} className="outside-category-card" onClick={()=>{setSelectedCategory(category.id);setPhase('loading');}}>
-      <img src={category.image} alt="" loading="lazy"/><span><strong>{category.title[language]}</strong><small>{category.description[language]}</small></span><i aria-hidden="true">↗</i>
-     </button>
-    ))}<button type="button" className="outside-category-card outside-category-card--all" onClick={()=>{setSelectedCategory('all');setPhase('loading');}}>
-      <img src="/categories/all.svg" alt="" loading="lazy"/><span><strong>{copy.allCategories}</strong><small>{copy.allCategoriesDescription}</small></span><i aria-hidden="true">↗</i>
-    </button></div>
-   </div>}
+   {phase==='category-select'&&<OutsideCategorySelectPanel
+    categories={features.outside!.categories}
+    language={language}
+    eyebrow={copy.category}
+    heading={copy.chooseCategory}
+    description={game.description[language]}
+    allCategoriesLabel={copy.allCategories}
+    allCategoriesDescription={copy.allCategoriesDescription}
+    onSelect={category=>{setSelectedCategory(category);setPhase('loading');}}
+   />}
 
    {phase==='loading'&&<div className="session-card"><span className="loader-orbit"/><p>{copy.loading}</p></div>}
 

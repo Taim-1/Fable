@@ -1300,14 +1300,14 @@ describe("Mafia pure engine", () => {
         ok: true,
         value: { phase: handoffPhase, currentActorId: playerId },
       });
-      expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
+      expectOtherDeviceToSeeOnlyWaitingNight(playerId);
 
       expect(dispatch(actorSeat, { type: "advance-handoff" })).toMatchObject({ ok: true });
       expect(endpoint.getView(viewer)).toMatchObject({
         ok: true,
         value: { phase: actionPhase, currentActorId: playerId, canSubmitAction: true },
       });
-      expectOtherDeviceToSeeOnlyWaitingNight(actorSeat);
+      expectOtherDeviceToSeeOnlyWaitingNight(playerId);
 
       expect(dispatch(actorSeat, action)).toMatchObject({ ok: true });
       expectOtherDeviceToSeeOnlyWaitingNight(nextActorId);

@@ -1,4 +1,3 @@
-import type { GameViewer } from "./seat";
 import {
   ROOM_PROTOCOL_VERSION,
   RoomViewReplica,

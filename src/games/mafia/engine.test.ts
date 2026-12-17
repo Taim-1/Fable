@@ -112,13 +112,21 @@ describe("Mafia pure engine", () => {
         ...seat,
         deviceId: index === 0 ? hostDeviceId : joiningDeviceId,
       }));
+      const roleCounts = counts();
+      const expectedState = mafiaEngine.init({
+        players,
+        seats: distributedSeats,
+        moderatorMode: "pass",
+        roleCounts,
+      }, () => 0.42);
+      if (!expectedState.ok) throw new Error(expectedState.error.message);
       const transport = new DevTransport(
         mafiaEngine,
         {
           players,
           seats: distributedSeats,
           moderatorMode: "pass" as const,
-          roleCounts: counts(),
+          roleCounts,
         },
         () => 0.42,
         distributedSeats,
@@ -149,7 +157,9 @@ describe("Mafia pure engine", () => {
       const privateHostView = host.getView(hostViewer);
       expect(privateHostView).toMatchObject({ ok: true, value: { phase: "role-card" } });
       if (!privateHostView.ok) throw new Error(privateHostView.error.message);
-      expect(privateHostView.value.privateRole).toBeTruthy();
+      expect(privateHostView.value.privateRole).toBe(
+        expectedState.value.assignments.find(item => item.playerId === hostSeat.playerId)!.role,
+      );
 
       expect(joining.getView(joiningViewer)).toMatchObject({
         ok: true,
@@ -167,7 +177,9 @@ describe("Mafia pure engine", () => {
       const privateJoiningView = joining.getView(joiningViewer);
       expect(privateJoiningView).toMatchObject({ ok: true, value: { phase: "role-card" } });
       if (!privateJoiningView.ok) throw new Error(privateJoiningView.error.message);
-      expect(privateJoiningView.value.privateRole).toBeTruthy();
+      expect(privateJoiningView.value.privateRole).toBe(
+        expectedState.value.assignments.find(item => item.playerId === joiningSeat.playerId)!.role,
+      );
       expect(host.getView(hostViewer)).toMatchObject({
         ok: true,
         value: { phase: "waiting-role", currentActorId: null, privateRole: null },

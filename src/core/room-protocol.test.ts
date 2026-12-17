@@ -213,3 +213,93 @@ describe("platform-neutral room protocol", () => {
     expect(sequencer.process(message, 1, () => ({ accepted: true, revision: 2 })).status).toBe("duplicate");
   });
 });
+
+
+describe("RoomViewReplica", () => {
+  const snapshot = (revision: number, view: View) => ({
+    type: "snapshot" as const,
+    protocolVersion: ROOM_PROTOCOL_VERSION,
+    roomId: "room-abc123",
+    messageId: "snapshot-" + revision,
+    revision,
+    view,
+  });
+  const update = (revision: number, view: View) => ({
+    type: "update" as const,
+    protocolVersion: ROOM_PROTOCOL_VERSION,
+    roomId: "room-abc123",
+    messageId: "update-" + revision,
+    revision,
+    view,
+  });
+
+  it("requires a snapshot before applying updates and requests one after a gap", () => {
+    const replica = new RoomViewReplica<View>("room-abc123");
+    expect(replica.apply(update(1, { phase: "day" }))).toEqual({
+      status: "gap",
+      revision: null,
+      requestSnapshot: true,
+    });
+    expect(replica.apply(update(2, { phase: "night" }))).toEqual({
+      status: "awaiting-snapshot",
+      revision: null,
+      requestSnapshot: false,
+    });
+    expect(replica.apply(snapshot(2, { phase: "night" }))).toEqual({
+      status: "applied",
+      revision: 2,
+      requestSnapshot: false,
+    });
+    expect(replica.isAwaitingSnapshot).toBe(false);
+    expect(replica.getView()).toEqual({ phase: "night" });
+  });
+
+  it("freezes incremental changes on a revision gap until a new snapshot arrives", () => {
+    const replica = new RoomViewReplica<View>("room-abc123");
+    replica.apply(snapshot(3, { phase: "role-card", privateTarget: "seat-a-only" }));
+    expect(replica.apply(update(4, { phase: "night" })).status).toBe("applied");
+    expect(replica.apply(update(6, { phase: "vote" })).status).toBe("gap");
+    expect(replica.isAwaitingSnapshot).toBe(true);
+    expect(replica.getView()).toEqual({ phase: "night" });
+    expect(replica.apply(update(5, { phase: "day" })).status).toBe("awaiting-snapshot");
+    expect(replica.apply(snapshot(6, { phase: "vote" })).status).toBe("applied");
+    expect(replica.revision).toBe(6);
+    expect(replica.getView()).toEqual({ phase: "vote" });
+  });
+
+  it("never rolls back to an older snapshot or reapplies an old update", () => {
+    const replica = new RoomViewReplica<View>("room-abc123");
+    replica.apply(snapshot(4, { phase: "night" }));
+    replica.apply(update(5, { phase: "day" }));
+    expect(replica.apply(snapshot(4, { phase: "old-role" })).status).toBe("stale");
+    expect(replica.apply(update(5, { phase: "duplicate-day" })).status).toBe("stale");
+    expect(replica.revision).toBe(5);
+    expect(replica.getView()).toEqual({ phase: "day" });
+  });
+
+  it("isolates incoming and returned view objects from caller mutation", () => {
+    const replica = new RoomViewReplica<View>("room-abc123");
+    const incoming = { phase: "private-role", privateTarget: "player-a" };
+    replica.apply(snapshot(1, incoming));
+    incoming.privateTarget = "tampered-source";
+
+    const returned = replica.getView()!;
+    returned.privateTarget = "tampered-reader";
+    expect(replica.getView()).toEqual({
+      phase: "private-role",
+      privateTarget: "player-a",
+    });
+  });
+
+  it("rejects messages for another room and invalid room identifiers", () => {
+    const replica = new RoomViewReplica<View>("room-abc123");
+    expect(replica.apply({
+      ...snapshot(1, { phase: "day" }),
+      roomId: "another-room",
+    })).toMatchObject({
+      status: "invalid-message",
+      requestSnapshot: false,
+    });
+    expect(() => new RoomViewReplica<View>("bad room id")).toThrow(TypeError);
+  });
+});

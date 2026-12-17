@@ -1,4 +1,4 @@
-import { serializeGameState } from "./game-engine";
+import { cloneGameValue, serializeGameState } from "./game-engine";
 
 export const ROOM_PROTOCOL_VERSION = 1 as const;
 export const MAX_ROOM_MESSAGE_BYTES = 64 * 1024;
@@ -331,5 +331,104 @@ export class RoomIntentSequencer {
   /** Remove a connection after its room membership has been revoked. */
   release(connectionId: string): void {
     this.cursors.delete(connectionId);
+  }
+}
+
+
+export type RoomReplicaStatus =
+  | "applied"
+  | "duplicate"
+  | "stale"
+  | "gap"
+  | "awaiting-snapshot"
+  | "invalid-message";
+
+export interface RoomReplicaDecision {
+  readonly status: RoomReplicaStatus;
+  readonly revision: number | null;
+  readonly requestSnapshot: boolean;
+}
+
+/**
+ * Client-side, viewer-scoped replica.
+ *
+ * Incremental updates are applied only in revision order. A gap freezes the
+ * visible replica until a fresh host snapshot restores a consistent baseline.
+ */
+export class RoomViewReplica<TView> {
+  private currentRevision: number | null = null;
+  private currentView: TView | undefined;
+  private awaitingSnapshot = false;
+
+  constructor(readonly roomId: string) {
+    if (!isIdentifier(roomId)) {
+      throw new TypeError("A valid room id is required for a room view replica.");
+    }
+  }
+
+  get revision(): number | null {
+    return this.currentRevision;
+  }
+
+  get isAwaitingSnapshot(): boolean {
+    return this.awaitingSnapshot;
+  }
+
+  /** Return an isolated copy so a UI component cannot mutate replica state. */
+  getView(): TView | null {
+    if (this.currentView === undefined) return null;
+    const clone = cloneGameValue(this.currentView);
+    return clone.ok ? clone.value : null;
+  }
+
+  apply(message: RoomSnapshotMessage<TView> | RoomUpdateMessage<TView>): RoomReplicaDecision {
+    const validation = validateRoomMessage<never, TView>(message);
+    if (!validation.ok || validation.value.type === "intent" ||
+      validation.value.type === "resync-request" ||
+      validation.value.type === "intent-receipt" ||
+      validation.value.roomId !== this.roomId) {
+      return {
+        status: "invalid-message",
+        revision: this.currentRevision,
+        requestSnapshot: false,
+      };
+    }
+
+    const incoming = validation.value;
+    if (incoming.type === "snapshot") {
+      if (this.currentRevision !== null && incoming.revision < this.currentRevision) {
+        return { status: "stale", revision: this.currentRevision, requestSnapshot: false };
+      }
+      if (!this.awaitingSnapshot && incoming.revision === this.currentRevision) {
+        return { status: "duplicate", revision: this.currentRevision, requestSnapshot: false };
+      }
+      const clone = cloneGameValue(incoming.view);
+      if (!clone.ok) {
+        return { status: "invalid-message", revision: this.currentRevision, requestSnapshot: false };
+      }
+      this.currentView = clone.value;
+      this.currentRevision = incoming.revision;
+      this.awaitingSnapshot = false;
+      return { status: "applied", revision: this.currentRevision, requestSnapshot: false };
+    }
+
+    if (this.currentRevision !== null && incoming.revision <= this.currentRevision) {
+      return { status: "stale", revision: this.currentRevision, requestSnapshot: false };
+    }
+    if (this.awaitingSnapshot) {
+      return { status: "awaiting-snapshot", revision: this.currentRevision, requestSnapshot: false };
+    }
+    if (this.currentRevision === null || incoming.revision !== this.currentRevision + 1) {
+      this.awaitingSnapshot = true;
+      return { status: "gap", revision: this.currentRevision, requestSnapshot: true };
+    }
+
+    const clone = cloneGameValue(incoming.view);
+    if (!clone.ok) {
+      return { status: "invalid-message", revision: this.currentRevision, requestSnapshot: false };
+    }
+    this.currentView = clone.value;
+    this.currentRevision = incoming.revision;
+    return { status: "applied", revision: this.currentRevision, requestSnapshot: false };
   }
 }

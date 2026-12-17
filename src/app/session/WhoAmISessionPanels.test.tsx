@@ -26,7 +26,7 @@ describe('WhoAmISessionPanels', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /Submit/ })).toBeDisabled();
+    expect((screen.getByRole('button', { name: /Submit/ }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByPlaceholderText('Your question'), { target: { value: 'Is it alive?' } });
     expect(onChange).toHaveBeenCalledWith('Is it alive?');
 
@@ -42,9 +42,9 @@ describe('WhoAmISessionPanels', () => {
         onSubmit={onSubmit}
       />,
     );
-    expect(screen.getByRole('button', { name: /Submit/ })).toBeEnabled();
+    expect((screen.getByRole('button', { name: /Submit/ }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: /Submit/ }));
-    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('maps group yes/no buttons to explicit boolean answers', () => {
@@ -80,7 +80,7 @@ describe('WhoAmISessionPanels', () => {
 
     expect(container.querySelector('.private-content')?.textContent).toBe('Yes');
     fireEvent.click(screen.getByRole('button', { name: /Continue/ }));
-    expect(onContinue).toHaveBeenCalledOnce();
+    expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
   it('requires a non-empty final guess before submission', () => {

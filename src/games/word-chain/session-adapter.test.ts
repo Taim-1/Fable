@@ -10,7 +10,7 @@ import {
 } from "./session-adapter";
 
 function readWordChainView(state: WordChainState): WordChainView {
-  const projected = readWordChainView(state);
+  const projected = getWordChainSessionView(state);
   if (!projected.ok) throw new Error(projected.error.message);
   return projected.value;
 }

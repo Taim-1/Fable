@@ -17,7 +17,6 @@ interface UseDrawSessionOptions {
   readonly players: readonly Pick<Player, 'id' | 'name'>[];
   readonly legacyPlayerIndex: number;
   readonly legacyPhase: string;
-  readonly legacyScore: number;
   readonly onScore: (score: number) => void;
   readonly onPlayerIndex: (index: number) => void;
   readonly onAward: (playerName: string, points: number, gameId: 'draw') => void;
@@ -30,7 +29,6 @@ export function useDrawSession({
   players,
   legacyPlayerIndex,
   legacyPhase,
-  legacyScore,
   onScore,
   onPlayerIndex,
   onAward,

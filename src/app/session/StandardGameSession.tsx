@@ -117,7 +117,6 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   players,
   legacyPlayerIndex:playerIndex,
   legacyPhase:phase,
-  legacyScore:score,
   onScore:setScore,
   onPlayerIndex:setPlayerIndex,
   onAward,

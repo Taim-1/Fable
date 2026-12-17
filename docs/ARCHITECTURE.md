@@ -88,7 +88,7 @@ All seven game flows hosted by `StandardGameSession` now submit accepted actions
 - GameSession is already a lazy-loading router.
 - GameSession is a lazy-loading router with a separate entry module for each of the eight existing games. StandardGameSession remains the shared UI/session orchestrator for seven games; its full visual/interaction decomposition into smaller game-specific presentation modules is still a follow-up within the gradual migration.
 - MafiaEngineSession is the active Mafia route and delegates game rules and transitions to the pure Mafia engine.
-- Outside category selection and Who Am I? question/answer/response/final-guess screens are now extracted into small presentation modules; the parent session retains orchestration, state, and callbacks.
+- Outside category selection, Who Am I? question/answer/response/final-guess screens, and Draw & Guess drawing/review screens are now extracted into small presentation modules; the parent session retains orchestration, state, and callbacks.
 - DrawingBoard uses Canvas2D and ImageData snapshots.
 - Storage uses localStorage with native Preferences mirroring and additional IndexedDB support.
 - The initial GameEngine and LocalTransport contracts now exist.

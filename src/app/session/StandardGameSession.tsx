@@ -10,6 +10,7 @@ import { FableTopBar } from '@/app/components/FableTopBar';
 import { GameHero } from '@/app/components/GameHero';
 import { GameRulesPanel } from '@/app/components/GameRulesPanel';
 import { OutsideCategorySelectPanel } from '@/app/session/OutsideCategorySelectPanel';
+import { WhoAnswerPanel, WhoGuessPanel, WhoQuestionPanel, WhoResponsePanel } from '@/app/session/WhoAmISessionPanels';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1131,25 +1132,41 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     <button className="primary-button" onClick={startDiscussionVote}>{copy.vote} <span>↗</span></button>
    </div>}
 
-   {phase==='who-question'&&<div className="session-card">
-    <span className="eyebrow">{copy.guess} · {(whoSessionView?.questionCount??identityQuestionCount)+1}/5</span><h2>{players[identityIndex]?.name}</h2><p>{copy.askQuestion}</p>
-    <input className="session-input" value={identityQuestion} onChange={event=>setIdentityQuestion(event.target.value)} placeholder={copy.askQuestion}/>
-    <button className="primary-button" disabled={!identityQuestion.trim()} onClick={askIdentityQuestion}>{copy.submit} <span>↗</span></button>
-   </div>}
-   {phase==='who-answer'&&<div className="session-card">
-    <span className="eyebrow">{copy.groupAnswer}</span><h2>{whoSessionView?.currentQuestion??identityCurrentQuestion}</h2><p>{copy.groupAnswer}</p>
-    <div className="button-row"><button className="secondary-button" onClick={()=>answerIdentityQuestion(false)}>{copy.no}</button><button className="primary-button" onClick={()=>answerIdentityQuestion(true)}>{copy.yes}</button></div>
-   </div>}
-   {phase==='who-response'&&<div className="session-card">
-    <span className="eyebrow">{copy.answer} · {whoSessionView?.questionCount??identityQuestionCount}/5</span><h2>{whoSessionView?.currentQuestion??identityCurrentQuestion}</h2>
-    <div className="private-content">{(whoSessionView?.lastResponse??identityResponse)?copy.yes:copy.no}</div>
-    <button className="primary-button" onClick={continueIdentityQuestions}>{copy.continue} <span>↗</span></button>
-   </div>}
-   {phase==='who-guess'&&<div className="session-card">
-    <span className="eyebrow">{copy.finalGuess}</span><h2>{players[identityIndex]?.name}</h2><p>{copy.finalGuess}</p>
-    <input className="session-input" value={guess} onChange={event=>setGuess(event.target.value)} placeholder={copy.answer}/>
-    <button className="primary-button" disabled={!guess.trim()} onClick={submitGuess}>{copy.submit} <span>↗</span></button>
-   </div>}
+   {phase==='who-question'&&<WhoQuestionPanel
+    eyebrow={copy.guess+' · '+((whoSessionView?.questionCount??identityQuestionCount)+1)+'/5'}
+    playerName={players[identityIndex]?.name}
+    prompt={copy.askQuestion}
+    value={identityQuestion}
+    placeholder={copy.askQuestion}
+    submitLabel={copy.submit}
+    onChange={setIdentityQuestion}
+    onSubmit={askIdentityQuestion}
+   />}
+   {phase==='who-answer'&&<WhoAnswerPanel
+    eyebrow={copy.groupAnswer}
+    question={whoSessionView?.currentQuestion??identityCurrentQuestion}
+    prompt={copy.groupAnswer}
+    noLabel={copy.no}
+    yesLabel={copy.yes}
+    onAnswer={answerIdentityQuestion}
+   />}
+   {phase==='who-response'&&<WhoResponsePanel
+    eyebrow={copy.answer+' · '+(whoSessionView?.questionCount??identityQuestionCount)+'/5'}
+    question={whoSessionView?.currentQuestion??identityCurrentQuestion}
+    responseLabel={(whoSessionView?.lastResponse??identityResponse)?copy.yes:copy.no}
+    continueLabel={copy.continue}
+    onContinue={continueIdentityQuestions}
+   />}
+   {phase==='who-guess'&&<WhoGuessPanel
+    eyebrow={copy.finalGuess}
+    playerName={players[identityIndex]?.name}
+    prompt={copy.finalGuess}
+    value={guess}
+    placeholder={copy.answer}
+    submitLabel={copy.submit}
+    onChange={setGuess}
+    onSubmit={submitGuess}
+   />}
 
    {phase==='vote-handoff'&&<div className="session-card handoff-card">
     <span className="step-label">{copy.vote} · {voteIndex+1}/{players.length}</span><p>{copy.pass}</p>

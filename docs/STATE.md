@@ -89,7 +89,7 @@
 - Added legacy restore coverage for handoff, drawing, review, and result checkpoints, artist rotation persistence, secret/control projection tests, a drawing-history memory-bound test, and end-to-end persisted engine-result coverage.
 - Moved the eight-snapshot undo-history utility out of the removed legacy rules module and kept the existing toolbar, canvas snapshot, and undo/redo behavior unchanged.
 - Outside the Story has a pure engine and Pass & Play adapter. The engine owns deterministic no-repeat outsider selection, private handoffs, discussion/voting phases, ballots, caught/escaped/tied outcomes, scoring and the final guess. Viewer projections hide the word and outsider identity from unauthorized seats; legacy checkpoints are replayed into engine state.
-- StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer. Its category-selection panel has now been extracted into a standalone presentation component with localized interaction tests.
+- StandardGameSession delegates Outside handoffs, ballots, vote resolution and final guessing to the engine. Content-bank loading, category selection and the existing visual flow remain in the session/UI layer. Its category-selection panel and the four Who Am I? question/answer/response/guess panels are extracted into standalone presentation modules with interaction tests.
 
 - Mafia is now engine-backed in the active app route. The previous MafiaSession.tsx is retained as a legacy reference, not the active router entry.
 - Word Chain now validates the complete saved-state shape before transitions, compares seat id, player id, and device id for every action, and authorizes `isYourTurn` using the assigned device and seat set. Tests cover forged player identity, forged viewer/device, inconsistent restored state, and actions after the round ends.
@@ -129,7 +129,7 @@
 
 - Latest verified application-code/test head: 85f56e78c5f32f99fb01d105f18a14845c4cfab5.
 - Quality workflow run 50116963891 passed on this exact head: TypeScript passed; 74/74 test files and 654/654 tests passed. The partial offline word-library validation step reported that the full 100,000-entry library is incomplete, so the production build was intentionally skipped.
-- Responsive Visual QA run 50116967669 passed on the same head. Artifact: https://github.com/github/actions/runs/50116967669/artifacts/17145261892
+- Responsive Visual QA run 50116967669 passed on the same head. Artifact: https://github.com/Taim-1/Fable/actions/runs/50116967669/artifacts/17145261892
 - Android Debug QA run 50116964082 passed on the same head: web asset verification, Capacitor synchronization, Gradle debug APK build, APK inspection, and artifact upload all succeeded. Artifact: https://github.com/github/actions/runs/50116964082/artifacts/17144548298.
 - Protocol tests cover message round trips, unsupported versions, malformed/unknown fields, UTF-8 size enforcement, replay/duplicate/out-of-order intents, stale revisions, bounded connections, explicit snapshot recovery and cloned viewer isolation.
 - Host/client tests cover private initial snapshots, per-device update projections, seat/device authorization, duplicate receipts, out-of-order intents, stale revisions, resynchronization, retransmission, disconnect/reconnect, active-seat changes, channel send failures and a complete in-memory Host-to-Client exchange.

@@ -56,8 +56,8 @@ describe('TimedSessionPanels', () => {
 
     expect(screen.getByText('4')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
-    expect(screen.getByText('Player 5')).toBeTruthy();
-    expect(screen.queryByText('Player 6')).toBeNull();
+    expect(screen.getByText(/5\. Player 5/)).toBeTruthy();
+    expect(screen.queryByText(/6\. Player 6/)).toBeNull();
     expect(screen.getByText('Streak')).toBeTruthy();
   });
 
@@ -110,11 +110,11 @@ describe('TimedSessionPanels', () => {
     const continueButton = screen.getByText('Continue with score').closest('button');
     expect(continueButton).toBeTruthy();
     fireEvent.click(continueButton!);
-    fireEvent.click(screen.getByRole('button', { name: /Repeat current game/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Repeat this game/ }));
     expect(onRepeatGame).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /Choose another game/ }));
     expect(onChangeGame).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: /Start fresh/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Start a fresh game night/ }));
     expect(onRestartNight).toHaveBeenCalledTimes(1);
   });
 });

@@ -65,6 +65,9 @@ function Harness({
       <button type="button" onClick={() => void content.outsideAllPoolRef.current?.draw()}>
         Draw from all
       </button>
+      <button type="button" onClick={content.refreshAllPackStatus}>
+        Refresh all status
+      </button>
     </div>
   );
 }
@@ -124,6 +127,9 @@ describe('useStandardSessionContent', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Draw from all' }));
     expect(outside.createAllPool).toHaveBeenCalledWith('en');
     expect(allPool.draw).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh all status' }));
+    expect(outside.getSelectionPackStatus).toHaveBeenCalledTimes(2);
 
     view.unmount();
     expect(allPool.dispose).toHaveBeenCalledTimes(1);

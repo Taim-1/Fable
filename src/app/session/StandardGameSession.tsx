@@ -97,6 +97,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
   gameBankReady,
   outsideReadyCategory,
   outsidePackStatus,
+  refreshAllPackStatus,
   outsideAllPoolRef,
  }=useStandardSessionContent({gameId:game.id,selectedCategory,language,features});
  const [challenge,setChallenge]=useSessionState<ContentCard|null>(sessionId,'standard.challenge',null);
@@ -257,7 +258,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    const drawn=game.id==='outside'&&selectedCategory==='all'
     ?await (outsideAllPoolRef.current?.draw()??Promise.reject(new Error('Outside All pool is not ready.')))
     :await pool.draw(categoryBank);
-   if(game.id==='outside'&&selectedCategory==='all')setOutsidePackStatus(features.outside!.getSelectionPackStatus('all'));
+   if(game.id==='outside'&&selectedCategory==='all')refreshAllPackStatus();
    setChallenge(drawn.item.value);setCycle(drawn.cycle);setRemaining(drawn.remaining);
    setRoundNumber(value=>advanceRound?value+1:1);
    let nextOutsideEngineState:OutsideState|null=null;
@@ -280,7 +281,7 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
    setTimerActive(false);setResult('');setError('');
    setPhase('intro');
   }catch{setError(copy.noRepeat);setPhase('result');}
- },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language]);
+ },[pool,categoryBank,game.id,copy.noRepeat,players.length,selectedCategory,language,refreshAllPackStatus]);
 
  useEffect(()=>{
   if(game.id!=='outside'&&!gameBankReady){drawEffectKey.current=null;return;}

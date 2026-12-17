@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import type { ContentCard, ContentItem, GameDefinition, Language } from '@/domain/types';
 import type { OutsideCategoryPackStatus } from '@/data/outside-loader';
 import { UniquePool } from '@/core/unique-pool';
@@ -18,6 +18,7 @@ export interface StandardSessionContent {
   readonly gameBankReady: boolean;
   readonly outsideReadyCategory: OutsideSelectionId | null;
   readonly outsidePackStatus: OutsideCategoryPackStatus;
+  readonly refreshAllPackStatus: () => void;
   readonly outsideAllPoolRef: MutableRefObject<OutsideAllPoolLike | null>;
 }
 
@@ -77,6 +78,10 @@ export function useStandardSessionContent({
     };
   }, [gameId, features.loadContentBank]);
 
+  const refreshAllPackStatus = useCallback(() => {
+    setOutsidePackStatus(features.outside!.getSelectionPackStatus('all'));
+  }, [features.outside]);
+
   useEffect(() => {
     if (gameId !== 'outside' || !selectedCategory) {
       outsideAllPoolRef.current?.dispose();
@@ -134,6 +139,7 @@ export function useStandardSessionContent({
     gameBankReady,
     outsideReadyCategory,
     outsidePackStatus,
+    refreshAllPackStatus,
     outsideAllPoolRef,
   };
 }

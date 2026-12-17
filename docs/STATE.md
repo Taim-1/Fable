@@ -4,7 +4,7 @@
 
 - Repository: Taim-1/Fable
 - Active branch: main
-- Latest verified main commit: 014a1a8dfb1561681a03281ad0604ec3e82b31a1. Latest runtime application-code commit used for the QA APK: 7d8e4b08718b359aa801e479fd7e78168fb18eb7.
+- Latest verified main commit: 3253dd63a56ec20bf0fbe1b8e2c6bab8b6100abc. Latest runtime application-code commit used for the QA APK: 7d8e4b08718b359aa801e479fd7e78168fb18eb7.
 - Stack: React 18, TypeScript 5.7, Vite 5, Capacitor 6.2.1
 - Android package: com.fable.party
 - iOS: approved as a first-class platform alongside Android; its native project and networking adapter have not been added yet.
@@ -105,7 +105,7 @@
 - The compatibility adapter restores saved legacy useSessionState fields into a validated engine snapshot without rerolling roles. Replaying a migrated match clears the old phase marker so a finished legacy result cannot reopen over a new match.
 - Good Sheikh/Good Leader rule: the living leader may choose to announce their identity verbally at any point during daytime discussion. The app never announces the identity to the table. On their own private ballot turn, only the leader sees the optional Yes/No control to confirm whether they announced themselves; this is not triggered by votes targeting them. If confirmed, only their own ballot weighs three in this and later rounds; otherwise it remains one and they may announce in a later round. The role grants no immunity or extra action.
 - In External Moderator mode, each eligible voter receives a private phone handoff. Individual targets, Good Leader confirmation and ballot progress are not shown to other players or the moderator. The moderator console is hidden during private voter and elimination-ability stages. After the last ballot and any chained elimination ability, the phone must be returned before the aggregate outcome or endgame role list is exposed.
-- Mafia is currently dispatched through its session adapter directly. It is not yet wired to LocalTransport or a LAN GameTransport. DevTransport now verifies symmetric Android/iOS role handoffs, but full multi-device Mafia actions and production LAN authority remain pending.
+- Mafia is currently dispatched through its session adapter directly. It is not yet wired to LocalTransport or a LAN GameTransport. DevTransport now verifies symmetric Android/iOS role handoffs, private night-target transitions, and External Moderator projections, but full match flows and production LAN authority remain pending.
 
 ## Mafia engine adapter and active session
 
@@ -116,22 +116,22 @@
 
 ## Verification on current main
 
-- Current main test/QA head: 014a1a8dfb1561681a03281ad0604ec3e82b31a1.
-- Runtime application-code commit used for the Android QA APK: 7d8e4b08718b359aa801e479fd7e78168fb18eb7. The newer 014a commit only strengthened role-projection tests.
-- Quality checks on current main passed: TypeScript, 70/70 test files and 594/594 tests. The offline word-library validator also passed its current partial-library validation.
-- Mafia privacy coverage checks every private Pass & Play phase and the External Moderator handoffs, including role cards, night actions, Detective results, Good Leader declaration, ballots, chained elimination choices and moderator return.
-- DevTransport tests verify device-scoped views, dispatch authorization, shared revision notifications, and Mafia role handoffs with Android and iOS swapping host/joining roles. This is an in-process simulation, not LAN networking.
-- Responsive Visual QA passed on current main. Artifact: https://github.com/Taim-1/Fable/actions/runs/50040756642/artifacts/17108673767
+- Current main test/QA head: 3253dd63a56ec20bf0fbe1b8e2c6bab8b6100abc.
+- Runtime application-code commit used for the Android QA APK: 7d8e4b08718b359aa801e479fd7e78168fb18eb7. Commits after that APK build expanded test coverage and did not change runtime application code.
+- Quality checks on current main passed: TypeScript, 70/70 test files and 596/596 tests. The offline word-library validator also passed its current partial-library validation.
+- Mafia privacy coverage checks every private Pass & Play phase and External Moderator handoffs, including role cards, night actions, Detective results, Good Leader declaration, ballots, chained elimination choices and moderator return.
+- DevTransport tests verify device-scoped views, dispatch authorization, shared revision notifications, role handoffs with Android and iOS swapping host/joining roles, private night target transitions, and the External Moderator view of secret night actions. This is an in-process simulation, not LAN networking.
+- Responsive Visual QA passed on current main. Artifact: https://github.com/Taim-1/Fable/actions/runs/50042727024/artifacts/17109058361
 - Android Debug QA passed web build, Capacitor synchronization, Gradle debug APK build, APK inspection and artifact upload on runtime commit 7d8e4b08718b359aa801e479fd7e78168fb18eb7. APK size: 6,640,515 bytes. Artifact: https://github.com/Taim-1/Fable/actions/runs/50040398475/artifacts/17109495791. This is a debug QA package, not a Play Store release.
 - Production release remains gated because the Outside library does not yet contain all eight validated category packs of 12,500 entries each (100,000 total).
 - No iOS/Xcode build or native LAN adapter has been run. No physical Android↔iOS host/client, hotspot, router, or device-level network test has been run.
-- Mafia is active on the pure engine and its viewer projections are exercised by DevTransport, but the live session adapter is not yet wired through LocalTransport or GameTransport.
+- Mafia is active on the pure engine and its privacy projections are tested with DevTransport, but the live session adapter is not yet wired through LocalTransport or GameTransport.
 - Runtime external-network blocking and a complete multi-device threat review are not yet proven.
 
 ## Known issues and remaining work
 
-1. Expand DevTransport scenarios to cover complete Mafia night/day actions, external moderation, disconnections, rejected/stale commands and reconnect recovery across simulated devices.
-2. Wire MafiaEngineSession through the shared GameTransport contract while retaining the existing persistence and viewer-scoped privacy rules.
+1. Expand DevTransport scenarios to full Mafia night/day and ballot flows, simultaneous/stale commands, disconnections and recovery across simulated devices.
+2. Wire MafiaEngineSession through the shared GameTransport contract while retaining its existing persistence and viewer-scoped privacy rules.
 3. Implement native Android Kotlin and iOS Swift LAN host/client adapters using the same platform-neutral protocol. Test Android-host/iOS-client, iOS-host/Android-client, Android↔Android and iOS↔iOS on real devices.
 4. Add schema/version negotiation, message-size limits, rate control, reconnection, failure injection, and explicit runtime external-network blocking.
 5. Implement Imposter Draw with vector strokes and one stroke per player by default.
@@ -139,4 +139,4 @@
 
 ## Next step
 
-Use DevTransport to exercise full Mafia actions across simulated Android/iOS endpoints in both host directions, then connect MafiaEngineSession through the shared GameTransport abstraction. Preserve the authoritative host model and viewer-scoped projections. Only after these transport-level tests pass should the native Android and iOS LAN adapters and real-device pairing tests begin.
+Expand DevTransport into complete Mafia match scenarios across simulated Android/iOS endpoints in both host directions, then connect MafiaEngineSession through the shared GameTransport abstraction. Preserve the authoritative host model and viewer-scoped projections. Only after these transport-level tests pass should native Android and iOS LAN adapters and real-device pairing tests begin.

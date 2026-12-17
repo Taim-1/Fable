@@ -378,13 +378,21 @@ describe("Mafia pure engine", () => {
         const observerProjection = observerEndpoint.getView(observerViewer);
         expect(observerProjection).toMatchObject({
           ok: true,
-          value: {
-            phase: "waiting-day",
-            currentActorId: null,
-            currentActorRole: null,
-            voteProgress: 0,
-            requiredVotes: 0,
-          },
+          value: voterId === eligible[eligible.length - 1]
+            ? {
+              phase: "vote-result",
+              currentActorId: null,
+              voteProgress: eligible.length,
+              requiredVotes: eligible.length,
+              voteOutcome: { noElimination: true },
+            }
+            : {
+              phase: "waiting-day",
+              currentActorId: null,
+              currentActorRole: null,
+              voteProgress: 0,
+              requiredVotes: 0,
+            },
         });
         if (observerProjection.ok) {
           expect(observerProjection.value).not.toHaveProperty("voteTargetIds");

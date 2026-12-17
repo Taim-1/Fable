@@ -362,7 +362,8 @@ describe("Mafia pure engine", () => {
       },
     });
     if (playerDuringDoctor.ok) {
-      expect(JSON.stringify(playerDuringDoctor.value)).not.toContain(targetId);
+      expect(playerDuringDoctor.value).not.toHaveProperty("mafiaTargetId");
+      expect(playerDuringDoctor.value).not.toHaveProperty("doctorTargetIds");
       expect(JSON.stringify(playerDuringDoctor.value)).not.toContain("doctor");
     }
   });

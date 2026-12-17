@@ -13,6 +13,7 @@ import { OutsideCategorySelectPanel } from '@/app/session/OutsideCategorySelectP
 import { WhoAnswerPanel, WhoGuessPanel, WhoQuestionPanel, WhoResponsePanel } from '@/app/session/WhoAmISessionPanels';
 import { DrawDrawingPanel, DrawReviewPanel } from '@/app/session/DrawSessionPanels';
 import { TimedPromptPanel, TimedTurnResultPanel } from '@/app/session/TimedSessionPanels';
+import { WordChainPlayPanel, WordChainResultPanel } from '@/app/session/WordChainSessionPanels';
 import { RoundCompletionActions } from '@/app/session/RoundCompletionActions';
 import { useSessionState } from '@/app/session/useSessionState';
 import { PRIVATE_REVEAL_TIMEOUT_MS } from '@/core/private-reveal';
@@ -1244,27 +1245,30 @@ export function StandardGameSession({sessionId,game,players,language,onExit,onAw
     onComplete={completeDrawing}
    />}
 
-   {phase==='chain-play'&&<div className="session-card">
-    <span className="eyebrow">{game.name[language]} · {currentPlayer.name}</span>
-    <h2>{language==='ar'?'آخر كلمة':language==='fr'?'Dernier mot':language==='es'?'Última palabra':'Last word'}</h2>
-    <div className="prompt-panel">{chainWords[chainWords.length-1]??challenge?.title[language]}</div>
-    <p>{challenge?.prompt[language]}</p>
-    <input className="session-input" value={answer} onChange={event=>{setAnswer(event.target.value);setError('');}} placeholder={copy.answer}/>
-    {error&&<p className="validation-message">{error}</p>}
-    <button className="primary-button" disabled={!answer.trim()} onClick={submitChainWord}>{copy.submit} <span>↗</span></button>
-   </div>}
-   {phase==='chain-result'&&<div className="session-card result-card">
-    <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber}</span><h2>{result}</h2>
-    <div className="review-list">{chainWords.map((item,index)=><div className="review-row accepted" key={index}><span><strong>{String(index+1).padStart(2,'0')}</strong><small>{item}</small></span></div>)}</div>
-    <div className="score-strip"><span>{copy.score}</span><strong>{Math.max(0,chainWords.length-1)}</strong></div>
-    {tournament.length>0&&<div className="result-list tournament-result-list">{tournament.slice(0,5).map((entry,index)=><div key={entry.playerName}><span>{index+1}. {entry.playerName}</span><strong>{entry.total}</strong></div>)}</div>}
-    <RoundCompletionActions
-     language={language}
-     onRepeatGame={()=>void drawNext(true)}
-     onChangeGame={onExit}
-     onRestartNight={()=>{if(onResetTournament())onExit();}}
-    />
-   </div>}
+   {phase==='chain-play'&&<WordChainPlayPanel
+    eyebrow={game.name[language]+' · '+currentPlayer.name}
+    lastWordHeading={language==='ar'?'آخر كلمة':language==='fr'?'Dernier mot':language==='es'?'Última palabra':'Last word'}
+    lastWord={chainWords[chainWords.length-1]??challenge?.title[language]}
+    prompt={challenge?.prompt[language]??''}
+    value={answer}
+    error={error}
+    placeholder={copy.answer}
+    submitLabel={copy.submit}
+    onChange={value=>{setAnswer(value);setError('');}}
+    onSubmit={submitChainWord}
+   />}
+   {phase==='chain-result'&&<WordChainResultPanel
+    language={language}
+    eyebrow={copy.result+' · '+copy.round+' '+roundNumber}
+    result={result}
+    words={chainWords}
+    scoreLabel={copy.score}
+    scoreValue={Math.max(0,chainWords.length-1)}
+    tournament={tournament}
+    onRepeatGame={()=>void drawNext(true)}
+    onChangeGame={onExit}
+    onRestartNight={()=>{if(onResetTournament())onExit();}}
+   />}
 
    {phase==='result'&&<div className="session-card result-card">
     <span className="result-spark">✦</span><span className="eyebrow">{copy.result} · {copy.round} {roundNumber} · FABLE</span><h2>{result||copy.result}</h2>

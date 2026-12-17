@@ -281,6 +281,92 @@ describe("Mafia pure engine", () => {
     }
   });
 
+  it("keeps the External Moderator console and secret night target off player devices", () => {
+    const hostDeviceId = "android-device";
+    const joiningDeviceId = "ios-device";
+    const players = makePlayers(6);
+    const roleCounts = counts({ doctors: 1 });
+    const playerSeats = makeSeats(players.length).map((seat, index) => ({
+      ...seat,
+      deviceId: index === 0 ? hostDeviceId : joiningDeviceId,
+    }));
+    const moderatorSeat: Seat = {
+      id: "external-moderator-seat",
+      playerId: "external-moderator",
+      deviceId: hostDeviceId,
+    };
+    const viewerSeats = [...playerSeats, moderatorSeat];
+    const config = {
+      players,
+      seats: playerSeats,
+      moderatorMode: "external" as const,
+      roleCounts,
+      moderatorSeat,
+    };
+    const expected = mafiaEngine.init(config, () => 0.37);
+    if (!expected.ok) throw new Error(expected.error.message);
+    const targetId = expected.value.assignments.find(item => item.role === "doctor")!.playerId;
+    const transport = new DevTransport(mafiaEngine, config, () => 0.37, viewerSeats);
+    const host = transport.createEndpoint(hostDeviceId);
+    const joining = transport.createEndpoint(joiningDeviceId);
+    const moderatorViewer = createViewerForDevice(viewerSeats, hostDeviceId, moderatorSeat.id);
+    const playerSeat = playerSeats[1]!;
+    const playerViewer = createViewerForDevice(viewerSeats, joiningDeviceId, playerSeat.id);
+
+    expect(host.dispatch(moderatorSeat.id, { type: "start-match" }, 10).ok).toBe(true);
+    const setupModeratorView = host.getView(moderatorViewer);
+    expect(setupModeratorView).toMatchObject({
+      ok: true,
+      value: { phase: "moderator-setup", isModerator: true },
+    });
+    if (setupModeratorView.ok) {
+      expect(setupModeratorView.value.publicRoleAssignments).toEqual(expected.value.assignments);
+    }
+    expect(joining.getView(playerViewer)).toMatchObject({
+      ok: true,
+      value: {
+        phase: "waiting-role",
+        isModerator: false,
+        moderator: null,
+        publicRoleAssignments: null,
+        privateRole: null,
+      },
+    });
+
+    expect(host.dispatch(moderatorSeat.id, { type: "continue-moderator-setup" }, 11).ok).toBe(true);
+    expect(host.dispatch(moderatorSeat.id, { type: "begin-night" }, 12).ok).toBe(true);
+    expect(host.dispatch(moderatorSeat.id, { type: "submit-mafia-kill", targetId }, 13).ok).toBe(true);
+
+    const moderatorDuringDoctor = host.getView(moderatorViewer);
+    expect(moderatorDuringDoctor).toMatchObject({
+      ok: true,
+      value: {
+        phase: "doctor-action",
+        isModerator: true,
+        currentActorRole: "doctor",
+        moderator: { mafiaTargetId: targetId },
+      },
+    });
+    const playerDuringDoctor = joining.getView(playerViewer);
+    expect(playerDuringDoctor).toMatchObject({
+      ok: true,
+      value: {
+        phase: "waiting-night",
+        currentActorId: null,
+        currentActorRole: null,
+        privateRole: null,
+        privateInvestigationRole: null,
+        availableTargetIds: [],
+        moderator: null,
+        publicRoleAssignments: null,
+      },
+    });
+    if (playerDuringDoctor.ok) {
+      expect(JSON.stringify(playerDuringDoctor.value)).not.toContain(targetId);
+      expect(JSON.stringify(playerDuringDoctor.value)).not.toContain("doctor");
+    }
+  });
+
   it("reveals role cards only to the active player", () => {
     let state = must(roomAct(create(), { type: "start-match" }));
     state = must(act(state, { type: "reveal-role" }, "p1"));

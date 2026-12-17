@@ -840,7 +840,7 @@ export const mafiaEngine: GameEngine<MafiaConfig, MafiaState, MafiaAction, GameV
       "leader-handoff", "leader-reveal", "vote-handoff", "vote", "moderator-return",
       "boss-revenge-handoff", "boss-revenge-action", "good-boy-handoff", "good-boy-action",
     ].includes(state.phase);
-    const hiddenBallotProgress = ["vote-handoff", "vote", "moderator-return"].includes(state.phase);
+    const hiddenBallotProgress = hiddenModeratorDetails;
     const visiblePhase: MafiaViewPhase = moderator || actorActive
       ? state.phase
       : rolePrivatePhases.includes(state.phase)
